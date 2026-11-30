@@ -1,10 +1,14 @@
 
 > site-ingles@0.1.0 test:e2e
-> playwright test --trace off --project=app
+> playwright test --trace off
 
 
-Running 1 test using 1 worker
+Running 5 tests using 2 workers
 
-  ✓  1 [app] › e2e/smoke.spec.ts:3:5 › home loads in Portuguese (563ms)
+  ✓  2 [app] › e2e/smoke.spec.ts:3:5 › home loads in Portuguese (825ms)
+  ✓  3 [auth] › e2e/auth.spec.ts:3:5 › logged-out visitor is sent to /entrar (620ms)
+  ✓  1 [app] › e2e/today.spec.ts:3:5 › today screen at tablet and desktop widths has no horizontal scroll (2.6s)
+  ✓  4 [auth] › e2e/auth.spec.ts:9:5 › any email gets the same neutral message (779ms)
+  ✓  5 [app] › e2e/today.spec.ts:12:5 › demo streak shows on the greeting (657ms)
 
-  1 passed (10.4s)
+  5 passed (11.6s)

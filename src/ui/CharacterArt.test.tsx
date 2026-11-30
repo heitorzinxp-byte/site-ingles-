@@ -34,3 +34,8 @@ it("shows a silhouette with 'chegando em breve' when art is pending", () => {
 it("maps every Bento mood to a pose that exists", () => {
   expect(BENTO_POSE).toEqual({ WELCOME: "welcome", MISSED_YOU: "missed-you", PROUD: "proud", CHEERING: "cheering" });
 });
+
+it("decorative art has empty alt so the card text names the host only once", () => {
+  const { container } = render(<CharacterArt id="bento" size={64} decorative />);
+  expect(container.querySelector("img")).toHaveAttribute("alt", "");
+});

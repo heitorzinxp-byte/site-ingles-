@@ -12,6 +12,8 @@ from pathlib import Path
 from PIL import Image, ImageFilter
 
 TOLERANCE = 18
+ISLAND_TOLERANCE = 5
+MIN_ISLAND = 150
 SCALE = 4  # analyse a downscaled mask for speed
 MIN_HEIGHT_RATIO = 0.45  # a pose is at least this fraction of the tallest shape
 PAD = 6
@@ -44,6 +46,31 @@ def background_mask(im: Image.Image) -> Image.Image:
         if x < w - 1: q.append((x + 1, y))
         if y > 0: q.append((x, y - 1))
         if y < h - 1: q.append((x, y + 1))
+
+    # Background enclosed by a figure (between legs, inside an arm loop): islands of the exact
+    # background colour, big enough not to be a white highlight in an eye.
+    def is_island(x, y):
+        r, g, b = px[x, y]
+        return abs(r - bg[0]) <= ISLAND_TOLERANCE and abs(g - bg[1]) <= ISLAND_TOLERANCE and abs(b - bg[2]) <= ISLAND_TOLERANCE
+
+    seen = bytearray(w * h)
+    for sy in range(h):
+        for sx in range(w):
+            i = sy * w + sx
+            if seen[i] or mp[sx, sy] or not is_island(sx, sy):
+                continue
+            region, q2 = [], deque([(sx, sy)])
+            seen[i] = 1
+            while q2:
+                x, y = q2.popleft()
+                region.append((x, y))
+                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if 0 <= nx < w and 0 <= ny < h and not seen[ny * w + nx] and not mp[nx, ny] and is_island(nx, ny):
+                        seen[ny * w + nx] = 1
+                        q2.append((nx, ny))
+            if len(region) >= MIN_ISLAND:
+                for x, y in region:
+                    mp[x, y] = 255
     return mask
 
 

@@ -48,3 +48,17 @@ def test_no_slivers_of_neighbouring_poses(tmp_path):
         for x in (0, 1, 2, w - 3, w - 2, w - 1):
             col = sum(1 for y in range(h) if a.getpixel((x, y)) > 128)
             assert col == 0, f"{f.name}: {col} opaque pixels at column {x}"
+
+
+def test_enclosed_background_is_removed(tmp_path):
+    """Gaps closed off by the figure (between legs, inside an arm loop) must be transparent too."""
+    run_cli("assets-src/bento-sheet.webp", tmp_path, "a,b,c,d,e,f,g,h")
+    bg = Image.open(ROOT / "assets-src/bento-sheet.webp").convert("RGB").getpixel((3, 3))
+    for f in tmp_path.glob("*.webp"):
+        im = Image.open(f).convert("RGBA")
+        near_bg = sum(
+            1
+            for r, g, b, a in im.getdata()
+            if a > 200 and abs(r - bg[0]) <= 4 and abs(g - bg[1]) <= 4 and abs(b - bg[2]) <= 4
+        )
+        assert near_bg < 300, f"{f.name}: {near_bg} opaque background-coloured pixels left"
