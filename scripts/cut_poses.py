@@ -1,0 +1,194 @@
+"""Cut the character poses out of a generated sheet and make the background transparent.
+
+Usage: cut_poses.py <sheet> <outdir> <name1,name2,...>
+       cut_poses.py --turnaround <sheet> <outdir>   (model sheet: writes front.webp and close.webp)
+
+Poses are found as large connected shapes (text labels and titles are small and are
+dropped), ordered row by row, left to right, and saved as <outdir>/<name>.webp.
+"""
+import sys
+from collections import deque
+from pathlib import Path
+
+from PIL import Image, ImageFilter
+
+TOLERANCE = 18
+ISLAND_TOLERANCE = 5
+MIN_ISLAND = 150
+SCALE = 4  # analyse a downscaled mask for speed
+MIN_HEIGHT_RATIO = 0.45  # a pose is at least this fraction of the tallest shape
+PAD = 6
+
+
+def background_mask(im: Image.Image) -> Image.Image:
+    """L-mode mask: 255 where the pixel is background reachable from the borders."""
+    rgb = im.convert("RGB")
+    w, h = rgb.size
+    bg = rgb.getpixel((3, 3))
+    px = rgb.load()
+    mask = Image.new("L", (w, h), 0)
+    mp = mask.load()
+
+    def is_bg(x, y):
+        r, g, b = px[x, y]
+        return abs(r - bg[0]) <= TOLERANCE and abs(g - bg[1]) <= TOLERANCE and abs(b - bg[2]) <= TOLERANCE
+
+    q = deque()
+    for x in range(w):
+        q.append((x, 0)); q.append((x, h - 1))
+    for y in range(h):
+        q.append((0, y)); q.append((w - 1, y))
+    while q:
+        x, y = q.popleft()
+        if mp[x, y] or not is_bg(x, y):
+            continue
+        mp[x, y] = 255
+        if x > 0: q.append((x - 1, y))
+        if x < w - 1: q.append((x + 1, y))
+        if y > 0: q.append((x, y - 1))
+        if y < h - 1: q.append((x, y + 1))
+
+    # Background enclosed by a figure (between legs, inside an arm loop): islands of the exact
+    # background colour, big enough not to be a white highlight in an eye.
+    def is_island(x, y):
+        r, g, b = px[x, y]
+        return abs(r - bg[0]) <= ISLAND_TOLERANCE and abs(g - bg[1]) <= ISLAND_TOLERANCE and abs(b - bg[2]) <= ISLAND_TOLERANCE
+
+    seen = bytearray(w * h)
+    for sy in range(h):
+        for sx in range(w):
+            i = sy * w + sx
+            if seen[i] or mp[sx, sy] or not is_island(sx, sy):
+                continue
+            region, q2 = [], deque([(sx, sy)])
+            seen[i] = 1
+            while q2:
+                x, y = q2.popleft()
+                region.append((x, y))
+                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if 0 <= nx < w and 0 <= ny < h and not seen[ny * w + nx] and not mp[nx, ny] and is_island(nx, ny):
+                        seen[ny * w + nx] = 1
+                        q2.append((nx, ny))
+            if len(region) >= MIN_ISLAND:
+                for x, y in region:
+                    mp[x, y] = 255
+    return mask
+
+
+def components(fg: Image.Image):
+    """Connected foreground shapes as (bbox in full-size coords, set of downscaled pixels)."""
+    small = fg.resize((fg.width // SCALE, fg.height // SCALE))
+    w, h = small.size
+    p = small.load()
+    seen = set()
+    boxes = []
+    for y in range(h):
+        for x in range(w):
+            if p[x, y] < 128 or (x, y) in seen:
+                continue
+            q = deque([(x, y)]); seen.add((x, y))
+            x0 = x1 = x; y0 = y1 = y
+            pixels = []
+            while q:
+                cx, cy = q.popleft()
+                pixels.append((cx, cy))
+                x0, x1, y0, y1 = min(x0, cx), max(x1, cx), min(y0, cy), max(y1, cy)
+                for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                    if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in seen and p[nx, ny] >= 128:
+                        seen.add((nx, ny)); q.append((nx, ny))
+            boxes.append(((x0 * SCALE, y0 * SCALE, (x1 + 1) * SCALE, (y1 + 1) * SCALE), pixels))
+    return boxes
+
+
+def reading_order(boxes):
+    boxes = sorted(boxes, key=lambda b: (b[1] + b[3]) / 2)
+    rows, current = [], [boxes[0]]
+    for b in boxes[1:]:
+        prev = current[-1]
+        overlap = min(prev[3], b[3]) - max(prev[1], b[1])
+        if overlap > 0.5 * min(prev[3] - prev[1], b[3] - b[1]):
+            current.append(b)
+        else:
+            rows.append(current); current = [b]
+    rows.append(current)
+    return [b for row in rows for b in sorted(row, key=lambda b: b[0])]
+
+
+# Model sheets: four views side by side (front first) and a round close-up top right.
+# The views often touch, so they are cut from fixed regions (fractions of the sheet).
+FRONT_REGION = (0.0, 0.0, 0.25, 0.9)
+CLOSE_REGION = (0.735, 0.0, 1.0, 0.76)
+
+
+def cut_region(im, alpha, region):
+    """Largest shape inside a region of the sheet, as a padded transparent crop."""
+    w, h = im.size
+    box = (int(region[0] * w), int(region[1] * h), int(region[2] * w), int(region[3] * h))
+    a = alpha.crop(box)
+    shapes = components(a.point(lambda v: 255 if v > 128 else 0))
+    if not shapes:
+        sys.exit(f"nothing found in region {region}")
+    (bx0, by0, bx1, by1), pixels = max(shapes, key=lambda s: len(s[1]))
+    own = Image.new("L", (a.width // SCALE, a.height // SCALE), 0)
+    op = own.load()
+    for px, py in pixels:
+        op[px, py] = 255
+    own = own.resize(a.size, Image.NEAREST).filter(ImageFilter.MaxFilter(2 * SCALE + 1))
+    piece = im.crop(box)
+    piece.putalpha(Image.composite(a, Image.new("L", a.size, 0), own))
+    piece = piece.crop(piece.getchannel("A").getbbox())
+    framed = Image.new("RGBA", (piece.width + 2 * PAD, piece.height + 2 * PAD), (0, 0, 0, 0))
+    framed.paste(piece, (PAD, PAD))
+    return framed
+
+
+def turnaround(sheet: Path, outdir: Path):
+    im = Image.open(sheet).convert("RGBA")
+    alpha = background_mask(im).point(lambda v: 255 - v).filter(ImageFilter.GaussianBlur(0.6))
+    outdir.mkdir(parents=True, exist_ok=True)
+    for name, region in (("front", FRONT_REGION), ("close", CLOSE_REGION)):
+        piece = cut_region(im, alpha, region)
+        piece.save(outdir / f"{name}.webp", "WEBP", quality=90, method=6)
+        print(f"{name}: {piece.size[0]}x{piece.size[1]}")
+
+
+def main(argv):
+    if len(argv) == 4 and argv[1] == "--turnaround":
+        return turnaround(Path(argv[2]), Path(argv[3]))
+    if len(argv) != 4:
+        sys.exit(__doc__)
+    sheet, outdir, names = Path(argv[1]), Path(argv[2]), argv[3].split(",")
+    im = Image.open(sheet).convert("RGBA")
+    bg = background_mask(im)
+    fg = bg.point(lambda v: 255 - v)
+
+    shapes = components(fg)
+    tallest = max(b[3] - b[1] for b, _ in shapes)
+    kept = [(b, px) for b, px in shapes if (b[3] - b[1]) >= MIN_HEIGHT_RATIO * tallest]
+    pixels_of = {b: px for b, px in kept}
+    poses = reading_order([b for b, _ in kept])
+    if len(poses) != len(names):
+        sys.exit(f"found {len(poses)} poses in {sheet.name}, but {len(names)} names were given")
+
+    alpha = fg.filter(ImageFilter.GaussianBlur(0.6))
+    outdir.mkdir(parents=True, exist_ok=True)
+    for name, box in zip(names, poses):
+        # Keep only this pose's own pixels, so neighbours inside the box don't leak in.
+        own = Image.new("L", (fg.width // SCALE, fg.height // SCALE), 0)
+        op = own.load()
+        for px, py in pixels_of[box]:
+            op[px, py] = 255
+        own = own.resize(fg.size, Image.NEAREST).filter(ImageFilter.MaxFilter(2 * SCALE + 1))
+        pose = im.copy()
+        pose.putalpha(Image.composite(alpha, Image.new("L", fg.size, 0), own))
+        x0, y0, x1, y1 = pose.getchannel("A").getbbox()
+        crop = pose.crop((x0, y0, x1, y1))
+        framed = Image.new("RGBA", (crop.width + 2 * PAD, crop.height + 2 * PAD), (0, 0, 0, 0))
+        framed.paste(crop, (PAD, PAD))
+        crop = framed
+        crop.save(outdir / f"{name}.webp", "WEBP", quality=90, method=6)
+        print(f"{name}: {crop.size[0]}x{crop.size[1]}")
+
+
+if __name__ == "__main__":
+    main(sys.argv)
