@@ -15,7 +15,7 @@ def run_cli(sheet, outdir, names):
 
 
 def test_cuts_eight_transparent_poses(tmp_path):
-    run_cli("assets-src/bento-sheet.webp", tmp_path, "a,b,c,d,e,f,g,h")
+    run_cli("assets-src/bento-sheet.png", tmp_path, "a,b,c,d,e,f,g,h")
     files = sorted(tmp_path.glob("*.webp"))
     assert len(files) == 8
     im = Image.open(files[0])
@@ -25,7 +25,7 @@ def test_cuts_eight_transparent_poses(tmp_path):
 
 
 def test_poses_are_tall_figures_not_labels(tmp_path):
-    run_cli("assets-src/kennedy-sheet.webp", tmp_path, "a,b,c,d,e,f,g,h")
+    run_cli("assets-src/kennedy-sheet.png", tmp_path, "a,b,c,d,e,f,g,h")
     for f in tmp_path.glob("*.webp"):
         w, h = Image.open(f).size
         assert h > 300, f"{f.name} too short ({h}px): a text label was picked up"
@@ -33,7 +33,7 @@ def test_poses_are_tall_figures_not_labels(tmp_path):
 
 def test_wrong_name_count_fails(tmp_path):
     r = subprocess.run(
-        [sys.executable, "-I", str(ROOT / "scripts" / "cut_poses.py"), str(ROOT / "assets-src/bento-sheet.webp"), str(tmp_path), "a,b"],
+        [sys.executable, "-I", str(ROOT / "scripts" / "cut_poses.py"), str(ROOT / "assets-src/bento-sheet.png"), str(tmp_path), "a,b"],
         capture_output=True,
     )
     assert r.returncode != 0
@@ -41,7 +41,7 @@ def test_wrong_name_count_fails(tmp_path):
 
 def test_no_slivers_of_neighbouring_poses(tmp_path):
     """Opaque pixels touching the left/right crop edge mean a neighbour leaked in."""
-    run_cli("assets-src/bento-sheet.webp", tmp_path, "a,b,c,d,e,f,g,h")
+    run_cli("assets-src/bento-sheet.png", tmp_path, "a,b,c,d,e,f,g,h")
     for f in tmp_path.glob("*.webp"):
         a = Image.open(f).getchannel("A")
         w, h = a.size
@@ -52,8 +52,8 @@ def test_no_slivers_of_neighbouring_poses(tmp_path):
 
 def test_enclosed_background_is_removed(tmp_path):
     """Gaps closed off by the figure (between legs, inside an arm loop) must be transparent too."""
-    run_cli("assets-src/bento-sheet.webp", tmp_path, "a,b,c,d,e,f,g,h")
-    bg = Image.open(ROOT / "assets-src/bento-sheet.webp").convert("RGB").getpixel((3, 3))
+    run_cli("assets-src/bento-sheet.png", tmp_path, "a,b,c,d,e,f,g,h")
+    bg = Image.open(ROOT / "assets-src/bento-sheet.png").convert("RGB").getpixel((3, 3))
     for f in tmp_path.glob("*.webp"):
         im = Image.open(f).convert("RGBA")
         near_bg = sum(
