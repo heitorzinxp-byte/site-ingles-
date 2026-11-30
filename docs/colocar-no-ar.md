@@ -96,6 +96,17 @@ Sem isso, o link de login do e-mail não te traz de volta para o site.
 
 **O que você deve ver:** a tela **Hoje**, com o Bento dizendo "Bora, bicho! Hoje é o primeiro dia."
 
+> Abra o link do e-mail **no mesmo navegador** em que você pediu. Se abrir em outro (por exemplo, dentro do app do Gmail no tablet), o site volta para a tela de login e explica o que aconteceu. É só pedir um link novo.
+
+### 5a. Fechar a porta para novos cadastros
+
+Depois de entrar pela primeira vez, ninguém mais precisa criar conta:
+
+1. No Supabase: **Authentication** → **Sign In / Providers** (em algumas versões, **Providers** ou **Settings**).
+2. Desligue **Allow new users to sign up** e salve.
+
+O site já bloqueia qualquer e-mail diferente do seu, mas assim nem a conta chega a ser criada.
+
 ### Teste final: computador e tablet juntos
 
 1. Fique 2 minutos mexendo na tela Hoje no computador: role a página, clique em "ver todas as atividades".
@@ -108,6 +119,6 @@ Sem isso, o link de login do e-mail não te traz de volta para o site.
 
 ## Bom saber
 
-- **O Supabase grátis "dorme"** se o site ficar 7 dias sem uso. Ele acorda sozinho no próximo acesso, mas a primeira abertura pode demorar alguns segundos. O Bento avisa se a internet estiver "meio lenta".
+- **O Supabase grátis pausa o projeto** se o site ficar uns 7 dias sem uso. Usando quase todo dia, isso não acontece. Se acontecer, a tela de login avisa: entre em **supabase.com**, abra o projeto **site-ingles** e clique em **Restore project**. Leva alguns minutos e nada se perde.
 - **O e-mail de login grátis do Supabase** manda poucos e-mails por hora. Se o link não chegar, espere alguns minutos antes de pedir de novo.
 - Sempre que eu enviar uma melhoria para o GitHub, a Vercel atualiza o site sozinha.

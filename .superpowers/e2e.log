@@ -3,12 +3,16 @@
 > playwright test --trace off
 
 
-Running 5 tests using 2 workers
+Running 7 tests using 2 workers
 
-  ✓  2 [app] › e2e/smoke.spec.ts:3:5 › home loads in Portuguese (825ms)
-  ✓  3 [auth] › e2e/auth.spec.ts:3:5 › logged-out visitor is sent to /entrar (620ms)
-  ✓  1 [app] › e2e/today.spec.ts:3:5 › today screen at tablet and desktop widths has no horizontal scroll (2.6s)
-  ✓  4 [auth] › e2e/auth.spec.ts:9:5 › any email gets the same neutral message (779ms)
-  ✓  5 [app] › e2e/today.spec.ts:12:5 › demo streak shows on the greeting (657ms)
+  ✓  2 [app] › e2e/smoke.spec.ts:3:5 › home loads in Portuguese (640ms)
+[WebServer]  ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+  ✓  3 [auth] › e2e/auth.spec.ts:5:5 › logged-out visitor is sent to /entrar (504ms)
+  ✓  1 [app] › e2e/today.spec.ts:3:5 › today screen at tablet and desktop widths has no horizontal scroll (1.8s)
+  ✓  5 [app] › e2e/today.spec.ts:12:5 › demo streak shows on the greeting (480ms)
+[WebServer]  ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+  ✓  4 [auth] › e2e/auth.spec.ts:11:5 › with Supabase paused, any email gets the same 'paused' explanation (1.2s)
+  ✓  6 [auth] › e2e/auth.spec.ts:20:5 › with a saved session and Supabase paused, Hoje still opens with Bento's offline line (13.5s)
+  ✓  7 [auth] › e2e/auth.spec.ts:37:5 › a broken magic link explains to open it in the same browser (991ms)
 
-  5 passed (11.6s)
+  7 passed (24.6s)

@@ -3,10 +3,16 @@ import { MAX_SECONDS_PER_ENTRY } from "./studyBody";
 
 export function createFakeStudyRepo(seed: Record<string, number> = {}): StudyRepo {
   const days = new Map<string, number>(Object.entries(seed));
+  const seen = new Set<string>();
   const lastDone: Record<string, string> = {};
   return {
-    async addSeconds(day, seconds) {
-      days.set(day, (days.get(day) ?? 0) + Math.min(Math.max(seconds, 0), MAX_SECONDS_PER_ENTRY));
+    async addBatch(batchId, entries) {
+      if (seen.has(batchId)) return "duplicate";
+      seen.add(batchId);
+      for (const { day, seconds } of entries) {
+        days.set(day, (days.get(day) ?? 0) + Math.min(Math.max(seconds, 0), MAX_SECONDS_PER_ENTRY));
+      }
+      return "applied";
     },
     async getDayTotals(sinceDay) {
       return [...days.entries()]

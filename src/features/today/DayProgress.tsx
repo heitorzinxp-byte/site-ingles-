@@ -1,12 +1,15 @@
 "use client";
 
 import { DAILY_GOAL_SECONDS } from "@/domain/streak";
+import { toStudyDay } from "@/domain/day";
 import { useActiveTimer } from "@/client/useActiveTimer";
 import { COPY } from "./copy";
 
-export function DayProgress({ todaySeconds, best }: { todaySeconds: number; best: number }) {
-  const { todaySecondsPending } = useActiveTimer();
-  const seconds = todaySeconds + todaySecondsPending;
+/** `todaySeconds` is the server's total for `day` when the page loaded. */
+export function DayProgress({ day, todaySeconds, best }: { day: string; todaySeconds: number; best: number }) {
+  const { earnedToday } = useActiveTimer();
+  const now = toStudyDay(new Date());
+  const seconds = (now === day ? todaySeconds : 0) + earnedToday(now);
   const minutes = Math.floor(seconds / 60);
   const pct = Math.min(100, (seconds / DAILY_GOAL_SECONDS) * 100);
   return (

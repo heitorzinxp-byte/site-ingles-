@@ -1,26 +1,47 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { tick, type ActiveState, type Earned } from "@/domain/activeTime";
-import { MAX_SECONDS_PER_ENTRY } from "@/data/studyBody";
+import { MAX_SECONDS_PER_ENTRY, type StudyBatch } from "@/data/studyBody";
 
-const KEY = "pending-study";
+export const STORAGE_PREFIX = "pending-study:";
 const FLUSH_MS = 30_000;
+/** A tab that has not written its heartbeat for this long is gone; its unsent time is adopted. */
+const STALE_MS = 120_000;
 
-function readQueue(): Earned[] {
+type TabStore = { heartbeat: number; open: Earned[]; outbox: StudyBatch[] };
+
+function uuid(): string {
+  const c = globalThis.crypto;
+  if (c && typeof c.randomUUID === "function") return c.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (ch) => {
+    const r = (Math.random() * 16) | 0;
+    return (ch === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+
+function read(key: string): TabStore | null {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(v) ? v : [];
+    const v = JSON.parse(localStorage.getItem(key) ?? "null");
+    return v && Array.isArray(v.open) && Array.isArray(v.outbox) ? v : null;
   } catch {
-    return [];
+    return null;
   }
 }
 
-function writeQueue(q: Earned[]) {
+function write(key: string, s: TabStore) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(q));
+    localStorage.setItem(key, JSON.stringify(s));
   } catch {
-    /* storage blocked: the in-memory queue still works for this tab */
+    /* storage blocked: the in-memory copy still works for this tab */
+  }
+}
+
+function otherKeys(mine: string): string[] {
+  try {
+    return Object.keys(localStorage).filter((k) => k.startsWith(STORAGE_PREFIX) && k !== mine);
+  } catch {
+    return [];
   }
 }
 
@@ -30,88 +51,119 @@ function merge(q: Earned[], add: Earned[]): Earned[] {
   return [...m.entries()].map(([day, seconds]) => ({ day, seconds }));
 }
 
-/** Splits big per-day totals into entries the server accepts (≤ 300s each). */
-function toEntries(q: Earned[]): Earned[] {
-  return q.flatMap(({ day, seconds }) => {
+/** Seals unsent seconds into a batch with an id; the server ignores a batch id it has seen. */
+function seal(open: Earned[]): StudyBatch | null {
+  const entries = open.flatMap(({ day, seconds }) => {
     const out: Earned[] = [];
     for (let left = seconds; left > 0; left -= MAX_SECONDS_PER_ENTRY) out.push({ day, seconds: Math.min(left, MAX_SECONDS_PER_ENTRY) });
     return out;
   });
+  return entries.length ? { id: uuid(), entries } : null;
 }
 
 /**
- * Counts real study time on this page and sends it to /api/study.
- * Unsent seconds survive in localStorage and are retried.
+ * Counts real study time on this page and sends it to /api/study in batches.
+ * Each tab keeps its own queue; anything unconfirmed stays queued and is resent with the
+ * same batch id, so a retry can never count twice.
  */
-export function useActiveTimer(): { todaySecondsPending: number } {
-  const [pending, setPending] = useState(0);
-  const state = useRef<ActiveState | null>(null);
-  const queue = useRef<Earned[]>([]);
-  const sending = useRef(false);
+export function useActiveTimer(): { earnedToday: (day: string) => number } {
+  const [, setVersion] = useState(0);
+  const earned = useRef(new Map<string, number>());
 
   useEffect(() => {
+    const key = STORAGE_PREFIX + uuid();
     const now = Date.now();
-    state.current = { lastTick: now, lastInteraction: now, visible: document.visibilityState === "visible" };
-    queue.current = readQueue();
+    let state: ActiveState = { lastTick: now, lastInteraction: now, visible: document.visibilityState === "visible" };
+    const store: TabStore = { heartbeat: now, open: [], outbox: [] };
+    let sending = false;
 
-    const total = () => queue.current.reduce((s, e) => s + e.seconds, 0);
+    const save = () => {
+      store.heartbeat = Date.now();
+      write(key, store);
+    };
 
     const doTick = () => {
-      if (!state.current) return;
-      const r = tick(state.current, Date.now());
-      state.current = r.state;
+      const r = tick(state, Date.now());
+      state = r.state;
       if (r.earned.length) {
-        queue.current = merge(queue.current, r.earned);
-        writeQueue(queue.current);
-        setPending(total());
+        store.open = merge(store.open, r.earned);
+        for (const e of r.earned) earned.current.set(e.day, (earned.current.get(e.day) ?? 0) + e.seconds);
+        setVersion((v) => v + 1);
+      }
+      save();
+    };
+
+    const adoptClosedTabs = () => {
+      for (const k of otherKeys(key)) {
+        const other = read(k);
+        if (!other) continue;
+        if (Date.now() - other.heartbeat < STALE_MS) continue; // still open: leave it alone
+        // Seal its loose seconds in its own store first, so a crash here can only resend
+        // batches that already have an id (harmless), never re-count loose seconds.
+        const sealed = seal(other.open);
+        if (sealed) {
+          other.open = [];
+          other.outbox.push(sealed);
+          write(k, other);
+        }
+        const known = new Set(store.outbox.map((b) => b.id));
+        store.outbox.push(...other.outbox.filter((b) => !known.has(b.id)));
+        save();
+        try {
+          localStorage.removeItem(k);
+        } catch {
+          /* ignore */
+        }
       }
     };
 
-    const flush = async (beacon = false) => {
+    const flush = async (keepalive = false) => {
       doTick();
-      if (sending.current || queue.current.length === 0) return;
-      const sent = queue.current;
-      const body = JSON.stringify({ entries: toEntries(sent) });
-      if (beacon && typeof navigator.sendBeacon === "function") {
-        if (navigator.sendBeacon("/api/study", new Blob([body], { type: "application/json" }))) {
-          queue.current = [];
-          writeQueue([]);
-          setPending(0);
-        }
-        return;
+      const sealed = seal(store.open);
+      if (sealed) {
+        store.open = [];
+        store.outbox.push(sealed);
       }
-      sending.current = true;
+      adoptClosedTabs();
+      save();
+      if (sending || store.outbox.length === 0) return;
+
+      const batches = [...store.outbox];
+      sending = true;
       try {
-        const res = await fetch("/api/study", { method: "POST", headers: { "content-type": "application/json" }, body });
+        const res = await fetch("/api/study", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ batches }),
+          keepalive,
+        });
         if (res.status === 204) {
-          // keep anything earned while the request was in flight
-          const sentTotals = new Map(sent.map((e) => [e.day, e.seconds]));
-          queue.current = queue.current
-            .map((e) => ({ day: e.day, seconds: e.seconds - (sentTotals.get(e.day) ?? 0) }))
-            .filter((e) => e.seconds > 0);
-          writeQueue(queue.current);
-          setPending(total());
+          const sent = new Set(batches.map((b) => b.id));
+          store.outbox = store.outbox.filter((b) => !sent.has(b.id));
+          save();
         }
       } catch {
-        /* offline or server asleep: keep the queue and try again later */
+        /* offline or server asleep: keep everything and try again later */
       } finally {
-        sending.current = false;
+        sending = false;
       }
     };
 
     const onInteract = () => {
-      if (state.current) state.current = { ...state.current, lastInteraction: Date.now() };
+      state = { ...state, lastInteraction: Date.now() };
     };
     const onVisibility = () => {
       doTick();
       const visible = document.visibilityState === "visible";
-      if (state.current) state.current = { ...state.current, visible, lastTick: Date.now(), ...(visible ? { lastInteraction: Date.now() } : {}) };
+      const t = Date.now();
+      state = { ...state, visible, lastTick: t, ...(visible ? { lastInteraction: t } : {}) };
       if (!visible) void flush(true);
     };
 
     const events = ["pointerdown", "keydown", "scroll", "play"] as const;
     events.forEach((e) => window.addEventListener(e, onInteract, { passive: true, capture: true }));
     document.addEventListener("visibilitychange", onVisibility);
+    save();
     const t = setInterval(doTick, 1000);
     const f = setInterval(() => void flush(), FLUSH_MS);
 
@@ -123,5 +175,6 @@ export function useActiveTimer(): { todaySecondsPending: number } {
     };
   }, []);
 
-  return { todaySecondsPending: pending };
+  const earnedToday = useCallback((day: string) => earned.current.get(day) ?? 0, []);
+  return { earnedToday };
 }

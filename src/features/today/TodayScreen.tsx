@@ -16,7 +16,7 @@ export type TodayScreenProps = {
   offline: boolean;
 };
 
-export function TodayScreen({ streak, mood, todaySeconds, fixed, suggestions, offline }: TodayScreenProps) {
+export function TodayScreen({ today, streak, mood, todaySeconds, fixed, suggestions, offline }: TodayScreenProps) {
   return (
     <main className="today">
       <header className="today__bar">
@@ -26,7 +26,7 @@ export function TodayScreen({ streak, mood, todaySeconds, fixed, suggestions, of
 
       <section className="today__hero panel panel--sky" aria-label="Bento">
         <BentoGreeting mood={mood} streak={streak.current} offline={offline} />
-        <DayProgress todaySeconds={todaySeconds} best={streak.best} />
+        <DayProgress day={today} todaySeconds={todaySeconds} best={streak.best} />
       </section>
 
       <div className="today__plan">

@@ -3,9 +3,10 @@ import type { StudyRepo } from "./studyRepo";
 
 export function createSupabaseStudyRepo(db: SupabaseClient): StudyRepo {
   return {
-    async addSeconds(day, seconds) {
-      const { error } = await db.rpc("add_study_seconds", { p_day: day, p_seconds: seconds });
+    async addBatch(batchId, entries) {
+      const { data, error } = await db.rpc("add_study_batch", { p_batch: batchId, p_entries: entries });
       if (error) throw error;
+      return data ? "applied" : "duplicate";
     },
     async getDayTotals(sinceDay) {
       const { data, error } = await db.from("study_days").select("day, seconds").gte("day", sinceDay).order("day");

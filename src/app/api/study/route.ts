@@ -1,5 +1,5 @@
-import { getRepo } from "@/data/getRepo";
-import { MAX_SECONDS_PER_ENTRY, parseStudyBody } from "@/data/studyBody";
+import { getRepo, ServerUnreachableError } from "@/data/getRepo";
+import { parseStudyBody } from "@/data/studyBody";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -8,17 +8,18 @@ export async function POST(request: Request) {
   } catch {
     return new Response("invalid json", { status: 400 });
   }
-  const entries = parseStudyBody(body);
-  if (!entries) return new Response("invalid entries", { status: 400 });
+  const batches = parseStudyBody(body);
+  if (!batches) return new Response("invalid batches", { status: 400 });
 
-  const repo = await getRepo();
-  if (!repo) return new Response("login required", { status: 401 });
-
-  // Entries were merged by day; the database adds at most 300s per call, so send in chunks.
-  for (const e of entries) {
-    for (let left = e.seconds; left > 0; left -= MAX_SECONDS_PER_ENTRY) {
-      await repo.addSeconds(e.day, Math.min(left, MAX_SECONDS_PER_ENTRY));
-    }
+  try {
+    const repo = await getRepo();
+    if (!repo) return new Response("login required", { status: 401 });
+    // Each batch is one atomic database call, and a batch seen before is ignored,
+    // so the client can safely resend anything it is unsure about.
+    for (const b of batches) await repo.addBatch(b.id, b.entries);
+  } catch (e) {
+    if (e instanceof ServerUnreachableError) return new Response("server asleep", { status: 503 });
+    throw e;
   }
   return new Response(null, { status: 204 });
 }
