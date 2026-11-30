@@ -1,0 +1,15 @@
+
+> site-ingles@0.1.0 test:e2e
+> playwright test --trace off --project=auth
+
+[WebServer] <w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (116kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+[WebServer] <w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (272kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+[WebServer] <w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (116kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+[WebServer] <w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (272kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+
+Running 2 tests using 1 worker
+
+  ✓  1 [auth] › e2e/auth.spec.ts:3:5 › logged-out visitor is sent to /entrar (560ms)
+  ✓  2 [auth] › e2e/auth.spec.ts:9:5 › any email gets the same neutral message (776ms)
+
+  2 passed (14.2s)

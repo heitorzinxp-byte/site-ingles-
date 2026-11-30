@@ -70,3 +70,10 @@ h1, h2, h3, .display { font-family: var(--font-lilita), sans-serif; font-weight:
 .character-art--pending figcaption { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
 .character-art--pending strong { font-family: var(--font-lilita), sans-serif; font-weight: 400; font-size: 18px; }
 .character-art--pending span { font-size: 14px; }
+
+.login { min-height: 100svh; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px; padding: 32px max(5vw, 16px); }
+.login__card { width: min(420px, 100%); padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+.login__card h1 { font-size: clamp(32px, 5vw, 44px); line-height: 1.05; margin: 0 0 6px; }
+.login__card label { font-weight: 800; }
+.login__card input { font: 600 16px var(--font-nunito), sans-serif; min-height: 48px; padding: 10px 14px; border: 3px solid var(--ink); border-radius: 12px; background: #fff; }
+.login__status { min-height: 1.5em; margin: 4px 0 0; }
