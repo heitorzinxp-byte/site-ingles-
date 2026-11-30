@@ -1,0 +1,126 @@
+"""Cut the character poses out of a generated sheet and make the background transparent.
+
+Usage: cut_poses.py <sheet> <outdir> <name1,name2,...>
+
+Poses are found as large connected shapes (text labels and titles are small and are
+dropped), ordered row by row, left to right, and saved as <outdir>/<name>.webp.
+"""
+import sys
+from collections import deque
+from pathlib import Path
+
+from PIL import Image, ImageFilter
+
+TOLERANCE = 18
+SCALE = 4  # analyse a downscaled mask for speed
+MIN_HEIGHT_RATIO = 0.45  # a pose is at least this fraction of the tallest shape
+PAD = 6
+
+
+def background_mask(im: Image.Image) -> Image.Image:
+    """L-mode mask: 255 where the pixel is background reachable from the borders."""
+    rgb = im.convert("RGB")
+    w, h = rgb.size
+    bg = rgb.getpixel((3, 3))
+    px = rgb.load()
+    mask = Image.new("L", (w, h), 0)
+    mp = mask.load()
+
+    def is_bg(x, y):
+        r, g, b = px[x, y]
+        return abs(r - bg[0]) <= TOLERANCE and abs(g - bg[1]) <= TOLERANCE and abs(b - bg[2]) <= TOLERANCE
+
+    q = deque()
+    for x in range(w):
+        q.append((x, 0)); q.append((x, h - 1))
+    for y in range(h):
+        q.append((0, y)); q.append((w - 1, y))
+    while q:
+        x, y = q.popleft()
+        if mp[x, y] or not is_bg(x, y):
+            continue
+        mp[x, y] = 255
+        if x > 0: q.append((x - 1, y))
+        if x < w - 1: q.append((x + 1, y))
+        if y > 0: q.append((x, y - 1))
+        if y < h - 1: q.append((x, y + 1))
+    return mask
+
+
+def components(fg: Image.Image):
+    """Connected foreground shapes as (bbox in full-size coords, set of downscaled pixels)."""
+    small = fg.resize((fg.width // SCALE, fg.height // SCALE))
+    w, h = small.size
+    p = small.load()
+    seen = set()
+    boxes = []
+    for y in range(h):
+        for x in range(w):
+            if p[x, y] < 128 or (x, y) in seen:
+                continue
+            q = deque([(x, y)]); seen.add((x, y))
+            x0 = x1 = x; y0 = y1 = y
+            pixels = []
+            while q:
+                cx, cy = q.popleft()
+                pixels.append((cx, cy))
+                x0, x1, y0, y1 = min(x0, cx), max(x1, cx), min(y0, cy), max(y1, cy)
+                for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                    if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in seen and p[nx, ny] >= 128:
+                        seen.add((nx, ny)); q.append((nx, ny))
+            boxes.append(((x0 * SCALE, y0 * SCALE, (x1 + 1) * SCALE, (y1 + 1) * SCALE), pixels))
+    return boxes
+
+
+def reading_order(boxes):
+    boxes = sorted(boxes, key=lambda b: (b[1] + b[3]) / 2)
+    rows, current = [], [boxes[0]]
+    for b in boxes[1:]:
+        prev = current[-1]
+        overlap = min(prev[3], b[3]) - max(prev[1], b[1])
+        if overlap > 0.5 * min(prev[3] - prev[1], b[3] - b[1]):
+            current.append(b)
+        else:
+            rows.append(current); current = [b]
+    rows.append(current)
+    return [b for row in rows for b in sorted(row, key=lambda b: b[0])]
+
+
+def main(argv):
+    if len(argv) != 4:
+        sys.exit(__doc__)
+    sheet, outdir, names = Path(argv[1]), Path(argv[2]), argv[3].split(",")
+    im = Image.open(sheet).convert("RGBA")
+    bg = background_mask(im)
+    fg = bg.point(lambda v: 255 - v)
+
+    shapes = components(fg)
+    tallest = max(b[3] - b[1] for b, _ in shapes)
+    kept = [(b, px) for b, px in shapes if (b[3] - b[1]) >= MIN_HEIGHT_RATIO * tallest]
+    pixels_of = {b: px for b, px in kept}
+    poses = reading_order([b for b, _ in kept])
+    if len(poses) != len(names):
+        sys.exit(f"found {len(poses)} poses in {sheet.name}, but {len(names)} names were given")
+
+    alpha = fg.filter(ImageFilter.GaussianBlur(0.6))
+    outdir.mkdir(parents=True, exist_ok=True)
+    for name, box in zip(names, poses):
+        # Keep only this pose's own pixels, so neighbours inside the box don't leak in.
+        own = Image.new("L", (fg.width // SCALE, fg.height // SCALE), 0)
+        op = own.load()
+        for px, py in pixels_of[box]:
+            op[px, py] = 255
+        own = own.resize(fg.size, Image.NEAREST).filter(ImageFilter.MaxFilter(2 * SCALE + 1))
+        pose = im.copy()
+        pose.putalpha(Image.composite(alpha, Image.new("L", fg.size, 0), own))
+        x0, y0, x1, y1 = pose.getchannel("A").getbbox()
+        crop = pose.crop((x0, y0, x1, y1))
+        framed = Image.new("RGBA", (crop.width + 2 * PAD, crop.height + 2 * PAD), (0, 0, 0, 0))
+        framed.paste(crop, (PAD, PAD))
+        crop = framed
+        crop.save(outdir / f"{name}.webp", "WEBP", quality=90, method=6)
+        print(f"{name}: {crop.size[0]}x{crop.size[1]}")
+
+
+if __name__ == "__main__":
+    main(sys.argv)

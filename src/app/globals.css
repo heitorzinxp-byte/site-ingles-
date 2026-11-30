@@ -62,3 +62,11 @@ h1, h2, h3, .display { font-family: var(--font-lilita), sans-serif; font-weight:
 @media (prefers-reduced-motion: reduce) {
   .cartoon-btn { transition: none; }
 }
+
+.character-art { display: block; width: auto; user-select: none; }
+.character-art--group { display: flex; align-items: flex-end; gap: 2px; }
+.character-art--group img { width: auto; }
+.character-art--pending { margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
+.character-art--pending figcaption { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.character-art--pending strong { font-family: var(--font-lilita), sans-serif; font-weight: 400; font-size: 18px; }
+.character-art--pending span { font-size: 14px; }
