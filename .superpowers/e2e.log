@@ -1,0 +1,10 @@
+
+> site-ingles@0.1.0 test:e2e
+> playwright test --trace off --project=app
+
+
+Running 1 test using 1 worker
+
+  ✓  1 [app] › e2e/smoke.spec.ts:3:5 › home loads in Portuguese (563ms)
+
+  1 passed (10.4s)
