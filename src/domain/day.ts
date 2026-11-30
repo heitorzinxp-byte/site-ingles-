@@ -43,3 +43,12 @@ export function nextMidnight(ms: number): number {
   const guess = Date.UTC(y, m - 1, d + 1) - offsetAt(ms);
   return guess - (offsetAt(guess) - offsetAt(ms));
 }
+
+/** Whole calendar days from `a` to `b` ("YYYY-MM-DD"); positive when b is later. */
+export function daysBetween(a: string, b: string): number {
+  const ms = (s: string) => {
+    const [y, m, d] = s.split("-").map(Number);
+    return Date.UTC(y, m - 1, d);
+  };
+  return Math.round((ms(b) - ms(a)) / 86_400_000);
+}
