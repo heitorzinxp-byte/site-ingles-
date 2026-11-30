@@ -18,6 +18,7 @@ test("with Supabase paused, any email gets the same 'paused' explanation", async
 });
 
 test("with a saved session and Supabase paused, Hoje still opens with Bento's offline line", async ({ page, context }) => {
+  test.setTimeout(150_000); // first dev compile of / plus two 6s waits for the sleeping server
   const session = {
     access_token: "x.y.z",
     refresh_token: "r",
