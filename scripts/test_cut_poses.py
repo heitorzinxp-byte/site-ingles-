@@ -62,3 +62,17 @@ def test_enclosed_background_is_removed(tmp_path):
             if a > 200 and abs(r - bg[0]) <= 4 and abs(g - bg[1]) <= 4 and abs(b - bg[2]) <= 4
         )
         assert near_bg < 300, f"{f.name}: {near_bg} opaque background-coloured pixels left"
+
+
+def test_turnaround_mode_takes_front_view_and_close_up(tmp_path):
+    for sheet in ("assets-src/ozzie-sheet.png", "assets-src/vox-sheet.png"):
+        out = tmp_path / sheet.split("/")[-1]
+        subprocess.run(
+            [sys.executable, "-I", str(ROOT / "scripts" / "cut_poses.py"), "--turnaround", str(ROOT / sheet), str(out)],
+            check=True,
+        )
+        front = Image.open(out / "front.webp")
+        close = Image.open(out / "close.webp")
+        assert front.height > 600 and front.width < 520, f"{sheet}: front {front.size}"
+        assert close.width > 280 and close.height > 280, f"{sheet}: close {close.size}"
+        assert front.getpixel((0, 0))[3] == 0

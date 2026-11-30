@@ -1,6 +1,7 @@
 """Cut the character poses out of a generated sheet and make the background transparent.
 
 Usage: cut_poses.py <sheet> <outdir> <name1,name2,...>
+       cut_poses.py --turnaround <sheet> <outdir>   (model sheet: writes front.webp and close.webp)
 
 Poses are found as large connected shapes (text labels and titles are small and are
 dropped), ordered row by row, left to right, and saved as <outdir>/<name>.webp.
@@ -113,7 +114,47 @@ def reading_order(boxes):
     return [b for row in rows for b in sorted(row, key=lambda b: b[0])]
 
 
+# Model sheets: four views side by side (front first) and a round close-up top right.
+# The views often touch, so they are cut from fixed regions (fractions of the sheet).
+FRONT_REGION = (0.0, 0.0, 0.25, 0.9)
+CLOSE_REGION = (0.735, 0.0, 1.0, 0.76)
+
+
+def cut_region(im, alpha, region):
+    """Largest shape inside a region of the sheet, as a padded transparent crop."""
+    w, h = im.size
+    box = (int(region[0] * w), int(region[1] * h), int(region[2] * w), int(region[3] * h))
+    a = alpha.crop(box)
+    shapes = components(a.point(lambda v: 255 if v > 128 else 0))
+    if not shapes:
+        sys.exit(f"nothing found in region {region}")
+    (bx0, by0, bx1, by1), pixels = max(shapes, key=lambda s: len(s[1]))
+    own = Image.new("L", (a.width // SCALE, a.height // SCALE), 0)
+    op = own.load()
+    for px, py in pixels:
+        op[px, py] = 255
+    own = own.resize(a.size, Image.NEAREST).filter(ImageFilter.MaxFilter(2 * SCALE + 1))
+    piece = im.crop(box)
+    piece.putalpha(Image.composite(a, Image.new("L", a.size, 0), own))
+    piece = piece.crop(piece.getchannel("A").getbbox())
+    framed = Image.new("RGBA", (piece.width + 2 * PAD, piece.height + 2 * PAD), (0, 0, 0, 0))
+    framed.paste(piece, (PAD, PAD))
+    return framed
+
+
+def turnaround(sheet: Path, outdir: Path):
+    im = Image.open(sheet).convert("RGBA")
+    alpha = background_mask(im).point(lambda v: 255 - v).filter(ImageFilter.GaussianBlur(0.6))
+    outdir.mkdir(parents=True, exist_ok=True)
+    for name, region in (("front", FRONT_REGION), ("close", CLOSE_REGION)):
+        piece = cut_region(im, alpha, region)
+        piece.save(outdir / f"{name}.webp", "WEBP", quality=90, method=6)
+        print(f"{name}: {piece.size[0]}x{piece.size[1]}")
+
+
 def main(argv):
+    if len(argv) == 4 and argv[1] == "--turnaround":
+        return turnaround(Path(argv[2]), Path(argv[3]))
     if len(argv) != 4:
         sys.exit(__doc__)
     sheet, outdir, names = Path(argv[1]), Path(argv[2]), argv[3].split(",")

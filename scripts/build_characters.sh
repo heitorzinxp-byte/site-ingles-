@@ -6,13 +6,14 @@ C=public/characters
 T=$(mktemp -d)
 rm -rf "$C"
 cut() { python3 -I scripts/cut_poses.py "$@" > /dev/null; }
-cut assets-src/bento-sheet.webp $C/bento welcome,proud,fake-faint,thinking,cheering,missed-you,laughing,wink
-cut assets-src/kennedy-sheet.webp $C/kennedy curious,confused,mind-blown,laughing,impressed,skeptical,phone,hyped
+cut assets-src/bento-sheet.png $C/bento welcome,proud,fake-faint,thinking,cheering,missed-you,laughing,wink
+cut assets-src/kennedy-sheet.png $C/kennedy curious,confused,mind-blown,laughing,impressed,skeptical,phone,hyped
 cut assets-src/brothers-lineup.webp "$T/lineup" paulo,mario,gustavo
 cut assets-src/brothers-reactions.webp "$T/react" p-telling,p-so-sure,p-caught-wrong,p-right,m-telling,m-so-sure,m-caught-wrong,m-right,g-telling,g-so-sure,g-caught-wrong,g-right
-# Roxanne's sheet: the 3/4 and side views touch, so they come out as one shape; only front and close-up are used.
-cut assets-src/roxanne-sheet.png "$T/rox" front,side-merged,back,close
-mkdir -p $C/roxanne && cp "$T/rox/front.webp" "$T/rox/close.webp" $C/roxanne/
+# Model sheets (four views + close-up): only the front view and the close-up are used.
+for who in roxanne vox maeve juno kai ozzie lola; do
+  python3 -I scripts/cut_poses.py --turnaround assets-src/$who-sheet.png $C/$who > /dev/null
+done
 for pair in p:paulo m:mario g:gustavo; do
   k=${pair%%:*}; n=${pair##*:}
   mkdir -p $C/$n

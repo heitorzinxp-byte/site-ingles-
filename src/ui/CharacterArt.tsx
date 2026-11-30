@@ -13,6 +13,12 @@ const DEFAULT_POSE: Partial<Record<CharacterId, string>> = {
   bento: "welcome",
   kennedy: "curious",
   roxanne: "front",
+  vox: "front",
+  maeve: "front",
+  juno: "front",
+  kai: "front",
+  ozzie: "front",
+  lola: "front",
 };
 
 /** The brothers' real heights relative to Gustavo, from their approved lineup. */
