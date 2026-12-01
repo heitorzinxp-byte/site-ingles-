@@ -11,7 +11,7 @@ cut assets-src/kennedy-sheet.png $C/kennedy curious,confused,mind-blown,laughing
 cut assets-src/brothers-lineup.webp "$T/lineup" paulo,mario,gustavo
 cut assets-src/brothers-reactions.webp "$T/react" p-telling,p-so-sure,p-caught-wrong,p-right,m-telling,m-so-sure,m-caught-wrong,m-right,g-telling,g-so-sure,g-caught-wrong,g-right
 # Model sheets (four views + close-up): only the front view and the close-up are used.
-for who in roxanne vox maeve juno kai ozzie lola; do
+for who in roxanne vox maeve juno kai ozzie lola pemberton; do
   python3 -I scripts/cut_poses.py --turnaround assets-src/$who-sheet.png $C/$who > /dev/null
 done
 for pair in p:paulo m:mario g:gustavo; do

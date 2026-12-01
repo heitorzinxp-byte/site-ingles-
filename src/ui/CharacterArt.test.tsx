@@ -40,7 +40,7 @@ it("decorative art has empty alt so the card text names the host only once", () 
   expect(container.querySelector("img")).toHaveAttribute("alt", "");
 });
 
-it.each(["vox", "maeve", "juno", "kai", "ozzie", "lola"] as const)("new cast member %s shows their front view", (id) => {
+it.each(["vox", "maeve", "juno", "kai", "ozzie", "lola", "pemberton"] as const)("new cast member %s shows their front view", (id) => {
   const { container } = render(<CharacterArt id={id} size={120} />);
   expect(container.querySelector("img")).toHaveAttribute("src", `/characters/${id}/front.webp`);
 });

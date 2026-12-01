@@ -19,6 +19,7 @@ const DEFAULT_POSE: Partial<Record<CharacterId, string>> = {
   kai: "front",
   ozzie: "front",
   lola: "front",
+  pemberton: "front",
 };
 
 /** The brothers' real heights relative to Gustavo, from their approved lineup. */
