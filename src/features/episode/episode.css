@@ -267,3 +267,5 @@
 .option--who { display: flex; align-items: center; gap: 12px; }
 
 .ask__secret { font-weight: 800; color: #4a3aa8; }
+.ep__skip { background: var(--sun); }
+.ep__skip-q { color: var(--on-night); }

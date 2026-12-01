@@ -94,3 +94,23 @@ it("while choosing the right brother, each brother's line can be read and heard 
   expect(options.map((o) => o.textContent)).toEqual(["Paulo", "Mario", "Gustavo"]);
   expect(options.every((o) => o.querySelector("img.face"))).toBe(true);
 });
+
+it("a finished episode can be rewatched with skips, and the first run's save is kept", async () => {
+  const user = userEvent.setup();
+  const first = { scene: 6, done: true, friendship: { kennedy: 1 }, decisions: { "quem-ajudar": 0 } };
+  localStorage.setItem("varanda:prefs", JSON.stringify({ autoplay: false }));
+  localStorage.setItem("varanda:episodio:1", JSON.stringify(first));
+  render(<Player episode={EP01} />);
+  await user.click(await screen.findByRole("button", { name: "Assistir de novo" }));
+  await user.click(screen.getByRole("button", { name: "Começar a cena" }));
+  await user.click(screen.getByRole("button", { name: "Pular cena" }));
+  expect(screen.getByText("O comprovante", { selector: ".scene-card__title" })).toBeVisible();
+  expect(JSON.parse(localStorage.getItem("varanda:episodio:1")!)).toEqual(first);
+});
+
+it("a first viewing has no skip button", async () => {
+  const user = userEvent.setup();
+  render(<Player episode={EP01} />);
+  await user.click(await screen.findByRole("button", { name: "Assistir episódio" }));
+  expect(screen.queryByRole("button", { name: "Pular cena" })).not.toBeInTheDocument();
+});

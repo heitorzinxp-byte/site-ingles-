@@ -102,6 +102,14 @@ export function answer(episode: Episode, state: PlayerState, a: Answer): Outcome
   return { state: moveOn(episode, state, [...beat.right, ...(route?.then ?? [])]), result: "right" };
 }
 
+/** Jumps to the start of the next scene (or the end), keeping friendship and decisions. For rewatching. */
+export function skipScene(episode: Episode, state: PlayerState): PlayerState {
+  if (state.done) return state;
+  if (state.scene + 1 >= episode.scenes.length) return { ...state, stack: [], done: true };
+  const s = state.scene + 1;
+  return { ...state, scene: s, stack: [{ beats: episode.scenes[s].beats, i: 0 }] };
+}
+
 /** Fraction of the episode's scenes already passed, for the progress bar. */
 export function progress(episode: Episode, state: PlayerState): number {
   return state.done ? 1 : state.scene / episode.scenes.length;

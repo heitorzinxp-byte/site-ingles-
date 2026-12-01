@@ -5,7 +5,7 @@ import { loadSave, writeSave, type EpisodeSave } from "@/client/episodeSave";
 import { canSpeak } from "@/client/speech";
 import { playLine, preloadLines, stopVoice } from "@/client/voice";
 import { SPEAKERS } from "@/content/speakers";
-import { answer, current, next, start, type Answer, type PlayerState } from "@/domain/episode/engine";
+import { answer, current, next, skipScene, start, type Answer, type PlayerState } from "@/domain/episode/engine";
 import type { Beat, Episode, Friend, Line, Speaker } from "@/domain/episode/types";
 import { ChoicePanel, DecisionPanel, FreePanel } from "./Ask";
 import { EpisodeEnd } from "./EpisodeEnd";
@@ -32,6 +32,8 @@ export function Player({ episode }: { episode: Episode }) {
   const [cardScene, setCardScene] = useState<number | null>(0);
   const [prefs, setPrefs] = useState<Prefs>({ autoplay: true, alwaysPt: false, earsOnly: false });
   const [shown, setShown] = useState(false);
+  /** Rewatching a finished episode: skipping is allowed and the first run's save is kept. */
+  const [replay, setReplay] = useState(false);
   const [showPt, setShowPt] = useState(false);
   const [hinting, setHinting] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -79,8 +81,10 @@ export function Player({ episode }: { episode: Episode }) {
   }, [state.scene, episode]);
 
   const persist = useCallback(
-    (s: PlayerState) => writeSave(episode.number, { scene: s.scene, done: s.done, friendship: s.friendship, decisions: s.decisions }),
-    [episode.number],
+    (s: PlayerState) => {
+      if (!replay) writeSave(episode.number, { scene: s.scene, done: s.done, friendship: s.friendship, decisions: s.decisions });
+    },
+    [episode.number, replay],
   );
 
   function go(s: PlayerState) {
@@ -97,6 +101,7 @@ export function Player({ episode }: { episode: Episode }) {
   }
 
   function begin(fromScene: number) {
+    setReplay(save?.done === true);
     const s = start(episode, fromScene);
     const resumed = fromScene > 0 && save ? { ...s, friendship: save.friendship, decisions: save.decisions } : s;
     setState(resumed);
@@ -180,6 +185,11 @@ export function Player({ episode }: { episode: Episode }) {
             </li>
           ))}
         </ol>
+        {replay && (
+          <button type="button" className="icon-btn ep__skip" onClick={() => { stopVoice(); go(skipScene(episode, state)); }}>
+            Pular cena
+          </button>
+        )}
         <div className="ep__prefs">
           <label><input type="checkbox" checked={prefs.autoplay} onChange={(e) => updatePrefs({ autoplay: e.target.checked })} /> Som automático</label>
           <label><input type="checkbox" checked={prefs.alwaysPt} onChange={(e) => updatePrefs({ alwaysPt: e.target.checked })} /> Tradução sempre</label>
@@ -245,7 +255,11 @@ export function Player({ episode }: { episode: Episode }) {
           <ChoicePanel key={beat.id} ep={episode.number} beat={beat} attempts={state.attempts[beat.id] ?? 0} onCommit={commit} onHint={setHinting} />
         ) : beat?.kind === "free" ? (
           <FreePanel key={beat.id} ep={episode.number} beat={beat} vocab={episode.vocab} onCommit={commit} onHint={setHinting} />
-        ) : beat?.kind === "decision" ? (
+        ) : null}
+        {replay && (beat?.kind === "choice" || beat?.kind === "free") && (
+          <button type="button" className="link-btn ep__skip-q" onClick={() => commit({ type: "reveal" })}>Pular pergunta</button>
+        )}
+        {beat?.kind === "decision" ? (
           <DecisionPanel key={beat.id} beat={beat} onCommit={commit} />
         ) : null}
       </div>

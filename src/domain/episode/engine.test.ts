@@ -1,4 +1,4 @@
-import { answer, current, next, progress, start } from "./engine";
+import { answer, current, next, progress, skipScene, start } from "./engine";
 import type { Beat, Episode, Line } from "./types";
 
 const line = (en: string): Line => ({ kind: "line", who: "bento", en, pt: en });
@@ -110,5 +110,15 @@ describe("episode engine", () => {
     const e = ep([[line("a")], [line("b")]]);
     expect(en(current(start(e, 1)))).toBe("b");
     expect(en(current(start(e, 7)))).toBe("b");
+  });
+
+  it("skipScene jumps to the next scene's first beat and keeps friendship, then ends", () => {
+    const e = ep([[decision, line("a")], [line("b")]]);
+    const decided = answer(e, start(e), { type: "decide", option: 0 }).state;
+    const s = skipScene(e, decided);
+    expect(s.scene).toBe(1);
+    expect(en(current(s))).toBe("b");
+    expect(s.friendship).toEqual({ kennedy: 1 });
+    expect(skipScene(e, s).done).toBe(true);
   });
 });

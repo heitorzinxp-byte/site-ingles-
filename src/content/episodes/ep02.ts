@@ -29,9 +29,10 @@ export const EP02: Episode = {
       id: "trinta-segundos",
       title: "Trinta segundos",
       place: "estudio",
-      context: "A estação precisa mandar uma gravação de trinta segundos para o Festival da Rua até as cinco. No teste, o microfone principal faz um barulho horrível.",
+      context: "No dia seguinte, na Estação Varanda. A estação precisa mandar uma gravação de trinta segundos para o Festival da Rua até as cinco.",
       cast: ["kennedy", "bento", "gustavo", "pemberton"],
       beats: [
+        note("Depois de recuperar a mala, o Kennedy foi com o Bento conhecer a Estação Varanda. Ele trouxe o chaveiro com o símbolo antigo. Hoje é dia de gravação."),
         L("bento", "We need a thirty-second recording by five.", "Precisamos de uma gravação de trinta segundos até as cinco.", "thinking", "determinado"),
         L("kennedy", "Today? That's a tight deadline.", "Hoje? O prazo está apertado.", "mind-blown", "surpreso"),
         L("gustavo", "The main microphone is making a strange noise.", "O microfone principal está fazendo um barulho estranho.", "telling", "concentrado"),
