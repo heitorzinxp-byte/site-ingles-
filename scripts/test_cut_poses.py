@@ -76,3 +76,23 @@ def test_turnaround_mode_takes_front_view_and_close_up(tmp_path):
         assert front.height > 600 and front.width < 520, f"{sheet}: front {front.size}"
         assert close.width > 280 and close.height > 280, f"{sheet}: close {close.size}"
         assert front.getpixel((0, 0))[3] == 0
+
+
+def halo_pixels(img, sheet):
+    bg = Image.open(ROOT / sheet).convert("RGB").getpixel((3, 3))
+    return sum(
+        1
+        for r, g, b, a in img.convert("RGBA").get_flattened_data()
+        if a > 40 and abs(r - bg[0]) <= 22 and abs(g - bg[1]) <= 22 and abs(b - bg[2]) <= 22
+    )
+
+
+def test_cutouts_have_no_light_halo(tmp_path):
+    """The grey sheet background must not stay glued around the outline (the 'png thrown on the page' look)."""
+    run_cli("assets-src/bento-sheet.png", tmp_path / "b", "a,b,c,d,e,f,g,h")
+    assert halo_pixels(Image.open(tmp_path / "b" / "a.webp"), "assets-src/bento-sheet.png") < 1200
+    subprocess.run(
+        [sys.executable, "-I", str(ROOT / "scripts" / "cut_poses.py"), "--turnaround", str(ROOT / "assets-src/lola-sheet.png"), str(tmp_path / "l")],
+        check=True,
+    )
+    assert halo_pixels(Image.open(tmp_path / "l" / "front.webp"), "assets-src/lola-sheet.png") < 1200

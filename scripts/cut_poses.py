@@ -75,6 +75,42 @@ def background_mask(im: Image.Image) -> Image.Image:
     return mask
 
 
+def foreground_alpha(im: Image.Image) -> Image.Image:
+    """Soft alpha of everything that is not the sheet background.
+
+    Uses the rembg AI matting model (isnet-anime, made for drawn characters) when it is
+    installed: it follows the ink outline, so no grey halo stays glued to the figure.
+    Falls back to flood-filling the background colour.
+    """
+    try:
+        from rembg import new_session, remove
+    except ImportError:
+        return background_mask(im).point(lambda v: 255 - v).filter(ImageFilter.GaussianBlur(0.6))
+    global _SESSION
+    if _SESSION is None:
+        _SESSION = new_session("isnet-anime")
+    cut = remove(im.convert("RGB"), session=_SESSION)
+    # Keep only pixels the flood fill also calls foreground, so faint background specks never survive.
+    hard = background_mask(im).point(lambda v: 0 if v else 255).filter(ImageFilter.MaxFilter(5))
+    return Image.composite(cut.getchannel("A"), Image.new("L", im.size, 0), hard)
+
+
+_SESSION = None
+
+
+def defringe(rgba: Image.Image, bg) -> Image.Image:
+    """Remove the background colour mixed into semi-transparent edge pixels: c = (c - (1-a)*bg) / a."""
+    px = rgba.load()
+    w, h = rgba.size
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if 0 < a < 255:
+                f = a / 255
+                px[x, y] = tuple(max(0, min(255, round((c - (1 - f) * k) / f))) for c, k in ((r, bg[0]), (g, bg[1]), (b, bg[2]))) + (a,)
+    return rgba
+
+
 def components(fg: Image.Image):
     """Connected foreground shapes as (bbox in full-size coords, set of downscaled pixels)."""
     small = fg.resize((fg.width // SCALE, fg.height // SCALE))
@@ -120,11 +156,12 @@ FRONT_REGION = (0.0, 0.0, 0.25, 0.9)
 CLOSE_REGION = (0.735, 0.0, 1.0, 0.76)
 
 
-def cut_region(im, alpha, region):
-    """Largest shape inside a region of the sheet, as a padded transparent crop."""
+def cut_region(im, region):
+    """Largest shape inside a region of the sheet, as a padded transparent crop.
+    The matting runs on the region alone, which follows the outline closer than the whole sheet."""
     w, h = im.size
     box = (int(region[0] * w), int(region[1] * h), int(region[2] * w), int(region[3] * h))
-    a = alpha.crop(box)
+    a = foreground_alpha(im.crop(box))
     shapes = components(a.point(lambda v: 255 if v > 128 else 0))
     if not shapes:
         sys.exit(f"nothing found in region {region}")
@@ -136,7 +173,7 @@ def cut_region(im, alpha, region):
     own = own.resize(a.size, Image.NEAREST).filter(ImageFilter.MaxFilter(2 * SCALE + 1))
     piece = im.crop(box)
     piece.putalpha(Image.composite(a, Image.new("L", a.size, 0), own))
-    piece = piece.crop(piece.getchannel("A").getbbox())
+    piece = defringe(piece.crop(piece.getchannel("A").getbbox()), im.convert("RGB").getpixel((3, 3)))
     framed = Image.new("RGBA", (piece.width + 2 * PAD, piece.height + 2 * PAD), (0, 0, 0, 0))
     framed.paste(piece, (PAD, PAD))
     return framed
@@ -144,10 +181,9 @@ def cut_region(im, alpha, region):
 
 def turnaround(sheet: Path, outdir: Path):
     im = Image.open(sheet).convert("RGBA")
-    alpha = background_mask(im).point(lambda v: 255 - v).filter(ImageFilter.GaussianBlur(0.6))
     outdir.mkdir(parents=True, exist_ok=True)
     for name, region in (("front", FRONT_REGION), ("close", CLOSE_REGION)):
-        piece = cut_region(im, alpha, region)
+        piece = cut_region(im, region)
         piece.save(outdir / f"{name}.webp", "WEBP", quality=90, method=6)
         print(f"{name}: {piece.size[0]}x{piece.size[1]}")
 
@@ -159,8 +195,8 @@ def main(argv):
         sys.exit(__doc__)
     sheet, outdir, names = Path(argv[1]), Path(argv[2]), argv[3].split(",")
     im = Image.open(sheet).convert("RGBA")
-    bg = background_mask(im)
-    fg = bg.point(lambda v: 255 - v)
+    alpha = foreground_alpha(im)
+    fg = alpha.point(lambda v: 255 if v > 128 else 0)
 
     shapes = components(fg)
     tallest = max(b[3] - b[1] for b, _ in shapes)
@@ -170,7 +206,6 @@ def main(argv):
     if len(poses) != len(names):
         sys.exit(f"found {len(poses)} poses in {sheet.name}, but {len(names)} names were given")
 
-    alpha = fg.filter(ImageFilter.GaussianBlur(0.6))
     outdir.mkdir(parents=True, exist_ok=True)
     for name, box in zip(names, poses):
         # Keep only this pose's own pixels, so neighbours inside the box don't leak in.
@@ -184,7 +219,7 @@ def main(argv):
         x0, y0, x1, y1 = pose.getchannel("A").getbbox()
         crop = pose.crop((x0, y0, x1, y1))
         framed = Image.new("RGBA", (crop.width + 2 * PAD, crop.height + 2 * PAD), (0, 0, 0, 0))
-        framed.paste(crop, (PAD, PAD))
+        framed.paste(defringe(crop, im.convert("RGB").getpixel((3, 3))), (PAD, PAD))
         crop = framed
         crop.save(outdir / f"{name}.webp", "WEBP", quality=90, method=6)
         print(f"{name}: {crop.size[0]}x{crop.size[1]}")
