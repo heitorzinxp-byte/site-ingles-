@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { audioUrl } from "@/client/voice";
 import { checkFree } from "@/domain/episode/checkAnswer";
 import type { Beat, Line } from "@/domain/episode/types";
 import { SPEAKERS } from "../speakers";
@@ -48,6 +49,14 @@ describe.each(EPISODES.map((e) => [e.number, e] as const))("episode %i", (_n, ep
     for (const { b } of all) {
       if (b.kind !== "free") continue;
       for (const answer of [b.model, ...b.alternatives]) expect(checkFree(answer, b.accept), `${b.id}: ${answer}`).toEqual({ ok: true });
+    }
+  });
+
+  it("every line has its recorded voice", () => {
+    for (const { b } of all) {
+      if (b.kind !== "line") continue;
+      const file = join(process.cwd(), "public", audioUrl(ep.number, b.who, b.en));
+      expect(existsSync(file), `${b.who}: ${b.en}`).toBe(true);
     }
   });
 

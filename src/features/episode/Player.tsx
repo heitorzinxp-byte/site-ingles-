@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadSave, writeSave, type EpisodeSave } from "@/client/episodeSave";
-import { canSpeak, speak, stopSpeaking } from "@/client/speech";
+import { canSpeak } from "@/client/speech";
+import { playLine, preloadLines, stopVoice } from "@/client/voice";
 import { SPEAKERS } from "@/content/speakers";
 import { answer, current, next, start, type Answer, type PlayerState } from "@/domain/episode/engine";
-import type { Episode, Friend, Line, Speaker } from "@/domain/episode/types";
+import type { Beat, Episode, Friend, Line, Speaker } from "@/domain/episode/types";
 import { ChoicePanel, DecisionPanel, FreePanel } from "./Ask";
 import { EpisodeEnd } from "./EpisodeEnd";
 import { LineText } from "./LineText";
@@ -64,10 +65,14 @@ export function Player({ episode }: { episode: Episode }) {
     if (!line) return;
     setShowPt(false);
     if (line.pose) setPoses((p) => ({ ...p, [line.who]: line.pose }));
-    if (phase === "play" && prefs.autoplay) void speak(line.who, line.en);
-  }, [line, phase, prefs.autoplay]);
+    if (phase === "play" && prefs.autoplay) void playLine(episode.number, line.who, line.en);
+  }, [line, phase, prefs.autoplay, episode.number]);
 
-  useEffect(() => () => stopSpeaking(), []);
+  useEffect(() => () => stopVoice(), []);
+
+  useEffect(() => {
+    if (phase === "play") preloadLines(episode.number, sceneLines(episode.scenes[state.scene].beats));
+  }, [phase, state.scene, episode]);
 
   const persist = useCallback(
     (s: PlayerState) => writeSave(episode.number, { scene: s.scene, done: s.done, friendship: s.friendship, decisions: s.decisions }),
@@ -82,7 +87,7 @@ export function Player({ episode }: { episode: Episode }) {
     setState(s);
     persist(s);
     if (s.done) {
-      stopSpeaking();
+      stopVoice();
       setPhase("end");
     }
   }
@@ -207,8 +212,8 @@ export function Player({ episode }: { episode: Episode }) {
             )}
             {!beat.listen && (showPt || prefs.alwaysPt) && <p className="caption__pt">{beat.pt}</p>}
             <div className="caption__controls">
-              <button type="button" className="icon-btn" onClick={() => speak(beat.who, beat.en)}>Ouvir de novo</button>
-              <button type="button" className="icon-btn" onClick={() => speak(beat.who, beat.en, { slow: true })}>Mais devagar</button>
+              <button type="button" className="icon-btn" onClick={() => playLine(episode.number, beat.who, beat.en)}>Ouvir de novo</button>
+              <button type="button" className="icon-btn" onClick={() => playLine(episode.number, beat.who, beat.en, { slow: true })}>Mais devagar</button>
               {!beat.listen && !prefs.alwaysPt && (
                 <button type="button" className="icon-btn" aria-pressed={showPt} onClick={() => setShowPt((v) => !v)}>
                   {showPt ? "Esconder tradução" : "Ver tradução"}
@@ -227,13 +232,24 @@ export function Player({ episode }: { episode: Episode }) {
             </div>
           </section>
         ) : beat?.kind === "choice" ? (
-          <ChoicePanel key={beat.id} beat={beat} attempts={state.attempts[beat.id] ?? 0} onCommit={commit} onHint={setHinting} />
+          <ChoicePanel key={beat.id} ep={episode.number} beat={beat} attempts={state.attempts[beat.id] ?? 0} onCommit={commit} onHint={setHinting} />
         ) : beat?.kind === "free" ? (
-          <FreePanel key={beat.id} beat={beat} vocab={episode.vocab} onCommit={commit} onHint={setHinting} />
+          <FreePanel key={beat.id} ep={episode.number} beat={beat} vocab={episode.vocab} onCommit={commit} onHint={setHinting} />
         ) : beat?.kind === "decision" ? (
           <DecisionPanel key={beat.id} beat={beat} onCommit={commit} />
         ) : null}
       </div>
     </main>
   );
+}
+
+/** Every spoken line a scene can reach, to preload its audio. */
+function sceneLines(beats: Beat[], out: Line[] = []): Line[] {
+  for (const b of beats) {
+    if (b.kind === "line") out.push(b);
+    if (b.kind === "choice") { if (b.replay) out.push(b.replay); sceneLines(b.right, out); }
+    if (b.kind === "free") { if (b.ask) out.push(b.ask); sceneLines(b.right, out); for (const r of b.routes ?? []) sceneLines(r.then, out); }
+    if (b.kind === "decision") for (const o of b.options) sceneLines(o.then, out);
+  }
+  return out;
 }

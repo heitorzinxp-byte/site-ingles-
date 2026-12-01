@@ -1,0 +1,29 @@
+# Vozes dos personagens (ElevenLabs, plano grátis)
+
+Cada fala tem um MP3 em `public/audio/epNN/<chave>.mp3`. A chave é `quem-<FNV-1a de "quem|texto">`,
+calculada igual em `src/client/voice.ts` (site) e `scripts/split_lines.py` (cortador).
+Se faltar o arquivo, o site usa a voz do navegador; o teste `every line has its recorded voice` avisa.
+
+## Elenco (ids em `src/content/speakers.ts`, campo `eleven`)
+
+| Personagem | Voz |
+|---|---|
+| Bento | Saulo, inglês com sotaque brasileiro |
+| Kennedy | Jeffery S |
+| Paulo | Teddy Twinkle |
+| Mario | Mark |
+| Gustavo | Killian |
+| Kai Lani | Mike Deez |
+| Funcionário | Ford |
+| Gravação (alto-falante) | Andrew, locutor anos 50 |
+
+## Como gravar um episódio novo (gasta ~1 crédito por letra; o plano grátis dá 10.000/mês)
+
+1. Por personagem, junte todas as falas dele numa única geração, modelo `eleven_v4`, 1 versão,
+   com a emoção antes de cada fala (`[nervous]`, `[dramatically]`...) e `[long pause]` entre elas.
+2. Baixe o MP3 bruto para `assets-src/audio/epNN/<quem>.mp3`.
+3. Corte: `python3 scripts/split_lines.py assets-src/audio/epNN/<quem>.mp3 public/audio/epNN <quem> "fala 1" "fala 2" ...`
+   (as falas na mesma ordem da geração). Confira se cada duração bate com o tamanho do texto.
+4. Rode `npx vitest run src/content`.
+
+Episódio 1: 72 falas, 4.530 créditos (dezembro de 2026).

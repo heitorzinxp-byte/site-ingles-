@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { speak } from "@/client/speech";
+import { playLine } from "@/client/voice";
 import { SPEAKERS } from "@/content/speakers";
 import { checkFree, type FreeResult } from "@/domain/episode/checkAnswer";
 import type { Answer } from "@/domain/episode/engine";
@@ -17,7 +17,7 @@ function BentoHint({ text }: { text: string }) {
   );
 }
 
-export function ChoicePanel({ beat, attempts, onCommit, onHint }: { beat: Choice; attempts: number; onCommit: Commit; onHint: (on: boolean) => void }) {
+export function ChoicePanel({ ep, beat, attempts, onCommit, onHint }: { ep: number; beat: Choice; attempts: number; onCommit: Commit; onHint: (on: boolean) => void }) {
   const [solved, setSolved] = useState<number | null>(null);
   const [tried, setTried] = useState<number[]>([]);
   const wrong = tried.length > 0 && solved === null;
@@ -40,8 +40,8 @@ export function ChoicePanel({ beat, attempts, onCommit, onHint }: { beat: Choice
       {beat.sentence && <p className="ask__sentence" lang="en">{beat.sentence.replace("___", solved !== null ? beat.options[solved] : "___")}</p>}
       {beat.replay && (
         <div className="ask__replay">
-          <button type="button" className="cartoon-btn cartoon-btn--secondary" onClick={() => speak(beat.replay!.who, beat.replay!.en)}>Ouvir a gravação</button>
-          <button type="button" className="cartoon-btn cartoon-btn--secondary" onClick={() => speak(beat.replay!.who, beat.replay!.en, { slow: true })}>Mais devagar</button>
+          <button type="button" className="cartoon-btn cartoon-btn--secondary" onClick={() => playLine(ep, beat.replay!.who, beat.replay!.en)}>Ouvir a gravação</button>
+          <button type="button" className="cartoon-btn cartoon-btn--secondary" onClick={() => playLine(ep, beat.replay!.who, beat.replay!.en, { slow: true })}>Mais devagar</button>
         </div>
       )}
       <div className="ask__options" role="group" aria-label="Opções">
@@ -85,7 +85,7 @@ const REASON: Partial<Record<Exclude<FreeResult, { ok: true }>["reason"], string
   short: "Fala um pouquinho mais: umas três palavras já resolvem.",
 };
 
-export function FreePanel({ beat, vocab, onCommit, onHint }: { beat: Free; vocab: VocabItem[]; onCommit: Commit; onHint: (on: boolean) => void }) {
+export function FreePanel({ ep, beat, vocab, onCommit, onHint }: { ep: number; beat: Free; vocab: VocabItem[]; onCommit: Commit; onHint: (on: boolean) => void }) {
   const [text, setText] = useState("");
   const [result, setResult] = useState<FreeResult | null>(null);
   const [showModel, setShowModel] = useState(false);
@@ -107,7 +107,7 @@ export function FreePanel({ beat, vocab, onCommit, onHint }: { beat: Free; vocab
         <div className="ask__quote">
           <span className="nameplate" style={{ background: SPEAKERS[who].color }}>{SPEAKERS[who].name}</span>
           <p lang="en"><LineText text={beat.ask.en} vocab={vocab} /></p>
-          <button type="button" className="icon-btn" aria-label="Ouvir a pergunta" onClick={() => speak(who, beat.ask!.en)}>Ouvir</button>
+          <button type="button" className="icon-btn" aria-label="Ouvir a pergunta" onClick={() => playLine(ep, who, beat.ask!.en)}>Ouvir</button>
         </div>
       )}
       <h2 id="ask-title" className="ask__prompt">{beat.prompt}</h2>
