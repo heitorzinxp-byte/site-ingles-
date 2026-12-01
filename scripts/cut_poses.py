@@ -7,10 +7,10 @@ Poses are found as large connected shapes (text labels and titles are small and 
 dropped), ordered row by row, left to right, and saved as <outdir>/<name>.webp.
 """
 import sys
-from collections import deque
+from collections import Counter, deque
 from pathlib import Path
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageChops, ImageFilter
 
 TOLERANCE = 18
 ISLAND_TOLERANCE = 5
@@ -20,11 +20,18 @@ MIN_HEIGHT_RATIO = 0.45  # a pose is at least this fraction of the tallest shape
 PAD = 6
 
 
-def background_mask(im: Image.Image) -> Image.Image:
+def border_colour(rgb: Image.Image):
+    """The most common colour along the image border (robust when a corner lands on a label)."""
+    w, h = rgb.size
+    edge = [rgb.getpixel((x, y)) for x in range(0, w, 3) for y in (0, h - 1)] + [rgb.getpixel((x, y)) for y in range(0, h, 3) for x in (0, w - 1)]
+    return Counter((r // 8 * 8, g // 8 * 8, b // 8 * 8) for r, g, b in edge).most_common(1)[0][0]
+
+
+def background_mask(im: Image.Image, bg=None) -> Image.Image:
     """L-mode mask: 255 where the pixel is background reachable from the borders."""
     rgb = im.convert("RGB")
     w, h = rgb.size
-    bg = rgb.getpixel((3, 3))
+    bg = bg or rgb.getpixel((3, 3))
     px = rgb.load()
     mask = Image.new("L", (w, h), 0)
     mp = mask.load()
@@ -93,12 +100,56 @@ def foreground_alpha(im: Image.Image) -> Image.Image:
     if _SESSION is None:
         _SESSION = new_session("isnet-anime")
     cut = remove(im.convert("RGB"), session=_SESSION)
+    if MATTE == "hybrid":
+        # the AI picks the figure (no labels, shadows or neighbours); the flood fill gives back the
+        # dark outline the AI eats on thin parts like fingers, only in a thin band around the figure
+        ai = cut.getchannel("A")
+        zone = ai.point(lambda v: 255 if v > 128 else 0).filter(ImageFilter.MaxFilter(7))
+        # only drawn pixels (ink and colour) come back, never near-white background caught between legs
+        bg = border_colour(im.convert("RGB"))
+        inked = im.convert("RGB").point(lambda v: v).convert("RGB")
+        ink = Image.new("L", im.size, 0)
+        ip, rp = ink.load(), inked.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                r, g, b = rp[x, y]
+                if max(abs(r - bg[0]), abs(g - bg[1]), abs(b - bg[2])) > 40:
+                    ip[x, y] = 255
+        back = ImageChops.multiply(flood_alpha(im), ink)
+        return Image.composite(ImageChops.lighter(ai, back), ai, zone)
     # Keep only pixels the flood fill also calls foreground, so faint background specks never survive.
     hard = background_mask(im).point(lambda v: 0 if v else 255).filter(ImageFilter.MaxFilter(5))
     return Image.composite(cut.getchannel("A"), Image.new("L", im.size, 0), hard)
 
 
 _SESSION = None
+
+# "ai" (rembg) or "hybrid" (rembg plus the flood fill's outline). Flood keeps every drawn pixel, outlines included; use it for flat white sheets.
+MATTE = "ai"
+
+
+def flood_alpha(im: Image.Image) -> Image.Image:
+    """Alpha from the background flood fill: the figure stays fully opaque, and background pixels
+    take a soft alpha by how far they are from the background colour (the anti-aliased ink edge)."""
+    rgb = im.convert("RGB")
+    bg = border_colour(rgb)
+    bgmask = background_mask(im, bg)
+    w, h = rgb.size
+    px, mp = rgb.load(), bgmask.load()
+    # soft alpha only right next to the drawing (its anti-aliased edge), never for JPEG noise further out
+    near = bgmask.point(lambda v: 0 if v else 255).filter(ImageFilter.MaxFilter(5)).load()
+    alpha = Image.new("L", (w, h), 255)
+    ap = alpha.load()
+    for y in range(h):
+        for x in range(w):
+            if mp[x, y]:
+                if not near[x, y]:
+                    ap[x, y] = 0
+                    continue
+                r, g, b = px[x, y]
+                d = max(abs(r - bg[0]), abs(g - bg[1]), abs(b - bg[2]))
+                ap[x, y] = 0 if d < 10 else min(255, int((d - 10) * 255 / (TOLERANCE - 10)))
+    return alpha
 
 
 def has_alpha(im: Image.Image) -> bool:

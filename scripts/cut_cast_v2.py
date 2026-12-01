@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent))
+import cut_poses  # noqa: E402
 from cut_poses import cut_region  # noqa: E402
 
 TOP, BOTTOM = (0.0, 0.47), (0.49, 1.0)
@@ -31,11 +32,14 @@ SHEETS = {
 def main():
     root = Path(__file__).parent.parent
     for who, (sheet, top, bottom, names) in SHEETS.items():
+        # flat white sheets keep every outline with the flood matte; the checkerboard one needs the AI
+        cut_poses.MATTE = "ai" if sheet.endswith(".png") else "hybrid"
         im = Image.open(root / "assets-src" / sheet).convert("RGBA")
         # widen each cell so hands and guitars that cross its edge stay whole; the largest shape is still the pose
         wide = lambda x0, x1, m: (max(0.0, x0 - m), min(1.0, x1 + m))
         regions = [(*wide(x0, x1, 0.02)[:1], TOP[0], wide(x0, x1, 0.02)[1], TOP[1]) for x0, x1 in top]
-        regions += [(*wide(x0, x1, 0.04)[:1], BOTTOM[0], wide(x0, x1, 0.04)[1], BOTTOM[1]) for x0, x1 in bottom]
+        m = 0.02 if who == "paulo" else 0.04  # Paulo's jump pose reaches into its neighbour's cell
+        regions += [(*wide(x0, x1, m)[:1], BOTTOM[0], wide(x0, x1, m)[1], BOTTOM[1]) for x0, x1 in bottom]
         assert len(regions) == len(names), who
         out = root / "public" / "characters" / who
         out.mkdir(parents=True, exist_ok=True)
