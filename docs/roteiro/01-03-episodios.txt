@@ -1,0 +1,1656 @@
+NOTA DE CONTINUIDADE DO ELENCO
+
+Isolde: manter a nova versão aprovada. É arquivista e operadora galesa da Rádio Horizonte, com a mesma personalidade já estabelecida na bíblia v2. Sua aparência deve ser consistente: pele muito branca, cabelo ruivo liso em tom acobreado-claro, muitas sardas, blusa verde e calça jeans flare marrom/bege. Não confundir seu cabelo liso e claro com os cachos cor de cobre de Maeve. Isolde tem um Shih Tzu chamado Gus, que aparece com ela e pode participar de cenas — inclusive latindo durante gravações importantes. Isolde ainda não aparece diretamente nestes três episódios.
+
+=== EPISÓDIO 01: A MALA ERRADA ===
+
+TIPO: Temporada contínua
+
+PERSONAGENS: Bento, Kennedy, Paulo, Mario e Gustavo. Kai aparece por mensagem no Reset da Varanda.
+
+LUGAR: Rodoviária e Estação Varanda.
+
+RESUMO: Kennedy chega ao Brasil, mas sua mala foi enviada para o setor errado. O ônibus de transferência está prestes a partir, e ele teme perder documentos e objetos importantes. O aluno assume sua primeira missão como novo parceiro da Estação Varanda: encontrar a bagagem e descobrir por que há um símbolo antigo da rádio preso a ela.
+
+DURAÇÃO ESTIMADA: 18 a 20 minutos.
+
+MOLDES:
+- NOVO: `I need to + verbo` — Eu preciso...
+- RETOMADA: `I am / I have` — diagnóstico de estruturas básicas anteriores à temporada.
+
+CONECTIVOS: `and` — e.
+
+MECÂNICA DE ASSINATURA USADA: Os três irmãos contando a mesma coisa. Paulo, Mario e Gustavo relatam onde viram a mala. Só um deles apresenta os detalhes corretos. O aluno escuta e identifica quem está dizendo a verdade.
+
+PALAVRAS E EXPRESSÕES NOVAS:
+- Cena 1: `suitcase` | mala de viagem | mala.
+- Cena 1: `transfer bus` | ônibus de transferência | ônibus que levará Kennedy ao próximo destino.
+- Cena 2: `claim ticket` | bilhete de retirada | comprovante usado para identificar e recuperar a bagagem.
+- Cena 2: `luggage desk` | balcão de bagagens | setor que recebe e localiza malas.
+- Cena 3: `blue cart` | carrinho azul | carrinho usado para transportar bagagens.
+- Cena 3: `gate thirteen` | portão treze | portão de embarque número 13.
+- Cena 4: `green patch` | remendo verde | pedaço de tecido usado como identificação.
+- Cena 4: `tag` | etiqueta | identificação presa à mala.
+- Cena 5: `keychain` | corrente de chaves | chaveiro.
+- Cena 5: `logo` | logotipo | símbolo visual que identifica uma organização.
+
+--- CENA 1: BEM-VINDO AO BRASIL ---
+
+CONTEXTO: Bento encontra Kennedy na rodoviária e apresenta o aluno como seu novo parceiro. Kennedy está preocupado: a mala não chegou à área de retirada, e o ônibus de transferência partirá em vinte minutos. Antes de começar a busca, ele demonstra curiosidade sobre um costume brasileiro.
+
+FALAS:
+
+BENTO (animado): "There you are, partner!"
+
+↳ tradução: Aí está você, parceiro!
+
+KENNEDY (nervoso): "Hey! I'm kinda panicking. My suitcase is missing."
+
+↳ tradução: Oi! Estou meio desesperado. Minha mala sumiu.
+
+BENTO (tranquilizador): "Easy. One problem at a time."
+
+↳ tradução: Calma. Um problema de cada vez.
+
+KENNEDY (preocupado): "I need to find it before the transfer bus leaves."
+
+↳ tradução: Preciso encontrá-la antes que o ônibus de transferência saia.
+
+BENTO (confiante): "We're gonna find it. You're not alone."
+
+↳ tradução: A gente vai encontrá-la. Você não está sozinho.
+
+KENNEDY (curioso): "Wait. Why is everyone eating pão de queijo?"
+
+↳ tradução: Espera. Por que todo mundo está comendo pão de queijo?
+
+KENNEDY (interessado): "Is it breakfast or a snack? Can people eat it anytime?"
+
+↳ tradução: É café da manhã ou lanche? As pessoas podem comer isso a qualquer hora?
+
+BENTO (brincalhão): "Around here, snack time has no rules."
+
+↳ tradução: Por aqui, a hora do lanche não tem regras.
+
+PAULO (empolgado): "We saw a black suitcase near the desk!"
+
+↳ tradução: Vimos uma mala preta perto do balcão!
+
+MARIO (dramático): "We might have found the most important suitcase in Brazil."
+
+↳ tradução: Talvez tenhamos encontrado a mala mais importante do Brasil.
+
+INTERAÇÃO:
+
+TIPO: RESPOSTA LIVRE — pergunta do Kennedy sobre o Brasil.
+
+POR QUE: Kennedy nunca tinha experimentado pão de queijo e quer entender como esse alimento faz parte da rotina brasileira. O aluno ensina algo ao amigo usando inglês, em vez de apenas responder a uma pergunta de gramática.
+
+ENUNCIADO: Kennedy pergunta: "Is pão de queijo breakfast or a snack? Can people eat it anytime?"
+
+Explique em inglês o que é pão de queijo e quando as pessoas costumam comer.
+
+O QUE DEVE CONTER PARA SER ACEITO:
+- Uma explicação simples sobre o alimento.
+- Pelo menos uma informação sobre quando ou como as pessoas comem.
+- Não é necessário usar palavras difíceis.
+
+RESPOSTA MODELO: `Pão de queijo is a small cheese bread. People eat it for breakfast or as a snack.`
+
+OUTRAS RESPOSTAS ACEITÁVEIS:
+- `It's a Brazilian cheese bread. People eat it with coffee.`
+- `It's a snack, but people can eat it anytime.`
+- `It's a small bread made with cheese. It's very popular in Brazil.`
+
+REAÇÃO SE ACERTAR:
+
+KENNEDY: "Oh, so it's an all-day snack! I definitely wanna try one."
+
+↳ tradução: Ah, então é um lanche para qualquer hora! Com certeza quero experimentar um.
+
+REAÇÃO SE ERRAR:
+
+BENTO: "Boa, parceiro! Não precisa explicar como um chef de televisão. Começa dizendo o que é e depois conta quando as pessoas costumam comer."
+
+DECISÃO DO ALUNO 1 — QUEM AJUDAR PRIMEIRO:
+
+POR QUE: Kennedy precisa localizar o comprovante da mala, mas Bento também pode organizar os irmãos para reconstruir o caminho da bagagem. O aluno não consegue acompanhar os dois ao mesmo tempo.
+
+OPÇÕES:
+
+A) Ficar com Kennedy e ajudá-lo a procurar o comprovante.
+
+B) Acompanhar Bento e os irmãos para descobrir por onde a mala passou.
+
+CONSEQUÊNCIAS:
+
+A) Kennedy mostra ao aluno os documentos da viagem e explica por que está tão preocupado em recuperar aquela mala. Ele passa a confiar no aluno como seu parceiro de conversa.
+
++1 amizade com Kennedy.
+
+B) Bento organiza a busca com os irmãos e compartilha com o aluno a responsabilidade de coordenar a equipe. Ele começa a tratá-lo como alguém em quem pode confiar.
+
++1 amizade com Bento.
+
+A informação obtida muda a cena seguinte: no caminho de Kennedy, a equipe encontra o comprovante; no caminho de Bento, Paulo revela onde viu o funcionário levando uma mala preta.
+
+--- CENA 2: O COMPROVANTE ---
+
+CONTEXTO: A equipe chega ao balcão de bagagens. O funcionário explica que há várias malas sem identificação no sistema. Sem o comprovante e uma descrição mais precisa, não será possível liberar nenhuma delas.
+
+FALAS:
+
+FUNCIONÁRIO (profissional): "Hello. What seems to be the problem?"
+
+↳ tradução: Olá. Qual parece ser o problema?
+
+KENNEDY (preocupado): "My suitcase didn't arrive."
+
+↳ tradução: Minha mala não chegou.
+
+FUNCIONÁRIO (prestativo): "Do you have your claim ticket?"
+
+↳ tradução: Você está com o comprovante de retirada?
+
+KENNEDY (procurando): "I think it's in my backpack."
+
+↳ tradução: Acho que está na minha mochila.
+
+BENTO (calmo): "Take your time, partner."
+
+↳ tradução: Sem pressa, parceiro.
+
+KENNEDY (aliviado): "Here it is!"
+
+↳ tradução: Aqui está!
+
+FUNCIONÁRIO (atento): "Good. I can check the system, but I need a description."
+
+↳ tradução: Ótimo. Posso consultar o sistema, mas preciso de uma descrição.
+
+KENNEDY (tentando lembrar): "It's black, medium-sized, and it has something near the handle."
+
+↳ tradução: É preta, de tamanho médio, e tem alguma coisa perto da alça.
+
+FUNCIONÁRIO (objetivo): "That's not enough. We have three similar bags."
+
+↳ tradução: Isso não é suficiente. Temos três malas parecidas.
+
+INTERAÇÃO:
+
+TIPO: COMPLETAR — construção do molde novo.
+
+POR QUE: O funcionário precisa entender o que Kennedy quer fazer para localizar a bagagem. O aluno deve organizar a necessidade em uma frase completa.
+
+ENUNCIADO: Complete a frase que Kennedy vai dizer ao funcionário:
+
+"I need ___ show my claim ticket."
+
+OPÇÕES:
+A) `to`
+B) `for`
+C) nenhuma palavra.
+
+CERTA: A — `I need to show my claim ticket.`
+
+REAÇÃO SE ACERTAR:
+
+KENNEDY: "Exactly! I need to show my claim ticket. Now we're getting somewhere!"
+
+↳ tradução: Exatamente! Preciso mostrar meu comprovante. Agora estamos avançando!
+
+REAÇÃO SE ERRAR:
+
+BENTO: "Quase, parceiro! Depois de 'need', quando vem uma ação, a gente coloca uma pecinha: 'to'. Tenta mais uma vez."
+
+--- CENA 3: TRÊS IRMÃOS, TRÊS VERSÕES ---
+
+CONTEXTO: Os irmãos são chamados para explicar onde viram a mala. Cada um conta a mesma situação, mas os detalhes não combinam. Gustavo insiste que prestou atenção; Paulo e Mario têm certeza de que também estão certos.
+
+FALAS:
+
+BENTO (organizando): "All right, tell us exactly what you saw."
+
+↳ tradução: Certo, contem exatamente o que vocês viram.
+
+PAULO (convencido): "I saw the suitcase beside the yellow bench."
+
+↳ tradução: Vi a mala ao lado do banco amarelo.
+
+MARIO (dramático): "No! It was behind the red sign. I remember the dramatic scene."
+
+↳ tradução: Não! Estava atrás da placa vermelha. Lembro da cena dramática.
+
+GUSTAVO (preciso): "It was beside the blue cart at gate thirteen."
+
+↳ tradução: Estava ao lado do carrinho azul, no portão treze.
+
+PAULO (defensivo): "That cart looked yellow to me!"
+
+↳ tradução: Aquele carrinho parecia amarelo para mim!
+
+MARIO (irritado): "And I said thirty. Or thirteen. Those numbers are annoyingly similar."
+
+↳ tradução: E eu disse trinta. Ou treze. Esses números são irritantemente parecidos.
+
+KENNEDY (atento): "Wait. I heard the worker mention a blue cart."
+
+↳ tradução: Espera. Ouvi o funcionário mencionar um carrinho azul.
+
+FUNCIONÁRIO (gravação de segurança): "The black suitcase is next to the blue cart at gate thirteen."
+
+↳ tradução: A mala preta está ao lado do carrinho azul, no portão treze.
+
+GUSTAVO (satisfeito): "That's exactly what I said."
+
+↳ tradução: Foi exatamente o que eu disse.
+
+BENTO (impressionado): "Well, someone's been paying attention."
+
+↳ tradução: Bom, alguém estava prestando atenção.
+
+INTERAÇÃO:
+
+TIPO: OUVIDO — MECÂNICA DE ASSINATURA: OS TRÊS IRMÃOS CONTANDO A MESMA COISA.
+
+POR QUE: A informação correta está na gravação. O aluno precisa ouvir os detalhes e descobrir qual irmão contou a história corretamente. Os erros dos outros são plausíveis: Paulo confundiu a cor, e Mario confundiu os números.
+
+ENUNCIADO: Ouça a gravação e compare com as três versões. Qual irmão acertou?
+
+OPÇÕES:
+A) Paulo.
+B) Mario.
+C) Gustavo.
+
+CERTA: C — Gustavo.
+
+REAÇÃO SE ACERTAR:
+
+GUSTAVO: "Thank you! Finally, someone trusts the details."
+
+↳ tradução: Obrigado! Finalmente alguém confia nos detalhes.
+
+REAÇÃO SE ERRAR:
+
+BENTO: "Boa tentativa! Escuta principalmente duas pistas: a cor do carrinho e o número do portão. Não precisa adivinhar."
+
+CONSEQUÊNCIA: Gustavo guia a equipe até o portão treze. Se o aluno escolher Paulo ou Mario, os irmãos ainda ajudam, mas a equipe precisa conferir a gravação mais uma vez antes de seguir. Não há punição nem perda de amizade.
+
+--- CENA 4: DUAS MALAS PRETAS ---
+
+CONTEXTO: A equipe chega ao portão treze e encontra duas malas pretas perto do carrinho azul. O funcionário confirma que ambas foram deixadas ali, mas não consegue identificar qual pertence a Kennedy. A descrição precisa ser mais específica.
+
+FALAS:
+
+GUSTAVO (observador): "There are two black suitcases."
+
+↳ tradução: Há duas malas pretas.
+
+PAULO (apontando): "That one looks bigger!"
+
+↳ tradução: Aquela parece maior!
+
+MARIO (dramático): "The wrong suitcase could change our destiny."
+
+↳ tradução: A mala errada poderia mudar nosso destino.
+
+KENNEDY (confuso): "I can't tell which one is mine."
+
+↳ tradução: Não consigo saber qual delas é minha.
+
+BENTO (orientando): "Look for a detail. Not just the color."
+
+↳ tradução: Procure um detalhe. Não apenas a cor.
+
+FUNCIONÁRIO (atento): "This one has a tag, but the number is partly covered."
+
+↳ tradução: Esta tem uma etiqueta, mas o número está parcialmente coberto.
+
+KENNEDY (lembrando): "Wait! Mine has a green patch near the handle."
+
+↳ tradução: Espera! A minha tem um remendo verde perto da alça.
+
+GUSTAVO (concentrado): "I can see something green under the handle."
+
+↳ tradução: Consigo ver alguma coisa verde embaixo da alça.
+
+BENTO (esperançoso): "We're close. Let's check it carefully."
+
+↳ tradução: Estamos perto. Vamos conferir com cuidado.
+
+INTERAÇÃO:
+
+TIPO: RESPOSTA LIVRE — decisão sobre a evidência.
+
+POR QUE: O aluno precisa orientar a equipe sobre qual informação deve ser conferida antes de abrir a mala. A resposta determina quem ajuda na verificação.
+
+ENUNCIADO: Kennedy pergunta: "What should we check first?"
+
+Escreva uma frase em inglês usando `I need to` para explicar qual informação você quer verificar.
+
+O QUE DEVE CONTER PARA SER ACEITO:
+- `I need to` seguido de verbo na forma básica.
+- Uma ação ligada à identificação da mala.
+
+RESPOSTA MODELO: `I need to check the tag.`
+
+OUTRAS RESPOSTAS ACEITÁVEIS:
+- `I need to check the green patch.`
+- `I need to compare the number.`
+- `I need to check the claim ticket.`
+
+CONSEQUÊNCIA:
+
+Se o aluno mencionar a etiqueta ou o número, Gustavo faz a conferência técnica.
+
+Se mencionar o remendo verde, Paulo ajuda a localizar o detalhe escondido perto da alça.
+
+Se mencionar o comprovante, Kennedy compara os dados com o funcionário.
+
+Em todos os caminhos, a equipe descobre que a mala provavelmente é de Kennedy, mas ainda precisa confirmar o número antes de liberá-la.
+
+--- CENA 5: O PRIMEIRO DIA ---
+
+CONTEXTO: O funcionário localiza o registro da mala e confirma que o número combina. Kennedy está aliviado, mas admite que a viagem foi mais difícil do que esperava. A equipe ainda precisa fazer a retirada formal. Bento percebe que o novo parceiro teve um papel importante na busca.
+
+FALAS:
+
+FUNCIONÁRIO (profissional): "The number matches. This suitcase belongs to you."
+
+↳ tradução: O número corresponde. Esta mala é sua.
+
+KENNEDY (aliviado): "Oh, thank goodness!"
+
+↳ tradução: Ah, graças a Deus!
+
+BENTO (brincando): "See? A little teamwork, and no one had to become a detective."
+
+↳ tradução: Viu? Um pouco de trabalho em equipe, e ninguém precisou virar detetive.
+
+KENNEDY (emocionado): "I thought moving here would be easier."
+
+↳ tradução: Achei que me mudar para cá seria mais fácil.
+
+BENTO (compreensivo): "New places can feel strange at first."
+
+↳ tradução: Lugares novos podem parecer estranhos no começo.
+
+KENNEDY (sincero): "I don't wanna be the guy who needs help with everything."
+
+↳ tradução: Não quero ser o cara que precisa de ajuda para tudo.
+
+GUSTAVO (gentil): "You didn't. You helped us find the right bag."
+
+↳ tradução: Você não precisou. Você nos ajudou a encontrar a mala certa.
+
+PAULO (orgulhoso): "And we helped too!"
+
+↳ tradução: E nós também ajudamos!
+
+MARIO (dramático): "A beautiful story of friendship and luggage."
+
+↳ tradução: Uma bela história de amizade e bagagem.
+
+BENTO (orgulhoso): "That's what a team is for, partner."
+
+↳ tradução: É para isso que serve uma equipe, parceiro.
+
+INTERAÇÃO:
+
+TIPO: ESCOLHA NARRATIVA — reação ao momento emocional.
+
+POR QUE: Kennedy sente que está dependendo demais dos outros. O aluno pode reforçar que ele também contribuiu para a solução ou mudar de assunto para aliviar a tensão. A reação altera a forma como Kennedy se despede da equipe.
+
+ENUNCIADO: O que você quer dizer a Kennedy?
+
+OPÇÕES:
+
+A) "You helped us too. We're a team."
+
+B) "Let's forget about it. It's just a suitcase."
+
+CONSEQUÊNCIAS:
+
+A) Kennedy percebe que o aluno reconheceu sua participação e agradece com sinceridade. Ele passa a confiar mais no grupo.
+
+B) Kennedy aceita a tentativa de aliviar o clima, mas fica mais quieto. Bento percebe que talvez seja melhor conversar com ele depois, sem pressioná-lo.
+
+Esta escolha não concede um segundo ponto de amizade no episódio.
+
+--- RESET DA VARANDA ---
+
+PERSONAGEM: Kai Lani, por mensagem de voz.
+
+DURAÇÃO: 1 a 2 minutos.
+
+OBJETIVO: Fazer um diagnóstico leve de estruturas básicas que o aluno já conhece. Como este é o primeiro episódio, ainda não há um molde anterior da temporada para revisar.
+
+FALA:
+
+KAI (calmo): "Hey, partner. Quick reset. Tell me about yourself."
+
+↳ tradução: Ei, parceiro. Uma revisão rapidinha. Conte-me um pouco sobre você.
+
+KAI: "Are you tired? Do you have a notebook?"
+
+↳ tradução: Você está cansado? Tem um caderno?
+
+ENUNCIADO: Responda com duas frases simples sobre você.
+
+RESPOSTA MODELO:
+- `I am tired.`
+- `I have a notebook.`
+
+OUTRAS RESPOSTAS ACEITÁVEIS:
+- `I am happy.`
+- `I have a phone.`
+- `I am at home.`
+
+KAI: "Nice. No pressure. Just keep showing up."
+
+↳ tradução: Legal. Sem pressão. É só continuar aparecendo.
+
+--- ROLÊ ---
+
+SITUAÇÃO: A mala foi localizada, mas o funcionário ainda precisa confirmar a identificação antes de entregá-la. O ônibus de transferência partirá em poucos minutos. O aluno assume a conversa final e precisa orientar a equipe sem deixar que a pressa cause outro erro.
+
+PASSOS:
+
+1. Explicar a necessidade.
+
+FUNCIONÁRIO: "What do you need to do?"
+
+O aluno deve dizer o que precisa fazer para recuperar a mala.
+
+RESPOSTA MODELO: `I need to check the tag.`
+
+OUTRAS RESPOSTAS ACEITÁVEIS:
+- `I need to show the claim ticket.`
+- `I need to find my suitcase.`
+- `I need to compare the number.`
+
+CONSEQUÊNCIA: O funcionário entende o que a equipe precisa conferir e separa a mala para a verificação final.
+
+2. Escolher a informação que será apresentada primeiro.
+
+O aluno escreve uma frase com a evidência que considera mais importante.
+
+RESPOSTA MODELO A: `I need to show the claim ticket first.`
+
+RESPOSTA MODELO B: `I need to describe the green patch first.`
+
+CONSEQUÊNCIA:
+
+- Se escolher o comprovante, Kennedy apresenta o documento e o funcionário confere o número.
+- Se escolher a descrição, Paulo mostra o remendo verde e Gustavo confirma a etiqueta.
+
+Os dois caminhos chegam à conferência final, mas a participação dos personagens muda.
+
+3. Confirmar a retirada.
+
+FUNCIONÁRIO: "Everything matches. Is this your suitcase?"
+
+O aluno deve responder confirmando que é a mala correta.
+
+RESPOSTA MODELO: `Yes, this is Kennedy's suitcase.`
+
+CONSEQUÊNCIA: O funcionário libera a bagagem. Kennedy abre a mala e encontra seus pertences — além de um chaveiro antigo com o símbolo da Estação Varanda.
+
+KENNEDY: "Wait. I don't recognize this keychain."
+
+↳ tradução: Espera. Não reconheço este chaveiro.
+
+BENTO (surpreso): "That logo... I know it."
+
+↳ tradução: Esse símbolo... eu conheço.
+
+CONQUISTA DO ALUNO: conseguiu explicar uma necessidade em inglês, interpretar informações auditivas e conduzir a retirada de uma bagagem com dados específicos.
+
+--- PERGUNTAS DO DIA ---
+
+[BENTO] (10h30): "What does Kennedy need to find?" → resposta esperada: "He needs to find his suitcase."
+
+[KENNEDY] (13h00): "Which brother heard the correct location?" → resposta esperada: "Gustavo heard the correct location."
+
+[BENTO] (17h00): "And you? What do you need to do today?" → resposta pessoal. Exemplo: "I need to study."
+
+[KENNEDY] (20h00): "What do you have in your bag?" → resposta pessoal. Exemplo: "I have a notebook and my phone."
+
+--- PARA REVISÃO ---
+
+- `I need to` | "I need to find my suitcase."
+- `and` | "I need to find my suitcase and show my ticket."
+- `I am` | "I am tired."
+- `I have` | "I have a notebook."
+- `claim ticket` | "I need to show my claim ticket."
+- `green patch` | "My suitcase has a green patch."
+- `gate thirteen` | "The suitcase is at gate thirteen."
+
+GANCHO: Dentro da mala, Kennedy encontra seus pertences e o chaveiro com o antigo símbolo da Estação Varanda. Bento reconhece o desenho: é a marca da sala de equipamentos que está fechada há anos. A chave presa ao chaveiro pode abrir a porta.
+
+
+=== EPISÓDIO 02: O MICROFONE FANTASMA ===
+
+TIPO: Temporada contínua
+
+PERSONAGENS: Bento, Kennedy, Gustavo e Mr. Pemberton. Kai aparece por mensagem no Reset da Varanda.
+
+LUGAR: Estação Varanda — estúdio principal e sala antiga de equipamentos.
+
+RESUMO: A equipe precisa enviar uma gravação de apresentação para a organização do Festival da Rua, mas o microfone principal falha durante o teste. A chave encontrada na mala abre uma sala antiga, onde pode existir uma solução. O aluno ajuda a equipe a decidir como agir antes que o prazo termine.
+
+DURAÇÃO ESTIMADA: 19 a 21 minutos.
+
+MOLDES:
+- NOVO: `I want to + verbo` — Eu quero...
+- RETOMADA: `I need to + verbo` — Eu preciso...
+
+CONECTIVOS: `but` — mas.
+
+MECÂNICA DE ASSINATURA USADA: Pergunta do Kennedy sobre o Brasil. Kennedy quer entender o costume do cafezinho e pede ao aluno que explique o significado cultural da expressão em inglês. A resposta é livre e influencia o jeito como ele apresenta a Estação.
+
+PALAVRAS E EXPRESSÕES NOVAS:
+- Cena 1: `feedback` | retorno/realimentação | ruído causado quando o som do alto-falante volta para o microfone.
+- Cena 1: `deadline` | linha final | prazo limite para entregar alguma coisa.
+- Cena 2: `cafezinho` | cafezinho | pequena xícara de café oferecida como gesto de hospitalidade.
+- Cena 2: `to-go cup` | copo para levar | copo usado para carregar uma bebida.
+- Cena 3: `backup microphone` | microfone reserva | microfone disponível para substituir o principal.
+- Cena 3: `recording log` | registro de gravação | anotação que identifica quando e como um áudio foi feito.
+- Cena 4: `storage room` | sala de armazenamento | depósito.
+- Cena 4: `antenna diagram` | diagrama da antena | desenho técnico que mostra a instalação da antena.
+- Cena 5: `static` | estática | ruído eletrônico que aparece em uma gravação.
+- Cena 5: `take` | tomada | uma tentativa de gravação.
+
+--- CENA 1: TRINTA SEGUNDOS ---
+
+CONTEXTO: Bento explica que a Estação precisa enviar uma gravação de trinta segundos para a organização do Festival da Rua. O prazo termina às cinco da tarde. Gustavo tenta testar o microfone principal, mas o equipamento produz um ruído alto e interrompe a gravação.
+
+FALAS:
+
+BENTO (determinado): "We need a thirty-second recording by five."
+
+↳ tradução: Precisamos de uma gravação de trinta segundos até as cinco.
+
+KENNEDY (surpreso): "Today? That's a tight deadline."
+
+↳ tradução: Hoje? O prazo está apertado.
+
+GUSTAVO (concentrado): "The main microphone is making a strange noise."
+
+↳ tradução: O microfone principal está fazendo um barulho estranho.
+
+BENTO (assustado): "That sounds like a mosquito inside a blender."
+
+↳ tradução: Parece um mosquito dentro de um liquidificador.
+
+KENNEDY (brincando): "A very expensive mosquito."
+
+↳ tradução: Um mosquito muito caro.
+
+GUSTAVO (frustrado): "It's feedback. The sound keeps coming back."
+
+↳ tradução: É uma realimentação. O som continua voltando.
+
+KENNEDY (pensativo): "I want to test the backup microphone."
+
+↳ tradução: Quero testar o microfone reserva.
+
+BENTO (concordando): "Good idea. I need to find the old equipment key."
+
+↳ tradução: Boa ideia. Preciso encontrar a chave dos equipamentos antigos.
+
+MR. PEMBERTON (formal): "I believe this key may be the one you need."
+
+↳ tradução: Acredito que esta possa ser a chave de que vocês precisam.
+
+BENTO (surpreso): "Pemberton! You just saved us a trip."
+
+↳ tradução: Pemberton! Você acabou de nos poupar uma viagem.
+
+INTERAÇÃO:
+
+TIPO: MONTAR FRASE — introdução do molde novo.
+
+POR QUE: Kennedy sabe o que quer fazer, mas precisa transformar a intenção em uma frase completa para organizar o teste.
+
+ENUNCIADO: Monte a frase: "Eu quero testar o microfone reserva."
+
+OPÇÕES:
+A) `I want test the backup microphone.`
+B) `I want to test the backup microphone.`
+C) `I want testing the backup microphone.`
+
+CERTA: B — `I want to test the backup microphone.`
+
+REAÇÃO SE ACERTAR:
+
+KENNEDY: "That's it! I want to test the backup microphone. Let's do it."
+
+↳ tradução: Isso! Quero testar o microfone reserva. Vamos nessa.
+
+REAÇÃO SE ERRAR:
+
+BENTO: "Quase, parceiro! Depois de 'want', quando vem uma ação, falta o 'to'. É essa pecinha que encaixa a frase."
+
+--- CENA 2: UM CAFEZINHO? ---
+
+CONTEXTO: Enquanto Gustavo prepara a abertura da sala, Kennedy vê Bento oferecendo café a Pemberton. O americano percebe que o café parece fazer parte de qualquer conversa e pergunta se existe alguma regra para oferecer a bebida.
+
+FALAS:
+
+KENNEDY (curioso): "Bento, why are you offering coffee again?"
+
+↳ tradução: Bento, por que você está oferecendo café de novo?
+
+BENTO (natural): "It's a cafezinho, partner."
+
+↳ tradução: É um cafezinho, parceiro.
+
+KENNEDY (confuso): "A little coffee?"
+
+↳ tradução: Um café pequeno?
+
+BENTO (explicando): "Yes. It's more than a drink. It's a friendly gesture."
+
+↳ tradução: Sim. É mais do que uma bebida. É um gesto de amizade.
+
+KENNEDY (interessado): "So people offer it to welcome guests?"
+
+↳ tradução: Então as pessoas oferecem para receber visitas?
+
+BENTO (sorrindo): "Exactly. Sometimes it's just a way to say, 'You're welcome here.'"
+
+↳ tradução: Exatamente. Às vezes é só uma maneira de dizer: "Você é bem-vindo aqui."
+
+KENNEDY (divertido): "I like that. New rule: never refuse a cafezinho."
+
+↳ tradução: Gostei disso. Nova regra: nunca recusar um cafezinho.
+
+MR. PEMBERTON (seco): "That is not a rule, young man."
+
+↳ tradução: Isso não é uma regra, jovem.
+
+KENNEDY (brincando): "It is now."
+
+↳ tradução: Agora é.
+
+INTERAÇÃO:
+
+TIPO: RESPOSTA LIVRE — MECÂNICA DE ASSINATURA: PERGUNTA DO KENNEDY SOBRE O BRASIL.
+
+POR QUE: Kennedy quer entender por que o café é oferecido mesmo quando ninguém parece estar com sede. O aluno explica o costume e ensina algo ao amigo.
+
+ENUNCIADO: Kennedy pergunta: "Is a cafezinho just coffee, or does it mean something more in Brazil?"
+
+Explique em inglês por que alguém pode oferecer um cafezinho a uma visita.
+
+O QUE DEVE CONTER PARA SER ACEITO:
+- Dizer que é café ou uma pequena xícara de café.
+- Explicar que também pode ser um gesto de boas-vindas, hospitalidade ou amizade.
+- Não é necessário usar a palavra "hospitality".
+
+RESPOSTA MODELO: `A cafezinho is a small coffee. People offer it to welcome guests and make them feel comfortable.`
+
+OUTRAS RESPOSTAS ACEITÁVEIS:
+- `It's a small coffee that people offer to visitors.`
+- `It is a friendly way to welcome someone.`
+- `People offer it as a gesture of kindness.`
+
+REAÇÃO SE ACERTAR:
+
+KENNEDY: "Oh, I get it. It's like a little welcome in a cup."
+
+↳ tradução: Ah, entendi. É como um pequeno gesto de boas-vindas dentro de uma xícara.
+
+REAÇÃO SE ERRAR:
+
+BENTO: "Boa tentativa! Explica primeiro o que é a bebida. Depois conta por que alguém oferece isso a uma visita."
+
+--- CENA 3: A GRAVAÇÃO ANTIGA ---
+
+CONTEXTO: A equipe entra no estúdio e encontra um gravador antigo conectado a um pequeno alto-falante. Há uma anotação sobre um microfone reserva, mas a gravação está ruim. Kennedy percebe que a voz usa uma forma reduzida do molde que o aluno está aprendendo.
+
+FALAS:
+
+GUSTAVO (observador): "There's an old recording here."
+
+↳ tradução: Há uma gravação antiga aqui.
+
+KENNEDY (curioso): "Can we play it?"
+
+↳ tradução: Podemos reproduzi-la?
+
+GUSTAVO (cuidadoso): "Sure. But listen closely."
+
+↳ tradução: Claro. Mas escute com atenção.
+
+GRAVAÇÃO (voz antiga, com ruído): "I wanna test the backup mic."
+
+↳ tradução: Quero testar o microfone reserva.
+
+KENNEDY (surpreso): "I heard 'wanna'. Is that the same as 'want to'?"
+
+↳ tradução: Ouvi "wanna". É a mesma coisa que "want to"?
+
+BENTO (explicando): "Yes. It's a common informal reduction."
+
+↳ tradução: Sim. É uma redução informal comum.
+
+GUSTAVO (concentrado): "The recording log says this was made years ago."
+
+↳ tradução: O registro informa que isso foi gravado anos atrás.
+
+KENNEDY (intrigado): "So someone wanted to test the backup mic before us."
+
+↳ tradução: Então alguém queria testar o microfone reserva antes de nós.
+
+BENTO (pensativo): "Looks like this room has a story."
+
+↳ tradução: Parece que esta sala tem uma história.
+
+INTERAÇÃO:
+
+TIPO: OUVIDO — ditado curto.
+
+POR QUE: O aluno precisa reconhecer uma redução natural da fala e relacioná-la ao molde completo. A gravação também ajuda a equipe a identificar que o microfone reserva já foi utilizado antes.
+
+ENUNCIADO: Ouça a gravação e escreva exatamente o que você ouviu.
+
+ÁUDIO: "I wanna test the backup mic."
+
+RESPOSTA ESPERADA: `I wanna test the backup mic.`
+
+VERSÃO COMPLETA EQUIVALENTE: `I want to test the backup microphone.`
+
+CRITÉRIO DE ACEITAÇÃO:
+- Identificar `wanna`.
+- Reconhecer que a frase expressa o desejo de testar o microfone.
+- Aceitar a forma completa como equivalência de sentido, mas manter `wanna` na transcrição do áudio.
+
+REAÇÃO SE ACERTAR:
+
+KENNEDY: "Nice! You caught the reduction. Same idea, more casual sound."
+
+↳ tradução: Legal! Você percebeu a redução. A mesma ideia, com um som mais informal.
+
+REAÇÃO SE ERRAR:
+
+BENTO: "Escuta o trecho depois de 'I'. Parece uma palavra só, né? É a fala juntando 'want to'. Vamos ouvir de novo."
+
+--- CENA 4: A SALA ANTIGA ---
+
+CONTEXTO: A chave abre a sala de equipamentos. O lugar está cheio de caixas, cabos e registros. Gustavo e Pemberton discordam sobre a melhor forma de encontrar o material. O aluno escolhe quem vai liderar a primeira busca, e essa decisão muda o tipo de pista encontrado.
+
+FALAS:
+
+BENTO (surpreso): "Well, that's a lot of equipment."
+
+↳ tradução: Bom, isso é muito equipamento.
+
+KENNEDY (impressionado): "This room is bigger than I expected."
+
+↳ tradução: Esta sala é maior do que eu esperava.
+
+GUSTAVO (objetivo): "We need to check the cables first."
+
+↳ tradução: Precisamos verificar os cabos primeiro.
+
+MR. PEMBERTON (formal): "I would prefer to consult the equipment records."
+
+↳ tradução: Eu preferiria consultar os registros dos equipamentos.
+
+KENNEDY (curioso): "I want to find the backup microphone before the deadline."
+
+↳ tradução: Quero encontrar o microfone reserva antes do prazo.
+
+BENTO (incentivando): "Partner, you choose. Who should lead this search?"
+
+↳ tradução: Parceiro, você escolhe. Quem deve liderar esta busca?
+
+GUSTAVO (confiante): "I know the equipment."
+
+↳ tradução: Eu conheço os equipamentos.
+
+MR. PEMBERTON (calmo): "And I know where the records are kept."
+
+↳ tradução: E eu sei onde os registros são guardados.
+
+KENNEDY (brincando): "This is a very polite competition."
+
+↳ tradução: Esta é uma competição muito educada.
+
+INTERAÇÃO:
+
+TIPO: ESCOLHA NARRATIVA — decisão de liderança.
+
+POR QUE: O prazo está correndo, e a equipe precisa escolher um caminho para encontrar o microfone. A decisão muda a primeira pista recuperada e a amizade do aluno.
+
+ENUNCIADO: Quem você quer que lidere a busca?
+
+OPÇÕES:
+
+A) Gustavo, que prefere começar verificando os cabos e os equipamentos.
+
+B) Mr. Pemberton, que prefere consultar os registros e os manuais.
+
+CONSEQUÊNCIAS:
+
+A) Gustavo encontra um cabo reserva que pode ser usado no microfone. Ele compartilha o esquema técnico com o aluno e passa a confiar mais em sua participação.
+
++1 amizade com Gustavo.
+
+B) Pemberton encontra uma anotação antiga indicando onde o microfone reserva foi guardado. Ele reconhece a atenção do aluno ao procedimento.
+
++1 amizade com Mr. Pemberton.
+
+REAÇÃO SE A ESCOLHA FOR GUSTAVO:
+
+GUSTAVO: "Good. Let's check the cables together."
+
+↳ tradução: Ótimo. Vamos verificar os cabos juntos.
+
+REAÇÃO SE A ESCOLHA FOR PEMBERTON:
+
+MR. PEMBERTON: "A sensible decision. Records exist for a reason."
+
+↳ tradução: Uma decisão sensata. Os registros existem por um motivo.
+
+CONSEQUÊNCIA NA HISTÓRIA: o caminho de Gustavo revela o cabo reserva; o caminho de Pemberton revela a anotação de localização. Os dois caminhos levam ao microfone, mas a equipe chega a ele por informações diferentes.
+
+--- CENA 5: A PRIMEIRA VOZ ---
+
+CONTEXTO: O microfone reserva está conectado. O ruído diminui, mas Gustavo teme que o conserto não aguente a gravação. Ele admite que fica nervoso quando todos esperam que ele resolva problemas técnicos. Kennedy e Bento tentam mostrar que a equipe confia nele.
+
+FALAS:
+
+GUSTAVO (inseguro): "What if the microphone fails again?"
+
+↳ tradução: E se o microfone falhar de novo?
+
+KENNEDY (encorajador): "You found the problem. That's a good start."
+
+↳ tradução: Você encontrou o problema. Isso já é um bom começo.
+
+GUSTAVO (preocupado): "I don't want to disappoint everyone."
+
+↳ tradução: Não quero decepcionar todo mundo.
+
+BENTO (sincero): "You don't have to be perfect to help us."
+
+↳ tradução: Você não precisa ser perfeito para nos ajudar.
+
+GUSTAVO (emocionado): "I know. I just want to do this right."
+
+↳ tradução: Eu sei. Só quero fazer isso direito.
+
+KENNEDY (brincando): "And I want a recording without a mosquito orchestra."
+
+↳ tradução: E eu quero uma gravação sem uma orquestra de mosquitos.
+
+BENTO (rindo): "That's a very reasonable request."
+
+↳ tradução: Esse é um pedido muito razoável.
+
+GUSTAVO (mais confiante): "All right. Let's test it."
+
+↳ tradução: Certo. Vamos testar.
+
+KENNEDY (animado): "I want to record the station's introduction."
+
+↳ tradução: Quero gravar a apresentação da estação.
+
+BENTO (orgulhoso): "Then let's give this microphone a voice."
+
+↳ tradução: Então vamos dar uma voz a esse microfone.
+
+INTERAÇÃO:
+
+TIPO: ESCOLHA NARRATIVA — segunda decisão do episódio.
+
+POR QUE: O microfone está funcionando, mas a equipe precisa decidir o que será gravado primeiro. Essa escolha altera o tom da gravação que aparece no episódio seguinte e o segmento de apresentação da estação.
+
+ENUNCIADO: Qual abertura você quer testar primeiro?
+
+OPÇÕES:
+
+A) Uma recepção calorosa aos ouvintes, conduzida por Kennedy.
+
+B) Uma apresentação curta da história técnica da Estação Varanda, conduzida por Gustavo.
+
+CONSEQUÊNCIAS:
+
+A) Kennedy grava uma abertura acolhedora. No episódio seguinte, a equipe usa essa versão para convidar os voluntários e apresentar a rádio.
+
+B) Gustavo explica como o equipamento foi recuperado. No episódio seguinte, a equipe usa essa versão para apresentar a história da restauração.
+
+A escolha não concede um segundo ponto de amizade neste episódio.
+
+--- RESET DA VARANDA ---
+
+PERSONAGEM: Kai Lani, por mensagem de voz.
+
+DURAÇÃO: 1 a 2 minutos.
+
+MOLDE RETOMADO: `I need to + verbo`.
+
+SITUAÇÃO: Kai está organizando uma pequena caminhada para o fim de semana e precisa separar o que vai levar.
+
+FALAS:
+
+KAI (calmo): "Hey, partner. I need to pack my bag for tomorrow."
+
+↳ tradução: Ei, parceiro. Preciso arrumar minha bolsa para amanhã.
+
+KAI: "I need to bring water, a towel, and my camera."
+
+↳ tradução: Preciso levar água, uma toalha e minha câmera.
+
+ENUNCIADO: Diga duas coisas que você precisa fazer ou levar hoje, usando `I need to`.
+
+RESPOSTA MODELO:
+- `I need to charge my phone.`
+- `I need to bring my notebook.`
+
+KAI: "Good. Small plans make the day easier."
+
+↳ tradução: Muito bem. Pequenos planos deixam o dia mais fácil.
+
+--- ROLÊ ---
+
+SITUAÇÃO: O microfone está pronto e o prazo está acabando. Agora o aluno precisa conduzir a gravação de teste. O conserto já foi feito; o desafio é transformar o equipamento funcionando em uma apresentação clara, com uma abertura que represente a Estação Varanda.
+
+PASSOS:
+
+1. Definir o que quer gravar.
+
+KENNEDY: "What do you want to record first?"
+
+O aluno deve responder usando o molde novo.
+
+RESPOSTA MODELO: `I want to record the station's introduction.`
+
+OUTRAS RESPOSTAS ACEITÁVEIS:
+- `I want to record a welcome message.`
+- `I want to introduce the radio.`
+- `I want to record Kennedy's opening.`
+
+CONSEQUÊNCIA: A equipe seleciona a abertura escolhida na cena 5. O áudio pode ser acolhedor ou técnico, conforme a decisão anterior.
+
+2. Proteger o equipamento.
+
+GUSTAVO: "The microphone is working. What do we need to do before recording?"
+
+O aluno deve usar o molde antigo em uma situação nova.
+
+RESPOSTA MODELO: `I need to check the volume.`
+
+OUTRAS RESPOSTAS ACEITÁVEIS:
+- `I need to check the cable.`
+- `I need to test the sound.`
+- `I need to keep the microphone away from the speaker.`
+
+CONSEQUÊNCIA: Gustavo ajusta o volume e evita que o ruído volte durante a gravação.
+
+3. Gravar a abertura.
+
+BENTO: "All right, partner. Give us your opening line."
+
+O aluno escreve uma frase curta em inglês para apresentar a estação.
+
+RESPOSTA MODELO: `Welcome to Radio Varanda! We're a community station, and we're happy you're here.`
+
+CRITÉRIO DE ACEITAÇÃO:
+- A frase deve apresentar a estação ou dar boas-vindas aos ouvintes.
+- Pode ser diferente do modelo.
+- A mensagem precisa ser compreensível e ter sentido.
+
+CONSEQUÊNCIA: A gravação de teste é concluída e enviada dentro do prazo. A Estação Varanda mantém sua oportunidade de participar do Festival da Rua.
+
+CONQUISTA DO ALUNO: conseguiu expressar um desejo em inglês, compreender uma redução natural da fala e conduzir a gravação de apresentação.
+
+--- AULA PARTICULAR ---
+
+PROFESSOR: Mr. Pemberton.
+
+TEMA: Diferença entre necessidade e desejo.
+
+EXPLICAÇÃO:
+
+PEMBERTON explica:
+
+"One expresses necessity. The other expresses intention."
+
+As duas estruturas podem aparecer na mesma conversa, mas não significam a mesma coisa.
+
+1. `I need to + verbo`
+
+Use quando algo é necessário.
+
+- `I need to check the cable.` — Preciso verificar o cabo.
+- `I need to record the introduction.` — Preciso gravar a apresentação.
+
+2. `I want to + verbo`
+
+Use quando você deseja fazer alguma coisa.
+
+- `I want to test the microphone.` — Quero testar o microfone.
+- `I want to record the station's introduction.` — Quero gravar a apresentação da estação.
+
+A estrutura é parecida: depois de `need to` e `want to`, usamos o verbo na forma básica.
+
+Correto: `I want to test the microphone.`
+
+Incorreto: `I want test the microphone.`
+
+PEMBERTON: "A small word can make a substantial difference."
+
+↳ tradução: Uma palavra pequena pode fazer uma diferença considerável.
+
+PRÁTICA:
+
+1. Complete: "I want ___ test the microphone."
+
+Resposta: `to`.
+
+2. Complete: "I need to ___ the cable."
+
+Resposta: `check`.
+
+3. Organize: `record / want / I / the introduction / to`
+
+Resposta: `I want to record the introduction.`
+
+--- PERGUNTAS DO DIA ---
+
+[GUSTAVO] (10h30): "What is wrong with the main microphone?" → resposta esperada: "It has feedback."
+
+[KENNEDY] (13h00): "What did I hear in the old recording?" → resposta esperada: "You heard 'I wanna test the backup mic'."
+
+[BENTO] (17h00): "And you? What do you want to do this weekend?" → resposta pessoal. Exemplo: "I want to play games."
+
+[KENNEDY] (20h00): "What do you want to learn this year?" → resposta pessoal. Exemplo: "I want to learn English."
+
+--- PARA REVISÃO ---
+
+- `I want to` | "I want to test the microphone."
+- `I need to` | "I need to check the cable."
+- `but` | "The microphone works, but the recording is not ready."
+- `wanna` | "I wanna test the backup mic." — forma informal de `want to`.
+- `feedback` | "The microphone has feedback."
+- `deadline` | "We need the recording before the deadline."
+- `I need to find` | "I need to find my suitcase."
+
+GANCHO: A gravação de teste é enviada a tempo. No desenho técnico encontrado na sala antiga, Gustavo percebe que a antena ainda precisa de reparos. Enquanto isso, Bento descobre que a cozinha está sendo preparada para receber os voluntários que vão trabalhar no telhado — e Dusty prometeu um almoço que talvez não consiga fazer.
+
+
+=== EPISÓDIO 03: O PEDIDO IMPOSSÍVEL ===
+
+TIPO: Episódio solto, paralelo aos preparativos da Estação Varanda.
+
+PERSONAGENS: Bento, Dusty e Roxanne por mensagem de voz. Kennedy aparece por mensagem de vídeo. Kai aparece por mensagem no Reset da Varanda.
+
+LUGAR: Cozinha da Estação Varanda, despensa e pequeno mercado do bairro.
+
+RESUMO: Dusty prometeu preparar o almoço dos voluntários, mas eles chegarão antes do previsto e faltam ingredientes para o cardápio original. A equipe precisa adaptar a refeição sem usar o dinheiro reservado para a antena. O aluno conquista a confiança de Bento ao pedir permissão em inglês para usar um equipamento da cozinha e ajuda Dusty a preservar uma receita de família.
+
+DURAÇÃO ESTIMADA: 18 a 21 minutos.
+
+MOLDES:
+- NOVO: `Can I + verbo?` — Posso...?
+- RETOMADA: `I want to + verbo` — Eu quero...
+
+CONECTIVOS: `because` — porque.
+
+MECÂNICA DE ASSINATURA USADA: Ditado da Roxanne. Ela envia uma mensagem de voz com o inventário atualizado da cozinha. O aluno precisa ouvir as quantidades e os ingredientes sem depender do texto escrito.
+
+PERGUNTA DO KENNEDY SOBRE O BRASIL: SIM. Ele pergunta o que significa "PF" e por que tantos restaurantes oferecem essa refeição. O aluno explica em inglês com resposta livre.
+
+PALAVRAS E EXPRESSÕES NOVAS:
+- Cena 1: `volunteers` | voluntários | pessoas que ajudam sem receber pagamento.
+- Cena 1: `ahead of schedule` | à frente do cronograma | antes do horário planejado.
+- Cena 2: `PF` | prato feito | refeição brasileira geralmente montada com arroz, feijão, proteína e acompanhamentos.
+- Cena 2: `daily special` | especial do dia | prato ou refeição oferecida naquele dia.
+- Cena 3: `pantry` | despensa | lugar onde os alimentos são guardados.
+- Cena 3: `leftovers` | sobras | comida que restou de uma refeição.
+- Cena 4: `bottle of oil` | garrafa de óleo | recipiente com óleo de cozinha.
+- Cena 4: `tomatoes` | tomates | tomates.
+- Cena 5: `family recipe` | receita de família | prato ou modo de preparo transmitido entre familiares.
+- Cena 5: `cast-iron skillet` | frigideira de ferro fundido | frigideira pesada feita de ferro.
+
+--- CENA 1: DOZE VOLUNTÁRIOS ---
+
+CONTEXTO: Bento organiza a cozinha quando recebe uma mensagem avisando que os voluntários chegarão mais cedo. Dusty prometeu preparar um almoço especial, mas ainda não começou. O aluno precisa decidir qual tarefa vai ajudar a equipe a fazer primeiro.
+
+FALAS:
+
+BENTO (preocupado): "The volunteers are coming ahead of schedule."
+
+↳ tradução: Os voluntários estão chegando antes do horário previsto.
+
+DUSTY (confiante): "Don't worry. Lunch is gonna be ready."
+
+↳ tradução: Não se preocupe. O almoço vai ficar pronto.
+
+BENTO (desconfiado): "You haven't even started cooking."
+
+↳ tradução: Você nem começou a cozinhar.
+
+DUSTY (orgulhoso): "I work best under pressure."
+
+↳ tradução: Eu trabalho melhor sob pressão.
+
+BENTO (irônico): "That's what you said before the burnt pancakes."
+
+↳ tradução: Foi o que você disse antes das panquecas queimadas.
+
+DUSTY (defensivo): "Those pancakes were misunderstood."
+
+↳ tradução: Aquelas panquecas foram mal interpretadas.
+
+BENTO (preocupado): "We don't have everything for the original menu."
+
+↳ tradução: Não temos tudo para o cardápio original.
+
+DUSTY (determinado): "Then we make a new plan."
+
+↳ tradução: Então vamos fazer um novo plano.
+
+BENTO (acolhedor): "Partner, we could use your help."
+
+↳ tradução: Parceiro, poderíamos usar sua ajuda.
+
+DUSTY (animado): "Come on! Let's save lunch!"
+
+↳ tradução: Vamos nessa! Vamos salvar o almoço!
+
+INTERAÇÃO:
+
+TIPO: ESCOLHA NARRATIVA — primeira decisão do episódio.
+
+POR QUE: O tempo é curto e há duas tarefas urgentes. O aluno decide onde concentrar sua atenção primeiro. A escolha muda a informação disponível para a receita.
+
+ENUNCIADO: Qual tarefa você quer ajudar a fazer primeiro?
+
+OPÇÕES:
+
+A) Conferir a despensa com Bento e descobrir quais ingredientes existem.
+
+B) Ajudar Dusty a procurar a receita antiga de seu avô.
+
+CONSEQUÊNCIAS:
+
+A) Bento encontra arroz e ovos que podem servir de base para o almoço. A equipe descobre que ainda será possível preparar uma refeição simples.
+
+B) Dusty encontra uma anotação antiga da receita de família. Ela explica como adaptar o prato quando alguns ingredientes estão faltando.
+
+A escolha muda o detalhe do cardápio final, mas os dois caminhos levam à preparação do almoço.
+
+--- CENA 2: O QUE É UM PF? ---
+
+CONTEXTO: Kennedy vê uma foto do cardápio que Bento compartilhou no grupo da Estação. Ele reconhece a sigla "PF", mas não sabe se é uma marca, uma promoção ou o nome de uma refeição. Envia uma mensagem de vídeo para perguntar ao aluno.
+
+FALAS:
+
+KENNEDY (curioso, por vídeo): "Hey, partner! Quick question."
+
+↳ tradução: Ei, parceiro! Uma pergunta rapidinha.
+
+KENNEDY (confuso): "Bento wrote 'PF' on the menu. What does that mean?"
+
+↳ tradução: Bento escreveu "PF" no cardápio. O que isso significa?
+
+KENNEDY (interessado): "Is it a brand, or is it a meal?"
+
+↳ tradução: É uma marca ou uma refeição?
+
+BENTO (rindo): "It's a prato feito, partner."
+
+↳ tradução: É um prato feito, parceiro.
+
+KENNEDY (intrigado): "So it comes with different things on one plate?"
+
+↳ tradução: Então vem com coisas diferentes em um só prato?
+
+DUSTY (divertido): "That's the idea. A good plate of food."
+
+↳ tradução: Essa é a ideia. Um bom prato de comida.
+
+KENNEDY (brincando): "I like a meal that comes with a full explanation."
+
+↳ tradução: Gosto de uma refeição que vem acompanhada de uma explicação completa.
+
+BENTO (provocando): "You haven't even tasted it yet."
+
+↳ tradução: Você nem experimentou ainda.
+
+KENNEDY (animado): "I'm willing to do some research."
+
+↳ tradução: Estou disposto a fazer uma pesquisa.
+
+INTERAÇÃO:
+
+TIPO: RESPOSTA LIVRE — PERGUNTA DO KENNEDY SOBRE O BRASIL.
+
+POR QUE: Kennedy quer entender uma refeição comum no Brasil para saber o que esperar quando visitar a estação. O aluno explica um costume brasileiro em inglês, com as próprias palavras.
+
+ENUNCIADO: Kennedy pergunta: "What is a PF? What usually comes on the plate?"
+
+Explique em inglês o que é um prato feito e dê exemplos de alimentos que podem aparecer nele.
+
+O QUE DEVE CONTER PARA SER ACEITO:
+- Explicar que é uma refeição ou prato montado.
+- Mencionar pelo menos dois alimentos comuns, como arroz, feijão, carne, frango, salada ou ovo.
+- Não é necessário usar uma frase longa.
+
+RESPOSTA MODELO: `A PF is a simple Brazilian meal. It usually has rice, beans, and meat or chicken.`
+
+OUTRAS RESPOSTAS ACEITÁVEIS:
+- `It's a plate with rice, beans, and a protein.`
+- `It's a daily meal with rice, beans, salad, and meat.`
+- `A PF is a popular lunch in Brazil.`
+
+REAÇÃO SE ACERTAR:
+
+KENNEDY: "Oh, I get it! That's a proper lunch. I'm definitely trying one."
+
+↳ tradução: Ah, entendi! Isso é um almoço de verdade. Com certeza vou experimentar um.
+
+REAÇÃO SE ERRAR:
+
+BENTO: "Boa, parceiro! Começa dizendo que é uma refeição brasileira. Depois dá dois exemplos do que costuma vir no prato."
+
+--- CENA 3: A DESPENSA VAZIA ---
+
+CONTEXTO: Bento e Dusty conferem os ingredientes. A receita original não pode ser preparada exatamente como está escrita, mas ainda há comida suficiente para montar outra refeição. Dusty precisa aceitar que talvez seja necessário mudar um prato que tem valor afetivo para ele.
+
+FALAS:
+
+DUSTY (procurando): "Let's check the pantry."
+
+↳ tradução: Vamos conferir a despensa.
+
+BENTO (observando): "We have rice and eggs."
+
+↳ tradução: Temos arroz e ovos.
+
+DUSTY (surpreso): "But the original recipe needs more ingredients."
+
+↳ tradução: Mas a receita original precisa de mais ingredientes.
+
+BENTO (tranquilo): "We can make something simple."
+
+↳ tradução: Podemos preparar alguma coisa simples.
+
+DUSTY (pensativo): "I want to make my grandfather's recipe."
+
+↳ tradução: Quero preparar a receita do meu avô.
+
+BENTO (compreensivo): "I know. But we need to work with what we have."
+
+↳ tradução: Eu sei. Mas precisamos trabalhar com o que temos.
+
+DUSTY (resignado): "Maybe we can change one or two things."
+
+↳ tradução: Talvez possamos mudar uma ou duas coisas.
+
+BENTO (incentivando): "A recipe can change and still keep its meaning."
+
+↳ tradução: Uma receita pode mudar e ainda manter seu significado.
+
+DUSTY (mais calmo): "All right. Let's try."
+
+↳ tradução: Certo. Vamos tentar.
+
+INTERAÇÃO:
+
+TIPO: COMPLETAR — retomada do molde antigo.
+
+POR QUE: Dusty quer preservar a receita do avô. O aluno precisa dizer o que gostaria de preparar, usando uma estrutura que já conhece, em uma situação diferente da gravação da rádio.
+
+ENUNCIADO: Complete a frase:
+
+"I want ___ make something special for the volunteers."
+
+OPÇÕES:
+A) `to`
+B) `for`
+C) nenhuma palavra.
+
+CERTA: A — `I want to make something special for the volunteers.`
+
+REAÇÃO SE ACERTAR:
+
+DUSTY: "That's the spirit! A little change can make a good meal."
+
+↳ tradução: É esse o espírito! Uma pequena mudança pode salvar uma boa refeição.
+
+REAÇÃO SE ERRAR:
+
+BENTO: "Essa estrutura você já conhece, parceiro. Depois de 'want', a gente coloca 'to' antes da ação."
+
+--- CENA 4: A MENSAGEM DA ROXANNE ---
+
+CONTEXTO: Bento pede a Roxanne que confirme o inventário atualizado. Ela envia uma mensagem de voz com os ingredientes e as quantidades. Dusty quer saber se há material suficiente para adaptar a receita. A gravação precisa ser ouvida com atenção porque a lista será usada na preparação.
+
+FALAS:
+
+BENTO (atento): "Roxanne has the latest inventory."
+
+↳ tradução: Roxanne tem o inventário mais recente.
+
+DUSTY (esperançoso): "Play her message. Maybe we have enough."
+
+↳ tradução: Reproduza a mensagem dela. Talvez tenhamos o suficiente.
+
+ROXANNE (mensagem de voz, calma): "Hello. I checked the kitchen inventory."
+
+↳ tradução: Olá. Conferi o inventário da cozinha.
+
+BENTO (concentrado): "We're listening."
+
+↳ tradução: Estamos ouvindo.
+
+ROXANNE (mensagem de voz, pausada): "There are three tomatoes and one bottle of oil."
+
+↳ tradução: Há três tomates e uma garrafa de óleo.
+
+DUSTY (surpreso): "Three tomatoes? That's enough to make something."
+
+↳ tradução: Três tomates? Já dá para preparar alguma coisa.
+
+ROXANNE (mensagem de voz, seca): "Please write that down correctly."
+
+↳ tradução: Por favor, anotem isso corretamente.
+
+BENTO (brincando): "She's scarier than the school principal."
+
+↳ tradução: Ela é mais assustadora que a diretora da escola.
+
+DUSTY (divertido): "I respect a woman with a good inventory."
+
+↳ tradução: Respeito uma mulher com um bom inventário.
+
+ROXANNE (mensagem de voz, irônica): "I heard that, Dusty."
+
+↳ tradução: Eu ouvi isso, Dusty.
+
+INTERAÇÃO:
+
+TIPO: OUVIDO — MECÂNICA DE ASSINATURA: DITADO DA ROXANNE.
+
+POR QUE: A equipe precisa registrar as quantidades sem cometer erros. Se confundir um ingrediente ou uma quantidade, Dusty pode montar a receita errada.
+
+ENUNCIADO: Ouça a mensagem da Roxanne e escreva os dois ingredientes e suas quantidades.
+
+ÁUDIO: "There are three tomatoes and one bottle of oil."
+
+RESPOSTA ESPERADA: `Three tomatoes and one bottle of oil.`
+
+CRITÉRIO DE ACEITAÇÃO:
+- Identificar três tomates.
+- Identificar uma garrafa de óleo.
+- A ordem dos ingredientes pode variar.
+
+REAÇÃO SE ACERTAR:
+
+ROXANNE: "Correct. I appreciate your attention to detail."
+
+↳ tradução: Correto. Aprecio sua atenção aos detalhes.
+
+REAÇÃO SE ERRAR:
+
+ROXANNE: "Try again. Listen to the quantities first, then the ingredients."
+
+↳ tradução: Tente novamente. Ouça primeiro as quantidades e depois os ingredientes.
+
+CONSEQUÊNCIA: A equipe confirma que há ingredientes suficientes para adaptar a receita. Falta apenas decidir qual equipamento da cozinha poderá ser usado.
+
+--- CENA 5: UMA RECEITA DE CASA ---
+
+CONTEXTO: Dusty conta que aprendeu a receita com o avô e que ela é uma das poucas coisas que ainda o fazem sentir perto dele. Bento percebe que o amigo está triste por precisar mudar o prato. A equipe encontra uma frigideira antiga que pode resolver o problema, mas ela fica guardada em um armário de uso controlado.
+
+FALAS:
+
+BENTO (atencioso): "Hey, Dusty. You okay?"
+
+↳ tradução: Ei, Dusty. Está tudo bem?
+
+DUSTY (nostálgico): "My grandfather taught me that recipe."
+
+↳ tradução: Meu avô me ensinou aquela receita.
+
+BENTO (compreensivo): "You miss cooking with him?"
+
+↳ tradução: Você sente falta de cozinhar com ele?
+
+DUSTY (emocionado): "Yeah. Sometimes I wish I could go back."
+
+↳ tradução: Sim. Às vezes, queria poder voltar.
+
+BENTO (acolhedor): "You don't have to make the same meal to keep the memory."
+
+↳ tradução: Você não precisa preparar a mesma refeição para manter a lembrança.
+
+DUSTY (reflexivo): "I guess you're right."
+
+↳ tradução: Acho que você tem razão.
+
+BENTO (sincero): "We can make something new, together."
+
+↳ tradução: Podemos preparar algo novo, juntos.
+
+DUSTY (sorrindo): "You know what? I like that idea."
+
+↳ tradução: Quer saber? Gostei da ideia.
+
+DUSTY (observando o armário): "I want to use that old skillet."
+
+↳ tradução: Quero usar aquela frigideira antiga.
+
+BENTO (cuidadoso): "It's in the equipment cabinet. We need to check it before using it."
+
+↳ tradução: Ela está no armário de equipamentos. Precisamos verificá-la antes de usar.
+
+INTERAÇÃO:
+
+TIPO: RESPOSTA LIVRE — resposta emocional.
+
+POR QUE: Dusty está triste por ter de adaptar uma receita importante. O aluno pode mostrar que entendeu o sentimento dele e que a mudança não significa perder a lembrança do avô.
+
+ENUNCIADO: Dusty pergunta: "Do you think changing a family recipe is a bad thing?"
+
+Responda em inglês com suas próprias palavras.
+
+O QUE DEVE CONTER PARA SER ACEITO:
+- Uma resposta que demonstre compreensão ou apoio.
+- Pode dizer que mudar a receita não apaga a lembrança.
+- Não é necessário usar uma estrutura gramatical específica.
+
+RESPOSTA MODELO: `No. You can change the recipe and still remember your grandfather.`
+
+OUTRAS RESPOSTAS ACEITÁVEIS:
+- `No, the memory is more important than the exact recipe.`
+- `You can make something new and keep the tradition.`
+- `I think your grandfather would like that.`
+
+REAÇÃO SE ACERTAR:
+
+DUSTY: "Thanks, partner. That means a lot."
+
+↳ tradução: Obrigado, parceiro. Isso significa muito.
+
+REAÇÃO SE ERRAR:
+
+BENTO: "Não precisa fazer um discurso, parceiro. Pode dizer que ele ainda pode lembrar do avô mesmo preparando uma versão diferente."
+
+CONSEQUÊNCIA: Dusty se sente acolhido e decide compartilhar a receita com o aluno. O vínculo entre os dois aumenta.
+
++1 amizade com Dusty.
+
+--- RESET DA VARANDA ---
+
+PERSONAGEM: Kai Lani, por mensagem de voz.
+
+DURAÇÃO: 1 a 2 minutos.
+
+MOLDE RETOMADO: `I want to + verbo`.
+
+SITUAÇÃO: Kai está planejando o fim de semana e pergunta o que o aluno gostaria de fazer. A revisão não tem relação com a cozinha: é uma conversa pessoal sobre planos e preferências.
+
+FALAS:
+
+KAI (tranquilo): "Hey, partner. What do you want to do this weekend?"
+
+↳ tradução: Ei, parceiro. O que você quer fazer neste fim de semana?
+
+KAI: "I want to go for a walk and watch the sunset."
+
+↳ tradução: Quero fazer uma caminhada e assistir ao pôr do sol.
+
+ENUNCIADO: Responda com uma frase usando `I want to`.
+
+RESPOSTAS MODELO:
+- `I want to play games.`
+- `I want to watch a movie.`
+- `I want to visit my friends.`
+
+KAI: "Sounds good. Make time for something you enjoy."
+
+↳ tradução: Parece ótimo. Reserve um tempo para algo de que você goste.
+
+--- ROLÊ ---
+
+SITUAÇÃO: Os voluntários estão chegando, a comida precisa ser preparada e a frigideira antiga pode ajudar a salvar a receita. O equipamento fica no armário de uso controlado, e Bento precisa autorizar sua utilização. O aluno conduz o pedido em inglês. O objetivo não é apenas escolher um prato: é pedir permissão de maneira clara e conseguir autorização.
+
+PASSOS:
+
+1. Decidir qual equipamento pedir.
+
+BENTO: "What do you want to use?"
+
+O aluno escolhe qual pedido fará.
+
+OPÇÕES:
+
+A) Pedir a frigideira antiga.
+
+B) Pedir a chapa elétrica portátil.
+
+CONSEQUÊNCIAS:
+
+A) O aluno pede a frigideira antiga. Bento autoriza o uso, desde que a equipe confira o cabo e o estado do equipamento antes de cozinhar.
+
+B) O aluno pede a chapa elétrica portátil. Bento explica que o cabo está danificado e não autoriza seu uso. O aluno ainda pode pedir a frigideira antiga como alternativa.
+
+2. Pedir permissão.
+
+BENTO: "All right. What do you want to ask me?"
+
+O aluno deve escrever uma pergunta em inglês usando `Can I + verbo?`.
+
+RESPOSTA MODELO A: `Can I use the old skillet?`
+
+RESPOSTA MODELO B: `Can I use the electric griddle?`
+
+CRITÉRIO DE ACEITAÇÃO:
+- Começar com `Can I`.
+- Usar o verbo na forma básica.
+- Fazer um pedido de permissão compreensível.
+
+REAÇÃO SE ACERTAR:
+
+BENTO: "Of course. Let's check it together."
+
+↳ tradução: Claro. Vamos verificar juntos.
+
+REAÇÃO SE ERRAR:
+
+BENTO: "Quase, parceiro! Para pedir permissão, começa com 'Can I' e depois coloca a ação. Não precisa de outro 'to'."
+
+3. Confirmar a autorização e começar a cozinhar.
+
+DUSTY: "Can we use the skillet now?"
+
+O aluno deve confirmar que Bento autorizou o uso e que a equipe pode começar.
+
+RESPOSTA MODELO: `Yes, we can use the skillet now.`
+
+CONSEQUÊNCIA: Bento verifica o equipamento, autoriza seu uso e Dusty começa a preparar a refeição adaptada. Os voluntários são servidos sem que o dinheiro reservado para a antena seja utilizado.
+
+CONQUISTA DO ALUNO: conseguiu pedir permissão em inglês, compreendeu a diferença entre declarar uma vontade e perguntar se pode fazer algo e ajudou a equipe a concluir o almoço.
+
+--- AULA PARTICULAR ---
+
+PROFESSOR: Bento.
+
+TEMA: Pedir permissão com `Can I + verbo?`.
+
+EXPLICAÇÃO:
+
+BENTO explica:
+
+"Parceiro, tem uma diferença importante entre dizer que você consegue fazer algo e perguntar se tem permissão para fazer."
+
+1. `Can I + verbo?`
+
+Use para perguntar se você pode fazer alguma coisa.
+
+- `Can I use the skillet?` — Posso usar a frigideira?
+- `Can I open the cabinet?` — Posso abrir o armário?
+- `Can I borrow your pen?` — Posso pegar sua caneta emprestada?
+
+A pergunta começa com `Can I`, e depois vem a ação.
+
+2. Atenção à palavra pequena.
+
+Depois de `Can I`, o verbo aparece na forma básica, sem `to`.
+
+Correto: `Can I use the skillet?`
+
+Incorreto: `Can I to use the skillet?`
+
+Também não confunda com uma afirmação:
+
+`I can use the skillet.` — Eu posso/consigo usar a frigideira.
+
+`Can I use the skillet?` — Posso usar a frigideira?
+
+BENTO: "Viu? Uma palavrinha muda o formato inteiro da conversa. E agora você já sabe pedir licença sem precisar apontar para o objeto e fazer cara de coitado!"
+
+PRÁTICA:
+
+1. Complete: "___ I use the kitchen?"
+
+Resposta: `Can`.
+
+2. Corrija a frase: "Can I to borrow your pan?"
+
+Resposta: `Can I borrow your pan?`
+
+3. Organize: `the old skillet / use / I / can / ?`
+
+Resposta: `Can I use the old skillet?`
+
+--- PERGUNTAS DO DIA ---
+
+[BENTO] (10h30): "What did Dusty want to cook?" → resposta esperada: "He wanted to make his grandfather's recipe."
+
+[KENNEDY] (13h00): "What is a PF?" → resposta esperada: "It's a Brazilian meal with rice, beans, and a protein."
+
+[KAI] (17h00): "And you? What do you want to do this weekend?" → resposta pessoal. Exemplo: "I want to watch a movie."
+
+[KENNEDY] (20h00): "Can I ask you something? Can I borrow your favorite book or game?" → resposta pessoal. Exemplo: "Yes, you can borrow my game." ou "No, you can't."
+
+--- PARA REVISÃO ---
+
+- `Can I + verbo?` | "Can I use the old skillet?"
+- `I want to` | "I want to make something special."
+- `because` | "We changed the recipe because some ingredients were missing."
+- `PF` | "A PF is a Brazilian meal."
+- `family recipe` | "I want to make my grandfather's family recipe."
+- `bottle of oil` | "We have one bottle of oil."
+- `tomatoes` | "We have three tomatoes."
+- `I need to` | "I need to check the cable."
+- `wanna` | "I wanna test the backup mic."
+
+GANCHO: O almoço termina bem, e os voluntários começam a trabalhar na antena. Ao procurar uma bandeja, Bento encontra parte do mapa antigo escondida numa gaveta. As instruções estão incompletas, mas há uma anotação que aponta para a biblioteca da estação. Juno será chamada para reconstruir o caminho.

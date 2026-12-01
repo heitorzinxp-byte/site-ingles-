@@ -1,0 +1,904 @@
+# RÁDIO VARANDA — Sintonize a sua voz
+## Bíblia da Temporada 1 — Revisão estrutural
+
+**Versão:** 2.0  
+**Formato:** série animada interativa para aprendizagem de inglês  
+**Temporada:** 30 episódios  
+**Duração do episódio:** 15 a 25 minutos  
+**Rotina diária do aluno:** cerca de 60 minutos, incluindo episódio, revisão espaçada, mensagens, prática complementar e atividades livres.  
+**Nível de entrada:** A2 inicial / inglês funcional básico, com dificuldades de construção de frases, compreensão oral e pronúncia.  
+**Destino da temporada:** compreender conversas mais naturais, formar frases com autonomia e participar de uma transmissão inteiramente em inglês.
+
+---
+
+# 1. PREMISSA E REGRAS DE CONTINUIDADE
+
+Kennedy acaba de chegar ao Brasil e está tentando encontrar seu lugar em uma cidade onde quase ninguém conhece suas referências. Seu velho amigo Bento o apresenta à Estação Varanda, uma rádio comunitária que já foi o coração do bairro, mas está prestes a perder seu espaço. Eles têm trinta dias para recuperar o estúdio, reunir a comunidade e realizar uma transmissão ao vivo capaz de provar que a rádio ainda importa.
+
+O aluno entra como aprendiz de apresentador, terceiro integrante da dupla Bento-Kennedy e, aos poucos, alguém indispensável para aquela comunidade. Ele não é um espectador passivo: suas escolhas mudam quem confia nele, o que a equipe descobre, quais segmentos são preparados e como a transmissão final acontece.
+
+A Estação Varanda fica em um prédio antigo, perto de uma praça movimentada. É meio rádio, meio centro comunitário: tem estúdio, oficina, biblioteca, sala de cinema improvisada, cozinha, terraço e uma varanda enorme.
+
+A estação recebeu um aviso: seu uso comunitário gratuito será reavaliado em trinta dias. Para continuar funcionando, precisa apresentar uma proposta cultural convincente e realizar uma transmissão pública durante o Festival da Rua.
+
+Os desafios concretos são: o microfone principal está quebrado; a antena não funciona direito; os arquivos estão desorganizados; quase ninguém sabe que a estação ainda existe; a equipe discorda sobre o formato do programa; e Kennedy não tem certeza de que deseja continuar no Brasil.
+
+Existe um mistério persistente: gravações antigas da rádio parecem conter uma mensagem que ninguém conseguiu entender completamente. O mistério se conecta ao passado de Bento, a uma antiga frequência compartilhada e a uma voz de outra estação.
+
+## 1.1. Lugar do aluno
+
+O aluno é o novo parceiro da Estação Varanda e aprendiz de apresentador. Não é tratado como criança, turista ou funcionário que apenas cumpre tarefas. Bento é seu parceiro fixo, seu porto seguro e o único personagem que fala português diretamente com ele. Todos os demais falam inglês com o aluno, inclusive Kennedy.
+
+No início, Bento traduz, explica e dá segurança. Aos poucos, ele deixa o aluno conduzir conversas e resolver problemas, mas continua por perto. No final, o aluno já não precisa que Bento traduza a situação: Bento fica ao lado dele enquanto ele conversa com todos.
+
+## 1.2. Regras de conteúdo
+
+- Cada episódio dura de 15 a 25 minutos. A rotina diária de aproximadamente uma hora inclui o episódio e outras atividades; o episódio não precisa ocupar a hora inteira.
+- Cada episódio tem **um molde novo principal**, ensinado e praticado de forma explícita, e **um molde antigo** reaproveitado numa situação nova.
+- A Temporada 1 percorre os moldes 1 a 35, em ordem. Os moldes 36 a 60 ficam para a Temporada 2.
+- Para compatibilizar 35 moldes com 30 episódios sem transformar cinco episódios em duas aulas novas, os episódios 5, 10, 15, 20 e 25 têm um **molde de exposição de mídia**. Ele aparece incidentalmente no trecho real escolhido pelo aluno, sem explicação gramatical nem cobrança de produção. O molde-alvo do episódio continua sendo apenas um.
+- Em todos os episódios, o molde antigo reaparece em uma situação diferente. A revisão é contextual, nunca uma lista solta.
+- O aluno tem pelo menos uma escolha com consequência em cada episódio. Seis episódios têm uma **Decisão Importante** que altera cenas posteriores e o formato de partes da transmissão final.
+- A amizade é medida de 0 a 5. Cada ganho é +1, nunca ultrapassa 5 e é concedido quando o aluno participa de uma escolha ou cena de vínculo significativa.
+- Os episódios têm normalmente 5 ou 6 cenas, com 8 a 12 falas por cena no roteiro final. A bíblia abaixo descreve o mapa dramático; não é o roteiro dialogado completo.
+- O rolê é o clímax prático do episódio. Não repete uma tarefa já resolvida: coloca o aluno diante de uma consequência nova, uma complicação ou uma decisão real.
+- As atividades de ouvido, resposta livre e mecânica de assinatura são distribuídas ao longo da temporada. A atividade não pode parecer um exercício aleatório: nasce do problema da cena.
+- Bento acolhe, celebra e consola. Nenhum personagem culpa ou humilha o aluno por errar.
+
+## 1.3. Duração e ritmo dentro do episódio
+
+| Parte | Duração de referência | Função |
+|---|---:|---|
+| Abertura e contexto | 1–2 min | Relembrar a consequência do episódio anterior e apresentar o problema. |
+| Cenas interativas | 7–10 min | Diálogo, compreensão, escolha, ouvido e resposta livre. |
+| Decisão ou virada | 2–3 min | O aluno altera o rumo da situação. |
+| Rolê / clímax | 3–5 min | Usar inglês para resolver a consequência que ainda está em aberto. |
+| Revisão Kai | 1–2 min | Reutilizar um molde antigo em contexto diferente. |
+| Fechamento e gancho | 1–2 min | Mostrar a conquista e abrir a próxima pergunta. |
+
+Nos episódios com Sessão de Mídia, o trecho real de YouTube dura idealmente 30 a 90 segundos e substitui parte da observação de diálogo. A escolha do vídeo é do aluno; a bíblia indica apenas o tipo de cena adequado, sem reproduzir falas ou letras.
+
+---
+
+# 2. O MISTÉRIO DAS GRAVAÇÕES — LINHA DO TEMPO E RESOLUÇÃO
+
+## 2.1. A verdade por trás das fitas
+
+No início da história, a Estação Varanda usava a frequência 91.7 apenas durante testes e transmissões temporárias. Ela era compartilhada com a Rádio Horizonte, uma pequena estação comunitária de outra cidade. A autorização provisória expirou, mas parte da equipe antiga continuou usando a frequência por desconhecimento. O resultado foi interferência entre os sinais.
+
+A voz que aparece no episódio 21 é **Isolde**, arquivista e operadora da Rádio Horizonte. Ela fala inglês com sotaque galês. Isolde havia trabalhado com Maeve em uma rede de rádios comunitárias e enviou um aviso para a Estação Varanda: não deveriam voltar a transmitir em 91.7 sem coordenação, porque o sinal se sobrepunha ao da Rádio Horizonte.
+
+O aviso não é sobrenatural, não é uma ameaça e não indica uma estação clandestina. É um alerta técnico que foi gravado, arquivado de forma incompleta e perdido no meio de outras fitas. A frequência de evento escolhida no final é 92.3, previamente coordenada dentro da história com a organização do Festival e a estação parceira.
+
+## 2.2. O arco pessoal de Bento
+
+Bento era muito jovem quando participou da primeira tentativa de transmissão da Estação Varanda. Ele sonhava em apresentar um programa, mas, durante o primeiro teste ao vivo, a interferência da frequência interrompeu a transmissão. Bento ficou envergonhado, acreditou que tinha estragado o momento e se afastou da rádio por anos.
+
+A fita chamada **“Bento — primeiro teste”** contém a voz dele ainda jovem, uma introdução incompleta e o registro de sua reação quando o sinal caiu. Bento escondeu a gravação porque não queria reviver o fracasso. Por isso, tenta controlar cada detalhe da estação e proteger Kennedy e o aluno de qualquer situação em que possam falhar.
+
+Ao longo da temporada, Bento entende que o problema não foi uma falha pessoal: a equipe estava usando uma frequência temporária sem ter recebido o aviso completo sobre a sobreposição. Sua responsabilidade não era ser perfeito, mas pedir ajuda e confiar na comunidade. No episódio 30, ele permite que o aluno abra a transmissão e, depois, coloca a fita antiga no ar como parte de uma história sobre recomeços.
+
+## 2.3. Linha do tempo de revelações
+
+| Episódio | Revelação | O que muda na história |
+|---|---|---|
+| 1 — A Mala Errada | A chave com o símbolo da estação chega junto da bagagem de Kennedy. | A equipe consegue abrir uma área antiga que estava fechada. |
+| 2 — O Microfone Fantasma | Atrás do equipamento há um desenho da antena e uma referência ao antigo arquivo técnico. | O problema não está só no microfone; a antena e os registros também precisam ser investigados. |
+| 4 — O Mapa da Antena | Juno encontra a planta incompleta do prédio e a rota para o arquivo. | A busca pelas fitas passa a ter um caminho concreto. |
+| 5 — A Oficina dos Três | A equipe encontra uma caixa de fitas sem identificação e uma etiqueta com “91.7”. | O mistério ganha um dado verificável: uma frequência. |
+| 8 — A Noite do Pior Filme | Um programa antigo de cinema tem o mesmo símbolo e a anotação “teste de transmissão”. | Juno percebe que as fitas fazem parte de um arquivo maior, não de gravações aleatórias. |
+| 9 — A Voz que Ninguém Ouve | Uma gravação contém uma voz encoberta por ruído e um aviso incompleto sobre a frequência. | Roxanne identifica que há duas vozes diferentes no conjunto de gravações. |
+| 14 — O Que Ficou na Fita | Juno encontra uma fita marcada “Bento — primeiro teste”. Bento evita ouvi-la. | O mistério passa a ter uma dimensão pessoal para Bento. |
+| 17 — A História do Velho Transmissor | Dusty revela que Bento participou da primeira transmissão e se afastou depois que o sinal caiu. | A equipe entende por que Bento reage com excesso de controle quando algo falha. |
+| 18 — Três Versões e Uma Verdade | Os irmãos localizam a segunda metade da fita e confirmam que o aviso foi recebido, mas arquivado separado do teste. | O áudio deixa de ser uma pista vaga e passa a poder ser reconstruído. |
+| 21 — O Primeiro Ouvinte | Uma mensagem chega com um sotaque que ninguém reconhece. A voz menciona a antiga frequência. | A equipe suspeita que a voz vem da estação que dividia o sinal com a Varanda. |
+| 23 — Duas Vozes, Uma Frequência | Roxanne e Vox limpam o áudio e distinguem a assinatura sonora da Rádio Horizonte. | A mensagem deixa de parecer anônima; há uma estação identificável do outro lado. |
+| 24 — Uma Coisa que Eu Não Contei | Bento admite que a voz da fita “Bento — primeiro teste” é dele e explica sua vergonha. | O conflito emocional de Bento é revelado e começa a se resolver. |
+| 28 — Uma Rádio de Portas Abertas | Juno encontra no arquivo uma carta e o registro de contato de Isolde, da Rádio Horizonte. A equipe confirma que a voz do episódio 21 era dela. | A identidade da voz e a ligação de Isolde com Maeve são esclarecidas. |
+| 29 — Falta um Minuto | Pemberton confere o documento antigo: 91.7 era temporária e a sobreposição com a Rádio Horizonte exigia coordenação. | O aviso ganha explicação técnica; a equipe decide não usar 91.7 no evento. |
+| 30 — Sintonize a Sua Voz | A transmissão acontece em 92.3, com coordenação. A Rádio Horizonte responde e confirma que ouviu a Varanda. | A ponta solta da frequência é resolvida; a resposta abre a rede de estações da Temporada 2. |
+
+## 2.4. O aviso da outra frequência — resposta definitiva
+
+O aviso significa: **não transmitir novamente em 91.7 sem coordenar o uso com a Rádio Horizonte**. A equipe descobre que a antiga autorização era provisória e que a frequência era compartilhada. O aviso foi dividido entre duas fitas, o que explica por que ninguém o compreendeu inteiro.
+
+A transmissão final usa 92.3, uma frequência de evento coordenada na história. A resposta recebida não é uma ameaça nem uma nova falha: é Isolde, da Rádio Horizonte, confirmando a recepção e convidando a Estação Varanda a integrar uma rede de rádios comunitárias. A Temporada 1 resolve o mistério; a Temporada 2 explora a rede e os contatos novos.
+
+---
+
+# 3. ESCOLHAS DO ALUNO — SEIS DECISÕES IMPORTANTES
+
+As decisões comuns de cada episódio podem alterar falas, relações e pequenos detalhes. As seis decisões abaixo são as que deixam consequências persistentes e reaparecem em episódios posteriores.
+
+| Episódio | Decisão importante | Consequência posterior | Amizade que aumenta |
+|---|---|---|---|
+| 5 — A Oficina dos Três | Confiar a liderança do reparo a Gustavo ou deixar Ozzie conduzir tudo. | No episódio 16, Gustavo lidera a inspeção técnica se recebeu confiança; caso contrário, Ozzie assume e Gustavo precisa conquistar espaço. Na transmissão final, o segmento “como salvamos a antena” é contado por quem liderou. | +1 amizade com Gustavo **ou** +1 com Ozzie. |
+| 10 — A Guerra do Regulamento | Apoiar a proposta aberta de Maeve ou o plano organizado de Pemberton. | No episódio 20, a proposta de programação recebe uma seção mais participativa ou um regulamento mais claro. No episódio 28, o debate público reflete a escolha; na transmissão final, o aluno conduz um segmento de perguntas abertas ou uma apresentação estruturada. | +1 amizade com Maeve **ou** +1 com Pemberton. |
+| 15 — Quem Vai ao Programa? | Dar prioridade à história pessoal de Kennedy sobre o Brasil ou à memória de Bento sobre a antiga rádio. | No episódio 24, a conversa emocional começa pela experiência de Kennedy ou pela fita de Bento. No episódio 30, a abertura é conduzida por Kennedy ou por Bento, com o aluno fazendo a ponte. | +1 amizade com Kennedy **ou** +1 com Bento. |
+| 20 — As Letras Pequenas | Digitalizar o arquivo inteiro com Juno, mesmo que a equipe precise adiar uma parte da campanha, ou selecionar só as fitas essenciais com Pemberton. | No episódio 28, Juno apresenta um arquivo completo ou uma mostra curta e curada. No episódio 30, a transmissão inclui uma sequência de memórias ou um trecho compacto. | +1 amizade com Juno **ou** +1 com Pemberton. |
+| 27 — A Noite Sem Sinal | Cancelar a transmissão ao vivo e usar uma gravação de segurança, ou arriscar uma transmissão comunitária pela varanda com equipamento de emergência. | No episódio 30, a equipe apresenta uma transmissão gravada com participação presencial ou uma transmissão ao vivo em formato acústico. O aluno recebe uma abertura compatível com a escolha. | +1 amizade com Kai **ou** +1 com Kennedy. |
+| 29 — Falta um Minuto | Cortar um segmento para garantir um sinal limpo ou manter a história da fita de Bento e usar a mixagem de Vox. | No episódio 30, a transmissão tem uma abertura mais curta e tecnicamente segura ou preserva o segmento emocional de Bento, com Vox na mixagem. | +1 amizade com Roxanne **ou** +1 com Vox. |
+
+**Regra de implementação:** cada decisão importante é registrada como uma variável de história. O app não precisa mostrar todas as consequências imediatamente; pode revelá-las no episódio indicado. A escolha nunca bloqueia a conclusão da temporada, mas muda o caminho emocional e a apresentação final.
+
+---
+
+# 4. SISTEMA DE AMIZADE — NÍVEIS E DESBLOQUEIOS
+
+Todos começam no nível **0**. A amizade vai de 0 a 5 e sobe em episódios específicos, quando o aluno toma uma decisão, oferece ajuda, entende uma preocupação ou participa de uma conversa pessoal. O ganho é sempre **+1 amizade com [personagem]**. O nível máximo é 5.
+
+O ganho por episódio é uma oportunidade narrativa: em episódios com escolha entre dois personagens, só o personagem escolhido recebe o ponto. Nas demais cenas indicadas, o ponto vem de uma interação significativa do aluno, não de um clique automático.
+
+| Personagem | Episódios em que pode subir | Desbloqueios de amizade |
+|---|---|---|
+| Bento | 1, 15, 24, 30 | Nível 2: primeira parte da história da fita de sua juventude. Nível 3: apelido “parceiro de frequência”. Nível 4: Bento compartilha o medo de ter falhado na primeira transmissão. |
+| Kennedy | 1, 15, 21, 24, 27 | Nível 2: fala mais natural do Brooklyn e reduções em ritmo real. Nível 3: história sobre por que veio ao Brasil e suas dúvidas de ficar. Nível 5: apelido “co-host”. |
+| Paulo | 5, 13, 18 | Nível 2: acesso às histórias inventadas que ele transforma em quadros da rádio. Nível 3: apelido “diretor”. |
+| Mario | 5, 8, 11, 18, 30 | Nível 2: improvisos teatrais no estúdio. Nível 3: história pessoal sobre o medo de não ser levado a sério. Nível 4: apelido “first fan”. |
+| Gustavo | 2, 5, 16, 18, 27 | Nível 2: vocabulário técnico em áudio e esquemas ilustrados. Nível 3: revela seu medo de errar na frente da equipe. Nível 5: apelido “engenheiro”. |
+| Roxanne | 9, 12, 23, 28, 29 | Nível 2: inglês britânico em velocidade natural, com apoio opcional. Nível 3: história de como aprendeu a prestar atenção em sons e gravações. Nível 5: apelido “sharp ears”. |
+| Dusty | 3, 17, 19, 30 | Nível 2: sotaque sulista do Texas em fala natural. Nível 3: história do avô e da receita de família. Nível 4: apelido “young partner”. |
+| Vox | 12, 19, 23, 29, 30 | Nível 2: ritmo acelerado do Queens e linguagem informal de streaming. Nível 3: história sobre seu primeiro canal e um vídeo que fracassou. Nível 5: apelido “mic buddy”. |
+| Maeve | 10, 20, 22, 28, 30 | Nível 2: sotaque escocês mais natural. Nível 3: história de sua primeira campanha comunitária. Nível 5: apelido “comrade”. |
+| Juno | 4, 8, 14, 20, 28 | Nível 2: acesso a notas e pistas do arquivo. Nível 3: história sobre por que prefere preservar memórias a aparecer em público. Nível 5: apelido “chief archivist”. |
+| Kai Lani | 4, 7, 13, 21, 27 | Nível 2: cadência natural do inglês do Havaí, sem caricatura. Nível 3: história de uma prancha herdada e do que aprendeu com o mar. Nível 5: apelido “wave partner”. |
+| Ozzie | 5, 16, 18, 26, 27 | Nível 2: sotaque australiano em fala natural. Nível 3: história sobre seu braço mecânico e o trabalho que o tornou inventor. Nível 5: apelido “mate”. |
+| Lola Reyes | 11, 15, 19, 25, 30 | Nível 2: inglês de San Antonio em contexto de entrevista e palco. Nível 3: história sobre sua primeira apresentação autoral. Nível 5: apelido “roadie”. |
+| Mr. Pemberton | 2, 10, 14, 20, 29 | Nível 2: inglês britânico formal em velocidade natural. Nível 3: história sobre seu primeiro trabalho na estação e a importância de arquivos precisos. Nível 5: passa a chamar o aluno de “trusted colleague”. |
+| Static | 6, 19, 20, 25, 30 | Nível 2: expressões atuais da internet americana, sempre contextualizadas. Nível 3: história sobre seu primeiro vídeo que viralizou por acidente. Nível 5: apelido “collab partner”. |
+| Grimm | 8, 9, 20, 28, 30 | Nível 2: sotaque irlandês em velocidade natural. Nível 3: história de como começou a registrar a memória da comunidade. Nível 5: apelido “keeper of the signal”. |
+| Nova | 6, 18, 24, 30 | Nível 2: fala espontânea de apresentadora de rádio/DJ. Nível 3: história sobre por que registra progresso como se fossem constelações. Nível 4: apelido “navigator”. |
+| Isolde | 30 (primeiro contato) | Nível 1: desbloqueia uma mensagem de apresentação e o convite para a rede de estações da Temporada 2. A amizade continua na próxima temporada. |
+| Tank | Ainda não sobe na Temporada 1 | Permanece como contato desbloqueável; surge apenas como mensagem pós-créditos e ganha arco completo na Temporada 2. |
+
+## 4.1. Como exibir amizade sem transformar a história em pontuação
+
+- O aluno recebe o aviso discreto “+1 amizade com [personagem]” depois de uma ação significativa.
+- O nível não precisa aparecer no meio de uma cena emocional. A interface pode mostrá-lo no fechamento do episódio.
+- Um nível novo deve destravar algo real: uma história, uma gravação, um trecho de sotaque, uma função na rádio ou um apelido usado organicamente.
+- Não há punição por não escolher um personagem. A amizade com outro cresce, e o caminho alternativo continua completo.
+- O nível 5 não deve ser necessário para terminar a temporada; é uma recompensa de vínculo, não uma chave para o enredo principal.
+
+---
+
+# 5. ARCOS DE PERSONAGENS — AJUSTES
+
+## 5.1. Bento e Kennedy — amizade sem proteção excessiva
+
+Bento recebe Kennedy como um irmão e tenta resolver tudo por ele. Kennedy gosta da companhia, mas não quer ser tratado como incapaz. Bento teme que o amigo se sinta deslocado no Brasil.
+
+No meio da temporada, os dois discordam sobre decisões da rádio. Bento prefere improvisar e confiar nas pessoas; Kennedy quer planejar e provar que consegue fazer as coisas sem ajuda. O aluno vira elo entre os dois.
+
+A fita do jovem Bento amplia esse arco: Bento percebe que está tentando impedir que Kennedy e o aluno sintam a mesma vergonha que ele sentiu quando a primeira transmissão falhou. No final, ele entende que apoiar também significa deixar o outro tentar. Kennedy aceita ajuda sem perder autonomia. Os três apresentam juntos.
+
+## 5.2. Roxanne e Vox — silêncio versus velocidade
+
+Roxanne considera Vox barulhento, apressado e incapaz de ouvir uma frase até o fim. Vox acha que Roxanne transforma qualquer conversa em uma cerimônia fúnebre.
+
+Eles precisam preparar a identidade sonora da rádio. Vox sabe criar energia e prender a atenção, mas atropela palavras. Roxanne percebe detalhes que ninguém mais ouve, mas tem dificuldade em acompanhar uma conversa espontânea. O aluno aprende a alternar escuta precisa e fala natural.
+
+No final, criam juntos o melhor segmento da transmissão: Vox cuida do ritmo e Roxanne da clareza. Nenhum abandona sua personalidade.
+
+## 5.3. Maeve e Mr. Pemberton — argumento versus procedimento
+
+Maeve acredita que Pemberton usa palavras complicadas para transformar coisas simples em burocracia. Pemberton acredita que Maeve transforma qualquer conversa em um discurso de vinte minutos.
+
+Os dois discutem sobre o regulamento, a proposta e o formato da transmissão. Maeve aprende que argumentar também exige precisão; Pemberton entende que uma frase correta que ninguém compreende não serve para muita coisa. Eles escrevem juntos a apresentação da rádio.
+
+## 5.4. Os irmãos, Ozzie e a confiança técnica
+
+Paulo inventa explicações, Mario exagera acontecimentos e Gustavo tenta controlar tudo. Ozzie encontra em Gustavo um aprendiz de mecânica. Os problemas técnicos exigem que os irmãos contem o que aconteceu com precisão.
+
+O aluno aprende a identificar relatos plausíveis. No final, Paulo usa a imaginação para criar histórias, Mario apresenta com teatralidade e Gustavo coordena a parte técnica. Ozzie passa a considerá-lo parceiro.
+
+## 5.5. Juno — de guardiã do arquivo a narradora da comunidade
+
+**Início (episódios 4 a 8):** Juno trata o arquivo como algo frágil que precisa ser protegido. Gosta de organizar, mas não quer que outras pessoas usem os materiais sem cuidado. Encontra o mapa e percebe que as fitas formam uma história maior.
+
+**Meio (episódios 14 a 20):** Juno identifica a fita do jovem Bento, reconstrói a cronologia e enfrenta um dilema: preservar tudo em silêncio ou abrir o arquivo para que a comunidade conheça suas histórias. A decisão importante do episódio 20 afeta o que ela consegue digitalizar.
+
+**Fim (episódios 28 a 30):** Juno transforma a biblioteca em um arquivo vivo, com trechos e relatos autorizados pela comunidade. Participa da transmissão com uma pequena exposição oral. Seu arco não é virar extrovertida: é descobrir que compartilhar a memória também é uma forma de protegê-la.
+
+## 5.6. Kai Lani — o guardião da revisão
+
+Kai passa a ser presença recorrente, não apenas um personagem de um episódio solto. Ele conduz o **Reset da Varanda**, uma revisão de 1 a 2 minutos que aparece em todos os episódios.
+
+A cada Reset, Kai recupera um molde já conhecido e o coloca em uma situação diferente: perguntar sobre uma prancha, organizar uma caminhada, ajudar alguém, comentar uma previsão do tempo, planejar o dia ou lembrar algo que já aconteceu. Ele não faz uma explicação gramatical longa; cria uma conversa leve para que o aluno perceba que o molde antigo continua útil.
+
+Kai aparece pessoalmente em episódios-chave (4, 7, 13, 16, 18, 21, 24, 27 e 30) e envia pequenas mensagens nos demais. O Reset não introduz um segundo molde novo: é sempre reaproveitamento.
+
+---
+
+# 6. OS 35 MOLDES DA TEMPORADA 1 — REDISTRIBUIÇÃO
+
+Os moldes permanecem em ordem. Cada episódio tem um único alvo ativo. Nos cinco dias de Sessão de Mídia, o segundo molde aparece apenas como exposição incidental no trecho de vídeo escolhido pelo aluno; não recebe explicação formal nem exercício obrigatório naquele dia. Ele passa a ser reaproveitado em situação nova no episódio seguinte.
+
+| Nº | Molde | Episódio | Status |
+|---:|---|---:|---|
+| 1 | `I need to + verbo` | 1 | Alvo ativo |
+| 2 | `I want to + verbo` | 2 | Alvo ativo |
+| 3 | `Can I + verbo?` | 3 | Alvo ativo |
+| 4 | `Could you + verbo?` | 4 | Alvo ativo |
+| 5 | `I have to + verbo` | 5 | Alvo ativo |
+| 6 | `I don't have to + verbo` | 5 / retomada no 6 | Exposição de mídia; retomado no episódio seguinte |
+| 7 | `I'm looking for + substantivo` | 6 | Alvo ativo |
+| 8 | `Where can I find + substantivo?` | 7 | Alvo ativo |
+| 9 | `Do you have any + substantivo?` | 8 | Alvo ativo |
+| 10 | `I'd like + substantivo / to + verbo` | 9 | Alvo ativo |
+| 11 | `I need to get some + substantivo` | 10 | Alvo ativo |
+| 12 | `Can you help me with + substantivo?` | 10 / retomada no 11 | Exposição de mídia; retomado no episódio seguinte |
+| 13 | `I'm going to + verbo` | 11 | Alvo ativo |
+| 14 | `I'm not going to + verbo` | 12 | Alvo ativo |
+| 15 | `I'm good at + substantivo / verbo com -ing` | 13 | Alvo ativo |
+| 16 | `I'm not sure how to + verbo` | 14 | Alvo ativo |
+| 17 | `What do you mean by + palavra/expressão?` | 15 | Alvo ativo |
+| 18 | `I mean + explicação` | 15 / retomada no 16 | Exposição de mídia; retomado no episódio seguinte |
+| 19 | `I think + oração` | 16 | Alvo ativo |
+| 20 | `I don't think + oração` | 17 | Alvo ativo |
+| 21 | `I'm trying to + verbo` | 18 | Alvo ativo |
+| 22 | `It's hard to + verbo` | 19 | Alvo ativo |
+| 23 | `Do you want to + verbo?` | 20 | Alvo ativo |
+| 24 | `Would you like to + verbo?` | 20 / retomada no 21 | Exposição de mídia; retomado no episódio seguinte |
+| 25 | `I used to + verbo` | 21 | Alvo ativo |
+| 26 | `I didn't use to + verbo` | 22 | Alvo ativo |
+| 27 | `I've never + particípio passado` | 23 | Alvo ativo |
+| 28 | `I've already + particípio passado` | 24 | Alvo ativo |
+| 29 | `I just + passado` | 25 | Alvo ativo |
+| 30 | `I haven't + particípio passado + yet` | 25 / retomada no 26 | Exposição de mídia; retomado no episódio seguinte |
+| 31 | `I was about to + verbo` | 26 | Alvo ativo |
+| 32 | `I ended up + verbo com -ing` | 27 | Alvo ativo |
+| 33 | `I was supposed to + verbo` | 28 | Alvo ativo |
+| 34 | `I had to + verbo` | 29 | Alvo ativo |
+| 35 | `If I + presente, I'll + verbo` | 30 | Alvo ativo |
+
+**Temporada 2:** começa no molde 36, `If I were you, I'd + verbo`, e segue até o molde 60, `I can't help + verbo com -ing`.
+
+## 6.1. Moldes de retomada — um por episódio
+
+| Episódio | Molde novo-alvo | Molde antigo reaproveitado |
+|---:|---|---|
+| 1 | 1 — `I need to` | Diagnóstico de base: `I am / I have` (pré-requisito, fora dos 60 moldes) |
+| 2 | 2 — `I want to` | 1 — `I need to` |
+| 3 | 3 — `Can I...?` | 2 — `I want to` |
+| 4 | 4 — `Could you...?` | 3 — `Can I...?` |
+| 5 | 5 — `I have to` | 4 — `Could you...?` |
+| 6 | 7 — `I'm looking for` | 6 — `I don't have to` (exposição do episódio 5) |
+| 7 | 8 — `Where can I find...?` | 7 — `I'm looking for` |
+| 8 | 9 — `Do you have any...?` | 8 — `Where can I find...?` |
+| 9 | 10 — `I'd like` | 9 — `Do you have any...?` |
+| 10 | 11 — `I need to get some` | 10 — `I'd like` |
+| 11 | 13 — `I'm going to` | 12 — `Can you help me with...?` (exposição do episódio 10) |
+| 12 | 14 — `I'm not going to` | 13 — `I'm going to` |
+| 13 | 15 — `I'm good at` | 14 — `I'm not going to` |
+| 14 | 16 — `I'm not sure how to` | 15 — `I'm good at` |
+| 15 | 17 — `What do you mean by...?` | 16 — `I'm not sure how to` |
+| 16 | 19 — `I think` | 18 — `I mean` (exposição do episódio 15) |
+| 17 | 20 — `I don't think` | 19 — `I think` |
+| 18 | 21 — `I'm trying to` | 20 — `I don't think` |
+| 19 | 22 — `It's hard to` | 21 — `I'm trying to` |
+| 20 | 23 — `Do you want to...?` | 22 — `It's hard to` |
+| 21 | 25 — `I used to` | 24 — `Would you like to...?` (exposição do episódio 20) |
+| 22 | 26 — `I didn't use to` | 25 — `I used to` |
+| 23 | 27 — `I've never` | 26 — `I didn't use to` |
+| 24 | 28 — `I've already` | 27 — `I've never` |
+| 25 | 29 — `I just` | 28 — `I've already` |
+| 26 | 31 — `I was about to` | 30 — `I haven't ... yet` (exposição do episódio 25) |
+| 27 | 32 — `I ended up` | 31 — `I was about to` |
+| 28 | 33 — `I was supposed to` | 32 — `I ended up` |
+| 29 | 34 — `I had to` | 33 — `I was supposed to` |
+| 30 | 35 — `If I..., I'll...` | 34 — `I had to` |
+
+---
+
+# 7. CONECTIVOS — PROGRESSÃO DA TEMPORADA
+
+Os conectivos são a cola entre as ideias. Cada um aparece numa situação em que o aluno precisa relacionar duas partes de uma mensagem. Eles continuam voltando depois da primeira aparição.
+
+| Ordem | Conectivo | Função | Primeira aparição |
+|---:|---|---|---:|
+| 1 | `and` | Adicionar informação. | 1 |
+| 2 | `but` | Contrastar duas ideias. | 2 |
+| 3 | `because` | Apresentar uma razão. | 3 |
+| 4 | `so` | Apresentar uma consequência. | 4 |
+| 5 | `then` | Organizar uma sequência. | 5 |
+| 6 | `when` | Situar uma ação no tempo. | 6 |
+| 7 | `if` | Apresentar uma condição. | 7 |
+| 8 | `actually` | Corrigir ou esclarecer uma informação. | 8 |
+| 9 | `anyway` | Retomar ou mudar o rumo da conversa. | 9 |
+| 10 | `though` | Apresentar contraste ou ressalva. | 10 |
+| 11 | `while` | Contrastar ações simultâneas. | 28 |
+| 12 | `even though` | Apresentar contraste mais forte. | 29 |
+| 13 | `unless` | Apresentar uma condição negativa. | 30 |
+| 14 | `however` | Introduzir contraste mais formal. | 30 |
+
+---
+
+# 8. MAPA REVISADO DOS 30 EPISÓDIOS
+
+**Padrão do mapa:** cada episódio tem 5 ou 6 cenas no roteiro final, com aproximadamente 8 a 12 falas por cena. A bíblia indica o conflito, a virada, o ganho do aluno, o molde novo, a revisão, a amizade e o avanço do mistério.
+
+## EPISÓDIO 01 — A MALA ERRADA
+
+**Tipo:** Temporada contínua  
+**Personagens:** Bento, Kennedy, Paulo, Mario e Gustavo.  
+**Lugar:** Rodoviária e Estação Varanda.  
+**Problema:** Kennedy chega ao Brasil, mas sua mala foi enviada para o setor errado. O ônibus de transferência está prestes a partir e ele teme perder documentos e objetos importantes.  
+**Virada:** o aluno identifica uma pista na etiqueta e ajuda a equipe a localizar a mala certa; preso ao bolso lateral há um chaveiro com o símbolo antigo da Estação Varanda.  
+**Conquista do aluno:** apresenta uma necessidade completa em inglês e conduz a primeira parte da busca como novo parceiro.  
+**Molde novo:** 1 — `I need to + verbo`.  
+**Molde antigo:** diagnóstico de base `I am / I have`, fora da lista dos 60 moldes.  
+**Conectivo:** `and`.  
+**Cenas previstas:** chegada e apresentação; problema da bagagem; escolha de quem ajudar primeiro; pista auditiva no balcão; identificação e retirada da mala; descoberta do chaveiro.  
+**Escolha do episódio:** o aluno pode acompanhar Kennedy ou ajudar Paulo/Gustavo a seguir o caminho das malas. A informação obtida muda quem ajuda na busca e a primeira amizade.  
+**Amizade:** +1 com Kennedy ou Paulo, conforme a escolha; +1 com Bento ao aceitar o papel de parceiro e participar da missão.  
+**Kai — Reset da Varanda:** Kai envia uma mensagem curta para o aluno dizer o que precisa fazer naquele dia.  
+**Gancho:** Bento reconhece o símbolo no chaveiro: ele abre uma sala antiga da estação, fechada há anos.
+
+## EPISÓDIO 02 — O MICROFONE FANTASMA
+
+**Tipo:** Temporada contínua  
+**Personagens:** Bento, Kennedy, Gustavo e Mr. Pemberton.  
+**Lugar:** Estúdio principal e sala antiga de equipamentos.  
+**Problema:** a gravação de apresentação para a organização do Festival precisa começar, mas o microfone falha. Gustavo teme que o equipamento esteja perdido.  
+**Virada:** a chave do episódio anterior abre a sala antiga; atrás do microfone há um desenho técnico da antena e um compartimento com registros.  
+**Conquista do aluno:** pede para testar o equipamento e usa a frase de desejo para explicar o que quer fazer.  
+**Molde novo:** 2 — `I want to + verbo`.  
+**Molde antigo:** 1 — `I need to + verbo`.  
+**Conectivo:** `but`.  
+**Cenas previstas:** teste do microfone; pedido de permissão; abertura da sala; Pemberton encontra as ferramentas; inspeção do cabo e desenho da antena.  
+**Amizade:** +1 com Gustavo ao ajudá-lo a identificar a falha; +1 com Pemberton se o aluno fizer um pedido educado e respeitar o procedimento.  
+**Kai — Reset da Varanda:** retomada de `I need to` numa situação nova, escolhendo o que levar para o telhado.  
+**Gancho:** o desenho indica que a antena precisa ser examinada. A rota no mapa está incompleta.
+
+## EPISÓDIO 03 — O PEDIDO IMPOSSÍVEL
+
+**Tipo:** Episódio solto, paralelo aos preparativos da estação  
+**Personagens:** Bento, Dusty e Roxanne por mensagem de voz.  
+**Lugar:** Cozinha e pequeno mercado do bairro.  
+**Problema:** Dusty prometeu preparar o almoço dos voluntários, mas faltam ingredientes e os primeiros convidados chegam antes do previsto.  
+**Virada:** a equipe descobre que o cardápio original não é possível; precisa adaptar a receita com o que já existe, sem gastar o dinheiro reservado para a antena.  
+**Conquista do aluno:** distingue o que é necessário do que não precisa ser feito e ajuda a montar um plano de compras.  
+**Molde novo:** 3 — `Can I + verbo?`  
+**Molde antigo:** 2 — `I want to + verbo`.  
+**Conectivo:** `because`.  
+**Cenas previstas:** Dusty chega à cozinha; inventário da despensa; pedido de autorização para usar o fogão/equipamento; mensagem de voz com a lista de ingredientes; adaptação da receita; serviço aos voluntários.  
+**Amizade:** +1 com Dusty ao ajudá-lo a adaptar a receita; momento emocional sobre a lembrança do avô e a comida de casa.  
+**Kai — Reset da Varanda:** pergunta o que o aluno quer fazer no fim de semana, recuperando o molde do episódio 2.  
+**Gancho:** ao procurar uma bandeja, Bento encontra parte do mapa antigo numa gaveta. Juno é chamada para reconstruí-lo.
+
+## EPISÓDIO 04 — O MAPA DA ANTENA
+
+**Tipo:** Temporada contínua  
+**Personagens:** Bento, Juno e Kai Lani.  
+**Lugar:** Biblioteca, corredor e escada de serviço.  
+**Problema:** o mapa está dividido em páginas e as instruções estão em inglês. A equipe não sabe qual caminho leva ao telhado.  
+**Virada:** Juno sobrepõe duas páginas e percebe que a indicação está escondida no catálogo da biblioteca. A equipe encontra a rota correta, mas a porta de serviço precisa ser aberta por alguém da manutenção.  
+**Conquista do aluno:** faz um pedido educado para conseguir acesso e acompanha instruções.  
+**Molde novo:** 4 — `Could you + verbo?`  
+**Molde antigo:** 3 — `Can I + verbo?`  
+**Conectivo:** `so`.  
+**Cenas previstas:** Juno mostra o mapa; busca no catálogo; Kai faz revisão em diálogo; pedido a Pemberton; descoberta da rota e da porta travada.  
+**Arco Juno:** ela protege o arquivo, mas começa a perceber que dividir as pistas é necessário para preservá-lo.  
+**Amizade:** +1 com Juno e +1 com Kai, se o aluno participar das duas etapas de busca.  
+**Gancho:** a porta leva à oficina, onde os irmãos e Ozzie estão tentando localizar uma peça desaparecida.
+
+## EPISÓDIO 05 — A OFICINA DOS TRÊS
+
+**Tipo:** Temporada contínua + Sessão de Mídia  
+**Personagens:** Paulo, Mario, Gustavo, Ozzie e Static.  
+**Lugar:** Oficina da Estação.  
+**Problema:** uma peça essencial para a antena sumiu. Os irmãos dão três versões diferentes, e Ozzie não quer desmontar o equipamento sem saber qual relato é verdadeiro.  
+**Virada:** o aluno identifica a versão que combina com os detalhes do áudio e percebe que Gustavo conhece o procedimento, mas está com medo de assumir a liderança.  
+**Conquista do aluno:** explica uma obrigação e entende que a equipe não precisa repetir uma tarefa que já foi concluída.  
+**Molde novo:** 5 — `I have to + verbo`.  
+**Molde de exposição de mídia:** 6 — `I don't have to + verbo`, reconhecido incidentalmente, sem aula ou produção exigida.  
+**Molde antigo:** 4 — `Could you + verbo?`.  
+**Conectivo:** `then`.  
+**Sessão de Mídia — STATIC:** o aluno escolhe um vídeo curto real do YouTube com uma cena de influenciador organizando materiais ou explicando o que precisa fazer antes de gravar. Observar como a pessoa apresenta a tarefa e os itens de que precisa; não reproduzir falas no material didático.  
+**DECISÃO IMPORTANTE 1:** confiar a liderança do reparo a Gustavo ou deixar Ozzie conduzir tudo. Consequências no episódio 16 e no segmento técnico do episódio 30.  
+**Amizade:** +1 com Gustavo ou Ozzie conforme a decisão; possibilidade de +1 com Paulo ou Mario ao reconhecer a contribuição de um deles.  
+**Gancho:** a peça é encontrada, mas dentro da caixa de ferramentas há uma caixa menor de fitas antigas com a etiqueta “91.7”.
+
+## EPISÓDIO 06 — A RÁDIO PRECISA DE OUVINTES
+
+**Tipo:** Temporada contínua  
+**Personagens:** Kennedy, Static, Bento e Nova.  
+**Lugar:** Varanda e praça do bairro.  
+**Problema:** a rádio está quase invisível para o público. Static propõe uma campanha, mas a equipe não sabe onde encontrar moradores e possíveis ouvintes.  
+**Virada:** o aluno ajuda Kennedy a identificar grupos e locais que a campanha deve alcançar; a primeira resposta chega de alguém que ouviu a rádio quando era criança.  
+**Conquista do aluno:** descreve o que está procurando e ajuda a planejar uma campanha simples.  
+**Molde novo:** 7 — `I'm looking for + substantivo`.  
+**Molde antigo:** 6 — `I don't have to + verbo`.  
+**Conectivo:** `when`.  
+**Cenas previstas:** debate sobre divulgação; busca por ouvintes; gravação de chamada; resposta do morador; Nova registra evolução.  
+**Amizade:** +1 com Static e Nova.  
+**Kai — Reset da Varanda:** revisão de `I don't have to` para decidir quais tarefas da campanha são dispensáveis.  
+**Gancho:** o morador menciona um antigo programa de cinema da estação e uma noite em que o sinal falhou.
+
+## EPISÓDIO 07 — O FUTURO DO ESTÚDIO
+
+**Tipo:** Temporada contínua  
+**Personagens:** Kennedy, Bento, Gustavo, Pemberton e Kai.  
+**Lugar:** Estúdio e mural de programação.  
+**Problema:** Kennedy quer um cronograma detalhado; Bento prefere improvisar. Gustavo monta um plano técnico, mas não sabe onde encontrar os registros de manutenção.  
+**Virada:** o aluno localiza a pasta certa e ajuda a equipe a transformar a discussão em um calendário viável.  
+**Conquista do aluno:** pergunta onde encontrar algo e usa localização para resolver uma necessidade real.  
+**Molde novo:** 8 — `Where can I find + substantivo?`  
+**Molde antigo:** 7 — `I'm looking for + substantivo`.  
+**Conectivo:** `if`.  
+**Cenas previstas:** conflito de planejamento; procura de documentos; revisão de Kai; escolha de tarefas; calendário final.  
+**Amizade:** +1 com Kai ao usar a revisão para ajudar a equipe.  
+**Gancho:** Juno encontra uma programação de cinema guardada junto das caixas de fitas. Grimm decide organizar uma sessão para analisar o material.
+
+## EPISÓDIO 08 — A NOITE DO PIOR FILME
+
+**Tipo:** Episódio solto  
+**Personagens:** Grimm, Juno e Mario.  
+**Lugar:** Sala de cinema improvisada.  
+**Problema:** Grimm organiza uma sessão de filmes antigos. Mario insiste que escolheu uma obra-prima; Juno considera o filme um desastre. O aluno precisa conseguir objetos e materiais para a sessão e entender comentários sobre a programação antiga.  
+**Virada:** durante a projeção, surge o símbolo que aparece nas fitas e uma anotação sobre teste de transmissão.  
+**Conquista do aluno:** pergunta se há materiais disponíveis e reconhece uma informação relevante no contexto.  
+**Molde novo:** 9 — `Do you have any + substantivo?`  
+**Molde antigo:** 8 — `Where can I find + substantivo?`  
+**Conectivo:** `actually`.  
+**Cenas previstas:** preparação da sessão; discussão sobre o filme; pedido de materiais; identificação do símbolo; Juno decide registrar o achado.  
+**Amizade:** +1 com Grimm, Juno e Mario em momentos distintos de vínculo.  
+**Gancho:** Roxanne é chamada para ouvir uma das fitas que tem o mesmo símbolo.
+
+## EPISÓDIO 09 — A VOZ QUE NINGUÉM OUVE
+
+**Tipo:** Temporada contínua  
+**Personagens:** Roxanne, Juno, Kennedy, Bento e Grimm.  
+**Lugar:** Sala de áudio e arquivo.  
+**Problema:** uma fita contém uma voz quase encoberta por ruídos. Kennedy acha que reconheceu palavras, mas Roxanne percebe que ele está completando as lacunas com suposições.  
+**Virada:** a equipe identifica que há duas vozes diferentes: uma parece ser de dentro da estação; outra vem de uma transmissão externa.  
+**Conquista do aluno:** faz um pedido claro e participa do primeiro ditado de Roxanne, separando o que ouviu do que imaginou.  
+**Molde novo:** 10 — `I'd like + substantivo / to + verbo`.  
+**Molde antigo:** 9 — `Do you have any + substantivo?`.  
+**Conectivo:** `anyway`.  
+**Cenas previstas:** primeiro áudio sem texto; escolha do trecho para repetir; pedido de uma cópia; transcrição guiada; descoberta de duas vozes.  
+**Amizade:** +1 com Roxanne e Grimm.  
+**Kai — Reset da Varanda:** revisar `Do you have any...?` perguntando quais ferramentas existem na estação.  
+**Gancho:** a voz menciona um regulamento antigo. Maeve e Pemberton discordam sobre o que a estação pode transmitir.
+
+## EPISÓDIO 10 — A GUERRA DO REGULAMENTO
+
+**Tipo:** Temporada contínua + Sessão de Mídia  
+**Personagens:** Maeve, Mr. Pemberton, Kennedy e Grimm.  
+**Lugar:** Sala de reuniões.  
+**Problema:** Maeve quer uma programação aberta, com debates e participação espontânea. Pemberton insiste que a equipe precisa seguir um formato e um regulamento claros para não perder o espaço.  
+**Virada:** o aluno percebe que os dois defendem a permanência da rádio, mas propõem métodos diferentes.  
+**Conquista do aluno:** pede materiais e apresenta uma opinião simples, sem transformar a discordância em confronto pessoal.  
+**Molde novo:** 11 — `I need to get some + substantivo`.  
+**Molde de exposição de mídia:** 12 — `Can you help me with + substantivo?`, apenas reconhecido no trecho.  
+**Molde antigo:** 10 — `I'd like`.  
+**Conectivo:** `though`.  
+**Sessão de Mídia — GRIMM:** o aluno escolhe um trecho real de série no YouTube em que duas personagens discordam sobre como organizar um evento ou cumprir uma regra. Só observar a dinâmica e a intenção; não reproduzir falas.  
+**DECISÃO IMPORTANTE 2:** apoiar a proposta aberta de Maeve ou o plano estruturado de Pemberton. O resultado altera os documentos do episódio 20, o formato do debate do episódio 28 e um segmento da transmissão final.  
+**Amizade:** +1 com Maeve ou Pemberton conforme a decisão.  
+**Gancho:** Maeve sugere uma vinheta original. Lola é chamada para criar a identidade musical da rádio.
+
+## EPISÓDIO 11 — UMA MÚSICA PARA A VARANDA
+
+**Tipo:** Temporada contínua  
+**Personagens:** Lola, Dusty, Mario e Nova.  
+**Lugar:** Estúdio de gravação.  
+**Problema:** Lola precisa criar uma vinheta original; Dusty quer uma sonoridade country e Mario quer algo teatral. A equipe não consegue escolher uma direção.  
+**Virada:** o aluno identifica a intenção de cada proposta e ajuda Lola a escolher uma mistura que represente a comunidade.  
+**Conquista do aluno:** expressa um plano usando `going to` e diferencia intenção de decisão já tomada.  
+**Molde novo:** 13 — `I'm going to + verbo`.  
+**Molde antigo:** 12 — `Can you help me with + substantivo?`.  
+**Conectivo:** `because` em retomada.  
+**Cenas previstas:** apresentação das ideias; pedido de ajuda; teste de ritmo; gravação da vinheta; Mario aceita dividir o destaque.  
+**Amizade:** +1 com Lola e +1 com Mario.  
+**Gancho:** Vox acha que a vinheta ficou boa, mas diz que os apresentadores ainda falam sem ritmo.
+
+## EPISÓDIO 12 — NÃO COMA AS PALAVRAS
+
+**Tipo:** Temporada contínua  
+**Personagens:** Vox, Roxanne, Kennedy e Nova.  
+**Lugar:** Estúdio e cabine de áudio.  
+**Problema:** Vox organiza um treino de pronúncia, mas acelera demais. Roxanne quer clareza e acusa Vox de atropelar as palavras.  
+**Virada:** o aluno mostra que consegue alternar entre uma versão clara e outra mais natural sem perder o sentido.  
+**Conquista do aluno:** descreve o que não pretende fazer e pratica shadowing de frases curtas.  
+**Molde novo:** 14 — `I'm not going to + verbo`.  
+**Molde antigo:** 13 — `I'm going to + verbo`.  
+**Cenas previstas:** treino de articulação; disputa de ritmo; repetição em voz alta; comparação de gravações; reconciliação entre Vox e Roxanne.  
+**Amizade:** +1 com Vox e Roxanne.  
+**Kai — Reset da Varanda:** revisar `I'm going to` para narrar o plano de treino do dia seguinte.  
+**Gancho:** durante o treino, Vox encontra uma fita com a voz de Bento muito mais jovem.
+
+## EPISÓDIO 13 — UM SÁBADO NO MERCADO
+
+**Tipo:** Episódio solto  
+**Personagens:** Kai Lani, Bento, Static, Kennedy e Paulo.  
+**Lugar:** Mercado e praça do bairro.  
+**Problema:** Kai precisa comprar objetos para a estação; Static quer transformar o passeio em vídeo sobre costumes brasileiros. Kennedy pergunta por hábitos que ainda não entende.  
+**Virada:** o aluno explica uma tradição local e ajuda a identificar as habilidades de cada pessoa na equipe.  
+**Conquista do aluno:** fala sobre algo em que é bom e ajuda Kennedy a entender um costume sem responder com uma única palavra.  
+**Molde novo:** 15 — `I'm good at + substantivo / verbo com -ing`.  
+**Molde antigo:** 14 — `I'm not going to + verbo`.  
+**Cenas previstas:** lista de compras; conversa sobre hábitos; pergunta cultural de Kennedy; gravação de Static; encontro com uma caixa de fitas numa banca.  
+**Amizade:** +1 com Kai, Static e Paulo, se o aluno ajudar Paulo a transformar o passeio em uma ideia de quadro para a rádio.  
+**Gancho:** uma das fitas tem a data da última transmissão antiga. Juno e Kennedy decidem ouvi-la.
+
+## EPISÓDIO 14 — O QUE FICOU NA FITA
+
+**Tipo:** Temporada contínua  
+**Personagens:** Kennedy, Roxanne, Juno, Pemberton e Bento.  
+**Lugar:** Arquivo e sala de escuta.  
+**Problema:** a gravação recuperada contém uma sequência de acontecimentos incompleta. Juno encontra uma fita marcada “Bento — primeiro teste”, mas Bento pede que não a reproduzam.  
+**Virada:** Juno descobre que a etiqueta foi escrita pela própria equipe antiga e decide registrar a pista sem obrigar Bento a ouvir naquele momento.  
+**Conquista do aluno:** explica que não sabe como realizar uma tarefa e pede uma orientação específica.  
+**Molde novo:** 16 — `I'm not sure how to + verbo`.  
+**Molde antigo:** 15 — `I'm good at`.  
+**Cenas previstas:** organização do arquivo; fita identificada; tentativa de escuta; respeito ao limite de Bento; Juno cataloga o material.  
+**Amizade:** +1 com Juno e +1 com Pemberton, se o aluno respeitar o procedimento do arquivo.  
+**Arco Juno:** ela começa a compartilhar pistas sem abandonar seu cuidado com a preservação.  
+**Gancho:** a fita contém a voz de alguém que conhecia a frequência antiga. Kennedy quer saber o que certas palavras significam.
+
+## EPISÓDIO 15 — QUEM VAI AO PROGRAMA?
+
+**Tipo:** Temporada contínua + Sessão de Mídia  
+**Personagens:** Kennedy, Bento, os irmãos, Lola e Static.  
+**Lugar:** Estúdio e varanda.  
+**Problema:** a equipe precisa escolher quais histórias serão apresentadas ao público. Kennedy quer falar sobre costumes brasileiros; Bento tem uma memória antiga que evita compartilhar.  
+**Virada:** o aluno faz uma pergunta sobre uma expressão usada na gravação e ajuda a revelar que a fita contém algo importante para Bento.  
+**Conquista do aluno:** pede esclarecimento sobre uma palavra ou expressão e entende a explicação pelo contexto.  
+**Molde novo:** 17 — `What do you mean by + palavra/expressão?`.  
+**Molde de exposição de mídia:** 18 — `I mean + explicação`, apenas reconhecido no vídeo, sem aula formal.  
+**Molde antigo:** 16 — `I'm not sure how to`.  
+**Conectivo:** retomada de `actually`.  
+**Sessão de Mídia — LOLA:** o aluno escolhe um trecho real de entrevista ou bastidor musical no YouTube em que um artista explica o significado ou a intenção por trás de um título, tema ou expressão. Não usar nem reproduzir letras de música.  
+**DECISÃO IMPORTANTE 3:** dar prioridade à história de Kennedy sobre o Brasil ou à memória de Bento sobre a antiga rádio. A escolha altera a conversa do episódio 24 e a abertura do episódio 30.  
+**Amizade:** +1 com Kennedy ou Bento, conforme a decisão; +1 com Lola se o aluno ajudar a selecionar o trecho musical.  
+**Gancho:** Gustavo avisa que a antena precisa de uma peça difícil de encontrar. Ozzie acredita que consegue adaptar outra.
+
+## EPISÓDIO 16 — NO TELHADO
+
+**Tipo:** Temporada contínua  
+**Personagens:** Ozzie, Gustavo, Bento, Paulo e Kai.  
+**Lugar:** Telhado da Estação Varanda.  
+**Problema:** a equipe sobe para avaliar a antena. Uma peça improvisada parece resolver o problema, mas a montagem pode ficar instável.  
+**Virada:** o aluno compara o que os personagens pensam e ajuda a equipe a escolher uma solução segura; a escolha do episódio 5 determina quem lidera o procedimento.  
+**Conquista do aluno:** apresenta uma opinião e explica por que considera uma solução melhor.  
+**Molde novo:** 19 — `I think + oração`.  
+**Molde antigo:** 18 — `I mean + explicação`.  
+**Cenas previstas:** inspeção do telhado; atualização de Gustavo/Ozzie conforme a escolha; comparação de peças; teste de estabilidade; antena parcialmente recuperada.  
+**Amizade:** +1 com Gustavo ou Ozzie, conforme a rota escolhida; +1 com Kai ao ajudar a manter a equipe calma.  
+**Gancho:** Dusty reconhece a peça e conta que já viu algo parecido quando a estação foi montada pela primeira vez.
+
+## EPISÓDIO 17 — A HISTÓRIA DO VELHO TRANSMISSOR
+
+**Tipo:** Temporada contínua  
+**Personagens:** Dusty, Bento, Gustavo e Mr. Pemberton.  
+**Lugar:** Cozinha e antigo depósito técnico.  
+**Problema:** Dusty conta que uma peça reserva foi escondida fora do estúdio, mas não concorda com a versão de Bento sobre o primeiro teste.  
+**Virada:** Dusty revela que Bento era o jovem apresentador da fita e que se afastou depois que a transmissão caiu. A equipe descobre que o problema envolveu a frequência, não a qualidade da apresentação.  
+**Conquista do aluno:** expressa uma discordância com cuidado, sem transformar a diferença de opinião em briga.  
+**Molde novo:** 20 — `I don't think + oração`.  
+**Molde antigo:** 19 — `I think + oração`.  
+**Conectivo:** `if` em retomada.  
+**Cenas previstas:** Dusty começa a história; versões de Bento e Pemberton; detalhe técnico; conversa sobre vergonha; decisão de não forçar Bento a ouvir a fita completa ainda.  
+**Amizade:** +1 com Dusty e +1 com Bento se o aluno acolher a revelação sem pressioná-lo.  
+**Gancho:** a segunda metade da fita desapareceu. Os irmãos afirmam ter visto a caixa em lugares diferentes.
+
+## EPISÓDIO 18 — TRÊS VERSÕES E UMA VERDADE
+
+**Tipo:** Temporada contínua  
+**Personagens:** Paulo, Mario, Gustavo, Ozzie, Kai e Nova.  
+**Lugar:** Oficina e arquivo.  
+**Problema:** os irmãos dão versões diferentes sobre quem moveu a caixa de fitas. Paulo inventa uma história, Mario exagera o drama e Gustavo confunde o horário.  
+**Virada:** o aluno identifica o detalhe correto no áudio e ajuda a recuperar a segunda parte da fita. O registro confirma que havia um aviso externo sobre a frequência.  
+**Conquista do aluno:** explica o que está tentando fazer e acompanha uma sequência de ações.  
+**Molde novo:** 21 — `I'm trying to + verbo`.  
+**Molde antigo:** 20 — `I don't think + oração`.  
+**Conectivo:** `because` em retomada.  
+**Cenas previstas:** três relatos; escuta comparativa; investigação da oficina; localização da fita; Nova registra a evolução.  
+**Amizade:** +1 com Paulo, Mario ou Gustavo conforme a contribuição valorizada; +1 com Ozzie se o aluno identifica a solução técnica; +1 com Nova ao participar da retrospectiva da equipe.  
+**Kai — Reset da Varanda:** revisão de `I think / I don't think` para escolher qual relato parece mais confiável.  
+**Gancho:** Static quer divulgar o próximo passo, mas Vox acredita que uma campanha curta demais não vai explicar o problema.
+
+## EPISÓDIO 19 — UM CLIPE, TRÊS VERSÕES
+
+**Tipo:** Episódio solto  
+**Personagens:** Static, Vox, Lola e Dusty.  
+**Lugar:** Estúdio de vídeo e varanda.  
+**Problema:** Static quer fazer um vídeo curto; Vox quer acelerar tudo e Lola quer uma apresentação com personalidade. Dusty acha difícil falar diante da câmera.  
+**Virada:** o aluno ajuda a equipe a escolher o que é essencial e percebe que comunicar uma ideia curta pode ser mais difícil do que falar por muito tempo.  
+**Conquista do aluno:** explica por que uma tarefa é difícil e escolhe uma versão que combina com o público.  
+**Molde novo:** 22 — `It's hard to + verbo`.  
+**Molde antigo:** 21 — `I'm trying to + verbo`.  
+**Cenas previstas:** três propostas de vídeo; comparação de ritmo; pedido de gravação; comentário de Dusty; versão final.  
+**Amizade:** +1 com Static, Vox e Lola em interações distintas; +1 com Dusty se o aluno o ajudar a gravar.  
+**Gancho:** o vídeo recebe uma mensagem de um antigo ouvinte. A equipe precisa decidir se ele quer participar da transmissão.
+
+## EPISÓDIO 20 — AS LETRAS PEQUENAS
+
+**Tipo:** Temporada contínua + Sessão de Mídia  
+**Personagens:** Maeve, Mr. Pemberton, Kennedy, Juno e Static.  
+**Lugar:** Sala de reuniões e biblioteca.  
+**Problema:** chegam os documentos para manter a estação aberta, mas há condições que a equipe não tinha percebido. Maeve quer aceitar logo; Pemberton quer esclarecer cada detalhe. Juno também precisa decidir quanto do arquivo será digitalizado antes do evento. Grimm ajuda a equipe a contextualizar uma referência histórica no documento.  
+**Virada:** o aluno entende que a equipe precisa fazer uma escolha sobre convite e participação do público, além de preservar a documentação histórica.  
+**Conquista do aluno:** convida alguém para participar e reconhece que um convite pode ser feito de forma direta ou mais polida.  
+**Molde novo:** 23 — `Do you want to + verbo?`.  
+**Molde de exposição de mídia:** 24 — `Would you like to + verbo?`, reconhecimento incidental.  
+**Molde antigo:** 22 — `It's hard to + verbo`.  
+**Conectivo:** retomada de `though`.  
+**Sessão de Mídia — STATIC:** o aluno escolhe um vídeo real de influenciador no YouTube com uma cena de convite para colaborar, participar de um desafio ou entrar em uma atividade. Não reproduzir falas.  
+**DECISÃO IMPORTANTE 4:** digitalizar o arquivo inteiro com Juno ou selecionar apenas as fitas essenciais com Pemberton. A escolha muda a mostra do episódio 28 e o segmento histórico do episódio 30.  
+**Amizade:** +1 com Juno ou Pemberton conforme a decisão; +1 com Maeve, Grimm e Static se o aluno ajudar a explicar a proposta à comunidade e participar da Sessão de Mídia.  
+**Gancho:** chega uma mensagem de um ouvinte com uma pronúncia que ninguém da equipe reconhece.
+
+## EPISÓDIO 21 — O PRIMEIRO OUVINTE
+
+**Tipo:** Temporada contínua  
+**Personagens:** Kennedy, Bento, Kai, Roxanne e uma voz desconhecida.  
+**Lugar:** Estúdio e varanda.  
+**Problema:** alguém quer participar da transmissão, mas a mensagem contém uma voz com sotaque diferente do inglês americano que o grupo conhece. Kennedy teme não entender a conversa.  
+**Virada:** Kai ajuda o aluno a recuperar expressões sobre hábitos antigos da rádio. Roxanne percebe que a voz pronuncia o nome de uma frequência usada no arquivo.  
+**Conquista do aluno:** fala sobre algo que acontecia no passado e compara com a situação atual.  
+**Molde novo:** 25 — `I used to + verbo`.  
+**Molde antigo:** 24 — `Would you like to + verbo?` (exposição do episódio 20).  
+**Conectivo:** `but` em retomada.  
+**Cenas previstas:** mensagem recebida; primeira tentativa de escuta; pergunta de Kennedy; Reset de Kai; associação entre voz e frequência.  
+**Amizade:** +1 com Kennedy e +1 com Kai.  
+**Gancho:** a voz termina com um aviso para não usar a frequência antiga sem coordenação. A equipe precisa entender o que isso significa.
+
+## EPISÓDIO 22 — O QUE EU NÃO FAZIA ANTES
+
+**Tipo:** Temporada contínua  
+**Personagens:** Maeve, Pemberton, Roxanne e Juno.  
+**Lugar:** Biblioteca e sala de reuniões.  
+**Problema:** Maeve e Pemberton tentam reconstruir o que a estação fazia antes de interromper as transmissões. As versões divergem sobre hábitos e procedimentos antigos.  
+**Virada:** Juno encontra um diário de programação que mostra o que a estação deixou de fazer depois da falha de sinal.  
+**Conquista do aluno:** explica que algo não fazia parte de uma rotina antiga e compara com o presente.  
+**Molde novo:** 26 — `I didn't use to + verbo`.  
+**Molde antigo:** 25 — `I used to + verbo`.  
+**Cenas previstas:** comparação de rotinas; leitura do diário; conversa sobre procedimentos; revisão de Kai por mensagem; atualização do arquivo.  
+**Amizade:** +1 com Maeve; Juno participa da descoberta, mas a amizade dela não sobe neste episódio.  
+**Gancho:** a equipe decide limpar o áudio para descobrir se a voz pertence à mesma estação que enviou o aviso.
+
+## EPISÓDIO 23 — DUAS VOZES, UMA FREQUÊNCIA
+
+**Tipo:** Temporada contínua  
+**Personagens:** Roxanne, Vox, Kennedy e Juno.  
+**Lugar:** Sala de áudio.  
+**Problema:** Roxanne quer ouvir o áudio muitas vezes; Vox quer limpar o ruído imediatamente. Eles discutem sobre o melhor processo.  
+**Virada:** o aluno identifica que a voz desconhecida não pertence à equipe e que a gravação veio de uma estação externa. A assinatura sonora aponta para a Rádio Horizonte, mas ainda não revela quem enviou a mensagem.  
+**Conquista do aluno:** conta uma experiência que nunca teve, sem precisar inventar vocabulário complexo.  
+**Molde novo:** 27 — `I've never + particípio passado`.  
+**Molde antigo:** 26 — `I didn't use to + verbo`.  
+**Cenas previstas:** escuta sem limpeza; tentativa de edição; shadowing curto; comparação de sotaques; identificação da origem do sinal.  
+**Amizade:** +1 com Roxanne e Vox.  
+**Kai — Reset da Varanda:** retoma hábitos antigos e experiências novas numa conversa de passeio.  
+**Gancho:** Bento reconhece a gravação da própria juventude e decide contar a verdade a Kennedy e ao aluno.
+
+## EPISÓDIO 24 — UMA COISA QUE EU NÃO CONTEI
+
+**Tipo:** Temporada contínua  
+**Personagens:** Bento, Kennedy, Kai, Nova e o aluno.  
+**Lugar:** Varanda ao anoitecer.  
+**Problema:** Kennedy conta que imaginava sua estadia no Brasil como temporária. Bento, por sua vez, precisa explicar por que evitou a fita do primeiro teste.  
+**Virada:** Bento admite que a voz jovem da fita é dele e que se afastou da rádio por vergonha depois da primeira transmissão interrompida. O aluno ajuda a separar o que já foi descoberto do que ainda falta confirmar.  
+**Conquista do aluno:** relata algo que já aconteceu e responde a uma conversa emocional sem recorrer apenas a frases decoradas.  
+**Molde novo:** 28 — `I've already + particípio passado`.  
+**Molde antigo:** 27 — `I've never + particípio passado`.  
+**Cenas previstas:** conversa de Kennedy; revelação de Bento; escuta parcial da fita; resposta livre do aluno; Nova mostra progresso.  
+**Amizade:** +1 com Bento, Kennedy e Nova conforme as escolhas de resposta e acolhimento.  
+**Gancho:** a equipe tem o conteúdo essencial da gravação, mas precisa ensaiar o programa inteiro antes do prazo.
+
+## EPISÓDIO 25 — O ENSAIO GERAL
+
+**Tipo:** Temporada contínua + Sessão de Mídia  
+**Personagens:** elenco principal, com foco em Bento, Kennedy, Static, Pemberton, Lola e Grimm.  
+**Lugar:** Estúdio e varanda.  
+**Problema:** no ensaio, pequenos erros de comunicação atrasam segmentos, objetos somem e convidados aparecem fora de hora.  
+**Virada:** o aluno identifica o que acabou de acontecer e ajuda a equipe a reorganizar a ordem sem recomeçar tudo.  
+**Conquista do aluno:** relata uma ação recém-concluída e entende uma fala sobre algo que ainda não aconteceu.  
+**Molde novo:** 29 — `I just + passado`.  
+**Molde de exposição de mídia:** 30 — `I haven't + particípio passado + yet`, reconhecimento incidental.  
+**Molde antigo:** 28 — `I've already + particípio passado`.  
+**Conectivo:** retomada de `so`.  
+**Sessão de Mídia — GRIMM:** o aluno escolhe um trecho real de série no YouTube em que uma personagem acabou de concluir uma tarefa ou está esperando algo que ainda não aconteceu. Só observar a relação temporal; não reproduzir falas.  
+**Amizade:** +1 com Static e Lola nas interações do ensaio; Pemberton ajuda a reorganizar o roteiro, sem ganho de amizade neste episódio.  
+**Gancho:** Ozzie aparece com uma caixa surpresa, criada para testar se a equipe consegue reagir a situações inesperadas.
+
+## EPISÓDIO 26 — A CAIXA DO OZZIE
+
+**Tipo:** Episódio solto  
+**Personagens:** Ozzie, Gustavo, Vox, Static e Kai.  
+**Lugar:** Oficina e estúdio.  
+**Problema:** Ozzie cria um desafio com mensagens incompletas, equipamentos e pequenas mudanças de plano. Gustavo tenta seguir instruções fixas, mas Ozzie altera as condições.  
+**Virada:** o aluno percebe que uma ação estava prestes a acontecer e precisa decidir o que fazer antes que a situação mude.  
+**Conquista do aluno:** descreve uma ação iminente e usa o contexto para compreender instruções rápidas.  
+**Molde novo:** 31 — `I was about to + verbo`.  
+**Molde antigo:** 30 — `I haven't ... yet` (exposição do episódio 25).  
+**Cenas previstas:** abertura da caixa; primeira instrução; falha simulada; pedido de ajuda; solução surpresa.  
+**Amizade:** +1 com Ozzie e +1 com Gustavo.  
+**Kai — Reset da Varanda:** revisão do que ainda não foi concluído antes do evento.  
+**Gancho:** uma das mensagens contém um aviso meteorológico. A tempestade pode atingir a Estação Varanda na noite da transmissão.
+
+## EPISÓDIO 27 — A NOITE SEM SINAL
+
+**Tipo:** Temporada contínua  
+**Personagens:** Bento, Kennedy, Ozzie, Gustavo, Kai e Nova.  
+**Lugar:** Estúdio, telhado e varanda.  
+**Problema:** a tempestade chega antes do previsto, interrompe a energia e derruba a antena. A equipe precisa escolher entre cancelar ou tentar uma alternativa.  
+**Virada:** o plano original não pode ser executado. O aluno ajuda a equipe a entender o que acabou acontecendo e a montar um plano B com equipamento de emergência.  
+**Conquista do aluno:** descreve o resultado inesperado de uma ação e acompanha uma conversa de urgência.  
+**Molde novo:** 32 — `I ended up + verbo com -ing`.  
+**Molde antigo:** 31 — `I was about to + verbo`.  
+**Conectivo:** `when` em retomada.  
+**DECISÃO IMPORTANTE 5:** cancelar a transmissão ao vivo e usar uma gravação de segurança, ou arriscar uma transmissão comunitária pela varanda com equipamento de emergência. A escolha define o formato do episódio 30.  
+**Amizade:** +1 com Kai se o aluno priorizar segurança e plano alternativo; +1 com Kennedy se apoiar a tentativa de manter a transmissão ao vivo; +1 com Gustavo ou Ozzie por ajudar a executar o plano técnico.  
+**Gancho:** a equipe decide levar o programa para a varanda. Maeve e Pemberton precisam explicar o plano à comunidade.
+
+## EPISÓDIO 28 — UMA RÁDIO DE PORTAS ABERTAS
+
+**Tipo:** Temporada contínua  
+**Personagens:** Maeve, Pemberton, Grimm, Juno, Kennedy e Isolde por gravação.  
+**Lugar:** Varanda e biblioteca.  
+**Problema:** a equipe precisa receber a comunidade fora do estúdio. O regulamento, o arquivo e a logística precisam ser explicados de modo claro.  
+**Virada:** Juno encontra uma carta assinada por Isolde, da Rádio Horizonte, e reconhece a voz do episódio 21. A carta confirma o aviso sobre 91.7 e sua ligação antiga com Maeve.  
+**Conquista do aluno:** explica o que estava previsto e o que acabou acontecendo com o plano, usando informação de uma história mais longa.  
+**Molde novo:** 33 — `I was supposed to + verbo`.  
+**Molde antigo:** 32 — `I ended up + verbo com -ing`.  
+**Conectivo:** `while`.  
+**Cenas previstas:** abertura da varanda; apresentação do plano ao público; mostra do arquivo conforme a decisão do episódio 20; leitura da carta; identificação de Isolde e do aviso.  
+**Amizade:** +1 com Juno, Maeve, Grimm e Roxanne, que confirma a identidade da voz.  
+**Arco Juno:** ela abre o arquivo para a comunidade, sem abandonar os critérios de preservação.  
+**Gancho:** Pemberton precisa conferir a documentação da frequência. Falta um minuto para a decisão final do programa.
+
+## EPISÓDIO 29 — FALTA UM MINUTO
+
+**Tipo:** Temporada contínua  
+**Personagens:** Bento, Kennedy, Roxanne, Vox, Maeve, Pemberton e Gustavo.  
+**Lugar:** Cabine improvisada da varanda.  
+**Problema:** o sistema apresenta uma falha no último teste. A equipe precisa escolher quais partes do programa manter e qual frequência usar.  
+**Virada:** Pemberton confirma que 91.7 era uma frequência temporária e não deve ser usada sem coordenação. A equipe adota 92.3 para o evento.  
+**Conquista do aluno:** explica uma obrigação passada e participa de uma negociação rápida sobre o conteúdo do programa.  
+**Molde novo:** 34 — `I had to + verbo`.  
+**Molde antigo:** 33 — `I was supposed to + verbo`.  
+**Conectivo:** `even though`.  
+**DECISÃO IMPORTANTE 6:** cortar um segmento para garantir o sinal limpo ou manter a história da fita de Bento com a mixagem de Vox. A decisão muda a abertura e a mixagem do episódio 30.  
+**Amizade:** +1 com Roxanne ou Vox conforme a decisão; +1 com Pemberton ao conferir os documentos e não insistir na frequência antiga.  
+**Gancho:** o programa está pronto. Kennedy pergunta ao aluno se ele está preparado para abrir a transmissão.
+
+## EPISÓDIO 30 — SINTONIZE A SUA VOZ
+
+**Tipo:** Temporada contínua — final  
+**Personagens:** elenco principal, Isolde por transmissão e Tank por mensagem pós-créditos.  
+**Lugar:** Festival da Rua e varanda da Estação.  
+**Problema:** a comunidade está reunida, mas o aluno precisa conduzir uma transmissão em inglês que depende de vários segmentos, convidados e decisões anteriores.  
+**Virada:** o aluno usa os moldes conhecidos para reagir a uma situação ao vivo, apresenta a equipe e ajuda a resolver uma interrupção sem depender de tradução.  
+**Conquista do aluno:** participa como apresentador e mostra que consegue conectar ideias, responder a convidados e sustentar uma conversa.  
+**Molde novo:** 35 — `If I + presente, I'll + verbo`.  
+**Molde antigo:** 34 — `I had to + verbo`.  
+**Conectivos:** `unless` e `however`.  
+**Cenas previstas:** chegada do público; abertura personalizada conforme as decisões 15, 27 e 29; apresentação de segmentos; resposta de Isolde na frequência coordenada; fala emocional de Bento sobre a fita; transmissão final conduzida pelo aluno.  
+**Amizade:** +1 com Bento, Mario, Lola, Vox, Static, Maeve, Grimm, Dusty ou Nova conforme as interações finais; Isolde recebe +1 no primeiro contato.  
+**Retrospectiva Nova:** compara as primeiras respostas do aluno com a transmissão final, mostrando evolução em tamanho de frase, compreensão, ritmo e autonomia.  
+**Final:** a comunidade apoia a permanência da estação. Kennedy decide estender sua estadia no Brasil. Bento coloca a fita de seu primeiro teste no arquivo público e deixa o aluno abrir a transmissão. A Rádio Horizonte responde em 92.3 e convida a Varanda a integrar uma rede de rádios comunitárias.  
+**Gancho para a Temporada 2:** a resposta de Isolde abre a rede de estações. Uma mensagem de Tank chega logo depois, sugerindo uma colaboração musical e uma nova investigação.
+
+---
+
+# 9. SESSÕES DE MÍDIA — RESUMO DE IMPLEMENTAÇÃO
+
+As Sessões de Mídia acontecem uma vez por semana, nos episódios 5, 10, 15, 20 e 25. A pessoa escolhe o vídeo real do YouTube; a equipe pedagógica não impõe um título específico nem reproduz falas ou letras no roteiro.
+
+| Episódio | Apresentador | Tipo ideal de trecho real do YouTube | Molde-alvo do episódio | Molde de exposição incidental |
+|---:|---|---|---|---|
+| 5 | Static | Influenciador organizando materiais, separando o que precisa preparar e o que não precisa levar para gravar. | 5 — `I have to` | 6 — `I don't have to` |
+| 10 | Grimm | Cena de série em que duas personagens organizam materiais, dizem do que precisam e uma pede ajuda à outra. | 11 — `I need to get some` | 12 — `Can you help me with...?` |
+| 15 | Lola | Entrevista ou bastidor musical em que um artista pergunta sobre o sentido de uma expressão e depois esclarece o que quis dizer. Sem usar letras. | 17 — `What do you mean by...?` | 18 — `I mean...` |
+| 20 | Static | Influenciador oferecendo a alguém a participação em uma colaboração, com um convite direto e outro mais educado. | 23 — `Do you want to...?` | 24 — `Would you like to...?` |
+| 25 | Grimm | Cena de série em que alguém conta o que acabou de concluir e o que ainda não fez. | 29 — `I just + passado` | 30 — `I haven't ... yet` |
+
+**Fluxo da sessão:** o aluno escolhe um vídeo adequado; assiste ao trecho uma vez para entender a situação; assiste novamente com uma pergunta de intenção; identifica o molde-alvo se ele aparecer naturalmente; e compara com o molde de exposição. Não é necessário transcrever o trecho inteiro. Se a fala do vídeo não for clara, a atividade pode ser feita por contexto visual e intenção comunicativa.
+
+---
+
+# 10. MECÂNICAS RECORRENTES DE APRENDIZAGEM
+
+## A pergunta de Kennedy
+
+Kennedy pergunta sobre o Brasil porque genuinamente quer entender algo: comida, transporte, gíria, costume, comportamento ou situação social. O aluno explica em inglês, mesmo com frases simples. Kennedy reage ao conteúdo e pode fazer uma pergunta de continuação. Não é uma prova.
+
+## O desafio dos irmãos
+
+Paulo, Mario e Gustavo contam versões diferentes do mesmo acontecimento. Apenas uma versão contém os fatos corretos. Os erros devem ser plausíveis e próprios da personalidade: Paulo inventa um detalhe imaginativo; Mario exagera intensidade ou tempo; Gustavo acerta quase tudo, mas confunde um dado técnico, horário ou ordem.
+
+## O ouvido de Roxanne
+
+A progressão é: ouvir sem texto; identificar a ideia geral; ouvir novamente; reconhecer grupos de palavras; transcrever ou escolher entre sons semelhantes; conferir a versão escrita; ouvir mais uma vez sem apoio. O objetivo é reconhecer blocos de sentido, não traduzir cada palavra isolada.
+
+## A pronúncia de Vox
+
+Vox usa frases do episódio para treinar imitação, ritmo, entonação e gravação. O objetivo é tornar a fala compreensível e mais natural, não apagar o sotaque brasileiro. Ele pode apresentar reduções como `gonna`, `wanna`, `gotta`, `lemme` e `kinda` em contexto, comparando com as formas completas.
+
+## A música de Lola
+
+Músicas criadas para a série devem ser originais. Na Sessão de Mídia, Lola apresenta trechos reais do YouTube apenas como material escolhido pelo aluno, sem reproduzir letras. As atividades exploram intenção, contexto e sentido, não tradução palavra por palavra.
+
+## A biblioteca de Juno
+
+Juno trabalha com mapas, bilhetes, cardápios, mensagens, instruções, comentários e documentos curtos. A leitura deve ter função dentro da história. Seu arco culmina na abertura do arquivo da estação à comunidade.
+
+## O Reset da Varanda de Kai
+
+Kai conduz um momento de 1 a 2 minutos em todos os episódios. Um molde antigo volta numa situação nova. Em alguns dias Kai aparece fisicamente; nos outros, envia uma mensagem curta. É revisão espaçada, não aula nova.
+
+## A aula de Pemberton
+
+Pemberton explica mecanismos quando necessário, com exemplos claros e atenção especial às palavras pequenas: `to`, `the`, `some`, `for`, `at`, `of`. Corrige com precisão e sem humilhar.
+
+## As histórias de Grimm
+
+Grimm dá contexto antes de cenas difíceis, especialmente em episódios com mídia e gravações antigas. Ajuda o aluno a entender quem fala, o que aconteceu antes e qual informação é essencial.
+
+## A retrospectiva de Nova
+
+Nova aparece em fechamentos de semana e nos episódios 6, 18, 24 e 30. Mostra mudanças concretas: frases completas em vez de respostas de uma palavra; reconhecimento mais rápido dos moldes; menos repetições para compreender áudio; uso mais natural de palavras pequenas; evolução em ritmo e pronúncia.
+
+---
+
+# 11. PROGRESSÃO DE SOTAQUES
+
+| Período | Vozes e sotaques | Apoio pedagógico |
+|---|---|---|
+| Episódios 1–8 | Inglês americano claro, com diferenças individuais de entonação. | Frases curtas, velocidade controlada e contexto visual. |
+| Episódios 9–16 | Primeiras exposições ao inglês britânico de Roxanne e Pemberton. | Repetição de áudio, comparação de sons e possibilidade de ouvir versão lenta. |
+| Episódios 17–21 | Sotaque sulista do Texas de Dusty e cadência do inglês do Havaí de Kai. | Contexto forte, palavras-chave e falas naturais curtas. |
+| Episódios 22–25 | Sotaque escocês de Maeve e inglês britânico em velocidade mais natural. | Comparação entre versões claras e naturais. |
+| Episódios 26–27 | Sotaque australiano de Ozzie e linguagem informal mais presente. | Expressões reduzidas explicadas em situação. |
+| Episódios 28–30 | Sotaque irlandês de Grimm e voz galesa de Isolde. | Primeiro contexto e identificação de intenção; depois, áudio mais natural. |
+
+O sotaque nunca deve ser apresentado como obstáculo impossível. O aluno pode ouvir primeiro uma versão clara, depois uma versão natural e, por fim, tentar entender sem apoio.
+
+---
+
+# 12. TEMPORADA 2 — MOLDES 36 A 60
+
+Os moldes seguintes não são ensinados como conteúdo-alvo na Temporada 1. Podem aparecer incidentalmente em falas naturais, mas não recebem aula nem atividade obrigatória até a Temporada 2.
+
+| Nº | Molde |
+|---:|---|
+| 36 | `If I were you, I'd + verbo` |
+| 37 | `I'm down to + verbo` |
+| 38 | `I'm not into + substantivo / verbo com -ing` |
+| 39 | `It depends on + substantivo` |
+| 40 | `That sounds like + substantivo` |
+| 41 | `I can't afford to + verbo` |
+| 42 | `I don't feel like + verbo com -ing` |
+| 43 | `The thing is (that) + oração` |
+| 44 | `What I'm saying is (that) + oração` |
+| 45 | `I wish I could + verbo` |
+| 46 | `I wish I had + particípio passado` |
+| 47 | `I've been trying to + verbo` |
+| 48 | `I've been meaning to + verbo` |
+| 49 | `I would've + particípio passado` |
+| 50 | `I should've + particípio passado` |
+| 51 | `You might wanna + verbo` |
+| 52 | `You gotta + verbo` |
+| 53 | `I was wondering if + oração` |
+| 54 | `Do you happen to know + oração?` |
+| 55 | `As far as I know, + oração` |
+| 56 | `It turns out (that) + oração` |
+| 57 | `Not only + oração, but also + oração` |
+| 58 | `Even though + oração, + oração` |
+| 59 | `I never would've guessed that + oração` |
+| 60 | `I can't help + verbo com -ing` |
+
+---
+
+# 13. PRINCÍPIO CRIATIVO QUE NÃO PODE SER QUEBRADO
+
+O aluno nunca deve sentir que a história parou para que alguém pudesse ensinar inglês.
+
+Se precisa aprender a dizer `I need to get some water`, alguém está com sede. Se precisa aprender `Could you help me?`, alguém precisa de ajuda. Se precisa entender uma fala com `used to`, alguém está contando como as coisas eram antes. Se precisa reconhecer `gonna`, alguém está falando naturalmente. Se precisa usar `because`, alguém quer saber o motivo de uma decisão.
+
+Os personagens têm objetivos próprios. Eles não existem apenas para apresentar conteúdo. A aprendizagem nasce dos problemas, das conversas, das amizades, das discordâncias e das pequenas descobertas que acontecem na Estação Varanda.
+
+A recompensa final: uma voz em inglês — e uma comunidade que quer ouvi-la.
