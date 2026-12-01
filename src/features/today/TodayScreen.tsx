@@ -27,7 +27,7 @@ const ROOM_IDS = new Set(STATION_ROOMS.map((r) => r.id));
 /** A face for each host, cropped from their cut-out. */
 const FACE: Partial<Record<CharacterId, string>> = {
   bento: "bento/welcome", kennedy: "kennedy/curious", brothers: "gustavo/standing", roxanne: "roxanne/close", vox: "vox/close",
-  maeve: "maeve/close", juno: "juno/close", kai: "kai/close", ozzie: "ozzie/close", lola: "lola/close", pemberton: "pemberton/close",
+  maeve: "maeve/close", juno: "juno/close", kai: "kai/close", ozzie: "ozzie/close", lola: "lola/close", pemberton: "pemberton/close", static: "static/front",
 };
 
 function Row({ activity, onHot, hot }: { activity: Activity; onHot: (room: string | null) => void; hot: string | null }) {

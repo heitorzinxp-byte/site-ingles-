@@ -80,8 +80,11 @@ def foreground_alpha(im: Image.Image) -> Image.Image:
 
     Uses the rembg AI matting model (isnet-anime, made for drawn characters) when it is
     installed: it follows the ink outline, so no grey halo stays glued to the figure.
-    Falls back to flood-filling the background colour.
+    Falls back to flood-filling the background colour. A sheet that already ships with real
+    transparency keeps its own alpha: the matting would only guess it worse (dark outfits).
     """
+    if has_alpha(im):
+        return im.getchannel("A").point(lambda v: 0 if v < 24 else v)
     try:
         from rembg import new_session, remove
     except ImportError:
@@ -96,6 +99,14 @@ def foreground_alpha(im: Image.Image) -> Image.Image:
 
 
 _SESSION = None
+
+
+def has_alpha(im: Image.Image) -> bool:
+    """True when the sheet's background is already transparent (a fifth or more of it fully clear)."""
+    if im.mode != "RGBA":
+        return False
+    hist = im.getchannel("A").histogram()
+    return hist[0] >= 0.2 * im.width * im.height
 
 
 def defringe(rgba: Image.Image, bg) -> Image.Image:
@@ -173,7 +184,9 @@ def cut_region(im, region):
     own = own.resize(a.size, Image.NEAREST).filter(ImageFilter.MaxFilter(2 * SCALE + 1))
     piece = im.crop(box)
     piece.putalpha(Image.composite(a, Image.new("L", a.size, 0), own))
-    piece = defringe(piece.crop(piece.getchannel("A").getbbox()), im.convert("RGB").getpixel((3, 3)))
+    piece = piece.crop(piece.getchannel("A").getbbox())
+    if not has_alpha(im):
+        piece = defringe(piece, im.convert("RGB").getpixel((3, 3)))
     framed = Image.new("RGBA", (piece.width + 2 * PAD, piece.height + 2 * PAD), (0, 0, 0, 0))
     framed.paste(piece, (PAD, PAD))
     return framed
@@ -188,9 +201,25 @@ def turnaround(sheet: Path, outdir: Path):
         print(f"{name}: {piece.size[0]}x{piece.size[1]}")
 
 
+def grid(spec: str, sheet: Path, outdir: Path, names: list[str]):
+    """For sheets whose poses touch each other: one pose per cell of a rows x cols grid, read left to right."""
+    rows, cols = (int(n) for n in spec.lower().split("x"))
+    if len(names) != rows * cols:
+        sys.exit(f"a {rows}x{cols} grid has {rows * cols} cells, but {len(names)} names were given")
+    im = Image.open(sheet).convert("RGBA")
+    outdir.mkdir(parents=True, exist_ok=True)
+    for i, name in enumerate(names):
+        r, c = divmod(i, cols)
+        piece = cut_region(im, (c / cols, r / rows, (c + 1) / cols, (r + 1) / rows))
+        piece.save(outdir / f"{name}.webp", "WEBP", quality=90, method=6)
+        print(f"{name}: {piece.size[0]}x{piece.size[1]}")
+
+
 def main(argv):
     if len(argv) == 4 and argv[1] == "--turnaround":
         return turnaround(Path(argv[2]), Path(argv[3]))
+    if len(argv) == 6 and argv[1] == "--grid":
+        return grid(argv[2], Path(argv[3]), Path(argv[4]), argv[5].split(","))
     if len(argv) != 4:
         sys.exit(__doc__)
     sheet, outdir, names = Path(argv[1]), Path(argv[2]), argv[3].split(",")
@@ -219,7 +248,7 @@ def main(argv):
         x0, y0, x1, y1 = pose.getchannel("A").getbbox()
         crop = pose.crop((x0, y0, x1, y1))
         framed = Image.new("RGBA", (crop.width + 2 * PAD, crop.height + 2 * PAD), (0, 0, 0, 0))
-        framed.paste(defringe(crop, im.convert("RGB").getpixel((3, 3))), (PAD, PAD))
+        framed.paste(crop if has_alpha(im) else defringe(crop, im.convert("RGB").getpixel((3, 3))), (PAD, PAD))
         crop = framed
         crop.save(outdir / f"{name}.webp", "WEBP", quality=90, method=6)
         print(f"{name}: {crop.size[0]}x{crop.size[1]}")

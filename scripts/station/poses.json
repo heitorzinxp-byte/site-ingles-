@@ -51,21 +51,85 @@
 231,
 314
 ],
+"juno/cheering": [
+312,
+560
+],
 "juno/close": [
 420,
 740
+],
+"juno/fake-faint": [
+307,
+575
 ],
 "juno/front": [
 335,
 877
 ],
+"juno/laughing": [
+233,
+551
+],
+"juno/missed-you": [
+240,
+554
+],
+"juno/proud": [
+264,
+586
+],
+"juno/thinking": [
+229,
+579
+],
+"juno/welcome": [
+332,
+585
+],
+"juno/wink": [
+226,
+558
+],
+"kai/cheering": [
+322,
+490
+],
 "kai/close": [
 420,
 781
 ],
+"kai/fake-faint": [
+329,
+507
+],
 "kai/front": [
 373,
 870
+],
+"kai/laughing": [
+233,
+489
+],
+"kai/missed-you": [
+244,
+489
+],
+"kai/proud": [
+252,
+514
+],
+"kai/thinking": [
+227,
+507
+],
+"kai/welcome": [
+320,
+513
+],
+"kai/wink": [
+220,
+490
 ],
 "kennedy/confused": [
 349,
@@ -99,21 +163,85 @@
 236,
 521
 ],
+"lola/cheering": [
+306,
+600
+],
 "lola/close": [
 420,
 770
+],
+"lola/fake-faint": [
+307,
+584
 ],
 "lola/front": [
 337,
 884
 ],
+"lola/laughing": [
+258,
+598
+],
+"lola/missed-you": [
+245,
+600
+],
+"lola/proud": [
+267,
+597
+],
+"lola/thinking": [
+256,
+600
+],
+"lola/welcome": [
+301,
+592
+],
+"lola/wink": [
+252,
+601
+],
+"maeve/cheering": [
+318,
+569
+],
 "maeve/close": [
 420,
 691
 ],
+"maeve/fake-faint": [
+302,
+548
+],
 "maeve/front": [
 388,
 878
+],
+"maeve/laughing": [
+311,
+567
+],
+"maeve/missed-you": [
+253,
+569
+],
+"maeve/proud": [
+278,
+572
+],
+"maeve/thinking": [
+247,
+574
+],
+"maeve/welcome": [
+316,
+570
+],
+"maeve/wink": [
+256,
+568
 ],
 "mario/caught-wrong": [
 172,
@@ -135,13 +263,45 @@
 224,
 321
 ],
+"ozzie/cheering": [
+331,
+573
+],
 "ozzie/close": [
 408,
 752
 ],
+"ozzie/fake-faint": [
+311,
+558
+],
 "ozzie/front": [
 367,
 825
+],
+"ozzie/laughing": [
+270,
+558
+],
+"ozzie/missed-you": [
+254,
+573
+],
+"ozzie/proud": [
+269,
+556
+],
+"ozzie/thinking": [
+274,
+557
+],
+"ozzie/welcome": [
+318,
+558
+],
+"ozzie/wink": [
+272,
+574
 ],
 "paulo/caught-wrong": [
 160,
@@ -163,28 +323,160 @@
 232,
 331
 ],
+"pemberton/cheering": [
+299,
+542
+],
 "pemberton/close": [
 391,
 773
+],
+"pemberton/fake-faint": [
+317,
+538
 ],
 "pemberton/front": [
 352,
 877
 ],
+"pemberton/laughing": [
+240,
+541
+],
+"pemberton/missed-you": [
+202,
+542
+],
+"pemberton/proud": [
+232,
+547
+],
+"pemberton/thinking": [
+192,
+541
+],
+"pemberton/welcome": [
+308,
+541
+],
+"pemberton/wink": [
+246,
+542
+],
+"roxanne/cheering": [
+292,
+577
+],
 "roxanne/close": [
 406,
 656
+],
+"roxanne/fake-faint": [
+323,
+589
 ],
 "roxanne/front": [
 326,
 907
 ],
+"roxanne/laughing": [
+251,
+562
+],
+"roxanne/missed-you": [
+238,
+565
+],
+"roxanne/proud": [
+266,
+599
+],
+"roxanne/thinking": [
+224,
+601
+],
+"roxanne/welcome": [
+315,
+596
+],
+"roxanne/wink": [
+266,
+565
+],
+"static/annoyed": [
+222,
+644
+],
+"static/back": [
+243,
+620
+],
+"static/front": [
+250,
+620
+],
+"static/laughing": [
+220,
+628
+],
+"static/ring-light": [
+260,
+647
+],
+"static/selfie": [
+308,
+670
+],
+"static/shy": [
+208,
+630
+],
+"static/side": [
+205,
+615
+],
+"static/three-quarter": [
+231,
+620
+],
+"vox/cheering": [
+326,
+531
+],
 "vox/close": [
 420,
 772
 ],
+"vox/fake-faint": [
+308,
+546
+],
 "vox/front": [
 388,
 864
+],
+"vox/laughing": [
+248,
+525
+],
+"vox/missed-you": [
+262,
+528
+],
+"vox/proud": [
+262,
+561
+],
+"vox/thinking": [
+272,
+565
+],
+"vox/welcome": [
+303,
+565
+],
+"vox/wink": [
+261,
+532
 ]
 }

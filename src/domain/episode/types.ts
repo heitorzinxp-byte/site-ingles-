@@ -1,11 +1,11 @@
 /** Who can speak in an episode: cast members, the brothers one by one, and voices with no art yet. */
 export type Speaker =
   | "bento" | "kennedy" | "paulo" | "mario" | "gustavo" | "kai"
-  | "roxanne" | "vox" | "maeve" | "juno" | "ozzie" | "lola" | "pemberton"
+  | "roxanne" | "vox" | "maeve" | "juno" | "ozzie" | "lola" | "pemberton" | "static"
   | "worker" | "recording";
 
 /** Characters whose friendship the season tracks. */
-export type Friend = "bento" | "kennedy" | "paulo" | "mario" | "gustavo" | "kai" | "roxanne" | "vox" | "maeve" | "juno" | "ozzie" | "lola" | "pemberton";
+export type Friend = "bento" | "kennedy" | "paulo" | "mario" | "gustavo" | "kai" | "roxanne" | "vox" | "maeve" | "juno" | "ozzie" | "lola" | "pemberton" | "static";
 
 export type PlaceId = "rodoviaria" | "balcao" | "portao13" | "varanda";
 

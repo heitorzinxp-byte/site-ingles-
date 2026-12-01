@@ -14,6 +14,14 @@ cut assets-src/brothers-reactions.webp "$T/react" p-telling,p-so-sure,p-caught-w
 for who in roxanne vox maeve juno kai ozzie lola pemberton; do
   python3 -I scripts/cut_poses.py --turnaround assets-src/$who-sheet.png $C/$who > /dev/null
 done
+# Expression sheets (2 x 4, same order as Bento's). Their poses touch, so they are cut by grid.
+for who in maeve vox roxanne juno lola ozzie kai pemberton; do
+  python3 -I scripts/cut_poses.py --grid 2x4 assets-src/$who-expressions.png $C/$who welcome,proud,fake-faint,thinking,cheering,missed-you,laughing,wink > /dev/null
+done
+# Pemberton's sheet has name plates touching the shoes: "thinking" is cut above its plate.
+python3 -I -c "import sys; sys.path.insert(0, 'scripts'); from PIL import Image; import cut_poses as c; im = Image.open('assets-src/pemberton-expressions.png').convert('RGBA'); c.cut_region(im, (0.75, 0.0, 1.0, 535 / im.height)).save('$C/pemberton/thinking.webp', 'WEBP', quality=90, method=6)"
+# Static: four views and five expressions.
+cut assets-src/static-sheet.png $C/static front,side,back,three-quarter,selfie,annoyed,shy,laughing,ring-light
 for pair in p:paulo m:mario g:gustavo; do
   k=${pair%%:*}; n=${pair##*:}
   mkdir -p $C/$n

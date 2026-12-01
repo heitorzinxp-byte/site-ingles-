@@ -96,3 +96,20 @@ def test_cutouts_have_no_light_halo(tmp_path):
         check=True,
     )
     assert halo_pixels(Image.open(tmp_path / "l" / "front.webp"), "assets-src/lola-sheet.png") < 1200
+
+
+def test_grid_mode_keeps_the_sheets_own_transparency(tmp_path):
+    """Vox's expression sheet is already transparent and its poses touch: grid mode gives 8 tall poses
+    whose alpha is the sheet's own (no AI matting guessing at dark clothes)."""
+    import subprocess, sys
+    names = "welcome,proud,fake-faint,thinking,cheering,missed-you,laughing,wink"
+    subprocess.run([sys.executable, "-I", "scripts/cut_poses.py", "--grid", "2x4", "assets-src/vox-expressions.png", str(tmp_path), names], check=True, capture_output=True)
+    files = sorted(tmp_path.glob("*.webp"))
+    assert len(files) == 8
+    for f in files:
+        im = Image.open(f)
+        assert im.height > 400, f"{f.name} is too short"
+        assert im.getpixel((0, 0))[3] == 0
+        # the sheet's alpha is binary-ish at the ink line; native alpha keeps most pixels fully opaque
+        a = im.getchannel("A").histogram()
+        assert sum(a[241:]) > 0.3 * sum(a[1:]), f"{f.name} lost its own alpha"

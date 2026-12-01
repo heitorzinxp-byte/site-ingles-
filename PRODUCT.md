@@ -42,7 +42,7 @@ Lessons arrive as conversations with characters who each own one skill (Bento le
 
 ## Evidence on Hand
 
-- Approved character art: Bento, Kennedy, Paulo, Mario, Gustavo, Roxanne, Vox, Maeve, Juno, Kai Lani, Ozzie, Lola Reyes, Mr. Pemberton (public/characters/). Still without art: Dusty, Static, Grimm, Nova, Tank, Isolde.
+- Approved character art: Bento, Kennedy, Paulo, Mario, Gustavo, Roxanne, Vox, Maeve, Juno, Kai Lani, Ozzie, Lola Reyes, Mr. Pemberton, Static (public/characters/). Eight expressions (welcome, proud, fake-faint, thinking, cheering, missed-you, laughing, wink) exist for Bento, Maeve, Vox, Roxanne, Juno, Lola, Ozzie, Kai and Pemberton. Still without art: Dusty, Grimm, Nova, Tank, Isolde.
 - No testimonials, metrics or third-party logos exist; none may be invented.
 
 ## Product Principles

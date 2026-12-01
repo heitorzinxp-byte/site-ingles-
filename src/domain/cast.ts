@@ -17,7 +17,7 @@ export const CAST: Record<CharacterId, CastMember> = {
   ozzie: { name: "Ozzie", role: "Desafios surpresa", art: "approved" },
   lola: { name: "Lola Reyes", role: "Músicas", art: "approved" },
   pemberton: { name: "Mr. Pemberton", role: "Gramática", art: "approved" },
-  static: { name: "Static", role: "Influenciadores e redes", art: "pending" },
+  static: { name: "Static", role: "Influenciadores e redes", art: "approved" },
   grimm: { name: "Grimm", role: "Séries e filmes", art: "pending" },
   nova: { name: "Nova", role: "Sua retrospectiva", art: "pending" },
   tank: { name: "Tank", role: "Desbloqueável", art: "pending" },
