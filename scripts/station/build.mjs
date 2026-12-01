@@ -80,9 +80,9 @@ function room(id, plan, z, h, label, covered = false, outdoor = false) {
   const x1 = x + w;
   const y1 = y + d;
   const floor = [[x, y, z], [x1, y, z], [x1, y1, z], [x, y1, z]];
-  const top = covered ? [[x, y1, z + h], [x1, y1, z + h], [x1, y, z + h]] : [[x, y, z + h], [x1, y, z + h], [x, y1, z + h]];
+  const top = covered ? [[x, y1, z + h - 8], [x1, y1, z + h - 8], [x1, y, z + h - 8]] : [[x, y, z + h], [x1, y, z + h], [x, y1, z + h]];
   const d0 = k.pathOf(hull([...floor, ...top].map((p) => at(p))), true);
-  const anchor = at(covered ? [x + w / 2, y1, z + h - 46] : [x + w / 2, y + d / 2, z + h + 26]).map(r1);
+  const anchor = at(covered ? [x + w / 2, y + d / 2, z + 190] : outdoor ? [x + w / 2, y + d / 2, z + 120] : [x + w / 2, y + d / 2, z + h + 26]).map(r1);
   const shade = outdoor ? k.pathOf(floor.map((p) => at(p)), true) : d0;
   ROOMS[id] = { label, d: d0, shade, anchor };
 }

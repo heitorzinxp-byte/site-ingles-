@@ -11,7 +11,8 @@ export function DayProgress({ day, todaySeconds, best }: { day: string; todaySec
   const now = toStudyDay(new Date());
   const seconds = (now === day ? todaySeconds : 0) + earnedToday(now);
   const minutes = Math.floor(seconds / 60);
-  const pct = Math.min(100, (seconds / DAILY_GOAL_SECONDS) * 100);
+  const raw = Math.min(100, (seconds / DAILY_GOAL_SECONDS) * 100);
+  const pct = raw < 1 ? 0 : raw; // a sliver under 1% reads as a glitch, not progress
   return (
     <div className="progress">
       <div className="progress__track" role="progressbar" aria-valuemin={0} aria-valuemax={60} aria-valuenow={Math.min(60, minutes)} aria-label="Minutos estudados hoje">

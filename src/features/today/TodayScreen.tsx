@@ -71,6 +71,11 @@ export function TodayScreen({ today, streak, mood, todaySeconds, fixed, suggesti
       <div className="home__panel">
         <header className="home__head">
           <h1 id="station-name" className="home__name">Estação Varanda</h1>
+          {streak.current > 0 && (
+            <span className="home__streak">
+              {streak.current} {streak.current === 1 ? "dia seguido" : "dias seguidos"}
+            </span>
+          )}
         </header>
 
         <p className="home__bento" data-testid="bento-line">
