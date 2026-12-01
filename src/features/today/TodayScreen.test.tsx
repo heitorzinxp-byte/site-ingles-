@@ -56,3 +56,8 @@ it("lists every activity with its host under 'ver todas'", () => {
   expect(screen.getByText("ver todas as atividades")).toBeInTheDocument();
   expect(screen.getAllByTestId("all-activity")).toHaveLength(ACTIVITIES.length);
 });
+
+it("opens today's episode", () => {
+  render(<TodayScreen {...base} />);
+  expect(screen.getByRole("link", { name: /Episódio 1: A mala errada/ })).toHaveAttribute("href", "/episodio/1");
+});

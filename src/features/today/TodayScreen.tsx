@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { Activity } from "@/domain/activities";
+import { CharacterArt } from "@/ui/CharacterArt";
 import { ACTIVITIES } from "@/domain/activities";
 import type { BentoMood } from "@/domain/bentoMood";
 import { ActivityCard } from "./ActivityCard";
@@ -28,6 +30,16 @@ export function TodayScreen({ today, streak, mood, todaySeconds, fixed, suggesti
         <BentoGreeting mood={mood} streak={streak.current} offline={offline} />
         <DayProgress day={today} todaySeconds={todaySeconds} best={streak.best} />
       </section>
+
+      <Link href="/episodio/1" className="today__episode panel">
+        <CharacterArt id="kennedy" pose="confused" size={150} decorative className="today__episode-art" />
+        <span className="today__episode-text">
+          <span className="today__episode-kicker">Episódio de hoje</span>
+          <span className="today__episode-title display">Episódio 1: A mala errada</span>
+          <span>Kennedy chegou no Brasil e a mala sumiu. Bora ajudar?</span>
+        </span>
+        <span className="cartoon-btn cartoon-btn--primary today__episode-cta">Assistir</span>
+      </Link>
 
       <div className="today__plan">
         <section aria-labelledby="fixed-title">

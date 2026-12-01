@@ -125,6 +125,26 @@ h1, h2, h3, .display { font-family: var(--font-lilita), sans-serif; font-weight:
 .progress__fill { height: 100%; background: var(--sun); border-right: var(--outline) solid var(--ink); transition: width 600ms ease-out; min-width: 0; }
 .progress__meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-weight: 800; }
 
+.today__episode {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  padding: 16px 22px 0;
+  background: linear-gradient(100deg, #31377a, #4a3fa0);
+  color: #fff;
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 120ms ease-out;
+}
+.today__episode:hover { transform: translateY(-2px); }
+.today__episode:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
+.today__episode-art { flex: none; margin-bottom: -4px; }
+.today__episode-text { display: flex; flex-direction: column; gap: 4px; padding-bottom: 18px; font-size: 17px; flex: 1; }
+.today__episode-kicker { color: var(--sun); font-weight: 800; }
+.today__episode-title { font-size: clamp(24px, 3vw, 32px); line-height: 1.05; }
+.today__episode-cta { align-self: center; margin-bottom: 0; }
+@media (max-width: 640px) { .today__episode { flex-wrap: wrap; } .today__episode-art { display: none; } .today__episode-cta { margin-bottom: 16px; } }
+@media (prefers-reduced-motion: reduce) { .today__episode { transition: none; } }
 .today__plan { display: grid; gap: 28px; align-content: start; }
 .today__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .today__heading h2 { margin: 0; font-size: clamp(22px, 2.4vw, 28px); line-height: 1.1; }
@@ -163,7 +183,7 @@ h1, h2, h3, .display { font-family: var(--font-lilita), sans-serif; font-weight:
 @media (min-width: 1000px) {
   .today { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; column-gap: 32px; }
   .today__bar { grid-column: 1 / -1; }
-  .today__hero { position: sticky; top: 16px; }
+  .today__hero { position: sticky; top: 16px; grid-row: span 2; }
 }
 @media (min-width: 700px) and (max-width: 999px) {
   .today__hero { flex-direction: row; flex-wrap: wrap; align-items: flex-end; }

@@ -78,7 +78,7 @@
   animation: card-in 380ms ease-out both;
 }
 
-.ep__deck { max-width: 1180px; width: 100%; margin: 0 auto; }
+.ep__deck { position: relative; z-index: 1; max-width: 1180px; width: 100%; margin: 0 auto; }
 
 .caption, .ask {
   background: var(--paper);
@@ -231,6 +231,7 @@
 .end__review li { display: grid; grid-template-columns: 9em 1fr; gap: 12px; font-size: 17px; }
 
 @media (max-width: 820px) {
+  .stage { height: clamp(240px, 78vw, 420px); }
   .intro { grid-template-columns: 1fr; }
   .intro__stage .stage { height: 42svh; transform: none; }
   .ep__prefs { margin-left: 0; }

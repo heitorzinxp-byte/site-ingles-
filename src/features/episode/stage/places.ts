@@ -101,13 +101,11 @@ function wall(group: THREE.Group, texture: THREE.Texture) {
 
 function loudspeaker(group: THREE.Group, x: number, y: number): Mat {
   const glow = mat("#3a4256", { emissive: new THREE.Color("#ffd27a"), emissiveIntensity: 0 });
-  glow.side = THREE.DoubleSide;
-  const horn = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.26, 0.42, 20, 1, true), glow);
-  horn.rotation.x = Math.PI / 2;
-  horn.position.set(x, y, WALL_Z + 0.25);
-  horn.castShadow = true;
-  group.add(horn);
-  group.add(box(0.08, 0.5, 0.08, mat("#3a4256"), x, y + 0.3, WALL_Z + 0.06));
+  group.add(box(0.42, 0.3, 0.2, mat("#2b3142", { roughness: 0.5 }), x, y, WALL_Z + 0.12));
+  const grille = new THREE.Mesh(new THREE.CircleGeometry(0.1, 24), glow);
+  grille.position.set(x, y, WALL_Z + 0.225);
+  group.add(grille);
+  group.add(box(0.05, 0.6, 0.05, mat("#2b3142"), x, y + 0.45, WALL_Z + 0.05));
   return glow;
 }
 
@@ -116,12 +114,12 @@ function busWall(extra: (c: CanvasRenderingContext2D) => void) {
     c.fillStyle = "#cfe0ea";
     c.fillRect(0, 0, 1400, 640);
     c.fillStyle = "#9fb9cb";
-    c.fillRect(0, 430, 1400, 210);
+    c.fillRect(0, 530, 1400, 110);
     c.fillStyle = "#7f9db3";
-    c.fillRect(0, 422, 1400, 10);
+    c.fillRect(0, 522, 1400, 10);
     for (let x = 0; x < 1400; x += 70) {
       c.fillStyle = "rgba(255,255,255,0.18)";
-      c.fillRect(x, 436, 2, 204);
+      c.fillRect(x, 536, 2, 104);
     }
     extra(c);
   });
@@ -130,18 +128,18 @@ function busWall(extra: (c: CanvasRenderingContext2D) => void) {
 function departures(c: CanvasRenderingContext2D, x: number, y: number) {
   c.fillStyle = "#1d2b4a";
   c.beginPath();
-  c.roundRect(x, y, 520, 230, 18);
+  c.roundRect(x, y, 260, 118, 12);
   c.fill();
-  paintText(c, "PARTIDAS", x + 30, y + 36, 34, "#ffd84d", "left");
+  paintText(c, "PARTIDAS", x + 16, y + 20, 18, "#ffd84d", "left");
   const rows = [["09:40", "SÃO PAULO", "13"], ["09:55", "CAMPINAS", "07"], ["10:10", "SANTOS", "21"]];
   rows.forEach(([h, city, gate], i) => {
-    const ry = y + 92 + i * 46;
-    c.font = '28px ui-monospace, "Courier New", monospace';
+    const ry = y + 50 + i * 24;
+    c.font = '15px ui-monospace, "Courier New", monospace';
     c.textAlign = "left";
     c.fillStyle = "#ffcf6a";
-    c.fillText(h, x + 30, ry);
-    c.fillText(city, x + 150, ry);
-    c.fillText(gate, x + 450, ry);
+    c.fillText(h, x + 20, ry);
+    c.fillText(city, x + 80, ry);
+    c.fillText(gate, x + 225, ry);
   });
 }
 
@@ -181,15 +179,15 @@ const BUILDERS: Record<PlaceId, (g: THREE.Group) => { lighting: Lighting; voice:
   rodoviaria(g) {
     deck(g, tiles("#d7dde3", "#b3bcc6"), "#6b7a8c");
     wall(g, busWall((c) => {
-      departures(c, 440, 70);
+      departures(c, 600, 380);
       c.fillStyle = "#d94a3a";
       c.beginPath();
-      c.roundRect(1080, 210, 210, 90, 14);
+      c.roundRect(900, 410, 110, 48, 10);
       c.fill();
-      paintText(c, "SAÍDA", 1185, 256, 44, "#ffffff");
+      paintText(c, "SAÍDA", 955, 435, 24, "#ffffff");
     }));
-    bench(g, -3.4, -1.4);
-    const voice = loudspeaker(g, 3.1, 4.4);
+    bench(g, -2.5, -1.5);
+    const voice = loudspeaker(g, 2.3, 2.45);
     return {
       lighting: { background: "#9db8cc", sky: "#e4f1ff", ground: "#8d8070", hemi: 1.6, key: "#fff3e0", keyIntensity: 2.6 },
       voice,
@@ -202,27 +200,27 @@ const BUILDERS: Record<PlaceId, (g: THREE.Group) => { lighting: Lighting; voice:
       c.fillRect(0, 0, 1400, 640);
       c.fillStyle = "#2f5d9e";
       c.beginPath();
-      c.roundRect(470, 60, 460, 120, 20);
+      c.roundRect(580, 390, 240, 70, 14);
       c.fill();
-      paintText(c, "BAGAGENS", 700, 104, 50, "#ffffff");
-      paintText(c, "LUGGAGE", 700, 152, 30, "#cfe0ff");
+      paintText(c, "BAGAGENS", 700, 416, 28, "#ffffff");
+      paintText(c, "LUGGAGE", 700, 444, 17, "#cfe0ff");
       c.fillStyle = "#bfb8d6";
-      for (let i = 0; i < 5; i++) c.fillRect(120 + i * 250, 300, 150, 110);
+      for (let i = 0; i < 6; i++) c.fillRect(140 + i * 210, 470, 120, 60);
     }));
     const wood = mat("#b07a4f", { roughness: 0.55 });
     g.add(box(4.2, 1.05, 0.7, mat("#2f5d9e", { roughness: 0.5 }), 0.4, 0.52, -1.55));
     g.add(box(4.4, 0.08, 0.86, wood, 0.4, 1.08, -1.55));
     const lamp = mat("#fff6d8", { emissive: new THREE.Color("#ffd27a"), emissiveIntensity: 0.15 });
     const shade = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.3, 24, 1, true), mat("#2b2f3a", { side: THREE.DoubleSide }));
-    shade.position.set(0.4, 3.0, -1.5);
+    shade.position.set(0.4, 2.55, -1.5);
     g.add(shade);
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), lamp);
-    bulb.position.set(0.4, 2.88, -1.5);
+    bulb.position.set(0.4, 2.43, -1.5);
     g.add(bulb);
-    g.add(box(0.03, 1.2, 0.03, mat("#2b2f3a"), 0.4, 3.75, -1.5));
-    suitcase(g, -2.9, -1.6, 0.6, 0.74, false);
+    g.add(box(0.03, 1.6, 0.03, mat("#2b2f3a"), 0.4, 3.5, -1.5));
+    suitcase(g, -2.4, -1.75, 0.6, 0.74, false);
     return {
-      lighting: { background: "#b7b0cf", sky: "#f3efff", ground: "#8a7a66", hemi: 1.4, key: "#ffefd6", keyIntensity: 2.4, fill: { color: "#ffd9a0", intensity: 6, position: [0.4, 2.7, -1.1] } },
+      lighting: { background: "#b7b0cf", sky: "#f3efff", ground: "#8a7a66", hemi: 1.4, key: "#ffefd6", keyIntensity: 2.4, fill: { color: "#ffd9a0", intensity: 5, position: [0.4, 2.3, -1.0] } },
       voice: lamp,
     };
   },
@@ -230,20 +228,20 @@ const BUILDERS: Record<PlaceId, (g: THREE.Group) => { lighting: Lighting; voice:
     deck(g, tiles("#d4dbe2", "#aeb8c3"), "#5d6c80");
     wall(g, busWall((c) => {
       c.fillStyle = "#e8f3fb";
-      c.fillRect(120, 80, 520, 220);
+      c.fillRect(380, 380, 260, 140);
       c.strokeStyle = "#7f9db3";
-      c.lineWidth = 10;
-      c.strokeRect(120, 80, 520, 220);
-      c.fillRect(375, 80, 10, 220);
+      c.lineWidth = 8;
+      c.strokeRect(380, 380, 260, 140);
+      c.fillRect(506, 380, 8, 140);
       c.fillStyle = "#1d2b4a";
       c.beginPath();
-      c.roundRect(820, 70, 300, 260, 24);
+      c.roundRect(790, 370, 150, 150, 16);
       c.fill();
-      paintText(c, "PORTÃO", 970, 120, 40, "#ffd84d");
-      paintText(c, "13", 970, 230, 150, "#ffffff");
+      paintText(c, "PORTÃO", 865, 396, 22, "#ffd84d");
+      paintText(c, "13", 865, 466, 76, "#ffffff");
     }));
-    cart(g, -2.9, -1.2);
-    const voice = loudspeaker(g, 3.4, 4.4);
+    cart(g, -2.2, -1.35);
+    const voice = loudspeaker(g, 2.6, 2.45);
     return {
       lighting: { background: "#a3c3dd", sky: "#e9f5ff", ground: "#867a6c", hemi: 1.6, key: "#fff6e8", keyIntensity: 2.7 },
       voice,
@@ -258,37 +256,37 @@ const BUILDERS: Record<PlaceId, (g: THREE.Group) => { lighting: Lighting; voice:
         c.fillStyle = "rgba(30,15,5,0.5)";
         c.fillRect(i * 100 + 97, 0, 3, 640);
       }
-      const sky = c.createLinearGradient(0, 90, 0, 360);
+      const sky = c.createLinearGradient(0, 380, 0, 520);
       sky.addColorStop(0, "#3b3f8f");
       sky.addColorStop(0.55, "#e0779a");
       sky.addColorStop(1, "#ffc46b");
       c.fillStyle = sky;
-      c.fillRect(170, 90, 420, 270);
+      c.fillRect(390, 380, 230, 140);
       c.strokeStyle = "#4a2c18";
-      c.lineWidth = 16;
-      c.strokeRect(170, 90, 420, 270);
-      c.fillRect(372, 90, 16, 270);
+      c.lineWidth = 12;
+      c.strokeRect(390, 380, 230, 140);
+      c.fillRect(499, 380, 12, 140);
       c.fillStyle = "#ffd84d";
       c.beginPath();
-      c.roundRect(800, 120, 440, 130, 22);
+      c.roundRect(720, 400, 270, 70, 16);
       c.fill();
-      paintText(c, "ESTAÇÃO VARANDA", 1020, 188, 52, "#1b1b1b");
+      paintText(c, "ESTAÇÃO VARANDA", 855, 436, 28, "#1b1b1b");
     }));
     const bulbs: Mat[] = [];
     for (let i = 0; i < 11; i++) {
-      const x = -5 + i;
-      const y = 4.6 - Math.sin((i / 10) * Math.PI) * 0.45;
+      const x = -3.5 + i * 0.7;
+      const y = 2.75 - Math.sin((i / 10) * Math.PI) * 0.25;
       const m = mat("#fff1c4", { emissive: new THREE.Color("#ffc65c"), emissiveIntensity: 1.4 });
       bulbs.push(m);
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), m);
       b.position.set(x, y, WALL_Z + 0.3);
       g.add(b);
     }
-    g.add(box(0.9, 0.55, 0.5, mat("#5f8fd0", { roughness: 0.5 }), 3.4, 0.28, -1.5));
-    const radio = box(0.5, 0.32, 0.22, mat("#d94a3a", { roughness: 0.4 }), 3.4, 0.72, -1.5);
+    g.add(box(0.9, 0.55, 0.5, mat("#5f8fd0", { roughness: 0.5 }), 2.6, 0.28, -1.6));
+    const radio = box(0.5, 0.32, 0.22, mat("#d94a3a", { roughness: 0.4 }), 2.6, 0.72, -1.6);
     g.add(radio);
     return {
-      lighting: { background: "#2b2550", sky: "#ffc98a", ground: "#3b2a3a", hemi: 1.2, key: "#ffcf96", keyIntensity: 2.2, fill: { color: "#ffb35c", intensity: 9, position: [0, 3.6, 0.5] } },
+      lighting: { background: "#2b2550", sky: "#ffc98a", ground: "#3b2a3a", hemi: 1.2, key: "#ffcf96", keyIntensity: 2.2, fill: { color: "#ffb35c", intensity: 7, position: [0, 2.9, 0.3] } },
       voice: bulbs[5],
     };
   },

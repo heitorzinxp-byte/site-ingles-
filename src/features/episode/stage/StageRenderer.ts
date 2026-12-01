@@ -39,7 +39,7 @@ export class StageRenderer {
   private timer = new THREE.Timer();
   private view: StageView | null = null;
   private camX = 0;
-  private baseZ = 6.4;
+  private baseZ = 5;
   private disposed = false;
 
   constructor(private canvas: HTMLCanvasElement, private reduced: boolean) {
@@ -71,7 +71,7 @@ export class StageRenderer {
     const aspect = w / h;
     this.camera.aspect = aspect;
     // keep about 6 m of stage width in view, also on narrow screens
-    this.baseZ = Math.max(6.4, 6 / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * aspect));
+    this.baseZ = Math.max(5, (aspect < 1 ? 4.2 : 4.9) / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * aspect));
     this.camera.updateProjectionMatrix();
   }
 
@@ -129,7 +129,7 @@ export class StageRenderer {
       }
     }
     const n = onStage.length;
-    const gap = Math.min(1.35, 5.6 / Math.max(n, 1));
+    const gap = Math.min(1.2, 4.4 / Math.max(n, 1));
     const now = this.timer.getElapsed();
     onStage.forEach((who, i) => {
       const x = (i - (n - 1) / 2) * gap;
@@ -207,8 +207,8 @@ export class StageRenderer {
     for (const a of this.actors.values()) {
       const talking = a.who === speaker;
       a.root.position.x += (a.x - a.root.position.x) * k;
-      a.root.position.z += ((talking ? 0.5 : 0) - a.root.position.z) * k;
-      const bright = !anyActorSpeaks || talking ? 1 : 0.74;
+      a.root.position.z += ((talking ? 0.35 : 0) - a.root.position.z) * k;
+      const bright = !anyActorSpeaks || talking ? 1 : 0.42;
       a.mesh.material.color.lerp(new THREE.Color(bright, bright, bright), k);
 
       let sx = 1;
@@ -243,8 +243,8 @@ export class StageRenderer {
 
     const target = anyActorSpeaks ? (this.actors.get(speaker!)!.x * 0.18) : 0;
     this.camX += (target - this.camX) * (this.reduced ? 1 : 1 - Math.exp(-dt * 2));
-    this.camera.position.set(this.camX, 1.55, this.baseZ);
-    this.camera.lookAt(this.camX * 0.6, 1.05, 0);
+    this.camera.position.set(this.camX, 1.4, this.baseZ);
+    this.camera.lookAt(this.camX * 0.6, 1.0, 0);
     this.renderer.render(this.scene, this.camera);
   }
 

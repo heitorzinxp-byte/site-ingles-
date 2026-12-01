@@ -34,7 +34,6 @@ export function Player({ episode }: { episode: Episode }) {
   const [hinting, setHinting] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [poses, setPoses] = useState<Partial<Record<Speaker, string>>>({});
-  const [lastSpeaker, setLastSpeaker] = useState<Speaker | null>(null);
   const [voiceOk, setVoiceOk] = useState(true);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -65,7 +64,6 @@ export function Player({ episode }: { episode: Episode }) {
     if (!line) return;
     setShowPt(false);
     if (line.pose) setPoses((p) => ({ ...p, [line.who]: line.pose }));
-    setLastSpeaker(line.who);
     if (phase === "play" && prefs.autoplay) void speak(line.who, line.en);
   }, [line, phase, prefs.autoplay]);
 
@@ -180,7 +178,7 @@ export function Player({ episode }: { episode: Episode }) {
       </header>
 
       <div className="ep__stage">
-        <Stage label={`${scene.title}. ${scene.context}`} place={scene.place} cast={scene.cast} poses={stagePoses} speaker={showCard ? null : stageSpeaker ?? lastSpeaker} />
+        <Stage label={`${scene.title}. ${scene.context}`} place={scene.place} cast={scene.cast} poses={stagePoses} speaker={showCard ? null : stageSpeaker} />
         {toast && <p className="toast" role="status">{toast}</p>}
         {showCard && (
           <div className="scene-card">

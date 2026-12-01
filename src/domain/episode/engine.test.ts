@@ -59,8 +59,9 @@ describe("episode engine", () => {
 
   it("plays the reaction, then continues where the scene was", () => {
     const e = ep([[choice, line("after")]]);
-    let { state, result } = answer(e, start(e), { type: "choose", option: 0 });
-    expect(result).toBe("right");
+    const out = answer(e, start(e), { type: "choose", option: 0 });
+    let state = out.state;
+    expect(out.result).toBe("right");
     expect(en(current(state))).toBe("yay");
     state = next(e, state);
     expect(en(current(state))).toBe("after");
