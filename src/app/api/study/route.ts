@@ -19,6 +19,7 @@ export async function POST(request: Request) {
     for (const b of batches) await repo.addBatch(b.id, b.entries);
   } catch (e) {
     if (e instanceof ServerUnreachableError) return new Response("server asleep", { status: 503 });
+    console.error("[api/study] não consegui salvar o tempo:", e);
     throw e;
   }
   return new Response(null, { status: 204 });

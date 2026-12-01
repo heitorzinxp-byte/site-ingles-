@@ -21,7 +21,9 @@ export default async function Home() {
     [totals, lastDone] = await Promise.all([repo.getDayTotals(addDays(today, -400)), repo.getLastDoneByActivity()]);
   } catch (e) {
     if (e && typeof e === "object" && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_REDIRECT")) throw e;
-    offline = true; // database asleep or unreachable: show the screen anyway
+    // Database asleep, unreachable or failing: show the screen anyway, and leave the reason in the Vercel logs.
+    console.error("[hoje] não consegui ler o progresso:", e);
+    offline = true;
   }
 
   const streak = computeStreak(totals, today);
