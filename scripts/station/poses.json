@@ -1,55 +1,103 @@
 {
+"bento/back": [
+207,
+458
+],
 "bento/cheering": [
-369,
-543
+233,
+441
+],
+"bento/close": [
+328,
+439
 ],
 "bento/fake-faint": [
-410,
-561
+228,
+446
+],
+"bento/front": [
+279,
+460
 ],
 "bento/laughing": [
-301,
-539
+221,
+424
 ],
 "bento/missed-you": [
-288,
-530
+195,
+422
 ],
 "bento/proud": [
-308,
-570
+223,
+453
+],
+"bento/side": [
+186,
+458
 ],
 "bento/thinking": [
-288,
-574
+222,
+437
+],
+"bento/three-quarter": [
+280,
+462
 ],
 "bento/welcome": [
-352,
-571
+244,
+462
 ],
 "bento/wink": [
-297,
-538
+208,
+436
+],
+"gustavo/back": [
+216,
+445
 ],
 "gustavo/caught-wrong": [
-184,
-313
+193,
+434
+],
+"gustavo/proud": [
+189,
+432
 ],
 "gustavo/right": [
-179,
-314
+228,
+443
+],
+"gustavo/side": [
+181,
+442
 ],
 "gustavo/so-sure": [
-164,
-314
+208,
+441
 ],
 "gustavo/standing": [
-435,
-904
+289,
+444
 ],
 "gustavo/telling": [
-231,
-314
+257,
+445
+],
+"gustavo/thinking": [
+190,
+433
+],
+"gustavo/three-quarter": [
+211,
+445
+],
+"gustavo/thumbs-up": [
+193,
+427
+],
+"gustavo/worried": [
+175,
+410
 ],
 "juno/cheering": [
 312,
@@ -131,37 +179,49 @@
 220,
 490
 ],
+"kennedy/back": [
+235,
+485
+],
 "kennedy/confused": [
-349,
-547
+222,
+486
 ],
 "kennedy/curious": [
-260,
-549
+251,
+485
+],
+"kennedy/front": [
+249,
+487
 ],
 "kennedy/hyped": [
-298,
-517
+223,
+476
 ],
 "kennedy/impressed": [
-284,
-524
+228,
+487
 ],
 "kennedy/laughing": [
-256,
-538
+214,
+477
 ],
 "kennedy/mind-blown": [
-291,
-549
+237,
+490
 ],
 "kennedy/phone": [
-240,
-524
+220,
+490
+],
+"kennedy/side": [
+191,
+486
 ],
 "kennedy/skeptical": [
-236,
-521
+290,
+489
 ],
 "lola/cheering": [
 306,
@@ -243,25 +303,53 @@
 256,
 568
 ],
+"mario/back": [
+194,
+429
+],
 "mario/caught-wrong": [
-172,
-320
+186,
+394
+],
+"mario/pointing": [
+204,
+376
 ],
 "mario/right": [
-200,
-318
+195,
+379
+],
+"mario/side": [
+197,
+431
+],
+"mario/smirk": [
+201,
+388
 ],
 "mario/so-sure": [
-164,
-323
+192,
+391
 ],
 "mario/standing": [
-388,
-876
+206,
+430
 ],
 "mario/telling": [
-224,
-321
+238,
+390
+],
+"mario/three-quarter": [
+204,
+428
+],
+"mario/thumbs-up": [
+178,
+389
+],
+"mario/wink": [
+168,
+381
 ],
 "ozzie/cheering": [
 331,
@@ -303,25 +391,53 @@
 272,
 574
 ],
+"paulo/back": [
+197,
+434
+],
 "paulo/caught-wrong": [
-160,
-304
+200,
+434
+],
+"paulo/jump": [
+222,
+414
+],
+"paulo/proud": [
+204,
+422
 ],
 "paulo/right": [
-218,
-328
+215,
+426
+],
+"paulo/side": [
+214,
+444
 ],
 "paulo/so-sure": [
-180,
-328
+222,
+434
 ],
 "paulo/standing": [
-378,
-733
+277,
+442
 ],
 "paulo/telling": [
-232,
-331
+250,
+434
+],
+"paulo/thinking": [
+181,
+430
+],
+"paulo/three-quarter": [
+198,
+444
+],
+"paulo/worried": [
+186,
+397
 ],
 "pemberton/cheering": [
 299,

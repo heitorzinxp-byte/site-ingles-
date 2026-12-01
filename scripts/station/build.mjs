@@ -163,7 +163,7 @@ function ground() {
     out.push(L(k.ring(mx, my - 14, 8, 153, P, 18), { tone: "lo" }));
   }
   out.push(lamp("episode", 690, 220, 250, 80));
-  out.push(actor("gustavo", "standing", 700, 330, 6, 168, "episode"));
+  out.push(actor("gustavo", "standing", 700, 330, 6, 170, "episode"));
   return out.join("");
   return out.join("");
 }
@@ -201,7 +201,7 @@ function porch() {
   }
   out.push(lamp("pattern-of-the-day", 240, y0 + 120, 230, 60));
   out.push(lamp("kennedy-questions", 760, y0 + 120, 230, 50));
-  out.push(actor("bento", "welcome", 330, y0 + 100, 20, 168, "pattern-of-the-day"));
+  out.push(actor("bento", "welcome", 330, y0 + 100, 20, 175, "pattern-of-the-day"));
   out.push(actor("kennedy", "curious", 730, y0 + 70, 20, 172, "kennedy-questions"));
   return out.join("");
 }
@@ -212,8 +212,8 @@ function steps() {
   // the brothers on the front steps
   out.push(mat("step", S(box(380, D + PORCH, 200, 40, -26, 24)), S(box(380, D + PORCH + 40, 200, 40, -26, 12))));
   room("brothers-story", { x: 380, y: D + PORCH, w: 220, d: 80 }, -26, 170, "Escada dos irmãos", false, true);
-  out.push(actor("paulo", "standing", 430, D + PORCH + 58, -14, 134, "brothers-story"));
-  out.push(actor("mario", "standing", 510, D + PORCH + 18, -2, 158, "brothers-story"));
+  out.push(actor("paulo", "standing", 430, D + PORCH + 58, -14, 135, "brothers-story"));
+  out.push(actor("mario", "standing", 510, D + PORCH + 18, -2, 145, "brothers-story"));
   return out.join("");
 }
 

@@ -14,11 +14,11 @@ export type SpeakerInfo = {
 };
 
 export const SPEAKERS: Record<Speaker, SpeakerInfo> = {
-  bento: { name: "Bento", art: "bento", defaultPose: "welcome", height: 1.6, color: "#ffd84d", voice: { lang: "en-US", pitch: 0.95, rate: 1 }, eleven: { id: "2vQLUR1NaM9IwzJcTSW8", name: "Saulo - Warm Brazilian Storyteller" } },
+  bento: { name: "Bento", art: "bento", defaultPose: "welcome", height: 1.75, color: "#ffd84d", voice: { lang: "en-US", pitch: 0.95, rate: 1 }, eleven: { id: "2vQLUR1NaM9IwzJcTSW8", name: "Saulo - Warm Brazilian Storyteller" } },
   kennedy: { name: "Kennedy", art: "kennedy", defaultPose: "curious", height: 1.7, color: "#7ec8ff", voice: { lang: "en-US", pitch: 1.1, rate: 1 }, eleven: { id: "xsYWBkbz4Rx81JLaT6yH", name: "Jeffery S - Cool, Expressive & Excited" } },
-  paulo: { name: "Paulo", art: "paulo", defaultPose: "standing", height: 1.34, color: "#ff8a6b", voice: { lang: "en-US", pitch: 1.5, rate: 1.05 }, eleven: { id: "XjGYkUkzth8BPs29fmcV", name: "Teddy Twinkle - Cute Cartoon Boy" } },
-  mario: { name: "Mario", art: "mario", defaultPose: "standing", height: 1.6, color: "#b79cff", voice: { lang: "en-US", pitch: 1.25, rate: 1 }, eleven: { id: "Ke48uAiVVsH3M4p3eph9", name: "Mark - Eager and Bright Kid" } },
-  gustavo: { name: "Gustavo", art: "gustavo", defaultPose: "standing", height: 1.68, color: "#5fd3c4", voice: { lang: "en-US", pitch: 1, rate: 0.95 }, eleven: { id: "Whez8hBysHW6IVGRgjGA", name: "Killian - Clear, Warm, Upbeat" } },
+  paulo: { name: "Paulo", art: "paulo", defaultPose: "standing", height: 1.35, color: "#ff8a6b", voice: { lang: "en-US", pitch: 1.5, rate: 1.05 }, eleven: { id: "XjGYkUkzth8BPs29fmcV", name: "Teddy Twinkle - Cute Cartoon Boy" } },
+  mario: { name: "Mario", art: "mario", defaultPose: "standing", height: 1.45, color: "#b79cff", voice: { lang: "en-US", pitch: 1.25, rate: 1 }, eleven: { id: "Ke48uAiVVsH3M4p3eph9", name: "Mark - Eager and Bright Kid" } },
+  gustavo: { name: "Gustavo", art: "gustavo", defaultPose: "standing", height: 1.7, color: "#5fd3c4", voice: { lang: "en-US", pitch: 1, rate: 0.95 }, eleven: { id: "Whez8hBysHW6IVGRgjGA", name: "Killian - Clear, Warm, Upbeat" } },
   kai: { name: "Kai Lani", art: "kai", defaultPose: "front", height: 1.66, color: "#ffb3d1", voice: { lang: "en-US", pitch: 1.15, rate: 0.92 }, eleven: { id: "Rg4XV3qXKlY47ziGnBjL", name: "Mike Deez" } },
   roxanne: { name: "Roxanne", art: "roxanne", defaultPose: "front", height: 1.7, color: "#ff8a6b", voice: { lang: "en-US", pitch: 1.05, rate: 1 } },
   vox: { name: "Vox", art: "vox", defaultPose: "front", height: 1.72, color: "#b79cff", voice: { lang: "en-GB", pitch: 0.9, rate: 0.95 } },
