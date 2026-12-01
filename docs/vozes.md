@@ -16,6 +16,7 @@ Se faltar o arquivo, o site usa a voz do navegador; o teste `every line has its 
 | Kai Lani | Mike Deez |
 | Funcionário | Ford |
 | Gravação (alto-falante) | Andrew, locutor anos 50 |
+| Mr. Pemberton | Giles, narrador britânico aristocrático |
 
 ## Como gravar um episódio novo (gasta ~1 crédito por letra; o plano grátis dá 10.000/mês)
 
@@ -27,3 +28,5 @@ Se faltar o arquivo, o site usa a voz do navegador; o teste `every line has its 
 4. Rode `npx vitest run src/content`.
 
 Episódio 1: 72 falas, 4.530 créditos, mais as 10 palavras novas da tela de fim na voz do Bento, 237 créditos (dezembro de 2026).
+
+Episódio 2: 64 falas e 6 palavras novas, 4.429 créditos (todo o saldo de dezembro de 2026).

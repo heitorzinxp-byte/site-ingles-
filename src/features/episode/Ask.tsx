@@ -143,8 +143,13 @@ export function FreePanel({ ep, beat, vocab, onCommit, onHint }: { ep: number; b
       {beat.ask && who && (
         <div className="ask__quote">
           <span className="nameplate" style={{ background: SPEAKERS[who].color }}>{SPEAKERS[who].name}</span>
-          <p lang="en"><LineText text={beat.ask.en} vocab={vocab} /></p>
+          {beat.ask.listen ? (
+            <p className="ask__secret">Gravação: ouça quantas vezes quiser</p>
+          ) : (
+            <p lang="en"><LineText text={beat.ask.en} vocab={vocab} /></p>
+          )}
           <button type="button" className="icon-btn" aria-label="Ouvir a pergunta" onClick={() => playLine(ep, who, beat.ask!.en)}>Ouvir</button>
+          {beat.ask.listen && <button type="button" className="icon-btn" onClick={() => playLine(ep, who, beat.ask!.en, { slow: true })}>Mais devagar</button>}
         </div>
       )}
       <h2 id="ask-title" className="ask__prompt">{beat.prompt}</h2>

@@ -26,7 +26,7 @@ export const SPEAKERS: Record<Speaker, SpeakerInfo> = {
   juno: { name: "Juno", art: "juno", defaultPose: "front", height: 1.62, color: "#7ec8ff", voice: { lang: "en-US", pitch: 1.2, rate: 1 } },
   ozzie: { name: "Ozzie", art: "ozzie", defaultPose: "front", height: 1.64, color: "#ffd84d", voice: { lang: "en-GB", pitch: 1, rate: 1.05 } },
   lola: { name: "Lola Reyes", art: "lola", defaultPose: "front", height: 1.64, color: "#ff8a6b", voice: { lang: "en-US", pitch: 1.15, rate: 1 } },
-  pemberton: { name: "Mr. Pemberton", art: "pemberton", defaultPose: "front", height: 1.74, color: "#b79cff", voice: { lang: "en-GB", pitch: 0.8, rate: 0.9 } },
+  pemberton: { name: "Mr. Pemberton", art: "pemberton", defaultPose: "front", height: 1.74, color: "#b79cff", voice: { lang: "en-GB", pitch: 0.8, rate: 0.9 }, eleven: { id: "Qnp3tqhQHIbPOCt45v0T", name: "Giles - Aristocratic British Narrator" } },
   static: { name: "Static", art: "static", defaultPose: "front", height: 1.68, color: "#e9c27a", voice: { lang: "en-US", pitch: 1.15, rate: 1.05 } },
   worker: { name: "Funcionário do balcão", art: null, defaultPose: "", height: 0, color: "#dfe6ee", voice: { lang: "en-US", pitch: 0.85, rate: 0.95 }, eleven: { id: "My3hwbR7YfcS0UqtIcVX", name: "Ford" } },
   recording: { name: "Gravação", art: null, defaultPose: "", height: 0, color: "#dfe6ee", voice: { lang: "en-US", pitch: 0.8, rate: 0.95 }, eleven: { id: "p0Gik0TBCfzjohLCb7Mr", name: "Andrew - Fifties Announcer" } },

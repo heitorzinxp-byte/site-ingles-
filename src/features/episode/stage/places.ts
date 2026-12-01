@@ -247,6 +247,59 @@ const BUILDERS: Record<PlaceId, (g: THREE.Group) => { lighting: Lighting; voice:
       voice,
     };
   },
+  estudio(g) {
+    deck(g, planks(), "#4a2f1c");
+    wall(g, canvasTexture(1400, 640, (c) => {
+      c.fillStyle = "#2c3066";
+      c.fillRect(0, 0, 1400, 640);
+      for (let i = 0; i < 12; i++) for (let j = 0; j < 3; j++) {
+        c.fillStyle = (i + j) % 2 ? "#3a3f78" : "#343970";
+        c.fillRect(380 + i * 54 - 160, 330 + j * 60, 48, 54);
+      }
+      c.fillStyle = "#e8413a";
+      c.beginPath();
+      c.roundRect(600, 260, 200, 56, 12);
+      c.fill();
+      paintText(c, "NO AR", 700, 289, 34, "#fff6e6");
+    }));
+    // the mixing desk against the back wall, with a row of lit knobs
+    g.add(box(3.2, 0.8, 0.9, mat("#2d2f52"), 0, 0.4, -1.55));
+    g.add(box(3.0, 0.08, 0.8, mat("#45487a"), 0, 0.84, -1.55));
+    const knob = mat("#ffe9a8", { emissive: new THREE.Color("#ffc44d"), emissiveIntensity: 0.6 });
+    for (let i = 0; i < 10; i++) g.add(box(0.06, 0.04, 0.06, knob, -1.3 + i * 0.29, 0.9, -1.4));
+    return {
+      lighting: { background: "#1d2147", sky: "#c9c3ff", ground: "#3a2a3a", hemi: 1.3, key: "#ffe3c2", keyIntensity: 2.3, fill: { color: "#ff8a6b", intensity: 4, position: [0, 2.6, -1.4] } },
+      voice: loudspeaker(g, 2.4, 2.45),
+    };
+  },
+  sala(g) {
+    deck(g, tiles("#8a7a66", "#6f6252"), "#4a3f33");
+    wall(g, canvasTexture(1400, 640, (c) => {
+      c.fillStyle = "#5a5470";
+      c.fillRect(0, 0, 1400, 640);
+      c.fillStyle = "#4a4560";
+      for (let s = 0; s < 3; s++) c.fillRect(250, 330 + s * 70, 900, 8);
+      const tones = ["#8c6a46", "#7a5a3a", "#a07850", "#6b5a7a"];
+      for (let s = 0; s < 3; s++) for (let i = 0; i < 14; i++) {
+        c.fillStyle = tones[(i + s) % 4];
+        c.fillRect(262 + i * 62, 290 + s * 70, 52, 40);
+      }
+    }));
+    const crate = mat("#9a6f45", { roughness: 0.8 });
+    for (const [x, z, s] of [[-2.6, -1.3, 0.7], [-2.0, -1.5, 0.5], [2.3, -1.4, 0.8], [2.9, -0.9, 0.5]] as const) g.add(box(s, s, s, crate, x, s / 2, z));
+    const cable = mat("#23252b", { roughness: 0.5 });
+    for (const x of [-1.2, 1.4]) {
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.05, 8, 24), cable);
+      coil.rotation.x = Math.PI / 2;
+      coil.position.set(x, 0.05, -0.6);
+      coil.castShadow = true;
+      g.add(coil);
+    }
+    return {
+      lighting: { background: "#2b2840", sky: "#d8cfff", ground: "#5a4a3a", hemi: 1.1, key: "#ffd9a8", keyIntensity: 2.0, fill: { color: "#ffd27a", intensity: 3, position: [0, 2.8, 0] } },
+      voice: null,
+    };
+  },
   varanda(g) {
     deck(g, planks(), "#5a3a22");
     wall(g, canvasTexture(1400, 640, (c) => {

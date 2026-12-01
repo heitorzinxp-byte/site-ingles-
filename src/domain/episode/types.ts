@@ -7,7 +7,7 @@ export type Speaker =
 /** Characters whose friendship the season tracks. */
 export type Friend = "bento" | "kennedy" | "paulo" | "mario" | "gustavo" | "kai" | "roxanne" | "vox" | "maeve" | "juno" | "ozzie" | "lola" | "pemberton" | "static";
 
-export type PlaceId = "rodoviaria" | "balcao" | "portao13" | "varanda";
+export type PlaceId = "rodoviaria" | "balcao" | "portao13" | "varanda" | "estudio" | "sala";
 
 /**
  * A spoken line. `listen` hides the text until the next question is answered (listening test);
