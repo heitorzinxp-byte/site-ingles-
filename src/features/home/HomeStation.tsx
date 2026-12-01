@@ -13,13 +13,21 @@ type Props = {
   label: string;
 };
 
+// a fixed scatter of stars over the roof line (deterministic, so server and client agree)
+const STARS: [number, number, number][] = Array.from({ length: 46 }, (_, i) => {
+  const a = Math.sin(i * 12.9898) * 43758.5453;
+  const b = Math.sin(i * 78.233) * 12345.6789;
+  return [Math.round((a - Math.floor(a)) * 1000), Math.round((b - Math.floor(b)) * 300), i % 5 === 0 ? 1.8 : 1.1];
+});
+
 // one rule per room, switched by the words in data-lit / data-hot on the svg
 const ROOM_CSS = STATION_ROOMS.map(
   ({ id }, i) =>
     `.station[data-lit~="${id}"] [data-lamp="${id}"]{opacity:1;animation:lamp-on 900ms cubic-bezier(.16,1,.3,1) ${300 + i * 140}ms both}` +
     `.station[data-lit~="${id}"] [data-shade-room="${id}"]{opacity:0;transition-delay:${300 + i * 140}ms}` +
     `.station[data-hot="${id}"] [data-lamp="${id}"]{opacity:1;filter:brightness(1.25)}` +
-    `.station[data-hot="${id}"] [data-room-hit="${id}"]{stroke:var(--amber);fill:rgba(255,196,77,.1)}`,
+    `.station[data-hot="${id}"] [data-room-hit="${id}"]{stroke:var(--amber);fill:rgba(255,196,77,.1)}` +
+    `@media (hover:hover) and (pointer:fine){.station[data-hot="${id}"] .actor[data-room="${id}"]{translate:0 -6px}}`,
 ).join("");
 
 export function HomeStation({ lit, hot, onHot, links, label }: Props) {
@@ -27,6 +35,11 @@ export function HomeStation({ lit, hot, onHot, links, label }: Props) {
   return (
     <svg className="station" viewBox={STATION_VIEWBOX} role="group" aria-label={label} data-lit={lit.join(" ")} data-hot={hot ?? undefined}>
       <style>{ROOM_CSS}</style>
+      <g className="station__sky" aria-hidden="true">
+        {STARS.map(([x, y, r], i) => (
+          <circle key={i} cx={x} cy={y} r={r} style={{ animationDelay: `${(i % 7) * -0.9}s` }} />
+        ))}
+      </g>
       <g className="station__art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: STATION_ART }} />
       <g className="station__plaques" aria-hidden="true">
         {STATION_ROOMS.filter((r) => r.plaque && lit.includes(r.id)).map((r) => {

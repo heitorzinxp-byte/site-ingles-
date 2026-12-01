@@ -1,7 +1,9 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- pre-sized static cut-outs */
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { loadSave } from "@/client/episodeSave";
+import { EPISODES } from "@/content/episodes";
 import type { Activity } from "@/domain/activities";
 import { ACTIVITIES } from "@/domain/activities";
 import type { BentoMood } from "@/domain/bentoMood";
@@ -21,7 +23,11 @@ export type TodayScreenProps = {
   offline: boolean;
 };
 
-const EPISODE = { href: "/episodio/1", title: "Episódio 1: A mala errada", line: "Kennedy chegou no Brasil e a mala dele sumiu. Bora ajudar?" };
+/** One line to invite each episode from the home screen. */
+const INVITE: Record<number, string> = {
+  1: "Kennedy chegou no Brasil e a mala dele sumiu. Bora ajudar?",
+  2: "O microfone pifou e o prazo é às cinco. Bora salvar a gravação?",
+};
 const ROOM_IDS = new Set(STATION_ROOMS.map((r) => r.id));
 
 /** A face for each host, cropped from their cut-out. */
@@ -60,6 +66,10 @@ function Row({ activity, onHot, hot }: { activity: Activity; onHot: (room: strin
 
 export function TodayScreen({ today, streak, mood, todaySeconds, fixed, suggestions, offline }: TodayScreenProps) {
   const [hot, setHot] = useState<string | null>(null);
+  const [done, setDone] = useState<number[]>([]);
+  useEffect(() => setDone(EPISODES.filter((e) => loadSave(e.number)?.done).map((e) => e.number)), []);
+  const next = EPISODES.find((e) => !done.includes(e.number)) ?? EPISODES[EPISODES.length - 1];
+  const EPISODE = { href: `/episodio/${next.number}`, title: `Episódio ${next.number}: ${next.title}`, line: INVITE[next.number] ?? next.summary };
   const lit = ["episode", ...fixed.map((a) => a.id), ...suggestions.map((a) => a.id)].filter((id) => ROOM_IDS.has(id));
 
   return (
@@ -102,6 +112,18 @@ export function TodayScreen({ today, streak, mood, todaySeconds, fixed, suggesti
           </span>
           <span className="onair__go">Assistir</span>
         </Link>
+
+        <ol className="season" aria-label="Temporada 1">
+          {EPISODES.map((e) => (
+            <li key={e.number} data-done={done.includes(e.number) ? "" : undefined} data-next={e.number === next.number ? "" : undefined}>
+              <Link href={`/episodio/${e.number}`}>
+                <span className="season__n">{e.number}</span>
+                <span className="season__title">{e.title}</span>
+                <span className="season__state">{done.includes(e.number) ? "assistido" : e.number === next.number ? "agora" : ""}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
 
         <section aria-labelledby="fixed-title" className="home__part">
           <h2 id="fixed-title">{COPY.fixedTitle}</h2>
