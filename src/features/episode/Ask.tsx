@@ -1,0 +1,172 @@
+"use client";
+import { useState } from "react";
+import { speak } from "@/client/speech";
+import { SPEAKERS } from "@/content/speakers";
+import { checkFree, type FreeResult } from "@/domain/episode/checkAnswer";
+import type { Answer } from "@/domain/episode/engine";
+import type { Choice, Decision, Free, VocabItem } from "@/domain/episode/types";
+import { LineText } from "./LineText";
+
+type Commit = (a: Answer) => void;
+
+function BentoHint({ text }: { text: string }) {
+  return (
+    <p className="ask__hint" role="status">
+      <strong>Bento:</strong> {text}
+    </p>
+  );
+}
+
+export function ChoicePanel({ beat, attempts, onCommit, onHint }: { beat: Choice; attempts: number; onCommit: Commit; onHint: (on: boolean) => void }) {
+  const [solved, setSolved] = useState<number | null>(null);
+  const [tried, setTried] = useState<number[]>([]);
+  const wrong = tried.length > 0 && solved === null;
+
+  function pick(i: number) {
+    if (i === beat.answer) {
+      setSolved(i);
+      onHint(false);
+    } else {
+      setTried((t) => [...t, i]);
+      onHint(true);
+      onCommit({ type: "choose", option: i });
+    }
+  }
+
+  return (
+    <section className="ask" aria-labelledby="ask-title">
+      <p className="ask__label">{beat.label}</p>
+      <h2 id="ask-title" className="ask__prompt">{beat.prompt}</h2>
+      {beat.sentence && <p className="ask__sentence" lang="en">{beat.sentence.replace("___", solved !== null ? beat.options[solved] : "___")}</p>}
+      {beat.replay && (
+        <div className="ask__replay">
+          <button type="button" className="cartoon-btn cartoon-btn--secondary" onClick={() => speak(beat.replay!.who, beat.replay!.en)}>Ouvir a gravação</button>
+          <button type="button" className="cartoon-btn cartoon-btn--secondary" onClick={() => speak(beat.replay!.who, beat.replay!.en, { slow: true })}>Mais devagar</button>
+        </div>
+      )}
+      <div className="ask__options" role="group" aria-label="Opções">
+        {beat.options.map((o, i) => (
+          <button
+            key={o}
+            type="button"
+            lang={o.startsWith("(") ? "pt-BR" : "en"}
+            className={`option ${solved === i ? "option--right" : ""} ${tried.includes(i) ? "option--tried" : ""}`}
+            disabled={solved !== null || tried.includes(i)}
+            onClick={() => pick(i)}
+          >
+            {o}
+          </button>
+        ))}
+      </div>
+      {wrong && <BentoHint text={beat.hint} />}
+      {solved !== null && (
+        <div className="ask__done" role="status">
+          <p className="ask__yay">Isso!</p>
+          {beat.replay && (
+            <p className="ask__transcript">
+              A gravação dizia: <span lang="en">&ldquo;{beat.replay.en}&rdquo;</span> <span className="ask__pt">{beat.replay.pt}</span>
+            </p>
+          )}
+          <button type="button" className="cartoon-btn cartoon-btn--primary" autoFocus onClick={() => onCommit({ type: "choose", option: solved })}>Continuar</button>
+        </div>
+      )}
+      {wrong && attempts >= 2 && (
+        <button type="button" className="link-btn" onClick={() => { onHint(false); onCommit({ type: "reveal" }); }}>
+          Mostrar a resposta e seguir
+        </button>
+      )}
+    </section>
+  );
+}
+
+const REASON: Partial<Record<Exclude<FreeResult, { ok: true }>["reason"], string>> = {
+  empty: "Escreve alguma coisa, nem que seja curtinha.",
+  portuguese: "Agora tenta em inglês, parceiro. Pode ser bem simples!",
+  short: "Fala um pouquinho mais: umas três palavras já resolvem.",
+};
+
+export function FreePanel({ beat, vocab, onCommit, onHint }: { beat: Free; vocab: VocabItem[]; onCommit: Commit; onHint: (on: boolean) => void }) {
+  const [text, setText] = useState("");
+  const [result, setResult] = useState<FreeResult | null>(null);
+  const [showModel, setShowModel] = useState(false);
+  const accepted = result?.ok === true;
+
+  function send(e: React.FormEvent) {
+    e.preventDefault();
+    const r = checkFree(text, beat.accept);
+    setResult(r);
+    onHint(!r.ok);
+    if (!r.ok) onCommit({ type: "submit", text });
+  }
+
+  const who = beat.ask?.who;
+  return (
+    <section className="ask" aria-labelledby="ask-title">
+      <p className="ask__label">{beat.label}</p>
+      {beat.ask && who && (
+        <div className="ask__quote">
+          <span className="nameplate" style={{ background: SPEAKERS[who].color }}>{SPEAKERS[who].name}</span>
+          <p lang="en"><LineText text={beat.ask.en} vocab={vocab} /></p>
+          <button type="button" className="icon-btn" aria-label="Ouvir a pergunta" onClick={() => speak(who, beat.ask!.en)}>Ouvir</button>
+        </div>
+      )}
+      <h2 id="ask-title" className="ask__prompt">{beat.prompt}</h2>
+      <form onSubmit={send} className="ask__form">
+        <label className="sr-only" htmlFor={`free-${beat.id}`}>Sua resposta em inglês</label>
+        <textarea
+          id={`free-${beat.id}`}
+          lang="en"
+          rows={2}
+          value={text}
+          readOnly={accepted}
+          placeholder="Escreva em inglês..."
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
+          }}
+          autoFocus
+        />
+        {!accepted && <button type="submit" className="cartoon-btn cartoon-btn--primary">Enviar</button>}
+      </form>
+      {result && !result.ok && <BentoHint text={REASON[result.reason] ?? beat.hint} />}
+      {accepted && (
+        <div className="ask__done" role="status">
+          <p className="ask__yay">Boa! Deu pra entender.</p>
+          <p className="ask__transcript">Outra forma de dizer: <span lang="en">&ldquo;{beat.model}&rdquo;</span></p>
+          <button type="button" className="cartoon-btn cartoon-btn--primary" autoFocus onClick={() => onCommit({ type: "submit", text })}>Continuar</button>
+        </div>
+      )}
+      {result && !result.ok && !showModel && (
+        <button type="button" className="link-btn" onClick={() => setShowModel(true)}>Ver uma resposta de exemplo</button>
+      )}
+      {showModel && !accepted && (
+        <div className="ask__done">
+          <p className="ask__transcript">
+            Por exemplo: <span lang="en">&ldquo;{beat.model}&rdquo;</span>
+          </p>
+          <p className="ask__alts" lang="en">{beat.alternatives.join("  /  ")}</p>
+          <button type="button" className="cartoon-btn cartoon-btn--secondary" onClick={() => { onHint(false); onCommit({ type: "reveal" }); }}>Seguir assim mesmo</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function DecisionPanel({ beat, onCommit }: { beat: Decision; onCommit: Commit }) {
+  return (
+    <section className="ask ask--decision" aria-labelledby="ask-title">
+      <p className="ask__label">Sua decisão: {beat.label.toLowerCase()}</p>
+      <h2 id="ask-title" className="ask__prompt">{beat.prompt}</h2>
+      <div className="ask__options ask__options--wide">
+        {beat.options.map((o, i) => (
+          <button key={o.text} type="button" className="option option--decision" onClick={() => onCommit({ type: "decide", option: i })}>
+            {o.text}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}

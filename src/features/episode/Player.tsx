@@ -1,0 +1,241 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { loadSave, writeSave, type EpisodeSave } from "@/client/episodeSave";
+import { canSpeak, speak, stopSpeaking } from "@/client/speech";
+import { SPEAKERS } from "@/content/speakers";
+import { answer, current, next, start, type Answer, type PlayerState } from "@/domain/episode/engine";
+import type { Episode, Friend, Line, Speaker } from "@/domain/episode/types";
+import { ChoicePanel, DecisionPanel, FreePanel } from "./Ask";
+import { EpisodeEnd } from "./EpisodeEnd";
+import { LineText } from "./LineText";
+import { Stage } from "./stage/Stage";
+
+type Phase = "intro" | "play" | "end";
+
+const PREFS = "varanda:prefs";
+type Prefs = { autoplay: boolean; alwaysPt: boolean };
+
+function loadPrefs(): Prefs {
+  try {
+    return { autoplay: true, alwaysPt: false, ...JSON.parse(localStorage.getItem(PREFS) ?? "{}") };
+  } catch {
+    return { autoplay: true, alwaysPt: false };
+  }
+}
+
+export function Player({ episode }: { episode: Episode }) {
+  const [phase, setPhase] = useState<Phase>("intro");
+  const [state, setState] = useState<PlayerState>(() => start(episode));
+  const [save, setSave] = useState<EpisodeSave | null>(null);
+  const [cardScene, setCardScene] = useState<number | null>(0);
+  const [prefs, setPrefs] = useState<Prefs>({ autoplay: true, alwaysPt: false });
+  const [showPt, setShowPt] = useState(false);
+  const [hinting, setHinting] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [poses, setPoses] = useState<Partial<Record<Speaker, string>>>({});
+  const [lastSpeaker, setLastSpeaker] = useState<Speaker | null>(null);
+  const [voiceOk, setVoiceOk] = useState(true);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setSave(loadSave(episode.number));
+    setPrefs(loadPrefs());
+    setVoiceOk(canSpeak());
+  }, [episode.number]);
+
+  function updatePrefs(p: Partial<Prefs>) {
+    const nextPrefs = { ...prefs, ...p };
+    setPrefs(nextPrefs);
+    try {
+      localStorage.setItem(PREFS, JSON.stringify(nextPrefs));
+    } catch {
+      /* fine without it */
+    }
+  }
+
+  const beat = current(state);
+  const scene = episode.scenes[state.scene];
+  const showCard = phase === "play" && cardScene === state.scene;
+
+  /** The line on stage right now: a spoken line, or the question someone is asking. */
+  const line: Line | null = !showCard && beat ? (beat.kind === "line" ? beat : beat.kind === "free" && beat.ask ? beat.ask : null) : null;
+
+  useEffect(() => {
+    if (!line) return;
+    setShowPt(false);
+    if (line.pose) setPoses((p) => ({ ...p, [line.who]: line.pose }));
+    setLastSpeaker(line.who);
+    if (phase === "play" && prefs.autoplay) void speak(line.who, line.en);
+  }, [line, phase, prefs.autoplay]);
+
+  useEffect(() => () => stopSpeaking(), []);
+
+  const persist = useCallback(
+    (s: PlayerState) => writeSave(episode.number, { scene: s.scene, done: s.done, friendship: s.friendship, decisions: s.decisions }),
+    [episode.number],
+  );
+
+  function go(s: PlayerState) {
+    if (s.scene !== state.scene && !s.done) {
+      setCardScene(s.scene);
+      setPoses({});
+    }
+    setState(s);
+    persist(s);
+    if (s.done) {
+      stopSpeaking();
+      setPhase("end");
+    }
+  }
+
+  function begin(fromScene: number) {
+    const s = start(episode, fromScene);
+    const resumed = fromScene > 0 && save ? { ...s, friendship: save.friendship, decisions: save.decisions } : s;
+    setState(resumed);
+    setPoses({});
+    setCardScene(resumed.scene);
+    setPhase("play");
+  }
+
+  function commit(a: Answer) {
+    const out = answer(episode, state, a);
+    if (out.result === "decided" && beat?.kind === "decision" && a.type === "decide") {
+      const gained = Object.keys(beat.options[a.option].friendship ?? {}) as Friend[];
+      if (gained.length) flash(`${gained.map((g) => SPEAKERS[g].name).join(" e ")} vai lembrar disso.`);
+    }
+    if (out.result !== "wrong") setHinting(false);
+    go(out.state);
+  }
+
+  function flash(text: string) {
+    setToast(text);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 3200);
+  }
+
+  const stageSpeaker: Speaker | null = hinting && scene.cast.includes("bento") ? "bento" : line ? line.who : null;
+  const stagePoses = useMemo(
+    () => (hinting && scene.cast.includes("bento") ? { ...poses, bento: "thinking" } : poses),
+    [hinting, poses, scene.cast],
+  );
+
+  if (phase === "end") return <EpisodeEnd episode={episode} state={state} onReplay={() => begin(0)} />;
+
+  if (phase === "intro") {
+    const resumable = save && !save.done && save.scene > 0 ? save.scene : 0;
+    return (
+      <main className="ep ep--intro">
+        <Link href="/" className="ep__back">Voltar para a Varanda</Link>
+        <div className="intro">
+          <div className="intro__stage">
+            <Stage label="Rodoviária, com Bento e Kennedy" place={episode.scenes[0].place} cast={episode.scenes[0].cast} poses={{ kennedy: "confused", bento: "welcome" }} speaker={null} />
+          </div>
+          <div className="intro__text">
+            <p className="intro__kicker">Episódio {episode.number}</p>
+            <h1 className="intro__title">{episode.title}</h1>
+            <p className="intro__summary">{episode.summary}</p>
+            <dl className="intro__facts">
+              <div><dt>Frase do episódio</dt><dd lang="en">{episode.mold.en} <span>{episode.mold.pt}</span></dd></div>
+              <div><dt>Palavra de ligação</dt><dd lang="en">{episode.connective.en} <span>{episode.connective.pt}</span></dd></div>
+              <div><dt>Duração</dt><dd>{episode.minutes}</dd></div>
+            </dl>
+            <div className="intro__actions">
+              {resumable > 0 ? (
+                <>
+                  <button type="button" className="cartoon-btn cartoon-btn--primary" onClick={() => begin(resumable)}>
+                    Continuar da cena {resumable + 1}
+                  </button>
+                  <button type="button" className="cartoon-btn cartoon-btn--secondary" onClick={() => begin(0)}>Começar do início</button>
+                </>
+              ) : (
+                <button type="button" className="cartoon-btn cartoon-btn--primary" onClick={() => begin(0)}>
+                  {save?.done ? "Assistir de novo" : "Assistir episódio"}
+                </button>
+              )}
+            </div>
+            {!voiceOk && <p className="intro__note">Este navegador não tem voz em inglês. As falas aparecem só em texto.</p>}
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="ep">
+      <header className="ep__bar">
+        <Link href="/" className="ep__back">Sair</Link>
+        <p className="ep__title">Episódio {episode.number}: {episode.title}</p>
+        <ol className="ep__scenes" aria-label="Cenas">
+          {episode.scenes.map((s, i) => (
+            <li key={s.id} className={i < state.scene ? "is-past" : i === state.scene ? "is-now" : ""} aria-current={i === state.scene ? "step" : undefined}>
+              <span className="sr-only">{s.title}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="ep__prefs">
+          <label><input type="checkbox" checked={prefs.autoplay} onChange={(e) => updatePrefs({ autoplay: e.target.checked })} /> Som automático</label>
+          <label><input type="checkbox" checked={prefs.alwaysPt} onChange={(e) => updatePrefs({ alwaysPt: e.target.checked })} /> Tradução sempre</label>
+        </div>
+      </header>
+
+      <div className="ep__stage">
+        <Stage label={`${scene.title}. ${scene.context}`} place={scene.place} cast={scene.cast} poses={stagePoses} speaker={showCard ? null : stageSpeaker ?? lastSpeaker} />
+        {toast && <p className="toast" role="status">{toast}</p>}
+        {showCard && (
+          <div className="scene-card">
+            <p className="scene-card__n">Cena {state.scene + 1}</p>
+            <p className="scene-card__title">{scene.title}</p>
+          </div>
+        )}
+      </div>
+
+      <div className="ep__deck">
+        {showCard ? (
+          <section className="caption caption--card">
+            <p className="caption__context">{scene.context}</p>
+            <button type="button" className="cartoon-btn cartoon-btn--primary" autoFocus onClick={() => setCardScene(null)}>Começar a cena</button>
+          </section>
+        ) : beat?.kind === "line" ? (
+          <section className="caption" aria-live="polite">
+            <div className="caption__who">
+              <span className="nameplate" style={{ background: SPEAKERS[beat.who].color }}>{SPEAKERS[beat.who].name}</span>
+              {beat.mood && <span className="caption__mood">{beat.mood}</span>}
+            </div>
+            {beat.listen ? (
+              <p className="caption__listen">Escute a gravação. O texto aparece depois que você responder.</p>
+            ) : (
+              <p className="caption__en" lang="en"><LineText text={beat.en} vocab={episode.vocab} /></p>
+            )}
+            {!beat.listen && (showPt || prefs.alwaysPt) && <p className="caption__pt">{beat.pt}</p>}
+            <div className="caption__controls">
+              <button type="button" className="icon-btn" onClick={() => speak(beat.who, beat.en)}>Ouvir de novo</button>
+              <button type="button" className="icon-btn" onClick={() => speak(beat.who, beat.en, { slow: true })}>Mais devagar</button>
+              {!beat.listen && !prefs.alwaysPt && (
+                <button type="button" className="icon-btn" aria-pressed={showPt} onClick={() => setShowPt((v) => !v)}>
+                  {showPt ? "Esconder tradução" : "Ver tradução"}
+                </button>
+              )}
+              <button type="button" className="cartoon-btn cartoon-btn--primary caption__next" autoFocus onClick={() => go(next(episode, state))}>
+                Continuar
+              </button>
+            </div>
+          </section>
+        ) : beat?.kind === "note" ? (
+          <section className="caption caption--note" aria-live="polite">
+            <p className="caption__context">{beat.text}</p>
+            <div className="caption__controls">
+              <button type="button" className="cartoon-btn cartoon-btn--primary caption__next" autoFocus onClick={() => go(next(episode, state))}>Continuar</button>
+            </div>
+          </section>
+        ) : beat?.kind === "choice" ? (
+          <ChoicePanel key={beat.id} beat={beat} attempts={state.attempts[beat.id] ?? 0} onCommit={commit} onHint={setHinting} />
+        ) : beat?.kind === "free" ? (
+          <FreePanel key={beat.id} beat={beat} vocab={episode.vocab} onCommit={commit} onHint={setHinting} />
+        ) : beat?.kind === "decision" ? (
+          <DecisionPanel key={beat.id} beat={beat} onCommit={commit} />
+        ) : null}
+      </div>
+    </main>
+  );
+}
