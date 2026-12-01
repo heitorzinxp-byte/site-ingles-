@@ -38,7 +38,7 @@ export const EP01: Episode = {
       beats: [
         L("bento", "There you are, partner!", "Aí está você, parceiro!", "welcome", "animado"),
         L("kennedy", "Hey! I'm kinda panicking. My suitcase is missing.", "Oi! Estou meio desesperado. Minha mala sumiu.", "confused", "nervoso"),
-        L("bento", "Easy. One problem at a time.", "Calma. Um problema de cada vez.", "wink", "tranquilizador"),
+        { ...L("bento", "Easy. One problem at a time.", "Calma. Um problema de cada vez.", "wink", "tranquilizador"), hear: true },
         L("kennedy", "I need to find it before the transfer bus leaves.", "Preciso encontrá-la antes que o ônibus de transferência saia.", "skeptical", "preocupado"),
         L("bento", "We're gonna find it. You're not alone.", "A gente vai encontrá-la. Você não está sozinho.", "proud", "confiante"),
         L("kennedy", "Wait. Why is everyone eating pão de queijo?", "Espera. Por que todo mundo está comendo pão de queijo?", "curious", "curioso"),
@@ -56,6 +56,7 @@ export const EP01: Episode = {
             "It's a small bread made with cheese. It's very popular in Brazil.",
           ],
           hint: "Boa, parceiro! Não precisa explicar como um chef de televisão. Começa dizendo o que é e depois conta quando as pessoas costumam comer.",
+          help: { frame: "Pão de queijo is a ___. People eat it ___.", start: "Pão de queijo is a ", words: ["small cheese bread", "snack", "for breakfast", "with coffee", "anytime"] },
           right: [
             L("kennedy", "Oh, so it's an all-day snack! I definitely wanna try one.", "Ah, então é um lanche para qualquer hora! Com certeza quero experimentar um.", "hyped"),
             L("bento", "Around here, snack time has no rules.", "Por aqui, a hora do lanche não tem regras.", "laughing", "brincalhão"),
@@ -98,11 +99,11 @@ export const EP01: Episode = {
       beats: [
         L("bento", "Okay, team. This is the luggage desk.", "Certo, equipe. Este é o balcão de bagagens.", "thinking"),
         L("worker", "Hello. What seems to be the problem?", "Olá. Qual parece ser o problema?", undefined, "profissional"),
-        L("kennedy", "My suitcase didn't arrive.", "Minha mala não chegou.", "confused", "preocupado"),
+        { ...L("kennedy", "My suitcase didn't arrive.", "Minha mala não chegou.", "confused", "preocupado"), hear: true },
         L("worker", "Do you have your claim ticket?", "Você está com o comprovante de retirada?", undefined, "prestativo"),
         L("kennedy", "I think it's in my backpack.", "Acho que está na minha mochila.", "phone", "procurando"),
-        L("bento", "Take your time, partner.", "Sem pressa, parceiro.", "wink", "calmo"),
-        L("kennedy", "Here it is!", "Aqui está!", "hyped", "aliviado"),
+        { ...L("bento", "Take your time, partner.", "Sem pressa, parceiro.", "wink", "calmo"), hear: true },
+        { ...L("kennedy", "Here it is!", "Aqui está!", "hyped", "aliviado"), hear: true },
         L("worker", "Good. I can check the system, but I need a description.", "Ótimo. Posso consultar o sistema, mas preciso de uma descrição.", undefined, "atento"),
         L("kennedy", "It's black, medium-sized, and it has something near the handle.", "É preta, de tamanho médio, e tem alguma coisa perto da alça.", "skeptical", "tentando lembrar"),
         L("worker", "That's not enough. We have three similar bags.", "Isso não é suficiente. Temos três malas parecidas.", undefined, "objetivo"),
@@ -161,7 +162,7 @@ export const EP01: Episode = {
       cast: ["paulo", "gustavo", "kennedy", "bento", "mario"],
       beats: [
         L("gustavo", "There are two black suitcases.", "Há duas malas pretas.", "telling", "observador"),
-        L("paulo", "That one looks bigger!", "Aquela parece maior!", "telling", "apontando"),
+        { ...L("paulo", "That one looks bigger!", "Aquela parece maior!", "telling", "apontando"), hear: true },
         L("mario", "The wrong suitcase could change our destiny.", "A mala errada poderia mudar nosso destino.", "so-sure", "dramático"),
         L("kennedy", "I can't tell which one is mine.", "Não consigo saber qual delas é minha.", "confused", "confuso"),
         L("bento", "Look for a detail. Not just the color.", "Procure um detalhe. Não apenas a cor.", "thinking", "orientando"),
@@ -193,6 +194,7 @@ export const EP01: Episode = {
           model: "I need to check the tag.",
           alternatives: ["I need to check the green patch.", "I need to compare the number.", "I need to check the claim ticket."],
           hint: "Começa com \"I need to\" e coloca logo depois a ação: check, compare, look...",
+          help: { frame: "I need to ___ the ___.", start: "I need to ", words: ["check", "compare", "the tag", "the number", "the green patch"] },
           right: [],
           routes: [
             { anyOf: ["tag", "number"], then: [note("Gustavo faz a conferência técnica da etiqueta."), L("gustavo", "The first numbers match. Good call.", "Os primeiros números batem. Boa escolha.", "right")] },
@@ -211,7 +213,7 @@ export const EP01: Episode = {
       cast: ["paulo", "gustavo", "kennedy", "bento", "mario"],
       beats: [
         L("worker", "The number matches. This suitcase belongs to you.", "O número corresponde. Esta mala é sua.", undefined, "profissional"),
-        L("kennedy", "Oh, thank goodness!", "Ah, graças a Deus!", "hyped", "aliviado"),
+        { ...L("kennedy", "Oh, thank goodness!", "Ah, graças a Deus!", "hyped", "aliviado"), hear: true },
         L("bento", "See? A little teamwork, and no one had to become a detective.", "Viu? Um pouco de trabalho em equipe, e ninguém precisou virar detetive.", "laughing", "brincando"),
         L("kennedy", "I thought moving here would be easier.", "Achei que me mudar para cá seria mais fácil.", "skeptical", "emocionado"),
         L("bento", "New places can feel strange at first.", "Lugares novos podem parecer estranhos no começo.", "missed-you", "compreensivo"),
@@ -262,6 +264,7 @@ export const EP01: Episode = {
           model: "I am tired. I have a notebook.",
           alternatives: ["I am happy.", "I have a phone.", "I am at home."],
           hint: "Pode ser bem simples: \"I am tired.\" ou \"I have a phone.\" Começa com \"I am\" ou \"I have\".",
+          help: { frame: "I am ___. I have a ___.", start: "I am ", words: ["tired", "happy", "at home", "I have a", "notebook", "phone"] },
           right: [L("kai", "Nice. No pressure. Just keep showing up.", "Legal. Sem pressão. É só continuar aparecendo.", "close")],
         },
       ],
@@ -283,6 +286,7 @@ export const EP01: Episode = {
           model: "I need to check the tag.",
           alternatives: ["I need to show the claim ticket.", "I need to find my suitcase.", "I need to compare the number."],
           hint: "Começa com \"I need to\" e depois a ação.",
+          help: { frame: "I need to ___ my ___.", start: "I need to ", words: ["find", "check", "show", "suitcase", "claim ticket"] },
           right: [note("O funcionário entende e separa a mala para a verificação final.")],
         },
         {
@@ -294,6 +298,7 @@ export const EP01: Episode = {
           model: "I need to show the claim ticket first.",
           alternatives: ["I need to describe the green patch first."],
           hint: "Escolhe uma prova: o comprovante (claim ticket) ou o remendo verde (green patch). \"I need to show...\"",
+          help: { frame: "I need to show the ___ first.", start: "I need to show the ", words: ["claim ticket", "green patch", "first"] },
           right: [],
           routes: [
             { anyOf: ["ticket", "claim"], then: [note("Kennedy apresenta o comprovante e o funcionário confere o número."), L("kennedy", "Here's my claim ticket.", "Aqui está meu comprovante.", "phone")] },
@@ -310,6 +315,7 @@ export const EP01: Episode = {
           model: "Yes, this is Kennedy's suitcase.",
           alternatives: ["Yes, it is.", "Yes, it's his suitcase."],
           hint: "Começa com \"Yes\" e confirma: \"Yes, this is Kennedy's suitcase.\"",
+          help: { frame: "Yes, this is ___ suitcase.", start: "Yes, this is ", words: ["Kennedy's", "his"] },
           right: [
             note("O funcionário libera a mala. Kennedy abre e encontra as coisas dele, e um chaveiro antigo com um símbolo estranho."),
             L("kennedy", "Wait. I don't recognize this keychain.", "Espera. Não reconheço este chaveiro.", "mind-blown"),

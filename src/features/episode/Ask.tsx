@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { playLine } from "@/client/voice";
 import { SPEAKERS } from "@/content/speakers";
-import { checkFree, type FreeResult } from "@/domain/episode/checkAnswer";
+import { checkFree, foundTerms, type FreeResult } from "@/domain/episode/checkAnswer";
 import type { Answer } from "@/domain/episode/engine";
 import type { Choice, Decision, Free, VocabItem } from "@/domain/episode/types";
 import { LineText } from "./LineText";
@@ -89,7 +89,18 @@ export function FreePanel({ ep, beat, vocab, onCommit, onHint }: { ep: number; b
   const [text, setText] = useState("");
   const [result, setResult] = useState<FreeResult | null>(null);
   const [showModel, setShowModel] = useState(false);
+  const [helping, setHelping] = useState(false);
   const accepted = result?.ok === true;
+  const found = accepted ? foundTerms(text, beat.accept) : [];
+
+  function startHelp() {
+    setHelping(true);
+    if (beat.help && !text.trim()) setText(beat.help.start);
+  }
+
+  function addWord(word: string) {
+    setText((t) => (t && !t.endsWith(" ") ? `${t} ${word}` : `${t}${word}`));
+  }
 
   function send(e: React.FormEvent) {
     e.preventDefault();
@@ -131,10 +142,29 @@ export function FreePanel({ ep, beat, vocab, onCommit, onHint }: { ep: number; b
         />
         {!accepted && <button type="submit" className="cartoon-btn cartoon-btn--primary">Enviar</button>}
       </form>
+      {beat.help && !accepted && !helping && (
+        <button type="button" className="link-btn" onClick={startHelp}>Me dá uma ajuda</button>
+      )}
+      {beat.help && helping && !accepted && (
+        <div className="ask__help">
+          <p className="ask__frame" lang="en">{beat.help.frame}</p>
+          <div className="ask__chips" role="group" aria-label="Peças em inglês para encaixar">
+            {beat.help.words.map((w) => (
+              <button key={w} type="button" className="chip-word" lang="en" onClick={() => addWord(w)}>{w}</button>
+            ))}
+          </div>
+        </div>
+      )}
       {result && !result.ok && <BentoHint text={REASON[result.reason] ?? beat.hint} />}
       {accepted && (
         <div className="ask__done" role="status">
           <p className="ask__yay">Boa! Deu pra entender.</p>
+          {(found.length > 0 || beat.accept.pattern) && (
+            <p className="ask__found">
+              {beat.accept.pattern ? "Você usou a estrutura certa" : "Reconheci"}
+              {found.length > 0 && <>: <span lang="en">{found.join(", ")}</span></>}.
+            </p>
+          )}
           <p className="ask__transcript">Outra forma de dizer: <span lang="en">&ldquo;{beat.model}&rdquo;</span></p>
           <button type="button" className="cartoon-btn cartoon-btn--primary" autoFocus onClick={() => onCommit({ type: "submit", text })}>Continuar</button>
         </div>

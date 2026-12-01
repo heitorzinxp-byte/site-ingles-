@@ -52,6 +52,13 @@ describe.each(EPISODES.map((e) => [e.number, e] as const))("episode %i", (_n, ep
     }
   });
 
+  it("the help frame leads to an accepted answer with its first piece", () => {
+    for (const { b } of all) {
+      if (b.kind !== "free" || !b.help) continue;
+      expect(checkFree(b.help.start + b.help.words[0], b.accept), b.id).toEqual({ ok: true });
+    }
+  });
+
   it("every line has its recorded voice", () => {
     for (const { b } of all) {
       if (b.kind !== "line") continue;

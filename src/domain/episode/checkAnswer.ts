@@ -42,6 +42,11 @@ export function checkFree(text: string, rule: AcceptRule): FreeResult {
   return { ok: true };
 }
 
+/** The rule's keywords that the answer contains, to show what was recognised. */
+export function foundTerms(text: string, rule: AcceptRule): string[] {
+  return (rule.anyOf ?? []).filter((k) => hasTerm(text, k));
+}
+
 /** First route whose keywords appear in the answer, or null. */
 export function pickRoute<T extends Route>(text: string, routes: T[] | undefined): T | null {
   return routes?.find((r) => r.anyOf.some((k) => hasTerm(text, k))) ?? null;

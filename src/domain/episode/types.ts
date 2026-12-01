@@ -9,8 +9,11 @@ export type Friend = "bento" | "kennedy" | "paulo" | "mario" | "gustavo" | "kai"
 
 export type PlaceId = "rodoviaria" | "balcao" | "portao13" | "varanda";
 
-/** A spoken line. `listen` hides the text until the next question is answered (listening practice). */
-export type Line = { kind: "line"; who: Speaker; mood?: string; pose?: string; en: string; pt: string; listen?: boolean };
+/**
+ * A spoken line. `listen` hides the text until the next question is answered (listening test);
+ * `hear` asks to listen first and shows the text only when the learner taps for it.
+ */
+export type Line = { kind: "line"; who: Speaker; mood?: string; pose?: string; en: string; pt: string; listen?: boolean; hear?: boolean };
 
 /** Portuguese narration between lines (what happens on screen). */
 export type Note = { kind: "note"; text: string };
@@ -34,6 +37,9 @@ export type AcceptRule = { pattern?: string; anyOf?: string[]; minWords?: number
 
 export type Route = { anyOf: string[]; then: Beat[] };
 
+/** A sentence frame with blanks and English pieces to drop in, for when a free answer is too hard. */
+export type Help = { frame: string; start: string; words: string[] };
+
 /** Write an answer in English. */
 export type Free = {
   kind: "free";
@@ -45,6 +51,7 @@ export type Free = {
   model: string;
   alternatives: string[];
   hint: string;
+  help?: Help;
   right: Beat[];
   routes?: Route[];
 };

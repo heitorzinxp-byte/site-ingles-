@@ -21,6 +21,19 @@ export function audioUrl(episode: number, who: string, text: string): string {
 }
 
 let current: HTMLAudioElement | null = null;
+
+/** Lines already fetched into memory, so a line starts the moment it appears. */
+const cache = new Map<string, HTMLAudioElement>();
+
+function audioFor(url: string): HTMLAudioElement {
+  let audio = cache.get(url);
+  if (!audio) {
+    audio = new Audio(url);
+    audio.preload = "auto";
+    cache.set(url, audio);
+  }
+  return audio;
+}
 let token = 0;
 
 export function stopVoice(): void {
@@ -37,7 +50,8 @@ export function playLine(episode: number, who: Speaker, text: string, opts: { sl
   stopVoice();
   const mine = token;
   if (typeof Audio === "undefined") return speakBrowser(who, text, opts);
-  const audio = new Audio(audioUrl(episode, who, text));
+  const audio = audioFor(audioUrl(episode, who, text));
+  audio.currentTime = 0;
   audio.playbackRate = opts.slow ? 0.75 : 1;
   audio.preservesPitch = true;
   current = audio;
@@ -57,16 +71,12 @@ export function playLine(episode: number, who: Speaker, text: string, opts: { sl
   });
 }
 
-/** Warms the cache for the next lines so playback starts at once. */
+/** Fetches the lines into memory ahead of time so each one plays the moment it appears. */
 export function preloadLines(episode: number, lines: { who: string; en: string }[]): void {
-  if (typeof document === "undefined") return;
+  if (typeof Audio === "undefined") return;
   for (const l of lines) {
-    const href = audioUrl(episode, l.who, l.en);
-    if (document.head.querySelector(`link[href="${href}"]`)) continue;
-    const link = document.createElement("link");
-    link.rel = "prefetch";
-    link.as = "audio";
-    link.href = href;
-    document.head.appendChild(link);
+    const url = audioUrl(episode, l.who, l.en);
+    if (cache.has(url)) continue;
+    audioFor(url).load();
   }
 }
