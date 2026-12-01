@@ -6,6 +6,7 @@ import { addDays, toStudyDay } from "@/domain/day";
 import { computeStreak, MIN_STUDY_SECONDS, type DayTotal } from "@/domain/streak";
 import { suggestFreeActivities } from "@/domain/suggestions";
 import { TodayScreen } from "@/features/today/TodayScreen";
+import "@/features/home/home.css";
 
 export const dynamic = "force-dynamic";
 

@@ -4,7 +4,7 @@ test("today screen at tablet and desktop widths has no horizontal scroll", async
   for (const width of [820, 1024, 1280]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/");
-    await expect(page.getByRole("img", { name: "Bento" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Estação Varanda" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
 });

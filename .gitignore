@@ -44,3 +44,6 @@ test-results/
 playwright-report/
 .superpowers/
 .next-shot/
+.impeccable/review/
+.impeccable/questions/
+.impeccable/config.local.json

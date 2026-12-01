@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { EP01 } from "@/content/episodes/ep01";
 import { Player } from "./Player";
 
-const playLine = vi.fn((..._args: unknown[]) => Promise.resolve());
+const playLine = vi.fn((...args: unknown[]) => Promise.resolve(args.length ? undefined : undefined));
 vi.mock("@/client/voice", () => ({
   playLine: (...args: unknown[]) => playLine(...args),
   preloadLines: () => {},

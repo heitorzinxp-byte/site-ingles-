@@ -15,11 +15,11 @@ export function bentoLine(mood: BentoMood, streak: number, offline: boolean): st
 }
 
 export const COPY = {
-  fixedTitle: "PRA COMEÇAR (o Bento escolheu)",
-  freeTitle: "DEPOIS, VOCÊ ESCOLHE",
+  fixedTitle: "Pra começar",
+  freeTitle: "Depois, você escolhe",
   soon: "em construção",
   seeAll: "ver todas as atividades",
   progress: (min: number) => `hoje: ${min} de 60 min`,
-  fixedMinutes: "~25 min",
-  freeMinutes: "~35 min",
+  fixedMinutes: "O Bento escolheu. Uns 25 minutos.",
+  freeMinutes: "Três sugestões de hoje. Uns 35 minutos.",
 };
