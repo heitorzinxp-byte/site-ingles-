@@ -1,0 +1,84 @@
+/** Who can speak in an episode: cast members, the brothers one by one, and voices with no art yet. */
+export type Speaker =
+  | "bento" | "kennedy" | "paulo" | "mario" | "gustavo" | "kai"
+  | "roxanne" | "vox" | "maeve" | "juno" | "ozzie" | "lola" | "pemberton"
+  | "worker" | "recording";
+
+/** Characters whose friendship the season tracks. */
+export type Friend = "bento" | "kennedy" | "paulo" | "mario" | "gustavo" | "kai" | "roxanne" | "vox" | "maeve" | "juno" | "ozzie" | "lola" | "pemberton";
+
+export type PlaceId = "rodoviaria" | "balcao" | "portao13" | "varanda";
+
+/** A spoken line. `listen` hides the text until the next question is answered (listening practice). */
+export type Line = { kind: "line"; who: Speaker; mood?: string; pose?: string; en: string; pt: string; listen?: boolean };
+
+/** Portuguese narration between lines (what happens on screen). */
+export type Note = { kind: "note"; text: string };
+
+/** Pick one option; one is right. Covers "completar", "montar frase" and "ouvido". */
+export type Choice = {
+  kind: "choice";
+  id: string;
+  label: string;
+  prompt: string;
+  sentence?: string;
+  replay?: Line;
+  options: string[];
+  answer: number;
+  hint: string;
+  right: Beat[];
+};
+
+/** What a free answer must have to count. Lenient on purpose: no punishment, the model answer is always shown. */
+export type AcceptRule = { pattern?: string; anyOf?: string[]; minWords?: number };
+
+export type Route = { anyOf: string[]; then: Beat[] };
+
+/** Write an answer in English. */
+export type Free = {
+  kind: "free";
+  id: string;
+  label: string;
+  prompt: string;
+  ask?: Line;
+  accept: AcceptRule;
+  model: string;
+  alternatives: string[];
+  hint: string;
+  right: Beat[];
+  routes?: Route[];
+};
+
+export type DecisionOption = { text: string; friendship?: Partial<Record<Friend, number>>; then: Beat[] };
+
+/** A story choice with no wrong answer; it changes what happens and who remembers it. */
+export type Decision = { kind: "decision"; id: string; label: string; prompt: string; options: DecisionOption[] };
+
+export type Beat = Line | Note | Choice | Free | Decision;
+export type Interactive = Choice | Free | Decision;
+
+export type Scene = { id: string; title: string; place: PlaceId; context: string; cast: Speaker[]; beats: Beat[] };
+
+export type VocabItem = { term: string; pt: string; note?: string };
+
+export type DailyQuestion = { from: Speaker; time: string; en: string; expected: string };
+
+export type Episode = {
+  number: number;
+  title: string;
+  kind: string;
+  summary: string;
+  minutes: string;
+  mold: { en: string; pt: string };
+  connective: { en: string; pt: string };
+  vocab: VocabItem[];
+  scenes: Scene[];
+  achievement: string;
+  review: { item: string; example: string }[];
+  questions: DailyQuestion[];
+  hook: string;
+};
+
+export function isInteractive(beat: Beat): beat is Interactive {
+  return beat.kind === "choice" || beat.kind === "free" || beat.kind === "decision";
+}
