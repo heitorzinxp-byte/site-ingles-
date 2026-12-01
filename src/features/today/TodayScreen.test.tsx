@@ -1,9 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { TodayScreen } from "./TodayScreen";
 import { ACTIVITIES } from "@/domain/activities";
+import { toStudyDay } from "@/domain/day";
 
 const base = {
-  today: "2026-11-30",
+  today: toStudyDay(new Date()), // the progress bar only adds the server total when the page's day is today
   streak: { current: 12, best: 20 },
   mood: "WELCOME" as const,
   todaySeconds: 0,
