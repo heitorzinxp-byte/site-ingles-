@@ -26,6 +26,10 @@ export type Choice = {
   prompt: string;
   sentence?: string;
   replay?: Line;
+  /** Lines the learner can hear and read again while answering (no translation), e.g. each brother's version. */
+  recall?: Line[];
+  /** When the options are people, who each one is, to show their face next to the name. */
+  optionWho?: Speaker[];
   options: string[];
   answer: number;
   hint: string;

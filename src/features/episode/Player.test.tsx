@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EP01 } from "@/content/episodes/ep01";
 import { Player } from "./Player";
@@ -71,4 +71,26 @@ it("the help button gives a frame and pieces that build an accepted answer", asy
   await user.click(screen.getByRole("button", { name: "Enviar" }));
   expect(screen.getByText("Boa! Deu pra entender.")).toBeVisible();
   expect(screen.getByText(/Reconheci/)).toHaveTextContent("cheese, bread, breakfast");
+});
+
+it("while choosing the right brother, each brother's line can be read and heard again, without translation", async () => {
+  const user = userEvent.setup();
+  localStorage.setItem("varanda:prefs", JSON.stringify({ autoplay: false }));
+  localStorage.setItem("varanda:episodio:1", JSON.stringify({ scene: 2, done: false, friendship: {}, decisions: {} }));
+  render(<Player episode={EP01} />);
+  await user.click(await screen.findByRole("button", { name: "Continuar da cena 3" }));
+  await user.click(screen.getByRole("button", { name: "Começar a cena" }));
+  while (!screen.queryByText("Relembre o que cada um disse")) await user.click(screen.getByRole("button", { name: "Continuar" }));
+
+  expect(screen.getByText("I saw the suitcase beside the yellow bench.")).toBeVisible();
+  expect(screen.getByText("No! It was behind the red sign. I remember the dramatic scene.")).toBeVisible();
+  expect(screen.getByText("It was beside the blue cart at gate thirteen.")).toBeVisible();
+  expect(screen.queryByText("Vi a mala ao lado do banco amarelo.")).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "Ouvir Mario de novo" }));
+  expect(playLine).toHaveBeenLastCalledWith(1, "mario", "No! It was behind the red sign. I remember the dramatic scene.");
+
+  const options = within(screen.getByRole("group", { name: "Opções" })).getAllByRole("button");
+  expect(options.map((o) => o.textContent)).toEqual(["Paulo", "Mario", "Gustavo"]);
+  expect(options.every((o) => o.querySelector("img.face"))).toBe(true);
 });

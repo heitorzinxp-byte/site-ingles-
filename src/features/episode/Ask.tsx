@@ -4,10 +4,18 @@ import { playLine } from "@/client/voice";
 import { SPEAKERS } from "@/content/speakers";
 import { checkFree, foundTerms, type FreeResult } from "@/domain/episode/checkAnswer";
 import type { Answer } from "@/domain/episode/engine";
-import type { Choice, Decision, Free, VocabItem } from "@/domain/episode/types";
+import type { Choice, Decision, Free, Speaker, VocabItem } from "@/domain/episode/types";
 import { LineText } from "./LineText";
 
 type Commit = (a: Answer) => void;
+
+/** A small round face of a speaker, cropped from their cut-out. */
+function Face({ who, pose }: { who: Speaker; pose?: string }) {
+  const info = SPEAKERS[who];
+  if (!info.art) return null;
+  // eslint-disable-next-line @next/next/no-img-element -- static cut-out
+  return <img className="face" src={`/characters/${info.art}/${pose ?? info.defaultPose}.webp`} alt="" aria-hidden="true" />;
+}
 
 function BentoHint({ text }: { text: string }) {
   return (
@@ -44,16 +52,34 @@ export function ChoicePanel({ ep, beat, attempts, onCommit, onHint }: { ep: numb
           <button type="button" className="cartoon-btn cartoon-btn--secondary" onClick={() => playLine(ep, beat.replay!.who, beat.replay!.en, { slow: true })}>Mais devagar</button>
         </div>
       )}
+      {beat.recall && (
+        <div className="ask__recall">
+          <p className="ask__recall-title">Relembre o que cada um disse</p>
+          <ul>
+            {beat.recall.map((l) => (
+              <li key={l.who + l.en}>
+                <Face who={l.who} pose={l.pose} />
+                <span className="ask__recall-text">
+                  <strong>{SPEAKERS[l.who].name}</strong>
+                  <span lang="en">{l.en}</span>
+                </span>
+                <button type="button" className="icon-btn" aria-label={`Ouvir ${SPEAKERS[l.who].name} de novo`} onClick={() => playLine(ep, l.who, l.en)}>Ouvir</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="ask__options" role="group" aria-label="Opções">
         {beat.options.map((o, i) => (
           <button
             key={o}
             type="button"
             lang={o.startsWith("(") ? "pt-BR" : "en"}
-            className={`option ${solved === i ? "option--right" : ""} ${tried.includes(i) ? "option--tried" : ""}`}
+            className={`option ${beat.optionWho ? "option--who" : ""} ${solved === i ? "option--right" : ""} ${tried.includes(i) ? "option--tried" : ""}`}
             disabled={solved !== null || tried.includes(i)}
             onClick={() => pick(i)}
           >
+            {beat.optionWho && <Face who={beat.optionWho[i]} />}
             {o}
           </button>
         ))}

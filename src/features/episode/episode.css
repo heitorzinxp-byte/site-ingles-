@@ -255,3 +255,13 @@
 .chip-word:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }
 .ask__found { margin: 0; flex-basis: 100%; font-size: 16px; color: #3d3a55; }
 .ask__found [lang="en"] { font-weight: 800; }
+
+.face { width: 40px; height: 40px; flex: none; border-radius: 50%; object-fit: cover; object-position: 50% 4%; background: #e9e4ff; border: 2px solid var(--ink); }
+.ask__recall { margin-bottom: 14px; padding: 10px 12px; background: #f1edff; border-radius: 16px; }
+.ask__recall-title { margin: 0 0 6px; font-weight: 800; font-size: 16px; color: #4a3aa8; }
+.ask__recall ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ask__recall li { display: flex; align-items: center; gap: 12px; }
+.ask__recall-text { display: grid; flex: 1; min-width: 0; font-size: 18px; }
+.ask__recall-text strong { font-size: 15px; }
+.ask__recall-text [lang="en"] { font-weight: 800; }
+.option--who { display: flex; align-items: center; gap: 12px; }

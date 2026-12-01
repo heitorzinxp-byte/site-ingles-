@@ -9,7 +9,7 @@ import { EPISODES } from "./index";
 function* walk(beats: Beat[]): Generator<Beat> {
   for (const b of beats) {
     yield b;
-    if (b.kind === "choice") { if (b.replay) yield b.replay; yield* walk(b.right); }
+    if (b.kind === "choice") { if (b.replay) yield b.replay; yield* b.recall ?? []; yield* walk(b.right); }
     if (b.kind === "free") { if (b.ask) yield b.ask; yield* walk(b.right); for (const r of b.routes ?? []) yield* walk(r.then); }
     if (b.kind === "decision") for (const o of b.options) yield* walk(o.then);
   }

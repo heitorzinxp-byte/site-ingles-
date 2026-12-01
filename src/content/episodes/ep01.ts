@@ -142,6 +142,12 @@ export const EP01: Episode = {
           label: "Quem acertou?",
           prompt: "Ouça a gravação e compare com as três versões. Qual irmão acertou?",
           replay: L("recording", "The black suitcase is next to the blue cart at gate thirteen.", "A mala preta está ao lado do carrinho azul, no portão treze."),
+          recall: [
+            L("paulo", "I saw the suitcase beside the yellow bench.", "Vi a mala ao lado do banco amarelo.", "so-sure"),
+            L("mario", "No! It was behind the red sign. I remember the dramatic scene.", "Não! Estava atrás da placa vermelha. Lembro da cena dramática.", "telling"),
+            L("gustavo", "It was beside the blue cart at gate thirteen.", "Estava ao lado do carrinho azul, no portão treze.", "telling"),
+          ],
+          optionWho: ["paulo", "mario", "gustavo"],
           options: ["Paulo", "Mario", "Gustavo"],
           answer: 2,
           hint: "Boa tentativa! Escuta principalmente duas pistas: a cor do carrinho e o número do portão. Não precisa adivinhar.",
