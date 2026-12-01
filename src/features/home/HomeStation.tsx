@@ -29,7 +29,7 @@ export function HomeStation({ lit, hot, onHot, links, label }: Props) {
       <style>{ROOM_CSS}</style>
       <g className="station__art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: STATION_ART }} />
       <g className="station__plaques" aria-hidden="true">
-        {STATION_ROOMS.filter((r) => lit.includes(r.id)).map((r) => {
+        {STATION_ROOMS.filter((r) => r.plaque && lit.includes(r.id)).map((r) => {
           const w = r.label.length * 8.6 + 22;
           return (
             <g key={r.id} className="plaque" data-plaque={r.id} transform={`translate(${r.anchor[0]} ${r.anchor[1]})`}>
