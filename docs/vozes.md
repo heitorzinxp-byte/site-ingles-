@@ -26,4 +26,4 @@ Se faltar o arquivo, o site usa a voz do navegador; o teste `every line has its 
    (as falas na mesma ordem da geração). Confira se cada duração bate com o tamanho do texto.
 4. Rode `npx vitest run src/content`.
 
-Episódio 1: 72 falas, 4.530 créditos (dezembro de 2026).
+Episódio 1: 72 falas, 4.530 créditos, mais as 10 palavras novas da tela de fim na voz do Bento, 237 créditos (dezembro de 2026).

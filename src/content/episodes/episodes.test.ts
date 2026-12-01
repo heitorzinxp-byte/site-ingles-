@@ -67,6 +67,10 @@ describe.each(EPISODES.map((e) => [e.number, e] as const))("episode %i", (_n, ep
     }
   });
 
+  it("every new word has Bento's recorded voice for the end screen", () => {
+    for (const v of ep.vocab) expect(existsSync(join(process.cwd(), "public", audioUrl(ep.number, "bento", v.term))), v.term).toBe(true);
+  });
+
   it("every new word is said in some line", () => {
     const spoken = all.map(({ b }) => (b.kind === "line" ? b.en.toLowerCase() : "")).join(" ");
     for (const v of ep.vocab) expect(spoken, v.term).toContain(v.term.toLowerCase());

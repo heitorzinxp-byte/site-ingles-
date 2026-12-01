@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- static cut-outs */
 import Link from "next/link";
-import { speak } from "@/client/speech";
+import { playLine } from "@/client/voice";
 import { SPEAKERS } from "@/content/speakers";
 import type { PlayerState } from "@/domain/episode/engine";
 import type { Episode, Friend } from "@/domain/episode/types";
@@ -39,7 +39,7 @@ export function EpisodeEnd({ episode, state, onReplay }: { episode: Episode; sta
           <ul className="end__words">
             {episode.vocab.map((v) => (
               <li key={v.term}>
-                <button type="button" className="icon-btn" onClick={() => speak("bento", v.term)} aria-label={`Ouvir ${v.term}`}>Ouvir</button>
+                <button type="button" className="icon-btn" onClick={() => playLine(episode.number, "bento", v.term)} aria-label={`Ouvir ${v.term}`}>Ouvir</button>
                 <span lang="en">{v.term}</span>
                 <span className="end__pt">{v.pt}</span>
               </li>
