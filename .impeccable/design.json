@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T14:52:04.518Z",
+  "title": "Design System: Bora, bicho!",
+  "extensions": {
+    "colorMeta": {
+      "amber": {
+        "role": "primary",
+        "displayName": "Lamplight Amber",
+        "canonical": "oklch(85.3% 0.148 81.7)",
+        "tonalRamp": [
+          "oklch(15% 0.067 81.7)",
+          "oklch(27% 0.091 81.7)",
+          "oklch(39% 0.115 81.7)",
+          "oklch(51% 0.140 81.7)",
+          "oklch(63% 0.132 81.7)",
+          "oklch(75% 0.107 81.7)",
+          "oklch(86% 0.085 81.7)",
+          "oklch(95% 0.067 81.7)"
+        ]
+      },
+      "amber-ink": {
+        "role": "primary",
+        "displayName": "Amber Ink",
+        "canonical": "oklch(24.0% 0.049 84.9)",
+        "tonalRamp": [
+          "oklch(15% 0.022 84.9)",
+          "oklch(27% 0.030 84.9)",
+          "oklch(39% 0.039 84.9)",
+          "oklch(51% 0.047 84.9)",
+          "oklch(63% 0.044 84.9)",
+          "oklch(75% 0.036 84.9)",
+          "oklch(86% 0.028 84.9)",
+          "oklch(95% 0.022 84.9)"
+        ]
+      },
+      "onair-red": {
+        "role": "secondary",
+        "displayName": "On-Air Red",
+        "canonical": "oklch(68.7% 0.203 27.8)",
+        "tonalRamp": [
+          "oklch(15% 0.092 27.8)",
+          "oklch(27% 0.125 27.8)",
+          "oklch(39% 0.158 27.8)",
+          "oklch(51% 0.192 27.8)",
+          "oklch(63% 0.180 27.8)",
+          "oklch(75% 0.147 27.8)",
+          "oklch(86% 0.117 27.8)",
+          "oklch(95% 0.092 27.8)"
+        ]
+      },
+      "azul-colonial": {
+        "role": "tertiary",
+        "displayName": "Azul Colonial",
+        "canonical": "oklch(50.8% 0.147 260.2)",
+        "tonalRamp": [
+          "oklch(15% 0.067 260.2)",
+          "oklch(27% 0.091 260.2)",
+          "oklch(39% 0.115 260.2)",
+          "oklch(51% 0.139 260.2)",
+          "oklch(63% 0.131 260.2)",
+          "oklch(75% 0.107 260.2)",
+          "oklch(86% 0.085 260.2)",
+          "oklch(95% 0.067 260.2)"
+        ]
+      },
+      "rosa-upper": {
+        "role": "tertiary",
+        "displayName": "Rosa",
+        "canonical": "oklch(81.1% 0.090 1.6)",
+        "tonalRamp": [
+          "oklch(15% 0.041 1.6)",
+          "oklch(27% 0.056 1.6)",
+          "oklch(39% 0.071 1.6)",
+          "oklch(51% 0.085 1.6)",
+          "oklch(63% 0.080 1.6)",
+          "oklch(75% 0.066 1.6)",
+          "oklch(86% 0.052 1.6)",
+          "oklch(95% 0.041 1.6)"
+        ]
+      },
+      "ochre-slab": {
+        "role": "tertiary",
+        "displayName": "Ochre Trim",
+        "canonical": "oklch(80.5% 0.148 80.8)",
+        "tonalRamp": [
+          "oklch(15% 0.067 80.8)",
+          "oklch(27% 0.091 80.8)",
+          "oklch(39% 0.116 80.8)",
+          "oklch(51% 0.140 80.8)",
+          "oklch(63% 0.132 80.8)",
+          "oklch(75% 0.108 80.8)",
+          "oklch(86% 0.085 80.8)",
+          "oklch(95% 0.067 80.8)"
+        ]
+      },
+      "floor-wood": {
+        "role": "tertiary",
+        "displayName": "Floor Wood",
+        "canonical": "oklch(64.9% 0.096 61.6)",
+        "tonalRamp": [
+          "oklch(15% 0.044 61.6)",
+          "oklch(27% 0.059 61.6)",
+          "oklch(39% 0.075 61.6)",
+          "oklch(51% 0.091 61.6)",
+          "oklch(63% 0.085 61.6)",
+          "oklch(75% 0.070 61.6)",
+          "oklch(86% 0.055 61.6)",
+          "oklch(95% 0.044 61.6)"
+        ]
+      },
+      "window-amber": {
+        "role": "tertiary",
+        "displayName": "Window Amber",
+        "canonical": "oklch(88.9% 0.133 87.9)",
+        "tonalRamp": [
+          "oklch(15% 0.060 87.9)",
+          "oklch(27% 0.082 87.9)",
+          "oklch(39% 0.104 87.9)",
+          "oklch(51% 0.126 87.9)",
+          "oklch(63% 0.118 87.9)",
+          "oklch(75% 0.097 87.9)",
+          "oklch(86% 0.077 87.9)",
+          "oklch(95% 0.060 87.9)"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "oklch(26.3% 0.079 276.6)",
+        "tonalRamp": [
+          "oklch(15% 0.036 276.6)",
+          "oklch(27% 0.049 276.6)",
+          "oklch(39% 0.061 276.6)",
+          "oklch(51% 0.074 276.6)",
+          "oklch(63% 0.070 276.6)",
+          "oklch(75% 0.057 276.6)",
+          "oklch(86% 0.045 276.6)",
+          "oklch(95% 0.036 276.6)"
+        ]
+      },
+      "night-2": {
+        "role": "neutral",
+        "displayName": "Night Two",
+        "canonical": "oklch(31.6% 0.099 276.1)",
+        "tonalRamp": [
+          "oklch(15% 0.045 276.1)",
+          "oklch(27% 0.061 276.1)",
+          "oklch(39% 0.078 276.1)",
+          "oklch(51% 0.094 276.1)",
+          "oklch(63% 0.088 276.1)",
+          "oklch(75% 0.072 276.1)",
+          "oklch(86% 0.057 276.1)",
+          "oklch(95% 0.045 276.1)"
+        ]
+      },
+      "dusk": {
+        "role": "neutral",
+        "displayName": "Dusk Violet",
+        "canonical": "oklch(39.8% 0.105 292.5)",
+        "tonalRamp": [
+          "oklch(15% 0.048 292.5)",
+          "oklch(27% 0.065 292.5)",
+          "oklch(39% 0.082 292.5)",
+          "oklch(51% 0.099 292.5)",
+          "oklch(63% 0.093 292.5)",
+          "oklch(75% 0.076 292.5)",
+          "oklch(86% 0.061 292.5)",
+          "oklch(95% 0.048 292.5)"
+        ]
+      },
+      "panel-night": {
+        "role": "neutral",
+        "displayName": "Panel Night",
+        "canonical": "oklch(33.2% 0.108 281.6)",
+        "tonalRamp": [
+          "oklch(15% 0.049 281.6)",
+          "oklch(27% 0.067 281.6)",
+          "oklch(39% 0.084 281.6)",
+          "oklch(51% 0.102 281.6)",
+          "oklch(63% 0.096 281.6)",
+          "oklch(75% 0.079 281.6)",
+          "oklch(86% 0.062 281.6)",
+          "oklch(95% 0.049 281.6)"
+        ]
+      },
+      "panel-night-hover": {
+        "role": "neutral",
+        "displayName": "Panel Night Hover",
+        "canonical": "oklch(37.0% 0.120 281.9)",
+        "tonalRamp": [
+          "oklch(15% 0.054 281.9)",
+          "oklch(27% 0.074 281.9)",
+          "oklch(39% 0.094 281.9)",
+          "oklch(51% 0.113 281.9)",
+          "oklch(63% 0.107 281.9)",
+          "oklch(75% 0.087 281.9)",
+          "oklch(86% 0.069 281.9)",
+          "oklch(95% 0.054 281.9)"
+        ]
+      },
+      "face-well": {
+        "role": "neutral",
+        "displayName": "Face Well",
+        "canonical": "oklch(37.2% 0.112 276.9)",
+        "tonalRamp": [
+          "oklch(15% 0.051 276.9)",
+          "oklch(27% 0.069 276.9)",
+          "oklch(39% 0.088 276.9)",
+          "oklch(51% 0.106 276.9)",
+          "oklch(63% 0.100 276.9)",
+          "oklch(75% 0.082 276.9)",
+          "oklch(86% 0.065 276.9)",
+          "oklch(95% 0.051 276.9)"
+        ]
+      },
+      "moon-text": {
+        "role": "neutral",
+        "displayName": "Moon Text",
+        "canonical": "oklch(96.2% 0.020 295.2)",
+        "tonalRamp": [
+          "oklch(15% 0.009 295.2)",
+          "oklch(27% 0.012 295.2)",
+          "oklch(39% 0.016 295.2)",
+          "oklch(51% 0.019 295.2)",
+          "oklch(63% 0.018 295.2)",
+          "oklch(75% 0.015 295.2)",
+          "oklch(86% 0.012 295.2)",
+          "oklch(95% 0.009 295.2)"
+        ]
+      },
+      "lavender-muted": {
+        "role": "neutral",
+        "displayName": "Lavender Muted",
+        "canonical": "oklch(80.1% 0.060 290.3)",
+        "tonalRamp": [
+          "oklch(15% 0.027 290.3)",
+          "oklch(27% 0.037 290.3)",
+          "oklch(39% 0.047 290.3)",
+          "oklch(51% 0.057 290.3)",
+          "oklch(63% 0.054 290.3)",
+          "oklch(75% 0.044 290.3)",
+          "oklch(86% 0.035 290.3)",
+          "oklch(95% 0.027 290.3)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(243, 240, 255, 0.12)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The station name, once per screen, in amber."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The on-air episode title and sign text on the maquette."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Panel section heads."
+      },
+      "body-lead": {
+        "displayName": "Body Lead",
+        "purpose": "Bento's greeting line."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text; sentences never below 16px."
+      },
+      "row-title": {
+        "displayName": "Row Title",
+        "purpose": "Activity names in the lists."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Host names, notes, progress meta, streak; tabular numerals."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Primary action text; 14px for row chips."
+      }
+    },
+    "materials": {
+      "description": "Maquette materials set one base colour --c; faces derive from it in OKLab. Scene colours only, not UI tokens.",
+      "shading": {
+        "top": "color-mix(in oklab, var(--c), white 16%)",
+        "side3": "color-mix(in oklab, var(--c), black 6%)",
+        "side2": "color-mix(in oklab, var(--c), black 14%)",
+        "side1": "color-mix(in oklab, var(--c), black 24%)",
+        "side0": "color-mix(in oklab, var(--c), black 34%)"
+      },
+      "edge": {
+        "stroke": "rgba(16, 14, 44, 0.55)",
+        "width": "0.7px",
+        "vectorEffect": "non-scaling-stroke"
+      },
+      "source": "scripts/station/build.mjs -> src/features/home/station.generated.ts; colours in src/features/home/home.css (.m-*)"
+    },
+    "shadows": [
+      {
+        "name": "lot-halo",
+        "value": "fill #0b0b24; opacity 0.75; filter blur(14px); translateY(6px)",
+        "purpose": "Under the maquette lot only."
+      },
+      {
+        "name": "onair-glow",
+        "value": "0 2px 10px 1px rgba(255, 90, 78, 0.7)",
+        "purpose": "The live lamp; pulses to 0 2px 16px 4px rgba(255, 90, 78, 0.45)."
+      },
+      {
+        "name": "amber-ring",
+        "value": "0 0 0 3px #ffc44d",
+        "purpose": "Bento's portrait in the greeting."
+      },
+      {
+        "name": "lamp-glow",
+        "value": "ellipse fill #ffc44d; opacity 0.55; blur(16px); mix-blend-mode screen",
+        "purpose": "Lit room lamps in the maquette."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Lamp fades and progress fill (600ms)."
+      },
+      {
+        "name": "state-fade",
+        "value": "200ms",
+        "purpose": "Hover and hot-row background, border and hit-shape transitions."
+      },
+      {
+        "name": "pulse",
+        "value": "2.4s ease-in-out infinite",
+        "purpose": "Antenna beacon and on-air lamp; off under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "980px",
+        "purpose": "At or below: maquette on top, panel below at max 640px with 16px gutter."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Assistir: the one primary action, amber pill.",
+      "html": "<button class=\"ds-btn-primary\">Assistir</button>",
+      "css": ".ds-btn-primary{padding:10px 18px;border:0;border-radius:999px;background:#ffc44d;color:#2a1d00;font:700 17px 'Atkinson Hyperlegible', system-ui, sans-serif;cursor:pointer;transition:filter 200ms}.ds-btn-primary:hover{filter:brightness(1.06)}.ds-btn-primary:focus-visible{outline:3px solid #ffc44d;outline-offset:3px}"
+    },
+    {
+      "name": "On-Air Card",
+      "kind": "card",
+      "refersTo": "onair-card",
+      "description": "Today's episode: red live lamp, Bungee title, line, Assistir. The only card.",
+      "html": "<a class=\"ds-onair\" href=\"#\"><span class=\"ds-onair-lamp\"></span><span class=\"ds-onair-text\"><span class=\"ds-onair-title\">Episódio 1: A mala errada</span><span class=\"ds-onair-line\">Kennedy chegou no Brasil e a mala dele sumiu. Bora ajudar?</span></span><span class=\"ds-onair-go\">Assistir</span></a>",
+      "css": ".ds-onair{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:16px 16px 16px 18px;border-radius:16px;background:#2f2b6b;border:1px solid rgba(255,196,77,.35);color:#f3f0ff;text-decoration:none;font-family:'Atkinson Hyperlegible', system-ui, sans-serif;transition:background 200ms,border-color 200ms;max-width:480px}.ds-onair:hover{background:#38337c;border-color:#ffc44d}.ds-onair:focus-visible{outline:3px solid #ffc44d;outline-offset:3px}.ds-onair-lamp{width:14px;height:14px;border-radius:50%;background:#ff5a4e;box-shadow:0 2px 10px 1px rgba(255,90,78,.7)}.ds-onair-text{display:grid;gap:4px}.ds-onair-title{font:400 19px/1.15 'Bungee', sans-serif}.ds-onair-line{font-size:16px;line-height:1.4;color:#bdb8e3}.ds-onair-go{padding:10px 18px;border-radius:999px;background:#ffc44d;color:#2a1d00;font-weight:700;font-size:17px}"
+    },
+    {
+      "name": "Activity Row",
+      "kind": "custom",
+      "refersTo": "row",
+      "description": "Plain list row: face, title and host, trailing chip; amber wash when its room is hot.",
+      "html": "<ul class=\"ds-rows\"><li class=\"ds-row\"><span class=\"ds-row-face\"></span><span class=\"ds-row-text\"><span class=\"ds-row-title\">Revisão do dia</span><span class=\"ds-row-host\">com Kai Lani</span></span><button class=\"ds-chip-where\">abrir</button></li><li class=\"ds-row ds-row-hot\"><span class=\"ds-row-face\"></span><span class=\"ds-row-text\"><span class=\"ds-row-title\">Molde do dia</span><span class=\"ds-row-host\">com Bento</span></span><button class=\"ds-chip-where\">abrir</button></li></ul>",
+      "css": ".ds-rows{list-style:none;margin:0;padding:0;background:#1c1f4a;font-family:'Atkinson Hyperlegible', system-ui, sans-serif;color:#f3f0ff;max-width:480px}.ds-row{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;padding:10px 8px;border-top:1px solid rgba(243,240,255,.12);border-radius:12px;transition:background 200ms}.ds-row:first-child{border-top-color:transparent}.ds-row:hover,.ds-row-hot{background:rgba(255,196,77,.12)}.ds-row-face{width:44px;height:44px;border-radius:50%;background:#33377a}.ds-row-text{display:grid}.ds-row-title{font-weight:700;font-size:17px}.ds-row-host{font-size:15px;color:#bdb8e3}.ds-chip-where{font:700 14px/1 'Atkinson Hyperlegible', system-ui, sans-serif;padding:8px 10px;border-radius:999px;border:1px solid rgba(243,240,255,.12);background:transparent;color:#bdb8e3;cursor:pointer}.ds-chip-where:hover{color:#f3f0ff;border-color:#bdb8e3}.ds-chip-where:focus-visible{outline:2px solid #ffc44d;outline-offset:2px}"
+    },
+    {
+      "name": "Streak Chip",
+      "kind": "chip",
+      "refersTo": "streak-chip",
+      "description": "Days-in-a-row count beside the station name.",
+      "html": "<div class=\"ds-head\"><h1 class=\"ds-name\">Estação Varanda</h1><span class=\"ds-streak\">11 dias seguidos</span></div>",
+      "css": ".ds-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#1c1f4a;padding:12px}.ds-name{margin:0;font:400 32px/1 'Bungee', sans-serif;letter-spacing:.01em;color:#ffc44d}.ds-streak{padding:6px 12px;border-radius:999px;background:rgba(243,240,255,.08);color:#f3f0ff;font:700 15px 'Atkinson Hyperlegible', system-ui, sans-serif;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Day Progress",
+      "kind": "custom",
+      "refersTo": "progress-track",
+      "description": "60-minute bar: hairline track, amber fill, meta in Label type.",
+      "html": "<div class=\"ds-progress\"><div class=\"ds-track\"><div class=\"ds-fill\" style=\"width:40%\"></div></div><div class=\"ds-meta\"><span>hoje: 24 de 60 min</span><span>recorde: 11 dias</span></div></div>",
+      "css": ".ds-progress{display:grid;gap:8px;background:#1c1f4a;padding:12px;font-family:'Atkinson Hyperlegible', system-ui, sans-serif;max-width:480px}.ds-track{height:10px;border-radius:999px;background:rgba(243,240,255,.12);overflow:hidden}.ds-fill{height:100%;border-radius:999px;background:#ffc44d;transition:width 600ms cubic-bezier(.16,1,.3,1)}.ds-meta{display:flex;justify-content:space-between;font-size:15px;color:#bdb8e3;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "See-All Link",
+      "kind": "nav",
+      "description": "Amber underlined disclosure that opens the full activity list.",
+      "html": "<a class=\"ds-see-all\" href=\"#\">Ver todas as atividades</a>",
+      "css": ".ds-see-all{font:700 16px 'Atkinson Hyperlegible', system-ui, sans-serif;color:#ffc44d;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;padding:8px 0;display:inline-block}.ds-see-all:focus-visible{outline:2px solid #ffc44d;outline-offset:3px;border-radius:6px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Estação Varanda at Dusk",
+    "overview": "The home is the station itself: a cut-away isometric maquette of a two-storey Brazilian corner house that became a community radio, seen at dusk over the bairro. Each room is one character's activity; today's rooms have their lamps on. The world lives in the drawing. Everything beside it is a calm, legible list on the night ground, so an hour of reading stays comfortable.\n\nDensity is split on purpose. The maquette is rich (wood floors, checkerboard porch tiles, Copacabana wave pavement, azul colonial and rosa walls with ochre trim, a red beacon on the antenna, the cast standing in their rooms). The panel is sparse: one amber name, one greeting, one bar, one on-air block, two plain lists. Warm amber light is the only accent that signals \"go\"; a single on-air red signals \"live now\".\n\nThe maquette is generated, not hand-placed: `scripts/station/build.mjs` writes `src/features/home/station.generated.ts` (art, room hit-shapes, actors) from a world model in centimetres. Rooms, lamps and labels are defined there; colour is applied afterwards by CSS material classes, so palette changes never require regenerating the drawing.",
+    "keyCharacteristics": [
+      "Night-indigo ground with a soft dusk glow behind the maquette.",
+      "One accent family: amber for name, primary action, focus and lit state; on-air red only for the live lamp.",
+      "Isometric solids shaded by facing from one base colour per material.",
+      "Bungee for signage and headings, Atkinson Hyperlegible for everything read.",
+      "Linked state between list and drawing: pointing at a row lights and outlines its room."
+    ],
+    "rules": [
+      {
+        "name": "The Lamplight Rule",
+        "body": "Amber means lit or actionable. If something is amber, it is the station's name, a thing you can press, a focus, or a room with something today.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Red Lamp Rule",
+        "body": "On-air red appears once per view, as a light. It never fills a surface.",
+        "section": "colors"
+      },
+      {
+        "name": "The Shade-From-One Rule",
+        "body": "Every maquette material declares one base colour (`--c`); its top face is that colour mixed with 16% white and its side faces darken by facing (6%, 14%, 24%, 34% black, mixed in OKLab). New props get a base colour, never hand-picked face colours.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signage Rule",
+        "body": "Bungee is for names on signs (the station, the episode on air). Section heads and anything longer than a title are Atkinson.",
+        "section": "typography"
+      },
+      {
+        "name": "The Reading Floor Rule",
+        "body": "Sentences are 16px or larger; 15px is for labels only.",
+        "section": "typography"
+      },
+      {
+        "name": "The Light-Not-Lift Rule",
+        "body": "Panel elements never lift on shadows. Emphasis comes from tone and light (amber, glow), the way a lamp makes a room stand out at night.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the world in the maquette and the panel a plain readable list on the night ground.",
+      "Do give every new maquette prop a single `--c` base colour and let the shared color-mix shading produce its faces.",
+      "Do add new rooms or props in `scripts/station/build.mjs` and regenerate; never hand-edit `station.generated.ts`.",
+      "Do use amber for the one primary action, focus rings and lit state, with Amber Ink text on it.",
+      "Do link every list row that has a room to that room (hover and focus light it).",
+      "Do give every animation a reduced-motion fallback."
+    ],
+    "donts": [
+      "Don't use offset block shadows or thick outlined cartoon boxes in this world.",
+      "Don't turn the lists into a grid of equal cards or add a streak flame.",
+      "Don't set sentences or section heads in Bungee.",
+      "Don't use on-air red for anything other than the live lamp and beacon.",
+      "Don't pull maquette material colours (rosa, azul, wood) into panel UI."
+    ],
+    "knownDrift": "Episode player (src/features/episode/episode.css) and login (/entrar, .panel and .cartoon-btn in src/app/globals.css) still use the earlier cartoon look: Lilita One and Nunito, 4px ink outlines, 5px offset shadows, sun/mint/coral fills. globals.css also holds unused styles of the previous home (.today, .greeting, .activity). Recorded as drift, not as system rules."
+  }
+}

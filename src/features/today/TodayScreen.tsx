@@ -34,29 +34,26 @@ function Row({ activity, onHot, hot }: { activity: Activity; onHot: (room: strin
   const host = CAST[activity.host];
   const room = ROOM_IDS.has(activity.id) ? activity.id : null;
   const face = FACE[activity.host];
+  const enter = () => onHot(room);
+  const leave = () => onHot(null);
   return (
     <li
       className="row"
+      tabIndex={room ? 0 : undefined}
       data-hot={room !== null && hot === room ? "" : undefined}
-      data-testid={undefined}
-      onMouseEnter={() => onHot(room)}
-      onMouseLeave={() => onHot(null)}
+      onMouseEnter={enter}
+      onMouseLeave={leave}
+      onFocus={enter}
+      onBlur={leave}
     >
       <span className="row__face" aria-hidden="true">
-        {face ? <img src={`/characters/${face}.webp`} alt="" /> : <span className="row__unknown">?</span>}
+        {face ? <img src={`/characters/${face}.webp`} alt="" /> : <span className="row__unknown">{host.name.charAt(0)}</span>}
       </span>
       <span className="row__text">
         <span className="row__title">{activity.title}</span>
         <span className="row__host">com {host.name}</span>
       </span>
-      {room ? (
-        <button type="button" className="row__where" onFocus={() => onHot(room)} onBlur={() => onHot(null)} onClick={() => onHot(room)}>
-          {activity.available ? "abrir" : COPY.soon}
-          <span className="sr-only">, mostrar a sala de {host.name} na estação</span>
-        </button>
-      ) : (
-        <span className="row__where row__where--plain">{activity.available ? "abrir" : COPY.soon}</span>
-      )}
+      <span className="row__status">{activity.available ? "pronta" : COPY.soon}</span>
     </li>
   );
 }
@@ -74,11 +71,6 @@ export function TodayScreen({ today, streak, mood, todaySeconds, fixed, suggesti
       <div className="home__panel">
         <header className="home__head">
           <h1 id="station-name" className="home__name">Estação Varanda</h1>
-          {streak.current > 0 && (
-            <span className="home__streak">
-              {streak.current} {streak.current === 1 ? "dia seguido" : "dias seguidos"}
-            </span>
-          )}
         </header>
 
         <p className="home__bento" data-testid="bento-line">
@@ -119,7 +111,10 @@ export function TodayScreen({ today, streak, mood, todaySeconds, fixed, suggesti
             {suggestions.map((a) => <Row key={a.id} activity={a} onHot={setHot} hot={hot} />)}
           </ul>
           <details className="home__all">
-            <summary>{COPY.seeAll}</summary>
+            <summary>
+            <svg className="home__chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5 7.5 6 4 9.5" /></svg>
+            {COPY.seeAll}
+          </summary>
             <ul className="rows rows--all" data-testid="all-list">
               {ACTIVITIES.map((a) => <Row key={a.id} activity={a} onHot={setHot} hot={hot} />)}
             </ul>

@@ -74,9 +74,20 @@ const ROOMS = {};
 const ACTORS = [];
 const LAMPS = [];
 
-function room(id, plan, z, h, label) {
-  ROOMS[id] = { plan, z, h, label };
+/** A room: its visible opening (for the hit area, the outline and the night shade) and a plaque anchor. */
+function room(id, plan, z, h, label, covered = false, outdoor = false) {
+  const { x, y, w, d } = plan;
+  const x1 = x + w;
+  const y1 = y + d;
+  const floor = [[x, y, z], [x1, y, z], [x1, y1, z], [x, y1, z]];
+  const top = covered ? [[x, y1, z + h], [x1, y1, z + h], [x1, y, z + h]] : [[x, y, z + h], [x1, y, z + h], [x, y1, z + h]];
+  const d0 = k.pathOf(hull([...floor, ...top].map((p) => at(p))), true);
+  const anchor = at(covered ? [x + w / 2, y1, z + h - 46] : [x + w / 2, y + d / 2, z + h + 26]).map(r1);
+  const shade = outdoor ? k.pathOf(floor.map((p) => at(p)), true) : d0;
+  ROOMS[id] = { label, d: d0, shade, anchor };
 }
+
+const shades = (ids) => ids.map((id) => `<path class="room-shade" data-shade-room="${id}" d="${ROOMS[id].shade}"/>`).join("");
 
 function actor(id, pose, x, y, z, height, room) {
   const size = POSES[`${id}/${pose}`];
@@ -116,7 +127,7 @@ function ground() {
   out.push(backWalls(0, FLOOR, "wall-in", "wall-in-b"));
 
   // ---- hall (x 0..384): Kai's review corner, behind the porch
-  room("review", { x: 0, y: 0, w: 384, d: D }, 0, FLOOR, "Recepção");
+  room("review", { x: 0, y: 0, w: 384, d: D }, 0, FLOOR, "Recepção da Kai", true);
   out.push(mat("rug", S(box(40, 170, 300, 200, 6, 2), { tone: "faint" })));
   out.push(mat("sofa", S(box(30, 20, 270, 90, 6, 50, 3)), S(box(30, 20, 270, 26, 56, 60, 3)), S(box(30, 20, 26, 90, 56, 30, 2)), S(box(274, 20, 26, 90, 56, 30, 2))));
   out.push(mat("surf", S(k.slabOf({ x: 330, y: 4, w: 30, d: 12, r: 14 }, 6, 220, P, 8, 1))));
@@ -130,7 +141,7 @@ function ground() {
   out.push(mat("glass", S(box(390, 60, 4, D - 200, 126, 110), { tone: "faint" })));
 
   // ---- studio (x 400..960): today's episode, on the open street corner
-  room("episode", { x: 400, y: 0, w: W - 400, d: D }, 0, FLOOR, "Estúdio");
+  room("episode", { x: 400, y: 0, w: W - 400, d: D }, 0, FLOOR, "Estúdio", true);
   const foam = [];
   for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) foam.push(S(box(430 + i * 62, -2, 52, 6, 110 + j * 52, 44, 0.8), { tone: "lo" }));
   out.push(mat("foam", ...foam));
@@ -176,8 +187,8 @@ function porch() {
     if (x + 40 <= W + 40 && y + 40 <= D + PORCH) tiles.push(k.onTop([[x, y], [x + 40, y], [x + 40, y + 40], [x, y + 40]], 20.2, P, true));
   }
   out.push(`<path class="checker" d="${tiles.join("")}"/>`);
-  room("pattern-of-the-day", { x: -40, y: y0, w: 600, d: PORCH - WALL }, 20, 260, "Varanda");
-  room("kennedy-questions", { x: 560, y: y0, w: 440, d: PORCH - WALL }, 20, 260, "Mesa do Kennedy");
+  room("pattern-of-the-day", { x: -40, y: y0, w: 560, d: PORCH - WALL }, 20, 200, "Varanda do Bento", false, true);
+  room("kennedy-questions", { x: 520, y: y0, w: 480, d: PORCH - WALL }, 20, 200, "Mesa do Kennedy", false, true);
   // Kennedy's table with pão de queijo and coffee
   out.push(mat("table", S(k.cylinder(760, y0 + 140, 6, 20, 70, P, 12)), S(k.cylinder(760, y0 + 140, 56, 90, 6, P, 36))));
   out.push(mat("cheese", ...[[740, y0 + 130], [770, y0 + 122], [756, y0 + 150]].map(([x, y]) => S(k.cylinder(x, y, 7, 96, 6, P, 14)))));
@@ -194,7 +205,7 @@ function porch() {
   out.push(actor("kennedy", "curious", 860, y0 + 170, 20, 172, "kennedy-questions"));
   // the brothers on the front steps
   out.push(mat("step", S(box(380, D + PORCH, 200, 40, -26, 24)), S(box(380, D + PORCH + 40, 200, 40, -26, 12))));
-  room("brothers-story", { x: 380, y: D + PORCH - 60, w: 220, d: 140 }, -4, 200, "Escada");
+  room("brothers-story", { x: 380, y: D + PORCH, w: 220, d: 80 }, -26, 170, "Escada dos irmãos", false, true);
   out.push(actor("paulo", "standing", 420, D + PORCH + 50, -2, 134, "brothers-story"));
   out.push(actor("mario", "standing", 490, D + PORCH + 20, 8, 158, "brothers-story"));
   return out.join("");
@@ -265,16 +276,18 @@ function upper() {
   out.push(actor("lola", "front", 760, 170, UP + 4, 164, "song"));
 
   // sound booth (x 0..420, y 254..460): Vox and Roxanne
-  room("shadowing", { x: 0, y: 254, w: 420, d: D - 254 }, UP, UP_WALL, "Cabine de som");
+  room("shadowing", { x: 0, y: 254, w: 206, d: D - 254 }, UP, UP_WALL, "Cabine do Vox");
+  room("scene", { x: 214, y: 254, w: 206, d: D - 254 }, UP, 160, "Sala da Roxanne");
+  out.push(mat("wall-up", S(box(206, 254, 8, D - 254, UP, 120))));
   out.push(mat("foam", ...Array.from({ length: 5 }, (_, i) => S(box(-2, 270 + i * 36, 6, 30, UP + 80, 90, 0.6), { tone: "lo" }))));
-  out.push(mat("metal", S(k.cylinder(250, 340, 2.2, UP + 4, 140, P, 12)), S(k.cylinder(250, 330, 9, UP + 144, 24, P, 16), { tone: "hi" })));
-  out.push(lamp("shadowing", 200, 360, UP + 200, 50));
-  out.push(actor("vox", "front", 110, 360, UP + 4, 168, "shadowing"));
+  out.push(mat("metal", S(k.cylinder(160, 330, 2.2, UP + 4, 140, P, 12)), S(k.cylinder(160, 320, 9, UP + 144, 24, P, 16), { tone: "hi" })));
+  out.push(lamp("shadowing", 100, 360, UP + 200, 45));
+  out.push(lamp("scene", 320, 360, UP + 200, 45));
+  out.push(actor("vox", "front", 90, 380, UP + 4, 168, "shadowing"));
   out.push(actor("roxanne", "front", 330, 400, UP + 4, 166, "scene"));
-  room("scene", { x: 260, y: 300, w: 160, d: D - 300 }, UP, UP_WALL, "Cabine de som");
 
   // workshop (x 434..960, y 254..460): Maeve builds sentences out of word blocks
-  room("build-sentences", { x: 434, y: 254, w: W - 434, d: D - 254 }, UP, UP_WALL, "Oficina");
+  room("build-sentences", { x: 434, y: 254, w: W - 434, d: D - 254 }, UP, 160, "Oficina da Maeve");
   out.push(mat("bench-wood", S(box(480, 280, 260, 70, UP + 4, 80, 1.2))));
   const blocks = [["b1", 0], ["b2", 1], ["b3", 2], ["b4", 3], ["b2", 4]];
   for (const [c, i] of blocks) out.push(mat(c, S(box(492 + i * 46, 300, 38, 34, UP + 84, 22 + (i % 2) * 8, 0.8))));
@@ -293,7 +306,7 @@ function roof() {
   out.push(mat("tank", S(k.cylinder(80, 80, 70, top + 14, 90, P, 36, 1.2))));
   out.push(L([30, 60].map((dz) => k.sideArc(80, 80, 70, top + 14 + dz, P, 30)).join(""), { tone: "lo" }));
   out.push(mat("tank-lid", S(k.cylinder(80, 80, 74, top + 104, 8, P, 36, 0.8))));
-  room("surprise", { x: -WALL, y: -WALL, w: 200, d: 200 }, top, 340, "Terraço");
+  room("surprise", { x: -WALL, y: -WALL, w: 200, d: 200 }, top, 300, "Terraço do Ozzie", false, true);
   out.push(actor("ozzie", "front", 120, 130, top + 112, 160, "surprise"));
   out.push(lamp("surprise", 80, 80, top + 260, 40));
 
@@ -358,24 +371,25 @@ const roofLayer = roof();
 const body = [
   street(),
   groundLayer,
+  shades(["review", "episode"]),
   frontStubs(6, 34, "wall-out"),
   porchLayer,
+  shades(["pattern-of-the-day", "kennedy-questions", "brothers-story"]),
   porchFront(),
   upperLayer,
+  shades(["reading", "song", "shadowing", "scene", "build-sentences"]),
   frontStubs(UP, 46, "wall-out-up"),
   roofLayer,
+  shades(["surprise"]),
   sign(),
 ].join("");
 
-const rooms = Object.entries(ROOMS).map(([id, r]) => {
-  const corners = k.boxCorners(r.plan, r.z, r.z + Math.min(r.h, 220)).map((p) => at(p).map(r1));
-  return { id, label: r.label, d: k.pathOf(hull(corners), true) };
-});
+const rooms = Object.entries(ROOMS).map(([id, r]) => ({ id, label: r.label, d: r.d, anchor: r.anchor }));
 
 const out = `// Generated by scripts/station/build.mjs. Do not edit by hand.
 export const STATION_VIEWBOX = "0 0 ${WIDTH} ${HEIGHT}";
 export const STATION_ART = ${JSON.stringify(body)};
-export const STATION_ROOMS: { id: string; label: string; d: string }[] = ${JSON.stringify(rooms)};
+export const STATION_ROOMS: { id: string; label: string; d: string; anchor: [number, number] }[] = ${JSON.stringify(rooms)};
 export const STATION_ACTORS: { id: string; pose: string; room: string; x: number; y: number; w: number; h: number; depth: number }[] = ${JSON.stringify(ACTORS)};
 `;
 writeFileSync(join(ROOT, "src/features/home/station.generated.ts"), out);

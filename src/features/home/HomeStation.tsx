@@ -15,8 +15,9 @@ type Props = {
 
 // one rule per room, switched by the words in data-lit / data-hot on the svg
 const ROOM_CSS = STATION_ROOMS.map(
-  ({ id }) =>
-    `.station[data-lit~="${id}"] [data-lamp="${id}"]{opacity:1}` +
+  ({ id }, i) =>
+    `.station[data-lit~="${id}"] [data-lamp="${id}"]{opacity:1;animation:lamp-on 900ms cubic-bezier(.16,1,.3,1) ${300 + i * 140}ms both}` +
+    `.station[data-lit~="${id}"] [data-shade-room="${id}"]{opacity:0;transition-delay:${300 + i * 140}ms}` +
     `.station[data-hot="${id}"] [data-lamp="${id}"]{opacity:1;filter:brightness(1.25)}` +
     `.station[data-hot="${id}"] [data-room-hit="${id}"]{stroke:var(--amber);fill:rgba(255,196,77,.1)}`,
 ).join("");
@@ -27,6 +28,17 @@ export function HomeStation({ lit, hot, onHot, links, label }: Props) {
     <svg className="station" viewBox={STATION_VIEWBOX} role="group" aria-label={label} data-lit={lit.join(" ")} data-hot={hot ?? undefined}>
       <style>{ROOM_CSS}</style>
       <g className="station__art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: STATION_ART }} />
+      <g className="station__plaques" aria-hidden="true">
+        {STATION_ROOMS.filter((r) => lit.includes(r.id)).map((r) => {
+          const w = r.label.length * 8.6 + 22;
+          return (
+            <g key={r.id} className="plaque" data-plaque={r.id} transform={`translate(${r.anchor[0]} ${r.anchor[1]})`}>
+              <rect x={-w / 2} y={-13} width={w} height={26} rx={13} />
+              <text y={5} textAnchor="middle">{r.label}</text>
+            </g>
+          );
+        })}
+      </g>
       <g className="station__hits">
         {STATION_ROOMS.map((room) => {
           const href = links[room.id];
