@@ -203,11 +203,17 @@ function porch() {
   out.push(lamp("kennedy-questions", 760, y0 + 120, 230, 50));
   out.push(actor("bento", "welcome", 330, y0 + 100, 20, 168, "pattern-of-the-day"));
   out.push(actor("kennedy", "curious", 730, y0 + 70, 20, 172, "kennedy-questions"));
+  return out.join("");
+}
+
+// the front steps sit in front of the porch railing, so they and the brothers on them are painted after it
+function steps() {
+  const out = [];
   // the brothers on the front steps
   out.push(mat("step", S(box(380, D + PORCH, 200, 40, -26, 24)), S(box(380, D + PORCH + 40, 200, 40, -26, 12))));
   room("brothers-story", { x: 380, y: D + PORCH, w: 220, d: 80 }, -26, 170, "Escada dos irmãos", false, true);
-  out.push(actor("paulo", "standing", 420, D + PORCH + 50, -2, 134, "brothers-story"));
-  out.push(actor("mario", "standing", 490, D + PORCH + 20, 8, 158, "brothers-story"));
+  out.push(actor("paulo", "standing", 430, D + PORCH + 58, -14, 134, "brothers-story"));
+  out.push(actor("mario", "standing", 510, D + PORCH + 18, -2, 158, "brothers-story"));
   return out.join("");
 }
 
@@ -365,6 +371,7 @@ function hull(points) {
 
 const groundLayer = ground();
 const porchLayer = porch();
+const stepsLayer = steps();
 const upperLayer = upper();
 const roofLayer = roof();
 
@@ -374,8 +381,10 @@ const body = [
   shades(["review", "episode"]),
   frontStubs(6, 34, "wall-out"),
   porchLayer,
-  shades(["pattern-of-the-day", "kennedy-questions", "brothers-story"]),
+  shades(["pattern-of-the-day", "kennedy-questions"]),
   porchFront(),
+  stepsLayer,
+  shades(["brothers-story"]),
   upperLayer,
   shades(["reading", "song", "shadowing", "scene", "build-sentences"]),
   frontStubs(UP, 46, "wall-out-up"),
