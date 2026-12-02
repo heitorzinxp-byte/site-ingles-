@@ -31,3 +31,4 @@ done
 rm -rf "$T"
 echo "$(find $C -name '*.webp' | wc -l) poses in $C"
 python3 -I scripts/cut_cast_v2.py > /dev/null  # v2 sheets for Bento, Kennedy and the brothers replace their older poses
+python3 -I scripts/cut_cast_v3.py > /dev/null  # v3 sheets: Roxanne, Ozzie, Juno, Kai, Pemberton, Lola, Static

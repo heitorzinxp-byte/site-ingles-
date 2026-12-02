@@ -134,7 +134,7 @@ function ground() {
   out.push(mat("radio", S(box(90, 4, 120, 40, 160, 70, 2)), S(k.cylinder(120, 44, 14, 170, 0.5, P, 20), { tone: "mid" })));
   out.push(D0([at([180, 44.5, 210]), at([190, 44.5, 210])], { size: 2, tone: "hi" }));
   out.push(lamp("review", 190, 220, 250, 60));
-  out.push(actor("kai", "front", 250, 400, 6, 166, "review"));
+  out.push(actor("kai", "front", 250, 400, 6, 179, "review"));
 
   // partition between the hall and the studio, with a window
   out.push(mat("wall-in", S(box(384, 0, 16, D, 6, 120)), S(box(384, 0, 16, 60, 126, FLOOR - 126)), S(box(384, D - 140, 16, 140, 126, FLOOR - 126)), S(box(384, 60, 16, D - 200, 236, FLOOR - 236))));
@@ -263,8 +263,8 @@ function upper() {
   }
   out.push(...books);
   out.push(lamp("reading", 200, 120, UP + 200, 50));
-  out.push(actor("juno", "front", 150, 170, UP + 4, 160, "reading"));
-  out.push(actor("pemberton", "front", 330, 150, UP + 4, 172, "reading"));
+  out.push(actor("juno", "front", 150, 170, UP + 4, 170, "reading"));
+  out.push(actor("pemberton", "front", 330, 150, UP + 4, 187, "reading"));
 
   // music room (x 434..960, y 0..240): Lola
   room("song", { x: 434, y: 0, w: W - 434, d: 240 }, UP, UP_WALL, "Sala de música");
@@ -279,7 +279,7 @@ function upper() {
     out.push(`<path class="record" d="${ring}"/>`);
   }
   out.push(lamp("song", 700, 120, UP + 200, 50));
-  out.push(actor("lola", "front", 760, 170, UP + 4, 164, "song"));
+  out.push(actor("lola", "front", 760, 170, UP + 4, 171, "song"));
 
   // sound booth (x 0..420, y 254..460): Vox and Roxanne
   room("shadowing", { x: 0, y: 254, w: 206, d: D - 254 }, UP, UP_WALL, "Cabine do Vox");
@@ -290,7 +290,7 @@ function upper() {
   out.push(lamp("shadowing", 100, 360, UP + 200, 45));
   out.push(lamp("scene", 320, 360, UP + 200, 45));
   out.push(actor("vox", "front", 90, 380, UP + 4, 168, "shadowing"));
-  out.push(actor("roxanne", "front", 330, 400, UP + 4, 166, "scene"));
+  out.push(actor("roxanne", "front", 330, 400, UP + 4, 154, "scene"));
 
   // workshop (x 434..960, y 254..460): Maeve builds sentences out of word blocks
   room("build-sentences", { x: 434, y: 254, w: W - 434, d: D - 254 }, UP, 160, "Oficina da Maeve");
@@ -313,7 +313,7 @@ function roof() {
   out.push(L([30, 60].map((dz) => k.sideArc(80, 80, 70, top + 14 + dz, P, 30)).join(""), { tone: "lo" }));
   out.push(mat("tank-lid", S(k.cylinder(80, 80, 74, top + 104, 8, P, 36, 0.8))));
   room("surprise", { x: -WALL, y: -WALL, w: 200, d: 200 }, top, 300, "Terraço do Ozzie", false, true);
-  out.push(actor("ozzie", "front", 120, 130, top + 112, 160, "surprise"));
+  out.push(actor("ozzie", "front", 120, 130, top + 112, 185, "surprise"));
   out.push(lamp("surprise", 80, 80, top + 260, 40));
 
   // Static films content by the antenna, ring light in hand
@@ -321,7 +321,7 @@ function roof() {
   out.push(mat("rail-up", ...Array.from({ length: 12 }, (_, i) => S(box(W - 284 + i * 24, 104, 5, 5, top + 14, 60, 0.3))), S(box(W - 288, 100, 290, 8, top + 74, 6, 0.4))));
   room("influencers", { x: W - 290, y: -WALL, w: 290 + WALL, d: 130 }, top + 14, 240, "Terraço da Static", false, true);
   out.push(lamp("influencers", W - 160, 50, top + 200, 40));
-  out.push(actor("static", "ring-light", W - 170, 60, top + 14, 168, "influencers"));
+  out.push(actor("static", "right", W - 170, 60, top + 14, 158, "influencers"));
 
   // the antenna: a lattice mast on the back-right corner
   const mx = W - 40;
