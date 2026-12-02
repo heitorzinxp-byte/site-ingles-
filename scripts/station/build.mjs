@@ -318,10 +318,11 @@ function roof() {
 
   // Static films content by the antenna, ring light in hand
   out.push(mat("slab", S(box(W - 290, -WALL, 290 + WALL, 130, top, 14, 0.8))));
-  out.push(mat("rail-up", ...Array.from({ length: 12 }, (_, i) => S(box(W - 284 + i * 24, 104, 5, 5, top + 14, 60, 0.3))), S(box(W - 288, 100, 290, 8, top + 74, 6, 0.4))));
   room("influencers", { x: W - 290, y: -WALL, w: 290 + WALL, d: 130 }, top + 14, 240, "Terraço da Static", false, true);
   out.push(lamp("influencers", W - 160, 50, top + 200, 40));
   out.push(actor("static", "right", W - 170, 60, top + 14, 158, "influencers"));
+  // the deck railing stands in front of her, so it is painted after
+  out.push(mat("rail-up", ...Array.from({ length: 12 }, (_, i) => S(box(W - 284 + i * 24, 104, 5, 5, top + 14, 60, 0.3))), S(box(W - 288, 100, 290, 8, top + 74, 6, 0.4))));
 
   // the antenna: a lattice mast on the back-right corner
   const mx = W - 40;
