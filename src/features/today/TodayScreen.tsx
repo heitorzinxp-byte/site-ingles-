@@ -28,6 +28,7 @@ const INVITE: Record<number, string> = {
   1: "Kennedy chegou no Brasil e a mala dele sumiu. Bora ajudar?",
   2: "O microfone pifou e o prazo é às cinco. Bora salvar a gravação?",
   3: "Doze voluntários com fome e o almoço nem começou. Bora ajudar o Dusty?",
+  4: "Um mapa antigo, uma prateleira perdida e uma porta trancada. Bora achar a antena?",
 };
 const ROOM_IDS = new Set(STATION_ROOMS.map((r) => r.id));
 

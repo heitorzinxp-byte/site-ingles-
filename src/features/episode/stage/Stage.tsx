@@ -15,6 +15,7 @@ const FALLBACK_BG: Record<PlaceId, string> = {
   estudio: "linear-gradient(#3a3f78 0 62%, #b9814f 62%)",
   sala: "linear-gradient(#5a5470 0 62%, #8a7a66 62%)",
   cozinha: "linear-gradient(#e8dcc0 0 62%, #d9cfb8 62%)",
+  biblioteca: "linear-gradient(#3b2a3a 0 62%, #7a5233 62%)",
 };
 
 function reducedMotion(): boolean {

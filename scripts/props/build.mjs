@@ -467,6 +467,57 @@ prop(
   },
 );
 
+// ---------------------------------------------------------------- episode 4
+
+prop(
+  "old-map",
+  "old station map",
+  "o mapa antigo da estação",
+  [
+    { id: "route", en: "route", pt: "rota, caminho" },
+    { id: "reference", en: "reference number", pt: "número de referência" },
+    { id: "smudge", en: "smudged corner", pt: "canto borrado" },
+    { id: "page", en: "second page", pt: "segunda página" },
+    { id: "lens", en: "magnifying glass", pt: "lupa" },
+  ],
+  corners(-20, -20, 420, 280, 0, 60),
+  ({ box, cyl, ring, poly, dots, halo, m, part }) => {
+    const z = 10.6;
+    const out = [halo({ x: 0, y: 0, w: 400, d: 260, r: 10 }), m("desk", box(0, 0, 400, 260, 0, 8, 2, 8))];
+    out.push(part("page", m("paper2", box(230, 120, 150, 120, 8, 2, 0.3, 2)), poly([[244, 140, z], [330, 140, z]], "faint"), poly([[244, 156, z], [310, 156, z]], "faint"), m("ink", box(340, 200, 24, 18, 10, 0.4))));
+    out.push(m("paper", box(30, 24, 240, 170, 8, 2.4, 0.3, 2)));
+    out.push(part("route", poly([[60, 60, z + 0.4], [110, 60, z + 0.4], [110, 120, z + 0.4], [190, 120, z + 0.4], [190, 160, z + 0.4], [240, 160, z + 0.4]], "hi"), dots([[60, 60, z + 0.6], [240, 160, z + 0.6]], 3, "hi")));
+    out.push(...[[50, 40, 50, 30], [140, 40, 70, 50], [130, 140, 40, 40]].map(([x, y, w, d]) => k.lineSvg(k.onTop([[x, y], [x + w, y], [x + w, y + d], [x, y + d]], z, PROPS_P, true), { tone: "faint" })));
+    out.push(part("reference", m("ink", box(200, 34, 50, 16, z - 0.1, 0.4))));
+    out.push(part("smudge", m("smudge", cyl(230, 176, 20, z - 0.1, 0.5, { crease: "none", flat: true }, 20))));
+    out.push(part("lens", m("brass", cyl(330, 70, 40, 8, 6, {}, 32, 1)), m("glass", cyl(330, 70, 33, 13.6, 0.6, { crease: "none", flat: true }, 28)), ring(330, 70, 33, 14.4, "mid"), m("wood", box(300, 100, 14, 70, 9, 8, 1.5, 6))));
+    return out;
+  },
+);
+
+prop(
+  "service-door",
+  "service door",
+  "a porta de serviço trancada",
+  [
+    { id: "door", en: "service door", pt: "porta de serviço" },
+    { id: "reader", en: "card reader", pt: "leitor de cartão" },
+    { id: "card", en: "access card", pt: "cartão de acesso" },
+    { id: "sign", en: "sign", pt: "placa" },
+    { id: "handle", en: "door handle", pt: "maçaneta" },
+  ],
+  corners(-20, -20, 300, 120, 0, 300),
+  ({ box, dots, halo, m, part }) => {
+    const out = [halo({ x: 0, y: 0, w: 280, d: 100, r: 6 }), m("wall", box(0, 0, 280, 20, 0, 290, 1))];
+    out.push(part("door", m("door", box(40, 20, 140, 6, 0, 250, 1.5, 2)), m("doorPanel", box(56, 26, 108, 1, 140, 90, 0.5), box(56, 26, 108, 1, 30, 90, 0.5))));
+    out.push(part("sign", m("sign", box(70, 26, 80, 2, 236, 22, 0.5, 4))));
+    out.push(part("handle", m("metal", box(160, 26, 14, 10, 120, 8, 1, 3))));
+    out.push(part("reader", m("reader", box(200, 20, 36, 8, 130, 56, 1.5, 4)), m("led", box(210, 28, 16, 1, 172, 6, 0.4)), dots([[218, 28.6, 150]], 2.6, "hi")));
+    out.push(part("card", m("card", box(212, 34, 52, 4, 112, 34, 0.6, 4)), m("stripe", box(212, 38, 52, 0.6, 136, 6, 0))));
+    return out;
+  },
+);
+
 const body = Object.entries(PROPS).map(([id, p]) => `  ${JSON.stringify(id)}: ${JSON.stringify(p)},`).join("\n");
 writeFileSync(
   join(ROOT, "src/features/episode/props/props.generated.ts"),

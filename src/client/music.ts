@@ -21,6 +21,8 @@ const MOODS: Record<PlaceId, Mood> = {
   estudio: { bpm: 72, root: 50, chords: [MIN7, shift(MAJ7, 3), shift(MIN7, 5), shift(MAJ7, 8)], pattern: [0, -1, -1, 2, -1, 1, -1, 3], pluck: "sine", bright: 1200 },
   // the old room: dusty mystery, sparse
   sala: { bpm: 66, root: 50, chords: [MIN7, shift(MIN7, 5), shift(MAJ7, 3), shift(SUS, 7)], pattern: [0, -1, -1, -1, 2, -1, -1, 3], pluck: "sine", bright: 1000 },
+  // the library: hushed, curious, a page turning
+  biblioteca: { bpm: 70, root: 52, chords: [ADD9, shift(MIN7, 4), shift(MAJ7, 5), shift(SUS, 2)], pattern: [0, -1, 2, -1, -1, 3, -1, 1], pluck: "sine", bright: 1300 },
   // the kitchen: cheerful and bouncy
   cozinha: { bpm: 100, root: 55, chords: [ADD9, shift(MAJ7, 5), shift(ADD9, 7), shift(MAJ7, 5)], pattern: [0, 2, 1, 2, 3, 2, 1, 2], pluck: "triangle", bright: 2200 },
 };

@@ -13,7 +13,11 @@ VOICES = {
     "kennedy": ("am_puck", 1.05),   # young, bright American, like Jeffery S
     "dusty": ("am_fenrir", 0.95),   # deep, easygoing American cook
     "roxanne": ("af_nicole", 0.92), # soft, precise
-    "kai": ("am_echo", 0.92),       # calm, like Mike Deez
+    "kai": ("am_echo", 0.84),       # calm, beachy, almost yawning
+    # Juno: 19, low and a little raspy, unhurried and casual, as if chewing gum all day (a blend of two voices)
+    "juno": ({"af_alloy": 0.6, "af_jessica": 0.4}, 1.02),
+    "vox": ("bm_fable", 1.08, "en-gb"),
+    "recording": ("am_michael", 0.95),
     "pemberton": ("bm_george", 0.88, "en-gb"),  # older British gentleman, unhurried and elegant
 }
 
@@ -28,6 +32,8 @@ for row in Path(tsv).read_text().splitlines():
     if dest.exists() and not force:
         continue
     voice, speed, lang = (*VOICES[who], "en-us")[:3]
+    if isinstance(voice, dict):  # a blend of Kokoro voices, weighted
+        voice = sum(k.get_voice_style(n) * w for n, w in voice.items())
     audio, sr = k.create(en, voice=voice, speed=speed, lang=lang)
     with tempfile.NamedTemporaryFile(suffix=".wav") as w:
         sf.write(w.name, audio, sr)

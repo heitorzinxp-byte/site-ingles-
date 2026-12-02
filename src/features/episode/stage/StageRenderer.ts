@@ -226,7 +226,11 @@ export class StageRenderer {
         }
         const e = (t - a.enterAt) / 0.5;
         if (e < 1) lift = e <= 0 ? -1.2 : (back(Math.max(e, 0)) - 1) * 1.2;
-        if (talking) a.mesh.rotation.z = Math.sin(t * 2.4 + a.phase) * 0.012;
+        // a talking character bobs on the beat of speech, a little, and leans with it
+        if (talking) {
+          a.mesh.rotation.z = Math.sin(t * 2.4 + a.phase) * 0.012;
+          lift += Math.abs(Math.sin(t * 8.5 + a.phase)) * 0.012;
+        }
         else a.mesh.rotation.z *= 0.9;
       }
       a.mesh.scale.set(sx, sy, 1);

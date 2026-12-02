@@ -79,6 +79,16 @@
 .prop-art .m-ovenBody { --c: #e9e4da; }
 .prop-art .m-ovenDoor { --c: #d8d1c4; }
 .prop-art .m-glassDark { --c: #2a2b36; }
+.prop-art .m-desk { --c: #7a5233; }
+.prop-art .m-paper2 { --c: #e6d6b0; }
+.prop-art .m-smudge { --c: #8a7a5a; }
+.prop-art .m-glass { --c: #bfe0ff; }
+.prop-art .m-wall { --c: #c9bfae; }
+.prop-art .m-door { --c: #4d6a8a; }
+.prop-art .m-doorPanel { --c: #5e7c9c; }
+.prop-art .m-reader { --c: #2a2b36; }
+.prop-art .m-card { --c: #f2f0ea; }
+.prop-art .m-stripe { --c: #2f62b8; }
 
 /* tapping a word lights its part and fades the rest */
 .prop-art[data-focus] [data-part] { transition: opacity 0.2s ease; }
@@ -107,3 +117,4 @@
   .prop-card__parts .chip-word { font-size: 11px; padding: 4px 6px; }
   .prop-card__readout { font-size: 12px; }
 }
+.prop-art .m-sign { --c: #ffd84d; }

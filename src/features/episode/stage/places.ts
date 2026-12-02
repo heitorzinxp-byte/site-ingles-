@@ -350,6 +350,49 @@ const BUILDERS: Record<PlaceId, (g: THREE.Group) => { lighting: Lighting; voice:
       voice: lamp,
     };
   },
+  biblioteca(g) {
+    deck(g, planks(), "#4a2c18");
+    wall(g, canvasTexture(1400, 640, (c) => {
+      c.fillStyle = "#3b2a3a";
+      c.fillRect(0, 0, 1400, 640);
+      const tones = ["#8c3a3a", "#2f62b8", "#c9a43a", "#3f6d5a", "#7a4f8a", "#b9814f"];
+      for (const x0 of [60, 520, 980]) {
+        c.fillStyle = "#5a3a22";
+        c.fillRect(x0, 150, 360, 420);
+        for (let r = 0; r < 4; r++) {
+          c.fillStyle = "#3a2414";
+          c.fillRect(x0, 236 + r * 100, 360, 10);
+          let x = x0 + 12;
+          for (let i = 0; x < x0 + 340; i++) {
+            const w = 16 + ((i * 7 + r * 3) % 4) * 6;
+            c.fillStyle = tones[(i + r + x0) % tones.length];
+            c.fillRect(x, 166 + r * 100 + ((i * 5) % 3) * 4, w, 70 - ((i * 5) % 3) * 4);
+            x += w + 3;
+          }
+        }
+      }
+      c.fillStyle = "#ffd84d";
+      c.beginPath();
+      c.roundRect(590, 70, 220, 60, 14);
+      c.fill();
+      paintText(c, "BIBLIOTECA", 700, 101, 26, "#1b1b1b");
+    }));
+    const wood = mat("#7a5233", { roughness: 0.7 });
+    g.add(box(2.6, 0.08, 1.2, wood, 0, 0.9, -0.9));
+    for (const x of [-1.2, 1.2]) g.add(box(0.1, 0.9, 1, wood, x, 0.45, -0.9));
+    const paper = mat("#efe3c6", { roughness: 0.9 });
+    g.add(box(1.1, 0.01, 0.7, paper, -0.1, 0.95, -0.85));
+    const lamp = mat("#fff1c4", { emissive: new THREE.Color("#ffc65c"), emissiveIntensity: 1.3 });
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.2, 20), mat("#2f8f6a"));
+    shade.position.set(0, 3.05, -0.4);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), lamp);
+    bulb.position.set(0, 2.95, -0.4);
+    g.add(shade, bulb);
+    return {
+      lighting: { background: "#221a2a", sky: "#ffe2b8", ground: "#4a2c18", hemi: 1.0, key: "#ffd9a8", keyIntensity: 1.9, fill: { color: "#ffc65c", intensity: 5, position: [0, 2.9, -0.2] } },
+      voice: lamp,
+    };
+  },
   varanda(g) {
     deck(g, planks(), "#5a3a22");
     wall(g, canvasTexture(1400, 640, (c) => {

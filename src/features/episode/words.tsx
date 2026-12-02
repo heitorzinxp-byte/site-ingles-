@@ -15,6 +15,7 @@ export const WORD_PROPS: Record<string, string> = {
   cheese: "pao-de-queijo", queijo: "pao-de-queijo",
   coffee: "cafezinho", cafezinho: "cafezinho",
   bench: "bench", cart: "cart", oven: "oven",
+  map: "old-map", catalog: "old-map", shelf: "old-map", note: "old-map", door: "service-door", card: "service-door", access: "service-door",
 };
 
 const KEY = "varanda:palavras";
