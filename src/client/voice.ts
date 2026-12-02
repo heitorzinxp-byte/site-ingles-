@@ -1,3 +1,4 @@
+import { duck } from "./music";
 import type { Speaker } from "@/domain/episode/types";
 import { speak as speakBrowser, stopSpeaking as stopBrowser } from "./speech";
 
@@ -43,6 +44,7 @@ export function stopVoice(): void {
     current = null;
   }
   stopBrowser();
+  duck(false);
 }
 
 /** Plays the recorded line; slow mode lowers the playback rate and keeps the pitch. */
@@ -55,7 +57,8 @@ export function playLine(episode: number, who: Speaker, text: string, opts: { sl
   audio.playbackRate = opts.slow ? 0.75 : 1;
   audio.preservesPitch = true;
   current = audio;
-  return new Promise((resolve) => {
+  duck(true);
+  const done = new Promise<void>((resolve) => {
     const fallback = () => {
       if (mine !== token) return resolve();
       current = null;
@@ -68,6 +71,9 @@ export function playLine(episode: number, who: Speaker, text: string, opts: { sl
       if (err instanceof DOMException && err.name === "NotAllowedError") resolve();
       else fallback();
     });
+  });
+  return done.finally(() => {
+    if (mine === token) duck(false);
   });
 }
 

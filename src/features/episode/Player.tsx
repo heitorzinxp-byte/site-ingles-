@@ -9,19 +9,21 @@ import { answer, current, next, skipScene, start, type Answer, type PlayerState 
 import type { Beat, Episode, Friend, Line, Speaker } from "@/domain/episode/types";
 import { ChoicePanel, DecisionPanel, FreePanel } from "./Ask";
 import { EpisodeEnd } from "./EpisodeEnd";
+import { GuessLine } from "./GuessLine";
+import { playMusic, stopMusic } from "@/client/music";
 import { LineText } from "./LineText";
 import { Stage } from "./stage/Stage";
 
 type Phase = "intro" | "play" | "end";
 
 const PREFS = "varanda:prefs";
-type Prefs = { autoplay: boolean; alwaysPt: boolean; earsOnly: boolean };
+type Prefs = { autoplay: boolean; alwaysPt: boolean; earsOnly: boolean; music: boolean };
 
 function loadPrefs(): Prefs {
   try {
-    return { autoplay: true, alwaysPt: false, earsOnly: false, ...JSON.parse(localStorage.getItem(PREFS) ?? "{}") };
+    return { autoplay: true, alwaysPt: false, earsOnly: false, music: true, ...JSON.parse(localStorage.getItem(PREFS) ?? "{}") };
   } catch {
-    return { autoplay: true, alwaysPt: false, earsOnly: false };
+    return { autoplay: true, alwaysPt: false, earsOnly: false, music: true };
   }
 }
 
@@ -30,8 +32,10 @@ export function Player({ episode }: { episode: Episode }) {
   const [state, setState] = useState<PlayerState>(() => start(episode));
   const [save, setSave] = useState<EpisodeSave | null>(null);
   const [cardScene, setCardScene] = useState<number | null>(0);
-  const [prefs, setPrefs] = useState<Prefs>({ autoplay: true, alwaysPt: false, earsOnly: false });
+  const [prefs, setPrefs] = useState<Prefs>({ autoplay: true, alwaysPt: false, earsOnly: false, music: true });
   const [shown, setShown] = useState(false);
+  /** The learner typed a guess for a listen-first line, so its words are already on screen. */
+  const [guessed, setGuessed] = useState(false);
   /** Rewatching a finished episode: skipping is allowed and the first run's save is kept. */
   const [replay, setReplay] = useState(false);
   const [showPt, setShowPt] = useState(false);
@@ -68,11 +72,19 @@ export function Player({ episode }: { episode: Episode }) {
     if (!line) return;
     setShowPt(false);
     setShown(false);
+    setGuessed(false);
     if (line.pose) setPoses((p) => ({ ...p, [line.who]: line.pose }));
     if (phase === "play" && prefs.autoplay) void playLine(episode.number, line.who, line.en);
   }, [line, phase, prefs.autoplay, episode.number]);
 
   useEffect(() => () => stopVoice(), []);
+
+  // a light soundtrack that follows the place of the current scene
+  useEffect(() => {
+    if (phase === "play" && prefs.music) playMusic(scene.place);
+    else stopMusic();
+  }, [phase, prefs.music, scene.place]);
+  useEffect(() => () => stopMusic(), []);
 
   // the current scene and the next one load into memory as soon as the episode page opens
   useEffect(() => {
@@ -194,6 +206,7 @@ export function Player({ episode }: { episode: Episode }) {
           <label><input type="checkbox" checked={prefs.autoplay} onChange={(e) => updatePrefs({ autoplay: e.target.checked })} /> Som automático</label>
           <label><input type="checkbox" checked={prefs.alwaysPt} onChange={(e) => updatePrefs({ alwaysPt: e.target.checked })} /> Tradução sempre</label>
           <label><input type="checkbox" checked={prefs.earsOnly} onChange={(e) => updatePrefs({ earsOnly: e.target.checked })} /> Só ouvir</label>
+          <label><input type="checkbox" checked={prefs.music} onChange={(e) => updatePrefs({ music: e.target.checked })} /> Música</label>
         </div>
       </header>
 
@@ -224,17 +237,17 @@ export function Player({ episode }: { episode: Episode }) {
               <p className="caption__listen">Escute a gravação. O texto aparece depois que você responder.</p>
             ) : (beat.hear || prefs.earsOnly) && !shown ? (
               <div className="caption__hear">
-                <p className="caption__listen">Ouça primeiro. Entendeu o que {SPEAKERS[beat.who].name} disse?</p>
-                <button type="button" className="icon-btn" onClick={() => setShown(true)}>Mostrar o texto</button>
+                <GuessLine key={beat.en} text={beat.en} onReveal={() => setGuessed(true)} />
+                {!guessed && <button type="button" className="link-btn" onClick={() => setShown(true)}>Só mostrar o texto</button>}
               </div>
             ) : (
               <p className="caption__en" lang="en"><LineText text={beat.en} vocab={episode.vocab} /></p>
             )}
-            {!beat.listen && (!(beat.hear || prefs.earsOnly) || shown) && (showPt || prefs.alwaysPt) && <p className="caption__pt">{beat.pt}</p>}
+            {!beat.listen && (!(beat.hear || prefs.earsOnly) || shown || guessed) && (showPt || prefs.alwaysPt) && <p className="caption__pt">{beat.pt}</p>}
             <div className="caption__controls">
               <button type="button" className="icon-btn" onClick={() => playLine(episode.number, beat.who, beat.en)}>Ouvir de novo</button>
               <button type="button" className="icon-btn" onClick={() => playLine(episode.number, beat.who, beat.en, { slow: true })}>Mais devagar</button>
-              {!beat.listen && !prefs.alwaysPt && (!(beat.hear || prefs.earsOnly) || shown) && (
+              {!beat.listen && !prefs.alwaysPt && (!(beat.hear || prefs.earsOnly) || shown || guessed) && (
                 <button type="button" className="icon-btn" aria-pressed={showPt} onClick={() => setShowPt((v) => !v)}>
                   {showPt ? "Esconder tradução" : "Ver tradução"}
                 </button>

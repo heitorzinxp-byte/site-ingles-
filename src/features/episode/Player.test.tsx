@@ -48,8 +48,21 @@ it("a listen-first line keeps its text hidden until asked", async () => {
   await user.click(screen.getByRole("button", { name: "Continuar" })); // Bento, listen first
   expect(screen.queryByText("Easy. One problem at a time.")).not.toBeInTheDocument();
   expect(playLine).toHaveBeenLastCalledWith(1, "bento", "Easy. One problem at a time.");
-  await user.click(screen.getByRole("button", { name: "Mostrar o texto" }));
+  await user.click(screen.getByRole("button", { name: "Só mostrar o texto" }));
   expect(screen.getByText("Easy. One problem at a time.")).toBeVisible();
+});
+
+it("on a listen-first line the learner can type what they heard and see what they caught", async () => {
+  const user = userEvent.setup();
+  render(<Player episode={EP01} />);
+  await user.click(await screen.findByRole("button", { name: "Assistir episódio" }));
+  await user.click(screen.getByRole("button", { name: "Começar a cena" }));
+  await user.click(screen.getByRole("button", { name: "Continuar" }));
+  await user.click(screen.getByRole("button", { name: "Continuar" }));
+  await user.type(screen.getByLabelText("Ouça e escreva o que você entendeu:"), "easy one problem");
+  await user.click(screen.getByRole("button", { name: "Conferir" }));
+  expect(screen.getByText("Você pegou 3 de 6 palavras. As sublinhadas escaparam.")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Ver tradução" })).toBeVisible();
 });
 
 it("the help button gives a frame and pieces that build an accepted answer", async () => {
