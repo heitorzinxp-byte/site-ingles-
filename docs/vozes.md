@@ -30,3 +30,21 @@ Se faltar o arquivo, o site usa a voz do navegador; o teste `every line has its 
 Episódio 1: 72 falas, 4.530 créditos, mais as 10 palavras novas da tela de fim na voz do Bento, 237 créditos (dezembro de 2026).
 
 Episódio 2: 64 falas e 6 palavras novas, 4.429 créditos (todo o saldo de dezembro de 2026).
+
+## Kokoro (grátis, local) — a partir do Episódio 3
+
+Os créditos do ElevenLabs acabaram em dezembro, então o Episódio 3 foi gravado com o Kokoro (`pip install kokoro-onnx`, modelo `kokoro-v1.0.onnx` + `voices-v1.0.bin` do release do kokoro-onnx). Ele roda na máquina, sem conta e sem limite, mas não tem marcação de emoção.
+
+```bash
+python3 scripts/kokoro_lines.py falas.tsv public/audio/ep03 <pasta-do-modelo>
+```
+
+`falas.tsv` tem uma fala por linha: `quem<TAB>humor<TAB>texto em inglês`. Cada fala vira `<line_key>.mp3`, a mesma chave que o site procura.
+
+| Personagem | Voz Kokoro | Por quê |
+|---|---|---|
+| Bento | `pm_alex` (velocidade 1.0) | timbre brasileiro, perto do Saulo |
+| Kennedy | `am_puck` (1.05) | jovem e animado, perto do Jeffery S |
+| Dusty | `am_fenrir` (0.95) | grave e tranquilo (o Kokoro não faz sotaque texano) |
+| Roxanne | `af_nicole` (0.92) | suave e precisa |
+| Kai | `am_echo` (0.92) | calmo, perto do Mike Deez |

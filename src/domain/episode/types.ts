@@ -2,12 +2,12 @@
 export type Speaker =
   | "bento" | "kennedy" | "paulo" | "mario" | "gustavo" | "kai"
   | "roxanne" | "vox" | "maeve" | "juno" | "ozzie" | "lola" | "pemberton" | "static"
-  | "worker" | "recording";
+  | "dusty" | "worker" | "recording";
 
 /** Characters whose friendship the season tracks. */
 export type Friend = "bento" | "kennedy" | "paulo" | "mario" | "gustavo" | "kai" | "roxanne" | "vox" | "maeve" | "juno" | "ozzie" | "lola" | "pemberton" | "static";
 
-export type PlaceId = "rodoviaria" | "balcao" | "portao13" | "varanda" | "estudio" | "sala";
+export type PlaceId = "rodoviaria" | "balcao" | "portao13" | "varanda" | "estudio" | "sala" | "cozinha";
 
 /**
  * A spoken line. `listen` hides the text until the next question is answered (listening test);

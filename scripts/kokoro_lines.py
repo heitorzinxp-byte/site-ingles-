@@ -1,0 +1,32 @@
+"""Render episode lines with Kokoro (free, local). Usage: kokoro_lines.py <lines.tsv who\\tmood\\ten> <outdir> <model dir>
+Each line becomes <outdir>/<line_key>.mp3, the same key the site looks up (see split_lines.py)."""
+import subprocess, sys, tempfile
+from pathlib import Path
+import soundfile as sf
+from kokoro_onnx import Kokoro
+sys.path.insert(0, str(Path(__file__).parent))
+from split_lines import line_key
+
+# Kokoro voices picked to sit near each character's ElevenLabs voice (docs/vozes.md).
+VOICES = {
+    "bento": ("pm_alex", 1.0),      # Brazilian male, like Saulo
+    "kennedy": ("am_puck", 1.05),   # young, bright American, like Jeffery S
+    "dusty": ("am_fenrir", 0.95),   # deep, easygoing American cook
+    "roxanne": ("af_nicole", 0.92), # soft, precise
+    "kai": ("am_echo", 0.92),       # calm, like Mike Deez
+}
+
+tsv, out, models = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+out.mkdir(parents=True, exist_ok=True)
+k = Kokoro(str(models / "kokoro-v1.0.onnx"), str(models / "voices-v1.0.bin"))
+for row in Path(tsv).read_text().splitlines():
+    who, _mood, en = row.split("\t")
+    dest = out / f"{line_key(who, en)}.mp3"
+    if dest.exists():
+        continue
+    voice, speed = VOICES[who]
+    audio, sr = k.create(en, voice=voice, speed=speed, lang="en-us")
+    with tempfile.NamedTemporaryFile(suffix=".wav") as w:
+        sf.write(w.name, audio, sr)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", w.name, "-af", "silenceremove=1:0:-50dB,areverse,silenceremove=1:0:-50dB,areverse", "-ac", "1", "-b:a", "64k", str(dest)], check=True)
+    print(who, en)

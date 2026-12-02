@@ -300,6 +300,56 @@ const BUILDERS: Record<PlaceId, (g: THREE.Group) => { lighting: Lighting; voice:
       voice: null,
     };
   },
+  cozinha(g) {
+    deck(g, tiles("#d9cfb8", "#a89a7c"), "#6b5a44");
+    wall(g, canvasTexture(1400, 640, (c) => {
+      c.fillStyle = "#e8dcc0";
+      c.fillRect(0, 0, 1400, 640);
+      for (let y = 300; y < 520; y += 34) for (let x = (y / 34) % 2 ? 0 : 34; x < 1400; x += 68) {
+        c.fillStyle = "#f4efe2";
+        c.fillRect(x + 2, y + 2, 64, 30);
+      }
+      c.fillStyle = "#7a5233";
+      c.fillRect(140, 250, 420, 18);
+      c.fillRect(840, 250, 420, 18);
+      const jars = ["#d94a3a", "#ffd84d", "#5fd3c4", "#b79cff", "#ff8a6b"];
+      for (let i = 0; i < 10; i++) {
+        c.fillStyle = jars[i % 5];
+        c.fillRect(160 + i * 40 + (i > 4 ? 560 : 0), 200, 28, 50);
+      }
+      c.fillStyle = "#ffd84d";
+      c.beginPath();
+      c.roundRect(580, 150, 240, 70, 16);
+      c.fill();
+      paintText(c, "COZINHA", 700, 186, 30, "#1b1b1b");
+    }));
+    const counter = mat("#8c6a46", { roughness: 0.7 });
+    const top = mat("#cfd4d8", { roughness: 0.35, metalness: 0.2 });
+    for (const x of [-2.6, 2.6]) {
+      g.add(box(2.2, 0.9, 0.7, counter, x, 0.45, -1.7));
+      g.add(box(2.3, 0.06, 0.78, top, x, 0.93, -1.7));
+    }
+    const iron = mat("#23252b", { roughness: 0.4, metalness: 0.6 });
+    const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.08, 24), iron);
+    pan.position.set(2.4, 1.0, -1.6);
+    pan.castShadow = true;
+    g.add(pan, box(0.45, 0.04, 0.06, iron, 2.85, 1.02, -1.6));
+    const red = mat("#d94a3a", { roughness: 0.4 });
+    for (const dx of [0, 0.18, 0.36]) {
+      const t = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 8), red);
+      t.position.set(-3.1 + dx, 1.04, -1.6);
+      g.add(t);
+    }
+    g.add(box(0.12, 0.34, 0.12, mat("#ffd84d", { roughness: 0.2 }), -2.2, 1.13, -1.6));
+    const lamp = mat("#fff1c4", { emissive: new THREE.Color("#ffc65c"), emissiveIntensity: 1.2 });
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 10), lamp);
+    bulb.position.set(0, 3.1, -0.6);
+    g.add(bulb);
+    return {
+      lighting: { background: "#3a2e28", sky: "#fff0d0", ground: "#6b5a44", hemi: 1.2, key: "#ffe2b8", keyIntensity: 2.1, fill: { color: "#ffd27a", intensity: 5, position: [0, 2.9, 0] } },
+      voice: lamp,
+    };
+  },
   varanda(g) {
     deck(g, planks(), "#5a3a22");
     wall(g, canvasTexture(1400, 640, (c) => {
