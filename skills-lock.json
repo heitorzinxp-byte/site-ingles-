@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "spine-animation": {
+      "source": "zxzAndyMAC/Spine-SKILL",
+      "commit": "046495249897f5f4dcf16ee516f176d5f72d71d8",
+      "sourceType": "github",
+      "skillPath": "skills/spine-animation/SKILL.md",
+      "computedHash": "3e0917c5dab24e9f81cdff74b14a5f342721f45bd9dd1ace1a0a58dc1f77b9a6"
+    }
+  }
+}
