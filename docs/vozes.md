@@ -48,3 +48,4 @@ python3 scripts/kokoro_lines.py falas.tsv public/audio/ep03 <pasta-do-modelo>
 | Dusty | `am_fenrir` (0.95) | grave e tranquilo (o Kokoro não faz sotaque texano) |
 | Roxanne | `af_nicole` (0.92) | suave e precisa |
 | Kai | `am_echo` (0.92) | calmo, perto do Mike Deez |
+| Mr. Pemberton | `bm_george` (0.88, pronúncia britânica `en-gb`) | senhor britânico, elegante e sem pressa. Substituiu o Giles do ElevenLabs no Episódio 2 (a gravação antiga segue em `assets-src/audio/ep02`) |
