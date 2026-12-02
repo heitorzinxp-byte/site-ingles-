@@ -240,7 +240,7 @@ export function FreePanel({ ep, beat, vocab, onCommit, onHint }: { ep: number; b
           {beat.ask.listen ? (
             <p className="ask__secret">Gravação: ouça quantas vezes quiser</p>
           ) : (
-            <p lang="en"><LineText text={beat.ask.en} vocab={vocab} /></p>
+            <p lang="en"><LineText text={beat.ask.en} vocab={vocab} pt={beat.ask.pt} ep={ep} /></p>
           )}
           {!beat.ask.listen && <p className="ask__qpt">{beat.ask.pt}</p>}
           <button type="button" className="icon-btn" aria-label="Ouvir a pergunta" onClick={() => playLine(ep, who, beat.ask!.en)}>Ouvir</button>

@@ -74,6 +74,11 @@
 .prop-art .m-thermos { --c: #d94a3a; }
 .prop-art .m-thermosTop { --c: #ece6dc; }
 .prop-art .m-sugar { --c: #5f8fd0; }
+.prop-art .m-bench { --c: #f2c230; }
+.prop-art .m-cartBlue { --c: #3f7fd0; }
+.prop-art .m-ovenBody { --c: #e9e4da; }
+.prop-art .m-ovenDoor { --c: #d8d1c4; }
+.prop-art .m-glassDark { --c: #2a2b36; }
 
 /* tapping a word lights its part and fades the rest */
 .prop-art[data-focus] [data-part] { transition: opacity 0.2s ease; }

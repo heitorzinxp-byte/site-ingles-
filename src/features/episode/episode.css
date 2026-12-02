@@ -298,3 +298,19 @@
 .ask__qpt { flex-basis: 100%; margin: 0; font-size: 15px; color: #55527a; }
 .ask__shape { margin: 0; font-weight: 700; }
 .ask__shape span { display: inline-block; margin-left: 6px; padding: 4px 10px; background: #ffd84d; border: 2px solid var(--ink); border-radius: 10px; font-weight: 800; }
+
+/* every word in a line can be tapped: mark it as unknown or open its object */
+.word-wrap { position: relative; display: inline; }
+.word { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 4px; }
+.word:hover, .word[aria-expanded="true"] { background: rgba(255, 216, 77, 0.35); }
+.word--prop { text-decoration: underline dotted rgba(27, 24, 56, 0.45); text-underline-offset: 4px; }
+.word--marked { background: rgba(232, 65, 58, 0.16); box-shadow: inset 0 -2px 0 #e8413a; }
+.word__tip { display: grid; gap: 6px; min-width: 180px; z-index: 6; }
+.word__pt { font-weight: 800; }
+.word__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.word__actions button { font: 800 13px/1 var(--font-nunito), system-ui, sans-serif; padding: 6px 9px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+.word__actions button:hover { background: #ffd84d; }
+.wordcheck__w { padding: 0 6px; border-radius: 8px; background: #ffd84d; }
+.wordcheck__line { margin: 0; font-weight: 700; color: #3f3c63; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.end__state { font-style: normal; color: #6b6890; }
+.end__hint { margin: 8px 0 0; color: #6b6890; font-size: 14px; }

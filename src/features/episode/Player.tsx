@@ -9,6 +9,12 @@ import { answer, current, next, skipScene, start, type Answer, type PlayerState 
 import type { Beat, Episode, Friend, Line, Speaker } from "@/domain/episode/types";
 import { ChoicePanel, DecisionPanel, FreePanel, OrderPanel, PrepCard } from "./Ask";
 import { PropCard } from "./props/PropCard";
+import { WordCheck } from "./WordCheck";
+import { WordsProvider, useWordBook } from "./words";
+import { dueWord } from "@/domain/words";
+import { EPISODES } from "@/content/episodes";
+
+const VOCAB_PT = [...new Set(EPISODES.flatMap((e) => e.vocab.map((v) => v.pt)))];
 import { EpisodeEnd } from "./EpisodeEnd";
 import { GuessLine } from "./GuessLine";
 import { playMusic, stopMusic } from "@/client/music";
@@ -71,6 +77,9 @@ export function Player({ episode }: { episode: Episode }) {
 
   // an object shown during a scene stays up until the scene ends
   const [prop, setProp] = useState<string | null>(null);
+  // words the learner marks as unknown, checked now and then before a task
+  const wb = useWordBook(setProp);
+  const [checked, setChecked] = useState<string | null>(null);
   useEffect(() => setProp(null), [state.scene]);
 
   useEffect(() => {
@@ -130,6 +139,7 @@ export function Player({ episode }: { episode: Episode }) {
 
   function commit(a: Answer) {
     const out = answer(episode, state, a);
+    if ((out.result === "right" || out.result === "revealed") && beat && beat.kind !== "decision") wb.answer();
     if (out.result === "decided" && beat?.kind === "decision" && a.type === "decide") {
       const gained = Object.keys(beat.options[a.option].friendship ?? {}) as Friend[];
       if (gained.length) flash(`${gained.map((g) => SPEAKERS[g].name).join(" e ")} vai lembrar disso.`);
@@ -150,7 +160,7 @@ export function Player({ episode }: { episode: Episode }) {
     [hinting, poses, scene.cast],
   );
 
-  if (phase === "end") return <EpisodeEnd episode={episode} state={state} onReplay={() => begin(0)} />;
+  if (phase === "end") return <EpisodeEnd episode={episode} state={state} onReplay={() => begin(0)} words={Object.values(wb.book.words).filter((w) => w.ep === episode.number)} onUnmark={(en) => wb.toggle({ en, line: "", linePt: "", ep: episode.number })} />;
 
   if (phase === "intro") {
     const resumable = save && !save.done && save.scene > 0 ? save.scene : 0;
@@ -192,6 +202,7 @@ export function Player({ episode }: { episode: Episode }) {
   }
 
   return (
+    <WordsProvider value={wb}>
     <main className="ep">
       <header className="ep__bar">
         <Link href="/" className="ep__back">Sair</Link>
@@ -248,7 +259,7 @@ export function Player({ episode }: { episode: Episode }) {
                 {!guessed && <button type="button" className="link-btn" onClick={() => setShown(true)}>Só mostrar o texto</button>}
               </div>
             ) : (
-              <p className="caption__en" lang="en"><LineText text={beat.en} vocab={episode.vocab} /></p>
+              <p className="caption__en" lang="en"><LineText text={beat.en} vocab={episode.vocab} pt={beat.pt} ep={episode.number} /></p>
             )}
             {!beat.listen && (!(beat.hear || prefs.earsOnly) || shown || guessed) && (showPt || prefs.alwaysPt) && <p className="caption__pt">{beat.pt}</p>}
             <div className="caption__controls">
@@ -273,6 +284,8 @@ export function Player({ episode }: { episode: Episode }) {
           </section>
         ) : beat?.kind === "prep" ? (
           <PrepCard ep={episode.number} beat={beat} onNext={() => go(next(episode, state))} />
+        ) : (beat?.kind === "choice" || beat?.kind === "order" || beat?.kind === "free") && checked !== beat.id && dueWord(wb.book) ? (
+          <WordCheck key={dueWord(wb.book)!.key} word={dueWord(wb.book)!} pool={VOCAB_PT} onDone={() => setChecked(beat.id)} />
         ) : beat?.kind === "order" ? (
           <OrderPanel key={beat.id} beat={beat} attempts={state.attempts[beat.id] ?? 0} onCommit={commit} onHint={setHinting} />
         ) : beat?.kind === "choice" ? (
@@ -288,6 +301,7 @@ export function Player({ episode }: { episode: Episode }) {
         ) : null}
       </div>
     </main>
+    </WordsProvider>
   );
 }
 

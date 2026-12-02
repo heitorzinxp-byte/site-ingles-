@@ -404,6 +404,69 @@ prop(
   },
 );
 
+// ---------------------------------------------------------------- objects that open from a tapped word
+
+prop(
+  "bench",
+  "bench",
+  "o banco amarelo da rodoviária",
+  [
+    { id: "seat", en: "seat", pt: "assento" },
+    { id: "backrest", en: "backrest", pt: "encosto" },
+    { id: "legs", en: "legs", pt: "pés" },
+  ],
+  corners(-20, -20, 460, 160, 0, 160),
+  ({ box, dots, halo, m, part }) => {
+    const out = [halo({ x: 0, y: 0, w: 440, d: 140, r: 10 })];
+    out.push(part("legs", ...[[20, 10], [400, 10], [20, 110], [400, 110]].map(([x, y]) => m("metal", box(x, y, 16, 16, 0, 56, 1)))));
+    out.push(part("backrest", m("metal", box(20, 6, 8, 8, 56, 92, 0.6), box(412, 6, 8, 8, 56, 92, 0.6)), m("bench", box(10, 0, 420, 12, 96, 26, 1.5, 4), box(10, 0, 420, 12, 126, 26, 1.5, 4))));
+    out.push(part("seat", m("bench", box(10, 14, 420, 36, 56, 10, 1.5, 4), box(10, 54, 420, 36, 56, 10, 1.5, 4), box(10, 94, 420, 36, 56, 10, 1.5, 4)), dots([[30, 130.5, 61], [410, 130.5, 61]], 1.4)));
+    return out;
+  },
+);
+
+prop(
+  "cart",
+  "baggage cart",
+  "o carrinho azul de bagagem",
+  [
+    { id: "handle", en: "handle", pt: "alça" },
+    { id: "platform", en: "platform", pt: "base" },
+    { id: "wheels", en: "wheels", pt: "rodas" },
+    { id: "bag", en: "bag", pt: "mala" },
+  ],
+  corners(-20, -20, 330, 200, 0, 220),
+  ({ box, cyl, halo, m, part }) => {
+    const out = [halo({ x: 0, y: 0, w: 320, d: 180, r: 14 })];
+    out.push(part("wheels", ...[[30, 20], [270, 20], [30, 160], [270, 160]].map(([x, y]) => m("rubber", cyl(x, y, 16, 0, 14, {}, 20)))));
+    out.push(part("platform", m("cartBlue", box(0, 0, 300, 180, 14, 14, 2, 8))));
+    out.push(part("handle", m("cartBlue", box(0, 10, 14, 14, 28, 180, 1), box(0, 156, 14, 14, 28, 180, 1), box(0, 10, 14, 160, 196, 14, 1.5, 6))));
+    out.push(part("bag", m("shell", box(90, 30, 150, 100, 28, 70, 3, 14)), m("grip", box(140, 70, 50, 12, 98, 10, 1.5, 5)), m("patch", box(200, 130, 30, 2, 60, 24, 0.4))));
+    return out;
+  },
+);
+
+prop(
+  "oven",
+  "oven",
+  "o forno quebrado da cozinha",
+  [
+    { id: "door", en: "oven door", pt: "porta do forno" },
+    { id: "knobs", en: "knobs", pt: "botões" },
+    { id: "stove", en: "stove", pt: "fogão" },
+    { id: "burners", en: "burners", pt: "bocas" },
+  ],
+  corners(-20, -20, 240, 230, 0, 260),
+  ({ box, cyl, ring, ln, halo, m, part }) => {
+    const out = [halo({ x: 0, y: 0, w: 230, d: 220, r: 10 }), m("ovenBody", box(0, 0, 220, 210, 0, 210, 3, 6))];
+    out.push(part("stove", m("stove", box(0, 0, 220, 210, 210, 0.6, 0, 6))));
+    out.push(part("burners", ...[[60, 60], [160, 60], [60, 150], [160, 150]].map(([x, y]) => m("burner", cyl(x, y, 28, 210, 6, {}, 28))), ...[[60, 60], [160, 60], [60, 150], [160, 150]].map(([x, y]) => ring(x, y, 18, 216.2, "mid", 24))));
+    out.push(part("door", m("ovenDoor", box(20, 210, 180, 4, 30, 130, 1.5, 4)), m("glassDark", box(40, 214, 140, 1, 60, 70, 0.4)), m("metal", box(50, 214, 120, 6, 170, 6, 1, 3)), ln([30, 214.6, 46], [190, 214.6, 46], "faint")));
+    out.push(part("knobs", ...[0, 1, 2, 3].map((i) => m("knob", box(30 + i * 46, 210, 18, 8, 182, 18, 2, 8)))));
+    return out;
+  },
+);
+
 const body = Object.entries(PROPS).map(([id, p]) => `  ${JSON.stringify(id)}: ${JSON.stringify(p)},`).join("\n");
 writeFileSync(
   join(ROOT, "src/features/episode/props/props.generated.ts"),
