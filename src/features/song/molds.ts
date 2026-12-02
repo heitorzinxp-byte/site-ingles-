@@ -1,8 +1,8 @@
 /** The molds the episodes teach, to spot inside a song the learner brings. */
 const MOLDS: { en: string; pt: string; re: RegExp }[] = [
-  { en: "I want to", pt: "eu quero", re: /\bi want to\b/i },
+  { en: "want to", pt: "querer (I want to = eu quero)", re: /\bwants? to\b/i },
   { en: "wanna", pt: "quero (jeito falado de want to)", re: /\bwanna\b/i },
-  { en: "I need to", pt: "eu preciso", re: /\bi need to\b/i },
+  { en: "need to", pt: "precisar (I need to = eu preciso)", re: /\bneeds? to\b/i },
   { en: "Can I", pt: "posso...?", re: /\bcan i\b/i },
   { en: "I'm going to / gonna", pt: "eu vou", re: /\b(i'?m going to|gonna)\b/i },
   { en: "because", pt: "porque", re: /\b(because|'?cause)\b/i },

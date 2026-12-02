@@ -59,6 +59,21 @@
 .prop-art .m-beans { --c: #5a3322; }
 .prop-art .m-meat { --c: #9a5a36; }
 .prop-art .m-yolk { --c: #ffb52e; }
+.prop-art .m-cab { --c: #2c2a3e; }
+.prop-art .m-cone { --c: #4a4762; }
+.prop-art .m-vinyl { --c: #17161f; }
+.prop-art .m-label { --c: #e8413a; }
+.prop-art .m-head { --c: #e9c27a; }
+.prop-art .m-led { --c: #5fd3c4; }
+.prop-art .m-wicker { --c: #c08a4a; }
+.prop-art .m-napkin { --c: #f6efe0; }
+.prop-art .m-bread { --c: #e9b25c; }
+.prop-art .m-cupw { --c: #fbf6ea; }
+.prop-art .m-coffee { --c: #4a2a1a; }
+.prop-art .m-tray { --c: #b9814f; }
+.prop-art .m-thermos { --c: #d94a3a; }
+.prop-art .m-thermosTop { --c: #ece6dc; }
+.prop-art .m-sugar { --c: #5f8fd0; }
 
 /* tapping a word lights its part and fades the rest */
 .prop-art[data-focus] [data-part] { transition: opacity 0.2s ease; }

@@ -77,7 +77,7 @@ export const EP02: Episode = {
       context: "Enquanto Gustavo prepara a abertura da sala, Kennedy vê Bento oferecendo café ao Pemberton de novo.",
       cast: ["kennedy", "bento", "pemberton"],
       beats: [
-        L("kennedy", "Bento, why are you offering coffee again?", "Bento, por que você está oferecendo café de novo?", "curious", "curioso"),
+        { ...L("kennedy", "Bento, why are you offering coffee again?", "Bento, por que você está oferecendo café de novo?", "curious", "curioso"), show: "cafezinho" },
         { ...L("bento", "It's a cafezinho, partner.", "É um cafezinho, parceiro.", "wink", "natural"), hear: true },
         L("kennedy", "A little coffee?", "Um café pequeno?", "confused", "confuso"),
         L("bento", "Yes. It's more than a drink. It's a friendly gesture.", "Sim. É mais do que uma bebida. É um gesto de amizade.", "welcome", "explicando"),

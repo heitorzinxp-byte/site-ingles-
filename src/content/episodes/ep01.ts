@@ -42,7 +42,7 @@ export const EP01: Episode = {
         { ...L("bento", "Easy. One problem at a time.", "Calma. Um problema de cada vez.", "wink", "tranquilizador"), hear: true },
         L("kennedy", "I need to find it before the transfer bus leaves.", "Preciso encontrá-la antes que o ônibus de transferência saia.", "skeptical", "preocupado"),
         L("bento", "We're gonna find it. You're not alone.", "A gente vai encontrá-la. Você não está sozinho.", "proud", "confiante"),
-        L("kennedy", "Wait. Why is everyone eating pão de queijo?", "Espera. Por que todo mundo está comendo pão de queijo?", "curious", "curioso"),
+        { ...L("kennedy", "Wait. Why is everyone eating pão de queijo?", "Espera. Por que todo mundo está comendo pão de queijo?", "curious", "curioso"), show: "pao-de-queijo" },
         prep({ task: "O Kennedy quer saber o que é pão de queijo. Responda com uma frase curta, em inglês.", mold: "It's a ___. People eat it ___.", example: { en: "It's a cheese bread. People eat it for breakfast.", pt: "É um pão de queijo. As pessoas comem no café da manhã." }, tip: "Não precisa ser perfeito. A moldura já aparece na tela: é só completar." }),
         {
           kind: "free",

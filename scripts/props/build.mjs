@@ -327,6 +327,83 @@ prop(
 );
 
 
+
+// ---------------------------------------------------------------- Lola's corner
+
+prop(
+  "turntable",
+  "turntable",
+  "o toca-discos da Lola",
+  [
+    { id: "record", en: "record", pt: "disco" },
+    { id: "tonearm", en: "tonearm", pt: "braço da agulha" },
+    { id: "platter", en: "platter", pt: "prato giratório" },
+    { id: "knobs", en: "knobs", pt: "botões" },
+    { id: "speaker", en: "speaker", pt: "caixa de som" },
+  ],
+  corners(-20, -20, 470, 260, 0, 130),
+  ({ box, cyl, ln, ring, dots, wire, halo, m, part }) => {
+    const out = [halo({ x: 0, y: 0, w: 460, d: 250, r: 18 })];
+    out.push(part("speaker", m("cab", box(340, 20, 110, 110, 0, 120, 3, 8)), m("cone", cyl(395, 75, 34, 120, 3, {}, 32), cyl(395, 75, 12, 123, 3, {}, 20)), ring(395, 75, 26, 123.2, "faint"), dots([[350, 130.5, 20], [440, 130.5, 20], [450.5, 30, 20], [450.5, 120, 20]], 1.6)));
+    out.push(m("wood", box(0, 0, 320, 250, 0, 46, 3, 10)), ln([10, 250.5, 30], [310, 250.5, 30], "faint"));
+    out.push(m("deck", box(8, 8, 304, 234, 46, 4, 1, 8)));
+    out.push(part("platter", m("metal", cyl(140, 125, 104, 50, 10, {}, 48, 1.5)), ring(140, 125, 98, 60.2, "faint", 48)));
+    const grooves = [86, 76, 66, 56, 46].map((r) => ring(140, 125, r, 64.4, "faint", 48));
+    out.push(part("record", `<g class="spin">${m("vinyl", cyl(140, 125, 94, 60, 4, {}, 48))}${grooves.join("")}${m("label", cyl(140, 125, 30, 64, 1.2, {}, 32))}${ring(140, 125, 30, 65.4, "mid", 32)}</g>`, m("metal", cyl(140, 125, 4, 64, 8, {}, 12))));
+    out.push(part("knobs", ...[0, 1, 2].map((i) => m("knob", cyl(60 + i * 40, 222, 11, 50, 12, {}, 18))), dots([[60, 222, 62.4], [100, 222, 62.4], [140, 222, 62.4]], 1.6, "hi")));
+    out.push(part("tonearm", `<g class="arm">${m("metal", cyl(272, 70, 18, 50, 18, {}, 24), cyl(272, 70, 8, 68, 14, {}, 16), box(262, 60, 20, 20, 82, 8, 1))}${wire([272, 70, 86], [190, 150, 82], [[250, 110, 90]])}${m("head", box(180, 142, 22, 16, 76, 8, 1))}</g>`));
+    out.push(m("led", box(250, 216, 14, 10, 50, 4, 0.6)));
+    return out;
+  },
+);
+
+// ---------------------------------------------------------------- more episode objects
+
+prop(
+  "pao-de-queijo",
+  "cheese bread",
+  "pão de queijo",
+  [
+    { id: "basket", en: "basket", pt: "cesta" },
+    { id: "bread", en: "cheese bread", pt: "pão de queijo" },
+    { id: "napkin", en: "napkin", pt: "guardanapo" },
+    { id: "cup", en: "cup of coffee", pt: "xícara de café" },
+  ],
+  corners(-20, -20, 400, 260, 0, 120),
+  ({ box, cyl, lump, ring, halo, m, part }) => {
+    const out = [halo({ x: 0, y: 0, w: 390, d: 250, r: 120 })];
+    out.push(part("basket", m("wicker", cyl(150, 120, 120, 0, 50, {}, 48, 2)), ...[12, 24, 36].map((z) => ring(150, 120, 120.5, z, "faint", 48))));
+    out.push(part("napkin", m("napkin", cyl(150, 120, 104, 50, 3, { crease: "none" }, 6))));
+    const bun = (x, y) => m("bread", lump(x, y, 26, 52, 34));
+    out.push(part("bread", bun(110, 80), bun(170, 72), bun(200, 125), bun(120, 140), bun(160, 175), bun(95, 110)));
+    out.push(part("cup", m("plate", cyl(320, 190, 46, 0, 6, {}, 36, 1)), m("cupw", cyl(320, 190, 28, 6, 40, {}, 32, 1)), m("coffee", cyl(320, 190, 23, 45.6, 0.6, { crease: "none", flat: true }, 28)), m("cupw", box(346, 182, 18, 10, 18, 16, 2, 4))));
+    return out;
+  },
+);
+
+prop(
+  "cafezinho",
+  "cafezinho",
+  "um cafezinho para a visita",
+  [
+    { id: "thermos", en: "thermos", pt: "garrafa térmica" },
+    { id: "cup", en: "small cup", pt: "xicrinha" },
+    { id: "saucer", en: "saucer", pt: "pires" },
+    { id: "sugar", en: "sugar bowl", pt: "açucareiro" },
+    { id: "tray", en: "tray", pt: "bandeja" },
+  ],
+  corners(-20, -20, 380, 240, 0, 240),
+  ({ box, cyl, ring, halo, m, part }) => {
+    const out = [halo({ x: 0, y: 0, w: 370, d: 230, r: 20 })];
+    out.push(part("tray", m("tray", box(0, 0, 360, 220, 0, 10, 2, 16)), ring(180, 110, 0.1, 10, "faint")));
+    out.push(part("thermos", m("thermos", cyl(80, 70, 36, 10, 150, {}, 32, 2)), m("thermosTop", cyl(80, 70, 30, 160, 26, {}, 28, 1.5), cyl(80, 70, 14, 186, 14, {}, 18, 1)), ring(80, 70, 36.4, 60, "faint"), ring(80, 70, 36.4, 120, "faint")));
+    out.push(part("sugar", m("sugar", cyl(250, 60, 30, 10, 44, {}, 32, 1.5), cyl(250, 60, 20, 54, 8, {}, 24, 1)), m("metal", cyl(250, 60, 4, 62, 8, {}, 10))));
+    out.push(part("saucer", m("plate", cyl(190, 160, 50, 10, 6, {}, 36, 1))));
+    out.push(part("cup", m("cupw", cyl(190, 160, 26, 16, 32, {}, 32, 1)), m("coffee", cyl(190, 160, 21, 47.6, 0.6, { crease: "none", flat: true }, 28)), m("cupw", box(214, 152, 16, 10, 24, 14, 2, 4))));
+    return out;
+  },
+);
+
 const body = Object.entries(PROPS).map(([id, p]) => `  ${JSON.stringify(id)}: ${JSON.stringify(p)},`).join("\n");
 writeFileSync(
   join(ROOT, "src/features/episode/props/props.generated.ts"),
