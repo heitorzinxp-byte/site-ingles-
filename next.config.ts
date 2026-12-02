@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // the dev badge covers the page in screenshots
   devIndicators: false,
+  // the studio lists reference art dropped into public/reference-assets at request time
+  outputFileTracingIncludes: { "/studio/**": ["./public/reference-assets/**/*"] },
 };
 
 export default nextConfig;

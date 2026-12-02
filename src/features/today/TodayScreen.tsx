@@ -125,6 +125,7 @@ export function TodayScreen({ today, streak, mood, todaySeconds, fixed, suggesti
             </li>
           ))}
         </ol>
+        <p className="home__studio"><Link href="/studio">Estúdio 2.5D: personagens, animação e cutscenes</Link></p>
 
         <section aria-labelledby="fixed-title" className="home__part">
           <h2 id="fixed-title">{COPY.fixedTitle}</h2>

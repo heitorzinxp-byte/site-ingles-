@@ -246,3 +246,5 @@ body:has(.home) { background: var(--night, #1c1f4a); }
   .station .beacon circle:first-child, .onair__lamp { animation: none; }
   .station .lamp, .home .progress__fill, .row, .onair { transition: none; }
 }
+.home__studio { margin: 2px 0 0; font-size: 14px; }
+.home__studio a { color: var(--muted, #9aa1ad); text-underline-offset: 3px; }
