@@ -11,6 +11,8 @@ import "./refrao.css";
  */
 const KEY = "varanda:refrao";
 type Saved = { artist: string; song: string; link: string; chorus: string; mine: { text: string; at: number }[] };
+/** Songs the learner picked (titles only; no lyrics are kept in the site). */
+const PICKS: Record<string, string[]> = {"Daniel Caesar": ["Best Part", "Peaches", "Get You"], "Drake": ["One Dance", "God's Plan", "Passionfruit"], "Frank Ocean": ["Pink + White", "Thinkin Bout You", "Lost"], "Giveon": ["Peaches", "Heartbreak Anniversary", "Chicago Freestyle"], "Justin Bieber": ["STAY", "Love Yourself", "Let Me Love You"], "Kanye West": ["Heartless", "Flashing Lights", "Ni**as in Paris"], "Post Malone": ["Sunflower", "rockstar", "Circles"], "SZA": ["All The Stars", "Kill Bill", "Kiss Me More"], "The Kid LAROI": ["STAY", "NIGHTS LIKE THIS", "WITHOUT YOU"], "The Weeknd": ["Blinding Lights", "Starboy", "Die For You"], "Tyler, The Creator": ["See You Again", "EARFQUAKE", "After The Storm"]};
 const EMPTY: Saved = { artist: "", song: "", link: "", chorus: "", mine: [] };
 
 export function Refrao() {
@@ -60,6 +62,14 @@ export function Refrao() {
 
       <section className="song__card" aria-labelledby="s1">
         <h2 id="s1">1. A música</h2>
+        <label>Escolha da sua lista
+          <select value={`${s.artist}|${s.song}`} onChange={(e) => { const [artist, song] = e.target.value.split("|"); save({ ...s, artist, song, link: "" }); }}>
+            <option value="|">Outra música</option>
+            {Object.entries(PICKS).map(([a, songs]) => (
+              <optgroup key={a} label={a}>{songs.map((t) => <option key={t} value={`${a}|${t}`}>{t}</option>)}</optgroup>
+            ))}
+          </select>
+        </label>
         <div className="song__row">
           <label>Artista<input value={s.artist} onChange={(e) => save({ ...s, artist: e.target.value })} /></label>
           <label>Música<input value={s.song} onChange={(e) => save({ ...s, song: e.target.value })} /></label>

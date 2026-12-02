@@ -9,7 +9,7 @@
 .song__card h2 { margin: 0; font: 400 20px/1.2 var(--font-lilita), sans-serif; }
 .song__card h3 { margin: 0 0 4px; font-size: 16px; }
 .song__card label { display: grid; gap: 4px; font-weight: 800; font-size: 14px; }
-.song__card input, .song__card textarea { width: 100%; font: 600 17px/1.4 var(--font-nunito), system-ui, sans-serif; padding: 9px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); }
+.song__card input, .song__card textarea, .song__card select { width: 100%; font: 600 17px/1.4 var(--font-nunito), system-ui, sans-serif; padding: 9px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); }
 .song__row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .song__card .cartoon-btn { justify-self: start; }
 .song__found ul, .song__mine { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
