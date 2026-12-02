@@ -1,0 +1,19 @@
+.song { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; display: grid; gap: 16px; color: var(--ink); }
+.song__head { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: end; }
+.song__back { grid-column: 1 / -1; color: inherit; font-weight: 800; }
+.song__lola { width: 96px; height: auto; }
+.song__head h1 { margin: 2px 0 6px; font: 400 26px/1.15 var(--font-lilita), sans-serif; }
+.song__kicker { margin: 0; font-weight: 800; color: #b0303b; }
+.song__note { margin: 0; color: #55527a; }
+.song__card { background: #fffaf0; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: 14px 16px; display: grid; gap: 10px; }
+.song__card h2 { margin: 0; font: 400 20px/1.2 var(--font-lilita), sans-serif; }
+.song__card h3 { margin: 0 0 4px; font-size: 16px; }
+.song__card label { display: grid; gap: 4px; font-weight: 800; font-size: 14px; }
+.song__card input, .song__card textarea { width: 100%; font: 600 17px/1.4 var(--font-nunito), system-ui, sans-serif; padding: 9px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); }
+.song__row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.song__card .cartoon-btn { justify-self: start; }
+.song__found ul, .song__mine { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.song__line { display: block; color: #55527a; font-style: italic; }
+.song__mold { margin: 0; justify-self: start; font-weight: 900; background: #ffd84d; border: 2px solid var(--ink); border-radius: 10px; padding: 6px 10px; }
+.song__mine li { white-space: pre-line; font-weight: 700; }
+.song__lola-says { margin: 0; padding: 8px 12px; border-radius: 12px; background: #ffe0e3; font-weight: 700; }

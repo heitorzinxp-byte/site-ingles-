@@ -1,6 +1,6 @@
 import type { CharacterId } from "./cast";
 
-export type Activity = { id: string; title: string; host: CharacterId; part: "fixed" | "free"; available: boolean };
+export type Activity = { id: string; title: string; host: CharacterId; part: "fixed" | "free"; available: boolean; href?: string };
 
 const a = (id: string, title: string, host: CharacterId, part: Activity["part"]): Activity => ({
   id,
@@ -20,7 +20,7 @@ export const ACTIVITIES: Activity[] = [
   a("shadowing", "Imite a fala", "vox", "free"),
   a("build-sentences", "Monte a frase", "maeve", "free"),
   a("reading", "Leitura", "juno", "free"),
-  a("song", "Refrão novo", "lola", "free"),
+  { ...a("song", "Refrão novo", "lola", "free"), available: true, href: "/atividade/refrao" },
   a("influencers", "Fala de influencer", "static", "free"),
   a("series", "Cena de série", "grimm", "free"),
   a("surprise", "Desafio surpresa", "ozzie", "free"),

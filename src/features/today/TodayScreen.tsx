@@ -57,7 +57,7 @@ function Row({ activity, onHot, hot }: { activity: Activity; onHot: (room: strin
         {face ? <img src={`/characters/${face}.webp`} alt="" /> : <span className="row__unknown">{host.name.charAt(0)}</span>}
       </span>
       <span className="row__text">
-        <span className="row__title">{activity.title}</span>
+        <span className="row__title">{activity.available && activity.href ? <Link href={activity.href}>{activity.title}</Link> : activity.title}</span>
         <span className="row__host">com {host.name}</span>
       </span>
       <span className="row__status">{activity.available ? "pronta" : COPY.soon}</span>
