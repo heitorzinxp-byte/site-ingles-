@@ -7,7 +7,8 @@ import { playLine, preloadLines, stopVoice } from "@/client/voice";
 import { SPEAKERS } from "@/content/speakers";
 import { answer, current, next, skipScene, start, type Answer, type PlayerState } from "@/domain/episode/engine";
 import type { Beat, Episode, Friend, Line, Speaker } from "@/domain/episode/types";
-import { ChoicePanel, DecisionPanel, FreePanel } from "./Ask";
+import { ChoicePanel, DecisionPanel, FreePanel, OrderPanel, PrepCard } from "./Ask";
+import { PropCard } from "./props/PropCard";
 import { EpisodeEnd } from "./EpisodeEnd";
 import { GuessLine } from "./GuessLine";
 import { playMusic, stopMusic } from "@/client/music";
@@ -68,8 +69,13 @@ export function Player({ episode }: { episode: Episode }) {
   /** The line on stage right now: a spoken line, or the question someone is asking. */
   const line: Line | null = !showCard && beat ? (beat.kind === "line" ? beat : beat.kind === "free" && beat.ask ? beat.ask : null) : null;
 
+  // an object shown during a scene stays up until the scene ends
+  const [prop, setProp] = useState<string | null>(null);
+  useEffect(() => setProp(null), [state.scene]);
+
   useEffect(() => {
     if (!line) return;
+    if (line.show) setProp(line.show);
     setShowPt(false);
     setShown(false);
     setGuessed(false);
@@ -213,6 +219,7 @@ export function Player({ episode }: { episode: Episode }) {
       <div className="ep__stage">
         <Stage label={`${scene.title}. ${scene.context}`} place={scene.place} cast={scene.cast} poses={stagePoses} speaker={showCard ? null : stageSpeaker} />
         {toast && <p className="toast" role="status">{toast}</p>}
+        {prop && !showCard && <PropCard key={prop} id={prop} />}
         {showCard && (
           <div className="scene-card">
             <p className="scene-card__n">Cena {state.scene + 1}</p>
@@ -264,12 +271,16 @@ export function Player({ episode }: { episode: Episode }) {
               <button type="button" className="cartoon-btn cartoon-btn--primary caption__next" autoFocus onClick={() => go(next(episode, state))}>Continuar</button>
             </div>
           </section>
+        ) : beat?.kind === "prep" ? (
+          <PrepCard ep={episode.number} beat={beat} onNext={() => go(next(episode, state))} />
+        ) : beat?.kind === "order" ? (
+          <OrderPanel key={beat.id} beat={beat} attempts={state.attempts[beat.id] ?? 0} onCommit={commit} onHint={setHinting} />
         ) : beat?.kind === "choice" ? (
           <ChoicePanel key={beat.id} ep={episode.number} beat={beat} attempts={state.attempts[beat.id] ?? 0} onCommit={commit} onHint={setHinting} />
         ) : beat?.kind === "free" ? (
           <FreePanel key={beat.id} ep={episode.number} beat={beat} vocab={episode.vocab} onCommit={commit} onHint={setHinting} />
         ) : null}
-        {replay && (beat?.kind === "choice" || beat?.kind === "free") && (
+        {replay && (beat?.kind === "choice" || beat?.kind === "free" || beat?.kind === "order") && (
           <button type="button" className="link-btn ep__skip-q" onClick={() => commit({ type: "reveal" })}>Pular pergunta</button>
         )}
         {beat?.kind === "decision" ? (
@@ -284,8 +295,10 @@ export function Player({ episode }: { episode: Episode }) {
 function sceneLines(beats: Beat[], out: Line[] = []): Line[] {
   for (const b of beats) {
     if (b.kind === "line") out.push(b);
+    if (b.kind === "prep" && b.example) out.push({ kind: "line", who: "bento", en: b.example.en, pt: b.example.pt });
+    if (b.kind === "order") sceneLines(b.right, out);
     if (b.kind === "choice") { if (b.replay) out.push(b.replay); sceneLines(b.right, out); }
-    if (b.kind === "free") { if (b.ask) out.push(b.ask); sceneLines(b.right, out); for (const r of b.routes ?? []) sceneLines(r.then, out); }
+    if (b.kind === "free") { if (b.ask) out.push(b.ask); out.push(...(b.recall ?? [])); sceneLines(b.right, out); for (const r of b.routes ?? []) sceneLines(r.then, out); }
     if (b.kind === "decision") for (const o of b.options) sceneLines(o.then, out);
   }
   return out;

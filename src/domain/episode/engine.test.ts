@@ -67,6 +67,22 @@ describe("episode engine", () => {
     expect(en(current(state))).toBe("after");
   });
 
+  it("word tiles: a wrong order counts a try, the right order plays the reaction", () => {
+    const order: Beat = { kind: "order", id: "o", label: "", prompt: "", pt: "", words: ["I need to", "go."], hint: "h", right: [line("yay")] };
+    const e = ep([[order, line("after")]]);
+    const bad = answer(e, start(e), { type: "arrange", words: ["go.", "I need to"] });
+    expect(bad.result).toBe("wrong");
+    expect(bad.state.attempts.o).toBe(1);
+    const good = answer(e, bad.state, { type: "arrange", words: ["I need to", "go."] });
+    expect(good.result).toBe("right");
+    expect(en(current(good.state))).toBe("yay");
+  });
+
+  it("a prep card is passed with next() like a line", () => {
+    const e = ep([[{ kind: "prep", task: "t" }, line("after")]]);
+    expect(en(current(next(e, start(e))))).toBe("after");
+  });
+
   it("reveal moves on without a right answer", () => {
     const e = ep([[choice, line("after")]]);
     const out = answer(e, start(e), { type: "reveal" });

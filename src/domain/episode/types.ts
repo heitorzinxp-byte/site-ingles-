@@ -13,7 +13,33 @@ export type PlaceId = "rodoviaria" | "balcao" | "portao13" | "varanda" | "estudi
  * A spoken line. `listen` hides the text until the next question is answered (listening test);
  * `hear` asks to listen first and shows the text only when the learner taps for it.
  */
-export type Line = { kind: "line"; who: Speaker; mood?: string; pose?: string; en: string; pt: string; listen?: boolean; hear?: boolean };
+export type Line = {
+  kind: "line"; who: Speaker; mood?: string; pose?: string; en: string; pt: string; listen?: boolean; hear?: boolean;
+  /** An object the line talks about, drawn in a card over the stage (see src/features/episode/props). Stays up until the scene ends or another one replaces it. */
+  show?: string;
+};
+
+/**
+ * The warning before a task: what the learner is about to do, in Portuguese, the mold to use
+ * and one example with its translation. Every question in an episode comes right after one.
+ */
+export type Prep = { kind: "prep"; task: string; mold?: string; example?: { en: string; pt: string }; tip?: string };
+
+/** Tap the English pieces in order to build a sentence. The step between recognising and writing. */
+export type Order = {
+  kind: "order";
+  id: string;
+  label: string;
+  prompt: string;
+  /** The sentence in Portuguese the learner is building. */
+  pt: string;
+  /** The pieces in the right order; they are shuffled on screen. */
+  words: string[];
+  /** Extra pieces that do not belong, to make the learner think (at most two). */
+  extra?: string[];
+  hint: string;
+  right: Beat[];
+};
 
 /** Portuguese narration between lines (what happens on screen). */
 export type Note = { kind: "note"; text: string };
@@ -56,6 +82,8 @@ export type Free = {
   alternatives: string[];
   hint: string;
   help?: Help;
+  /** Lines from earlier the answer depends on, shown with their audio so nothing has to be remembered. */
+  recall?: Line[];
   right: Beat[];
   routes?: Route[];
 };
@@ -65,8 +93,8 @@ export type DecisionOption = { text: string; friendship?: Partial<Record<Friend,
 /** A story choice with no wrong answer; it changes what happens and who remembers it. */
 export type Decision = { kind: "decision"; id: string; label: string; prompt: string; options: DecisionOption[] };
 
-export type Beat = Line | Note | Choice | Free | Decision;
-export type Interactive = Choice | Free | Decision;
+export type Beat = Line | Note | Prep | Choice | Order | Free | Decision;
+export type Interactive = Choice | Order | Free | Decision;
 
 export type Scene = { id: string; title: string; place: PlaceId; context: string; cast: Speaker[]; beats: Beat[] };
 

@@ -54,12 +54,19 @@ function moveOn(episode: Episode, state: PlayerState, insert: Beat[] = []): Play
 /** Lines and notes: go to the next beat. Questions wait for an answer. */
 export function next(episode: Episode, state: PlayerState): PlayerState {
   const beat = current(state);
-  if (!beat || beat.kind === "choice" || beat.kind === "free" || beat.kind === "decision") return state;
+  if (!beat || isQuestion(beat)) return state;
   return moveOn(episode, state);
 }
 
+export function isQuestion(b: Beat): b is Interactive {
+  return b.kind === "choice" || b.kind === "order" || b.kind === "free" || b.kind === "decision";
+}
+
+const bare = (s: string) => s.toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+
 export type Answer =
   | { type: "choose"; option: number }
+  | { type: "arrange"; words: string[] }
   | { type: "submit"; text: string }
   | { type: "decide"; option: number }
   | { type: "reveal" };
@@ -73,7 +80,7 @@ function wrong(state: PlayerState, beat: Interactive, reason?: string): Outcome 
 
 export function answer(episode: Episode, state: PlayerState, a: Answer): Outcome {
   const beat = current(state);
-  if (!beat || (beat.kind !== "choice" && beat.kind !== "free" && beat.kind !== "decision")) return { state, result: "ignored" };
+  if (!beat || !isQuestion(beat)) return { state, result: "ignored" };
 
   if (beat.kind === "decision") {
     const opt = a.type === "decide" ? beat.options[a.option] : undefined;
@@ -92,6 +99,12 @@ export function answer(episode: Episode, state: PlayerState, a: Answer): Outcome
   if (beat.kind === "choice") {
     if (a.type !== "choose") return { state, result: "ignored" };
     if (a.option !== beat.answer) return wrong(state, beat);
+    return { state: moveOn(episode, state, beat.right), result: "right" };
+  }
+
+  if (beat.kind === "order") {
+    if (a.type !== "arrange") return { state, result: "ignored" };
+    if (bare(a.words.join(" ")) !== bare(beat.words.join(" "))) return wrong(state, beat);
     return { state: moveOn(episode, state, beat.right), result: "right" };
   }
 

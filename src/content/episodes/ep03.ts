@@ -1,9 +1,10 @@
-import type { Episode, Line, Speaker } from "@/domain/episode/types";
+import type { Episode, Line, Prep, Speaker } from "@/domain/episode/types";
 
 /** Episódio 3 from docs/roteiro (01-03-episodios.txt plus the episode 3 corrections in 01-03-correcoes). Voices: Kokoro (docs/vozes.md). */
 
 const L = (who: Speaker, en: string, pt: string, pose?: string, mood?: string): Line => ({ kind: "line", who, en, pt, pose, mood });
 const note = (text: string) => ({ kind: "note" as const, text });
+const prep = (p: Omit<Prep, "kind">): Prep => ({ kind: "prep", ...p });
 const WANT_TO = "\\bi want to [a-z]+";
 const CAN_I = "\\bcan i (?!to\\b)[a-z]+";
 
@@ -63,7 +64,7 @@ export const EP03: Episode = {
       cast: ["kennedy", "bento"],
       beats: [
         L("kennedy", "Hey, partner! Quick question.", "Ei, parceiro! Uma pergunta rapidinha.", "phone", "curioso"),
-        L("kennedy", "Bento wrote 'PF' on the menu. What does that mean?", "Bento escreveu \"PF\" no cardápio. O que isso significa?", "confused", "confuso"),
+        { ...L("kennedy", "Bento wrote 'PF' on the menu. What does that mean?", "Bento escreveu \"PF\" no cardápio. O que isso significa?", "confused", "confuso"), show: "pf" },
         L("kennedy", "Is it a brand, or is it a meal?", "É uma marca ou uma refeição?", "curious", "interessado"),
         L("bento", "It's a prato feito, partner.", "É um prato feito, parceiro.", "laughing", "rindo"),
         L("kennedy", "So it comes with different things on one plate?", "Então vem com coisas diferentes em um só prato?", "skeptical", "intrigado"),
@@ -71,6 +72,7 @@ export const EP03: Episode = {
         { ...L("kennedy", "I like a meal that comes with a full explanation.", "Gosto de uma refeição que vem acompanhada de uma explicação completa.", "laughing", "brincando"), hear: true },
         L("bento", "You haven't even tasted it yet.", "Você nem experimentou ainda.", "wink", "provocando"),
         L("kennedy", "I'm willing to do some research.", "Estou disposto a fazer uma pesquisa.", "hyped", "animado"),
+        prep({ task: "O Kennedy não sabe o que é PF. Explique com uma frase curta e dê dois exemplos de comida.", mold: "A PF is a ___. It has ___ and ___.", example: { en: "It's a Brazilian meal. It has rice and beans.", pt: "É uma refeição brasileira. Tem arroz e feijão." } }),
         {
           kind: "free",
           id: "pf",
@@ -102,6 +104,7 @@ export const EP03: Episode = {
         L("dusty", "Maybe we can change one or two things.", "Talvez possamos mudar uma ou duas coisas.", undefined, "resignado"),
         L("bento", "A recipe can change and still keep its meaning.", "Uma receita pode mudar e ainda manter seu significado.", "proud", "incentivando"),
         L("dusty", "All right. Let's try.", "Certo. Vamos tentar.", undefined, "mais calmo"),
+        prep({ task: "Revisão do molde do episódio 2.", mold: "I want to + ação", example: { en: "I want to cook dinner.", pt: "Quero fazer o jantar." } }),
         {
           kind: "choice",
           id: "want-to",
@@ -129,6 +132,7 @@ export const EP03: Episode = {
         L("roxanne", "Hello. I checked the kitchen inventory.", "Olá. Conferi o inventário da cozinha.", "front", "calma"),
         L("bento", "We're listening.", "Estamos ouvindo.", "front", "concentrado"),
         note("Escute a Roxanne: o texto só aparece depois que você responder."),
+        prep({ task: "Ditado da Roxanne: ela vai dizer dois ingredientes e as quantidades. Escreva o que ouvir.", mold: "Three ___ and one ___ of oil.", tip: "Primeiro preste atenção nos números (one, two, three...), depois nos ingredientes." }),
         {
           kind: "free",
           id: "ditado-inventario",
@@ -142,7 +146,7 @@ export const EP03: Episode = {
           help: { frame: "Three ___ and one ___ of oil.", start: "Three tomatoes and ", words: ["one bottle of oil", "two", "bottles"] },
           right: [L("roxanne", "Correct. I appreciate your attention to detail.", "Correto. Aprecio sua atenção aos detalhes.", "proud")],
         },
-        L("dusty", "Three tomatoes? That's enough to make something.", "Três tomates? Já dá para preparar alguma coisa.", undefined, "surpreso"),
+        { ...L("dusty", "Three tomatoes? That's enough to make something.", "Três tomates? Já dá para preparar alguma coisa.", undefined, "surpreso"), show: "inventory" },
         L("roxanne", "Please write that down correctly.", "Por favor, anotem isso corretamente.", "so-sure", "seca"),
         L("bento", "She's scarier than the school principal.", "Ela é mais assustadora que a diretora da escola.", "fake-faint", "brincando"),
         L("dusty", "I respect a woman with a good inventory.", "Respeito uma mulher com um bom inventário.", undefined, "divertido"),
@@ -164,11 +168,13 @@ export const EP03: Episode = {
         L("dusty", "I guess you're right.", "Acho que você tem razão.", undefined, "reflexivo"),
         L("bento", "We can make something new, together.", "Podemos preparar algo novo, juntos.", "welcome", "sincero"),
         L("dusty", "You know what? I like that idea.", "Quer saber? Gostei da ideia.", undefined, "sorrindo"),
+        prep({ task: "O Dusty está triste porque vai mudar a receita do avô. Responda com uma frase de apoio. O que ele disse está na tela.", mold: "No. You can change the ___ and still ___.", example: { en: "No. Your grandfather would be happy.", pt: "Não. Seu avô ficaria feliz." } }),
         {
           kind: "free",
           id: "dusty-receita",
           label: "Responda ao Dusty",
           prompt: "Responda em inglês com suas palavras. Mudar a receita é ruim?",
+          recall: [L("dusty", "My grandfather taught me that recipe.", "Meu avô me ensinou aquela receita.", undefined, "nostálgico"), L("bento", "You don't have to make the same meal to keep the memory.", "Você não precisa preparar a mesma refeição para manter a lembrança.", "missed-you", "acolhedor")],
           ask: L("dusty", "Do you think changing a family recipe is a bad thing?", "Você acha que mudar uma receita de família é uma coisa ruim?", undefined, "inseguro"),
           accept: { anyOf: ["no", "not", "remember", "memory", "grandfather", "new", "tradition", "okay", "fine", "good", "like", "love"], minWords: 2 },
           model: "No. You can change the recipe and still remember your grandfather.",
@@ -177,8 +183,21 @@ export const EP03: Episode = {
           help: { frame: "No. You can change the ___ and still ___.", start: "No. You can change the ", words: ["recipe", "remember", "your grandfather"] },
           right: [L("dusty", "Thanks, partner. That means a lot.", "Obrigado, parceiro. Isso significa muito."), note("O Dusty divide a receita com você. Vocês ficaram mais próximos.")],
         },
-        L("dusty", "I want to use that old skillet.", "Quero usar aquela frigideira antiga.", undefined, "observando o armário"),
+        { ...L("dusty", "I want to use that old skillet.", "Quero usar aquela frigideira antiga.", undefined, "observando o armário"), show: "skillet" },
         L("bento", "It's in the equipment cabinet. We need to check it before using it.", "Ela está no armário de equipamentos. Precisamos verificá-la antes de usar.", "thinking", "cuidadoso"),
+        prep({ task: "Molde novo: Can I + ação? Ele serve para pedir permissão. Monte o primeiro pedido com as peças.", mold: "Can I + ação?", example: { en: "Can I open the window?", pt: "Posso abrir a janela?" }, tip: "A pergunta começa com Can I. Não tem to depois." }),
+        {
+          kind: "order",
+          id: "can-i-montar",
+          label: "Monte a frase",
+          prompt: "Toque nas peças na ordem certa para montar a frase.",
+          pt: "Posso usar a frigideira?",
+          words: ["Can I", "use", "the", "skillet?"],
+          extra: ["to"],
+          hint: "Começa com 'Can I', depois a ação 'use'. Sem 'to'.",
+          right: [],
+        },
+        prep({ task: "Conectivo do dia: because (porque). Ele explica o motivo do pedido.", mold: "Can I ___ because ___?", example: { en: "Can I sit here because I'm tired?", pt: "Posso sentar aqui porque estou cansado?" } }),
         {
           kind: "choice",
           id: "because",
@@ -199,6 +218,7 @@ export const EP03: Episode = {
       cast: ["kai"],
       beats: [
         L("kai", "Hey, partner. What do you want to do this weekend?", "Ei, parceiro. O que você quer fazer neste fim de semana?", "welcome", "tranquilo"),
+        prep({ task: "A Kai quer saber seus planos para o fim de semana.", mold: "I want to ___ a ___.", example: { en: "I want to sleep late.", pt: "Quero dormir até tarde." } }),
         {
           kind: "free",
           id: "kai-want-to",
@@ -221,7 +241,7 @@ export const EP03: Episode = {
       context: "Os voluntários estão chegando. O equipamento fica no armário de uso controlado, e só o Bento autoriza. Agora quem pede é você.",
       cast: ["bento"],
       beats: [
-        L("bento", "What do you want to use?", "O que você quer usar?", "three-quarter"),
+        { ...L("bento", "What do you want to use?", "O que você quer usar?", "three-quarter"), show: "skillet" },
         {
           kind: "decision",
           id: "equipamento",
@@ -232,6 +252,7 @@ export const EP03: Episode = {
             { text: "A chapa elétrica portátil.", then: [note("O Bento mostra o fio da chapa: está danificado. Ela não pode ser usada. Melhor pedir a frigideira antiga.")] },
           ],
         },
+        prep({ task: "Rolê: peça ao Bento para usar o equipamento.", mold: "Can I ___ the old ___?", example: { en: "Can I use the oven?", pt: "Posso usar o forno?" } }),
         {
           kind: "free",
           id: "role-can-i",
@@ -245,6 +266,7 @@ export const EP03: Episode = {
           help: { frame: "Can I ___ the old ___?", start: "Can I ", words: ["use", "open", "skillet", "cabinet"] },
           right: [L("bento", "Of course. Let's check it together.", "Claro. Vamos verificar juntos.", "cheering")],
         },
+        prep({ task: "O Bento disse que pode. Confirme para o Dusty.", mold: "Yes, we can ___ the ___ now.", example: { en: "Yes, we can cook now.", pt: "Sim, podemos cozinhar agora." } }),
         {
           kind: "free",
           id: "role-confirma",
@@ -269,6 +291,7 @@ export const EP03: Episode = {
       beats: [
         note("\"Can I + verbo?\" pergunta se você tem permissão: \"Can I use the skillet?\" (Posso usar a frigideira?). Depois de \"Can I\", o verbo vem na forma básica, sem \"to\". E não confunda com a afirmação: \"I can use the skillet\" quer dizer \"eu posso/consigo usar a frigideira\"."),
         note("Bento: \"Viu? Uma palavrinha muda o formato inteiro da conversa. E agora você já sabe pedir licença sem precisar apontar para o objeto e fazer cara de coitado!\""),
+        prep({ task: "Hora de praticar o que o Bento explicou: três perguntinhas rápidas.", mold: "Can I + ação?" }),
         {
           kind: "choice",
           id: "aula-1",
@@ -291,12 +314,12 @@ export const EP03: Episode = {
           right: [],
         },
         {
-          kind: "choice",
+          kind: "order",
           id: "aula-3",
           label: "Prática 3",
-          prompt: "Organize: the old skillet / use / I / can / ?",
-          options: ["I can use the old skillet?", "Can use I the old skillet?", "Can I use the old skillet?"],
-          answer: 2,
+          prompt: "Toque nas peças na ordem certa para montar a frase.",
+          pt: "Posso usar a frigideira antiga?",
+          words: ["Can", "I", "use", "the old skillet?"],
           hint: "Can, depois I, depois a ação.",
           right: [],
         },

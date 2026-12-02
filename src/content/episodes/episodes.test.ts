@@ -5,18 +5,53 @@ import { checkFree } from "@/domain/episode/checkAnswer";
 import type { Beat, Line } from "@/domain/episode/types";
 import { SPEAKERS } from "../speakers";
 import { EPISODES } from "./index";
+import { PROPS } from "@/features/episode/props/props.generated";
 
 function* walk(beats: Beat[]): Generator<Beat> {
   for (const b of beats) {
     yield b;
     if (b.kind === "choice") { if (b.replay) yield b.replay; yield* b.recall ?? []; yield* walk(b.right); }
-    if (b.kind === "free") { if (b.ask) yield b.ask; yield* walk(b.right); for (const r of b.routes ?? []) yield* walk(r.then); }
+    if (b.kind === "order") yield* walk(b.right);
+    if (b.kind === "free") { if (b.ask) yield b.ask; yield* b.recall ?? []; yield* walk(b.right); for (const r of b.routes ?? []) yield* walk(r.then); }
     if (b.kind === "decision") for (const o of b.options) yield* walk(o.then);
   }
 }
 
 describe.each(EPISODES.map((e) => [e.number, e] as const))("episode %i", (_n, ep) => {
   const all = ep.scenes.flatMap((s) => [...walk(s.beats)].map((b) => ({ b, scene: s })));
+
+  it("every task comes right after a prep card (or right after another task), so nothing starts without warning", () => {
+    for (const s of ep.scenes) {
+      s.beats.forEach((b, i) => {
+        if (b.kind !== "choice" && b.kind !== "order" && b.kind !== "free") return;
+        const before = s.beats[i - 1];
+        expect(before && ["prep", "choice", "order", "free"].includes(before.kind), `${s.id}: ${b.id}`).toBe(true);
+      });
+    }
+  });
+
+  it("every prep example has Bento's recorded voice", () => {
+    for (const s of ep.scenes)
+      for (const b of s.beats)
+        if (b.kind === "prep" && b.example) expect(existsSync(join(process.cwd(), "public", audioUrl(ep.number, "bento", b.example.en))), b.example.en).toBe(true);
+  });
+
+  it("word tiles can build the answer and extras are not part of it", () => {
+    for (const { b } of all) {
+      if (b.kind !== "order") continue;
+      expect(b.words.length, b.id).toBeGreaterThan(1);
+      for (const x of b.extra ?? []) expect(b.words, b.id).not.toContain(x);
+    }
+  });
+
+  it("every object shown exists, with its words recorded", () => {
+    for (const { b } of all) {
+      if (b.kind !== "line" || !b.show) continue;
+      const fig = PROPS[b.show];
+      expect(fig, b.show).toBeDefined();
+      for (const p of fig.parts) expect(existsSync(join(process.cwd(), "public", audioUrl(0, "bento", p.en))), `${b.show}: ${p.en}`).toBe(true);
+    }
+  });
 
   it("every pose on stage has a cut-out image", () => {
     for (const { b } of all) {

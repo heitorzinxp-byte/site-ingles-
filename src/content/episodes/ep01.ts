@@ -1,9 +1,10 @@
-import type { Episode, Line, Speaker } from "@/domain/episode/types";
+import type { Episode, Line, Prep, Speaker } from "@/domain/episode/types";
 
 /** Episódio 1 from docs/roteiro (01-03-episodios.txt plus the scene 4 addition in 01-03-correcoes). */
 
 const L = (who: Speaker, en: string, pt: string, pose?: string, mood?: string): Line => ({ kind: "line", who, en, pt, pose, mood });
 const note = (text: string) => ({ kind: "note" as const, text });
+const prep = (p: Omit<Prep, "kind">): Prep => ({ kind: "prep", ...p });
 
 const NEED_TO = "\\bi need to [a-z]+";
 
@@ -37,11 +38,12 @@ export const EP01: Episode = {
       cast: ["paulo", "bento", "kennedy", "mario"],
       beats: [
         L("bento", "There you are, partner!", "Aí está você, parceiro!", "welcome", "animado"),
-        L("kennedy", "Hey! I'm kinda panicking. My suitcase is missing.", "Oi! Estou meio desesperado. Minha mala sumiu.", "confused", "nervoso"),
+        { ...L("kennedy", "Hey! I'm kinda panicking. My suitcase is missing.", "Oi! Estou meio desesperado. Minha mala sumiu.", "confused", "nervoso"), show: "suitcase" },
         { ...L("bento", "Easy. One problem at a time.", "Calma. Um problema de cada vez.", "wink", "tranquilizador"), hear: true },
         L("kennedy", "I need to find it before the transfer bus leaves.", "Preciso encontrá-la antes que o ônibus de transferência saia.", "skeptical", "preocupado"),
         L("bento", "We're gonna find it. You're not alone.", "A gente vai encontrá-la. Você não está sozinho.", "proud", "confiante"),
         L("kennedy", "Wait. Why is everyone eating pão de queijo?", "Espera. Por que todo mundo está comendo pão de queijo?", "curious", "curioso"),
+        prep({ task: "O Kennedy quer saber o que é pão de queijo. Responda com uma frase curta, em inglês.", mold: "It's a ___. People eat it ___.", example: { en: "It's a cheese bread. People eat it for breakfast.", pt: "É um pão de queijo. As pessoas comem no café da manhã." }, tip: "Não precisa ser perfeito. A moldura já aparece na tela: é só completar." }),
         {
           kind: "free",
           id: "pao-de-queijo",
@@ -100,13 +102,14 @@ export const EP01: Episode = {
         L("bento", "Okay, team. This is the luggage desk.", "Certo, equipe. Este é o balcão de bagagens.", "thinking"),
         L("worker", "Hello. What seems to be the problem?", "Olá. Qual parece ser o problema?", undefined, "profissional"),
         { ...L("kennedy", "My suitcase didn't arrive.", "Minha mala não chegou.", "confused", "preocupado"), hear: true },
-        L("worker", "Do you have your claim ticket?", "Você está com o comprovante de retirada?", undefined, "prestativo"),
+        { ...L("worker", "Do you have your claim ticket?", "Você está com o comprovante de retirada?", undefined, "prestativo"), show: "claim-ticket" },
         L("kennedy", "I think it's in my backpack.", "Acho que está na minha mochila.", "phone", "procurando"),
         { ...L("bento", "Take your time, partner.", "Sem pressa, parceiro.", "wink", "calmo"), hear: true },
         { ...L("kennedy", "Here it is!", "Aqui está!", "hyped", "aliviado"), hear: true },
         L("worker", "Good. I can check the system, but I need a description.", "Ótimo. Posso consultar o sistema, mas preciso de uma descrição.", undefined, "atento"),
         L("kennedy", "It's black, medium-sized, and it has something near the handle.", "É preta, de tamanho médio, e tem alguma coisa perto da alça.", "skeptical", "tentando lembrar"),
         L("worker", "That's not enough. We have three similar bags.", "Isso não é suficiente. Temos três malas parecidas.", undefined, "objetivo"),
+        prep({ task: "Primeiro contato com o molde do episódio: I need to. Ele serve para dizer o que você precisa fazer.", mold: "I need to + ação", example: { en: "I need to find my suitcase.", pt: "Preciso encontrar minha mala." }, tip: "Depois de need vem sempre to, e logo depois a ação." }),
         {
           kind: "choice",
           id: "need-to",
@@ -117,6 +120,18 @@ export const EP01: Episode = {
           answer: 0,
           hint: "Quase, parceiro! Depois de 'need', quando vem uma ação, a gente coloca uma pecinha: 'to'. Tenta mais uma vez.",
           right: [L("kennedy", "Exactly! I need to show my claim ticket. Now we're getting somewhere!", "Exatamente! Preciso mostrar meu comprovante. Agora estamos avançando!", "impressed")],
+        },
+        prep({ task: "Agora você mesmo monta a frase, peça por peça.", mold: "I need to + ação" }),
+        {
+          kind: "order",
+          id: "need-to-montar",
+          label: "Monte a frase",
+          prompt: "Toque nas peças na ordem certa para montar a frase.",
+          pt: "Preciso mostrar meu comprovante.",
+          words: ["I", "need to", "show", "my", "claim ticket."],
+          extra: ["for"],
+          hint: "Começa com 'I need to', depois vem a ação 'show' e por fim o que vai ser mostrado.",
+          right: [],
         },
       ],
     },
@@ -136,6 +151,7 @@ export const EP01: Episode = {
         L("kennedy", "Wait. I heard the worker mention a blue cart.", "Espera. Ouvi o funcionário mencionar um carrinho azul.", "curious", "atento"),
         note("Bento pede a gravação das câmeras de segurança. Escute com atenção: o texto só aparece depois que você responder."),
         { ...L("recording", "The black suitcase is next to the blue cart at gate thirteen.", "A mala preta está ao lado do carrinho azul, no portão treze."), listen: true },
+        prep({ task: "Você vai ouvir uma gravação e comparar com o que cada irmão disse. As três falas aparecem na tela, com áudio, para você reler.", tip: "Preste atenção em onde a mala estava: ao lado de quê, e em qual portão." }),
         {
           kind: "choice",
           id: "irmao-certo",
@@ -173,23 +189,22 @@ export const EP01: Episode = {
         L("kennedy", "I can't tell which one is mine.", "Não consigo saber qual delas é minha.", "confused", "confuso"),
         L("bento", "Look for a detail. Not just the color.", "Procure um detalhe. Não apenas a cor.", "thinking", "orientando"),
         L("worker", "This one has a tag, but the number is partly covered.", "Esta tem uma etiqueta, mas o número está parcialmente coberto.", undefined, "atento"),
-        L("kennedy", "Wait! Mine has a green patch near the handle.", "Espera! A minha tem um remendo verde perto da alça.", "mind-blown", "lembrando"),
+        { ...L("kennedy", "Wait! Mine has a green patch near the handle.", "Espera! A minha tem um remendo verde perto da alça.", "mind-blown", "lembrando"), show: "suitcase" },
         L("gustavo", "I can see something green under the handle.", "Consigo ver alguma coisa verde embaixo da alça.", "right", "concentrado"),
         L("bento", "We're close. Let's check it carefully.", "Estamos perto. Vamos conferir com cuidado.", "proud", "esperançoso"),
+        prep({ task: "Conectivo do dia: and (e). Ele junta duas ações numa frase só. Agora você monta a frase com as peças.", mold: "I need to ___ and ___.", example: { en: "I need to find the bag and call Bento.", pt: "Preciso achar a bolsa e ligar para o Bento." } }),
         {
-          kind: "choice",
+          kind: "order",
           id: "and-duas-acoes",
           label: "Monte a frase",
-          prompt: "Monte a frase: \"Preciso verificar a etiqueta e comparar o número.\"",
-          options: [
-            "I need to check the tag and compare the number.",
-            "I need check the tag because compare the number.",
-            "I need to checking the tag but compare the number.",
-          ],
-          answer: 0,
+          prompt: "Toque nas peças na ordem certa para montar a frase.",
+          pt: "Preciso verificar a etiqueta e comparar o número.",
+          words: ["I need to", "check", "the tag", "and", "compare", "the number."],
+          extra: ["because"],
           hint: "Pensa nas duas ações que precisam acontecer: verificar e comparar. O 'and' conecta uma coisa à outra. Você consegue!",
           right: [L("kennedy", "Exactly! Two actions, one clear sentence. Let's check both!", "Exatamente! Duas ações, uma frase clara. Vamos conferir as duas!", "hyped")],
         },
+        prep({ task: "Agora é você quem escreve: diga o que quer conferir primeiro. As pistas são a etiqueta (tag), o número (number) e o remendo verde (green patch).", mold: "I need to ___ the ___.", example: { en: "I need to check the bag.", pt: "Preciso conferir a bolsa." } }),
         {
           kind: "free",
           id: "o-que-conferir",
@@ -260,6 +275,7 @@ export const EP01: Episode = {
       cast: ["kai"],
       beats: [
         L("kai", "Hey, partner. Quick reset. Tell me about yourself.", "Ei, parceiro. Uma revisão rapidinha. Conte um pouco sobre você.", "front", "calma"),
+        prep({ task: "A Kai quer te conhecer. Escreva duas frases curtas sobre você: uma com I am e outra com I have.", mold: "I am ___. I have ___.", example: { en: "I am twenty years old. I have a dog.", pt: "Tenho vinte anos. Tenho um cachorro." }, tip: "Em inglês, idade usa am: I am twenty." }),
         {
           kind: "free",
           id: "kai-sobre-voce",
@@ -282,6 +298,7 @@ export const EP01: Episode = {
       context: "O ônibus sai em poucos minutos e o funcionário ainda precisa confirmar tudo. Agora quem conduz a conversa é você.",
       cast: ["paulo", "gustavo", "kennedy", "bento"],
       beats: [
+        prep({ task: "Rolê: agora você conduz a conversa com o funcionário. Comece dizendo o que você precisa fazer.", mold: "I need to ___ my ___.", example: { en: "I need to find my bag.", pt: "Preciso encontrar minha bolsa." } }),
         {
           kind: "free",
           id: "role-necessidade",
@@ -295,11 +312,13 @@ export const EP01: Episode = {
           help: { frame: "I need to ___ my ___.", start: "I need to ", words: ["find", "check", "show", "suitcase", "claim ticket"] },
           right: [note("O funcionário entende e separa a mala para a verificação final.")],
         },
+        prep({ task: "Escolha uma prova e diga que precisa mostrá-la. As pistas que apareceram estão na tela.", mold: "I need to show the ___ first.", example: { en: "I need to show my passport.", pt: "Preciso mostrar meu passaporte." } }),
         {
           kind: "free",
           id: "role-evidencia",
           label: "Rolê, passo 2",
           prompt: "Qual prova você apresenta primeiro? Escreva a frase com \"I need to\".",
+          recall: [L("worker", "Do you have your claim ticket?", "Você está com o comprovante de retirada?", undefined, "prestativo"), L("kennedy", "Wait! Mine has a green patch near the handle.", "Espera! A minha tem um remendo verde perto da alça.", "mind-blown", "lembrando")],
           accept: { pattern: NEED_TO },
           model: "I need to show the claim ticket first.",
           alternatives: ["I need to describe the green patch first."],
@@ -311,6 +330,7 @@ export const EP01: Episode = {
             { anyOf: ["patch", "green", "describe"], then: [note("Paulo mostra o remendo verde e Gustavo confirma a etiqueta."), L("paulo", "Green patch, right here!", "Remendo verde, bem aqui!", "telling"), L("gustavo", "And the tag matches.", "E a etiqueta bate.", "right")] },
           ],
         },
+        prep({ task: "Último passo: confirme para o funcionário que essa é a sua mala.", mold: "Yes, this is ___ suitcase.", example: { en: "Yes, this is my bag.", pt: "Sim, esta é a minha bolsa." } }),
         {
           kind: "free",
           id: "role-confirmar",

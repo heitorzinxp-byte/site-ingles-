@@ -1,9 +1,10 @@
-import type { Episode, Line, Speaker } from "@/domain/episode/types";
+import type { Episode, Line, Prep, Speaker } from "@/domain/episode/types";
 
 /** Episódio 2 from docs/roteiro (01-03-episodios.txt plus the scene 1 and scene 5 corrections in 01-03-correcoes). */
 
 const L = (who: Speaker, en: string, pt: string, pose?: string, mood?: string): Line => ({ kind: "line", who, en, pt, pose, mood });
 const note = (text: string) => ({ kind: "note" as const, text });
+const prep = (p: Omit<Prep, "kind">): Prep => ({ kind: "prep", ...p });
 const WANT_TO = "\\bi want to [a-z]+";
 const NEED_TO = "\\bi need to [a-z]+";
 
@@ -38,12 +39,13 @@ export const EP02: Episode = {
         L("gustavo", "The main microphone is making a strange noise.", "O microfone principal está fazendo um barulho estranho.", "telling", "concentrado"),
         { ...L("bento", "That sounds like a mosquito inside a blender.", "Parece um mosquito dentro de um liquidificador.", "fake-faint", "assustado"), hear: true },
         L("gustavo", "It's feedback. The sound keeps coming back.", "É microfonia. O som continua voltando.", "caught-wrong", "frustrado"),
-        L("kennedy", "Wait. I found this keychain in my suitcase yesterday.", "Espera. Encontrei este chaveiro na minha mala ontem.", "phone", "lembrando"),
+        { ...L("kennedy", "Wait. I found this keychain in my suitcase yesterday.", "Espera. Encontrei este chaveiro na minha mala ontem.", "phone", "lembrando"), show: "old-key" },
         L("kennedy", "There's an old key attached to it. Does anyone know this symbol?", "Há uma chave antiga presa nele. Alguém conhece este símbolo?", "curious", "curioso"),
         L("pemberton", "Good heavens. I recognize that emblem.", "Ora essa. Reconheço este emblema.", "thinking", "surpreso"),
         L("pemberton", "That key opens the old equipment room.", "Essa chave abre a antiga sala de equipamentos.", "proud", "explicando"),
         L("bento", "So the key from Kennedy's suitcase opens the locked room!", "Então a chave que veio na mala do Kennedy abre a sala trancada!", "cheering", "animado"),
         { ...L("kennedy", "My luggage is becoming more useful than I am.", "Minha bagagem está ficando mais útil do que eu.", "laughing", "brincando"), hear: true },
+        prep({ task: "Molde novo: I want to. Ele serve para dizer o que você quer fazer.", mold: "I want to + ação", example: { en: "I want to drink coffee.", pt: "Quero tomar café." }, tip: "É igual ao I need to do episódio passado: depois de want vem to, e depois a ação." }),
         {
           kind: "choice",
           id: "want-to",
@@ -53,6 +55,18 @@ export const EP02: Episode = {
           answer: 1,
           hint: "Quase, parceiro! Depois de 'want', quando vem uma ação, falta o 'to'. É essa pecinha que encaixa a frase.",
           right: [L("kennedy", "That's it! I want to test the backup microphone. Let's do it.", "Isso! Quero testar o microfone reserva. Vamos nessa.", "hyped")],
+        },
+        prep({ task: "Agora monte você mesmo uma frase com I want to.", mold: "I want to + ação" }),
+        {
+          kind: "order",
+          id: "want-to-montar",
+          label: "Monte a frase",
+          prompt: "Toque nas peças na ordem certa para montar a frase.",
+          pt: "Quero testar o microfone.",
+          words: ["I", "want to", "test", "the", "microphone."],
+          extra: ["need"],
+          hint: "Começa com 'I want to', depois vem a ação 'test'.",
+          right: [],
         },
       ],
     },
@@ -72,6 +86,7 @@ export const EP02: Episode = {
         L("kennedy", "I like that. New rule: never refuse a cafezinho.", "Gostei disso. Nova regra: nunca recusar um cafezinho.", "hyped", "divertido"),
         L("pemberton", "That is not a rule, young man.", "Isso não é uma regra, jovem.", "wink", "seco"),
         { ...L("kennedy", "It is now.", "Agora é.", "laughing", "brincando"), hear: true },
+        prep({ task: "O Kennedy quer entender o cafezinho. Responda com uma frase curta.", mold: "A cafezinho is a ___. People offer it to ___.", example: { en: "It's a small coffee. People offer it to friends.", pt: "É um café pequeno. As pessoas oferecem aos amigos." } }),
         {
           kind: "free",
           id: "cafezinho",
@@ -94,10 +109,11 @@ export const EP02: Episode = {
       context: "No estúdio, a equipe acha um gravador antigo ligado a um alto-falante pequeno, com uma anotação sobre um microfone reserva.",
       cast: ["kennedy", "gustavo", "bento"],
       beats: [
-        L("gustavo", "There's an old recording here.", "Há uma gravação antiga aqui.", "telling", "observador"),
+        { ...L("gustavo", "There's an old recording here.", "Há uma gravação antiga aqui.", "telling", "observador"), show: "tape-recorder" },
         { ...L("kennedy", "Can we play it?", "Podemos tocar?", "curious", "curioso"), hear: true },
         L("gustavo", "Sure. But listen closely.", "Claro. Mas escute com atenção.", "so-sure", "cuidadoso"),
         note("Gustavo aperta o play. Escute: o texto só aparece depois que você responder."),
+        prep({ task: "Ditado: ouça a gravação e escreva o que ouvir. Pode ouvir quantas vezes quiser, e mais devagar também.", mold: "I ___ test the backup mic.", tip: "Uma palavra soa como duas juntas. Escreva do jeito que ouvir." }),
         {
           kind: "free",
           id: "ditado-wanna",
@@ -132,7 +148,7 @@ export const EP02: Episode = {
         L("kennedy", "This room is bigger than I expected.", "Esta sala é maior do que eu esperava.", "mind-blown", "impressionado"),
         L("gustavo", "We need to check the cables first.", "Precisamos verificar os cabos primeiro.", "so-sure", "objetivo"),
         L("pemberton", "I would prefer to consult the equipment records.", "Eu preferiria consultar os registros dos equipamentos.", "thinking", "formal"),
-        L("kennedy", "I want to find the backup microphone before the deadline.", "Quero encontrar o microfone reserva antes do prazo.", "hyped", "curioso"),
+        { ...L("kennedy", "I want to find the backup microphone before the deadline.", "Quero encontrar o microfone reserva antes do prazo.", "hyped", "curioso"), show: "microphone" },
         L("bento", "Partner, you choose. Who should lead this search?", "Parceiro, você escolhe. Quem deve liderar esta busca?", "welcome", "incentivando"),
         L("gustavo", "I know the equipment.", "Eu conheço os equipamentos.", "so-sure", "confiante"),
         L("pemberton", "And I know where the records are kept.", "E eu sei onde os registros são guardados.", "proud", "calmo"),
@@ -177,6 +193,7 @@ export const EP02: Episode = {
         L("gustavo", "I know. I just want to do this right.", "Eu sei. Só quero fazer isso direito.", "standing", "emocionado"),
         L("kennedy", "And I want a recording without a mosquito orchestra.", "E eu quero uma gravação sem uma orquestra de mosquitos.", "laughing", "brincando"),
         { ...L("bento", "That's a very reasonable request.", "Esse é um pedido muito razoável.", "laughing", "rindo"), hear: true },
+        prep({ task: "Conectivo do dia: but (mas). Ele mostra um contraste: uma coisa, mas outra.", mold: "___, but ___.", example: { en: "The coffee is hot, but it's good.", pt: "O café está quente, mas está bom." } }),
         {
           kind: "choice",
           id: "but-contraste",
@@ -211,6 +228,7 @@ export const EP02: Episode = {
       cast: ["kai"],
       beats: [
         L("kai", "Hey, partner. I need to pack my bag for tomorrow.", "Ei, parceiro. Preciso arrumar minha bolsa para amanhã.", "welcome", "calmo"),
+        prep({ task: "Revisão com a Kai: o molde do episódio 1.", mold: "I need to ___ my ___.", example: { en: "I need to buy bread.", pt: "Preciso comprar pão." } }),
         {
           kind: "free",
           id: "kai-need-to",
@@ -233,6 +251,7 @@ export const EP02: Episode = {
       context: "O microfone está pronto e o prazo está acabando. Agora quem conduz a gravação de teste é você.",
       cast: ["kennedy", "bento", "gustavo"],
       beats: [
+        prep({ task: "Rolê: agora você conduz a gravação. Diga o que quer gravar primeiro.", mold: "I want to ___ the ___.", example: { en: "I want to record a song.", pt: "Quero gravar uma música." } }),
         {
           kind: "free",
           id: "role-want",
@@ -246,12 +265,13 @@ export const EP02: Episode = {
           help: { frame: "I want to ___ the ___.", start: "I want to ", words: ["record", "introduce", "station's introduction", "radio"] },
           right: [note("A equipe separa a abertura que você escolheu.")],
         },
+        prep({ task: "Diga o que precisa ser feito antes de gravar.", mold: "I need to ___ the ___.", example: { en: "I need to check the microphone.", pt: "Preciso verificar o microfone." } }),
         {
           kind: "free",
           id: "role-need",
           label: "Rolê, passo 2",
           prompt: "O que precisa ser feito antes de gravar? Use \"I need to\".",
-          ask: L("gustavo", "The microphone is working. What do we need to do before recording?", "O microfone está funcionando. O que precisamos fazer antes de gravar?", "telling"),
+          ask: { ...L("gustavo", "The microphone is working. What do we need to do before recording?", "O microfone está funcionando. O que precisamos fazer antes de gravar?", "telling"), show: "microphone" },
           accept: { pattern: NEED_TO },
           model: "I need to check the volume.",
           alternatives: ["I need to check the cable.", "I need to test the sound.", "I need to keep the microphone away from the speaker."],
@@ -259,6 +279,7 @@ export const EP02: Episode = {
           help: { frame: "I need to ___ the ___.", start: "I need to ", words: ["check", "test", "volume", "cable", "sound"] },
           right: [note("Gustavo ajusta o volume, e a microfonia não volta.")],
         },
+        prep({ task: "Escreva uma frase curta de boas-vindas para abrir a rádio.", mold: "Welcome to ___! We are ___.", example: { en: "Hello! Welcome to our radio.", pt: "Olá! Bem-vindo à nossa rádio." } }),
         {
           kind: "free",
           id: "role-abertura",
@@ -283,6 +304,7 @@ export const EP02: Episode = {
       beats: [
         L("pemberton", "One expresses necessity. The other expresses intention.", "Uma expressa necessidade. A outra expressa intenção.", "proud", "professoral"),
         note("\"I need to\" é para o que é necessário: \"I need to check the cable.\" \"I want to\" é para o que você deseja: \"I want to test the microphone.\" Nos dois, depois do \"to\" vem o verbo na forma básica."),
+        prep({ task: "Hora de praticar o que o Pemberton explicou: duas perguntas rápidas.", mold: "need = precisar · want = querer" }),
         {
           kind: "choice",
           id: "aula-1",

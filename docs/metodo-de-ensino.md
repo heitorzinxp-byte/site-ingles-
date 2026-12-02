@@ -55,3 +55,15 @@ Também valem para todos os episódios:
   completa, e a posição dela varia.
 - **Revisão espaçada:** cada Reset da Kai retoma moldes de 1, 3 e 7 episódios atrás, não só do anterior.
 - **Perguntas do dia** (já escritas no roteiro) chegam em horários diferentes: é a próxima peça a construir.
+
+## Regras das tarefas (a partir de dezembro de 2026, valem para todos os episódios)
+
+O aluno (nível 4 de 10) contou que as tarefas pareciam de um nível acima, chegavam sem aviso, às vezes não dava para entender o que responder, e algumas cobravam memória do episódio. Daí estas regras. Os testes em `src/content/episodes/episodes.test.ts` conferem as que dá para conferir.
+
+1. **Preparo antes de toda tarefa.** Toda tarefa (escolha, montar frase ou escrever) vem logo depois de um cartão `prep` ou de outra tarefa. O cartão diz em português o que fazer, mostra o molde e dá um exemplo com tradução e áudio. O exemplo nunca é a própria resposta.
+2. **Escada de dificuldade.** Um molde novo passa por: reconhecer (escolha) → montar com peças (`order`) → completar → escrever livre. Escrita livre nunca é o primeiro contato com um molde.
+3. **A regra antes do teste.** Na primeira vez que o molde aparece, o cartão de preparo funciona como uma mini aula particular. A Aula particular do fim fica como revisão.
+4. **Pergunta sempre traduzida.** A pergunta do personagem aparece em inglês com a tradução embaixo, e a moldura da resposta ("Responda assim: I want to ___") fica visível desde o começo.
+5. **Sem cobrar memória.** Se a resposta depende de algo dito antes, a tarefa traz `recall` com essas falas e o áudio delas.
+6. **Ninguém trava.** Depois de dois erros aparece a resposta (escolha e peças), ou a resposta modelo com "Copiar esta resposta" (escrita).
+7. **Objetos ilustrados.** Quando a conversa gira em torno de um objeto, a fala ganha `show: "<id>"` e o objeto aparece desenhado sobre o palco, com as peças rotuladas em inglês (toque para ouvir). Os desenhos são feitos com o kit isométrico do anatomy em `scripts/props/build.mjs`. Para um objeto novo: desenhe a figura ali, rode `node scripts/props/build.mjs` e grave as palavras das peças em `public/audio/ep00` com `scripts/kokoro_lines.py`. Cuidado para o objeto não entregar a resposta de um ditado.
