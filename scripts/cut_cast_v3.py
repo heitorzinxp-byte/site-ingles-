@@ -100,6 +100,8 @@ def cut(who: str):
     for alias, source in ALIASES.items():
         if not (out / f"{alias}.webp").exists():
             shutil.copy(out / f"{source}.webp", out / f"{alias}.webp")
+    if who == "pemberton":  # his sheet's welcome pose was dropped: the front view stands in for it
+        shutil.copy(out / "front.webp", out / "welcome.webp")
     print(who, len(list(out.glob("*.webp"))), "poses")
 
 
