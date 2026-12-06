@@ -2,14 +2,14 @@
 import os, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
-SR, DUR = 48000, 60.0; N = int(SR * DUR); g = np.random.default_rng(3); H = os.path.dirname(os.path.abspath(__file__))
+SR, DUR = 48000, 61.3; OFF = 0.; N = int(SR * DUR); g = np.random.default_rng(3); H = os.path.dirname(os.path.abspath(__file__))
 mus, sfx = np.zeros(N), np.zeros(N)
 def T(d): return np.arange(int(SR * d)) / SR
 def F(x, k, f): return sosfilt(butter(2, f, k, fs=SR, output="sos"), x)
 def nz(d): return g.uniform(-1, 1, int(SR * d))
 def env(d, a=.005, r=.3): t = T(d); return np.minimum(1, t / a) * np.exp(-t / r)
 def add(tr, t, s, v=1.):
-    i = int(t * SR); j = min(N, i + len(s))
+    i = int((t + OFF) * SR); j = min(N, i + len(s))
     if j > i: tr[i:j] += s[:j - i] * v
 def S(*xs):
     n = max(len(x) for x in xs); o = np.zeros(n)
@@ -43,8 +43,8 @@ def sq(f, d, r=.1): t = T(d); return np.where((t * f) % 1 < .5, 1., -1.) * env(d
 def tri(f, d, r=.25): t = T(d); return (2 * np.abs(2 * ((t * f) % 1) - 1) - 1) * env(d, .003, r)
 def brass(f, d): t = T(d); s = (t * f) % 1 * 2 - 1; return F(s, "lowpass", 900) * np.minimum(1, t / .15) * np.minimum(1, (d - t) / .2) * .5
 # ================= TRILHA =================
-t = T(60); drone = (np.sin(2 * np.pi * 41.2 * t) + .5 * np.sin(2 * np.pi * 61.7 * t)) * .25
-lvl = np.interp(t, [0, 5, 16, 21, 26, 36.4, 36.5, 42, 51, 51.2, 55, 60], [.2, .6, .3, .2, .5, .7, 0, .3, .8, 0, .4, .2]); mus += drone * lvl
+OFF = 1.3; t = T(60); drone = (np.sin(2 * np.pi * 41.2 * t) + .5 * np.sin(2 * np.pi * 61.7 * t)) * .25
+lvl = np.interp(t, [0, 5, 16, 21, 26, 36.4, 36.5, 42, 51, 51.2, 55, 60], [.5, .6, .3, .2, .5, .7, 0, .3, .8, 0, .4, .2]); add(mus, 0, drone * lvl)
 def beat(a, b, bpm, bass, kit=1., v=1.):
     st = 60 / bpm / 4; i = 0; x = a
     while x < b:
@@ -65,11 +65,7 @@ beat(49, 51, 180, [33, 33], 1, 1.1); add(mus, 49.0, riser(2.0), .7)
 for i, f in enumerate((45, 43, 41, 40)): add(mus, 52 + i * .7, brass(NT(f), .9), .5)
 for i, x in enumerate(np.arange(57.4, 59.5, .25)): add(mus, x, sq(NT([60, 64, 67, 72][i % 4]), .2, .08), .12)
 # ================= EFEITOS =================
-for x in np.arange(0, 1.15, .1): add(sfx, x, step_f(), .9)
-add(sfx, 0, engine(1.15, 120, 500), .5); add(sfx, .3, whoosh(.5), .7); add(sfx, .6, whoosh(.5), .8)
-t_ = T(.55); scr = np.tanh((((np.cumsum(400 + 900 * t_ / .55) / SR) % 1 * 2 - 1) + F(nz(.55), "bandpass", [1500, 7000])) * 4) * np.minimum(1, (.55 - t_) / .05) * .6
-add(sfx, .6, scr, 1.0); add(sfx, 1.15, S(hit(1.2, 35) * 1.3, metal(.6, 300)), 1.0); add(sfx, 1.15, static(.3), 1.0)
-add(sfx, 1.3, static(1.3), .12); add(sfx, 1.3, creak(1.1), .8); add(sfx, 1.85, pop(500), .4); add(sfx, 1.85, hit(1.2, 38), .7)
+add(sfx, 0, static(.4), .7); add(sfx, .4, static(2.2), .12); add(sfx, .5, creak(2.0), .8); add(sfx, 1.75, pop(500), .4); add(sfx, 1.75, hit(1.2, 38), .7)
 add(sfx, 2.6, static(.1), .5)
 for x in (2.9, 3.3, 3.6): add(sfx, x, servo(.25), .8)
 add(sfx, 3.4, laugh(3, 110), 1.0); add(sfx, 4.0, static(.15), .6); add(sfx, 4.05, S(hit(1.5, 45), metal(1.0, 300)), .9); add(sfx, 4.1, riser(.8)[::-1], .3)
@@ -115,8 +111,13 @@ for x in np.arange(57.4, 58.1, .18): add(sfx, x, step_h(), .4)
 add(sfx, 58.1, pop(1500), .9); add(sfx, 58.9, pop(1700), .9)
 for k in range(3): add(sfx, 58.95 + k * .12, chime(2637, .6), .5)
 add(sfx, 59.5, static(.5), .8)
+OFF = 0.
+for x in np.arange(0, 1.15, .1): add(sfx, x, step_f(), .9)
+add(sfx, 0, engine(1.15, 120, 500), .5); add(sfx, .3, whoosh(.5), .7); add(sfx, .6, whoosh(.5), .8)
+t_ = T(.55); scr = np.tanh((((np.cumsum(400 + 900 * t_ / .55) / SR) % 1 * 2 - 1) + F(nz(.55), "bandpass", [1500, 7000])) * 4) * np.minimum(1, (.55 - t_) / .05) * .6
+add(sfx, .6, scr, 1.0); add(sfx, 1.15, S(hit(1.2, 35) * 1.3, metal(.6, 300)), 1.0); add(sfx, 1.15, static(.3), 1.0)
 # ambiente: zumbido elétrico (some no apagão 38.7-42)
-hum = (np.sin(2 * np.pi * 60 * t) * .2 + F(nz(60), "lowpass", 200) * .4); hum[int(38.7 * SR):int(42 * SR)] *= .05; hum *= .25
+t = T(61.3); hum = (np.sin(2 * np.pi * 60 * t) * .2 + F(nz(61.3), "lowpass", 200) * .4); hum[int(40 * SR):int(43.3 * SR)] *= .05; hum *= .25
 def verb(x, sec, seed):
     r = np.random.default_rng(seed); n = int(sec * SR); ir = r.standard_normal(n) * np.exp(-np.arange(n) / SR / (sec / 5)); ir /= np.sqrt((ir ** 2).sum()); return fftconvolve(x, ir)[:N]
 d12 = int(.012 * SR); mR = np.concatenate([np.zeros(d12), mus[:-d12]])

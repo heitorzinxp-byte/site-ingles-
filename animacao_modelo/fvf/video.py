@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw, ImageFont
 import chars
 from anim import frame as AF, caido
 H = os.path.dirname(os.path.abspath(__file__)); CEN = os.path.join(H, "cen")
-CW, CH, FY, FPS, DUR = 270, 480, 408, 24, 60.0
+CW, CH, FY, FPS, DUR = 270, 480, 408, 24, 61.3
 IMG = {n: Image.open(os.path.join(CEN, n + ".png")).convert("RGBA") for n in ("salao_fundo", "salao_mesas", "salao_frente", "corredor", "cove_palco", "cove_cortina_esq", "cove_cortina_dir")}
 SILK = os.path.join(H, "..", "voz", "Silk-Bold.ttf"); INTER = "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"
 TXT = []
@@ -61,18 +61,13 @@ def mic(d, x, y): d.rectangle([x - 6, y - 1, x + 4, y + 1], fill="#1e1c22"); d.e
 # ================= CENAS =================
 def c1(t):  # 0-5 A AMEAÇA
     global ZOOM
-    if t < 1.15:  # GANCHO: Foxy dispara direto na câmera
-        im = corr(300); on = flick(t, 7); put(im, AF("x_corrida", int(t * 20)), 135, FY - (3 if int(t * 18) % 2 else 0)); speed(im, t, .8)
-        im = dark(im, 50 if on else 170); cone(im, 135, a=30)
-        z = 4 if t < .35 else 5 if t < .6 else 6 if t < .85 else 8; ZOOM = None if z == 4 else (z, 135, 290 if z < 8 else 268, 3 if int(t * 24) % 2 else -3)
-        return im
-    if t < 1.3: ZOOM = None; return static(t) if t > 1.22 else Image.new("RGBA", (CW, CH), "#ffffff")
+    if t < .35: return static(t)
     if t < 2.6:
-        im = Image.new("RGBA", (CW, CH), "#000"); im.alpha_composite(IMG["cove_palco"]); op = int(24 * ee(seg(t, 1.3, 2.4)))
-        if t > 1.6: put(im, AF("x_idle", int(t * 6)), 135, 330, False)
+        im = Image.new("RGBA", (CW, CH), "#000"); im.alpha_composite(IMG["cove_palco"]); op = int(24 * ee(seg(t, .5, 2.4)))
+        if t > 1.5: put(im, AF("x_idle", int(t * 6)), 135, 330, False)
         im.alpha_composite(IMG["cove_cortina_esq"], (5 - op, 0)); im.alpha_composite(IMG["cove_cortina_dir"], (135 + op, 0))
-        if t > 1.85: ImageDraw.Draw(im).rectangle([131, 152, 134, 155], fill="#ffe040")  # o olho brilha na fresta
-        ZOOM = (5, 135, 200, 0) if t > 2.0 else None
+        if t > 1.7: ImageDraw.Draw(im).rectangle([131, 152, 134, 155], fill="#ffe040")  # o olho brilha na fresta
+        ZOOM = (5, 135, 200, 0) if t > 1.9 else None
         return cctv(im, t)
     if t < 4.0:
         im = salao(40); put(im, AF("f_olhar", min(3, int((t - 2.6) / .3))), 200, 380)
@@ -197,9 +192,20 @@ def c6(t):  # 55-60 VENCEDOR + like/inscrever + estática
         for px_, ok, t0 in ((bx, lk, .7), (sx, sb, 1.5)): sparks(im, px_, by, t0 + 57.4, t, 16, 21, 50) if ok else None
         return im
     return static(t)
+def c0(t):
+    global ZOOM
+    if t < 1.15:  # GANCHO: Foxy dispara direto na câmera
+        im = corr(300); on = flick(t, 7); put(im, AF("x_corrida", int(t * 20)), 135, FY - (3 if int(t * 18) % 2 else 0)); speed(im, t, .8)
+        im = dark(im, 50 if on else 170); cone(im, 135, a=30)
+        z = 4 if t < .35 else 5 if t < .6 else 6 if t < .85 else 8; ZOOM = None if z == 4 else (z, 135, 290 if z < 8 else 268, 3 if int(t * 24) % 2 else -3)
+        return im
+    ZOOM = None; return static(t) if t > 1.22 else Image.new("RGBA", (CW, CH), "#ffffff")
 SC = [(0, 5, c1), (5, 16, c2), (16, 26, c3), (26, 42, c4), (42, 55, c5), (55, 60, c6)]
+HK = 1.3
 def pix(t):
     TXT.clear()
+    if t < HK: return c0(t)
+    t -= HK
     for a, b, f in SC:
         if a <= t < b: return f(t)
 WM = Image.new("RGBA", (700, 120)); _d = ImageDraw.Draw(WM); _f = ImageFont.truetype(INTER, 60); _w = _d.textlength("heitorzinxp", font=_f)
@@ -208,7 +214,7 @@ VIG = Image.new("RGBA", (CW, CH)); _v = VIG.load()
 for yy in range(CH):
     for xx in range(CW): dd = ((xx - 135) / 150) ** 2 + ((yy - 250) / 270) ** 2; _v[xx, yy] = (0, 0, 0, int(min(170, max(0, (dd - .4) * 200))))
 def render(t):
-    im = pix(t).convert("RGBA"); im.alpha_composite(VIG); im = im.convert("RGB")
+    t0 = t; im = pix(t).convert("RGBA"); im.alpha_composite(VIG); im = im.convert("RGB")
     if ZOOM:
         z, cx, cy, sh = ZOOM; w, h = 1080 // z, 1920 // z; x0 = int(cl(cx - w // 2 + sh, 0, CW - w)); y0 = int(cl(cy - h // 2, 0, CH - h))
         big = im.crop((x0, y0, x0 + w, y0 + h)).resize((1080, 1920), Image.NEAREST)
@@ -219,7 +225,7 @@ def render(t):
         for ox in (-8, 0, 8):
             for oy in (-8, 0, 8): d.text((x + ox, y + oy), s, font=f, fill="#000")
         d.text((x, y), s, font=f, fill=col)
-    big.paste(WM, (190, int(120 + 1580 * (.5 - .5 * math.cos(2 * math.pi * t / 15)))), WM); return big
+    big.paste(WM, (190, int(120 + 1580 * (.5 - .5 * math.cos(2 * math.pi * t0 / 15)))), WM); return big
 if __name__ == "__main__":
     out = os.path.join(H, "fvf_sem_audio.mp4")
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "18", "-tune", "animation",
