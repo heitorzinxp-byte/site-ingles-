@@ -61,13 +61,18 @@ def mic(d, x, y): d.rectangle([x - 6, y - 1, x + 4, y + 1], fill="#1e1c22"); d.e
 # ================= CENAS =================
 def c1(t):  # 0-5 A AMEAÇA
     global ZOOM
-    if t < .35: return static(t)
+    if t < 1.15:  # GANCHO: Foxy dispara direto na câmera
+        im = corr(300); on = flick(t, 7); put(im, AF("x_corrida", int(t * 20)), 135, FY - (3 if int(t * 18) % 2 else 0)); speed(im, t, .8)
+        im = dark(im, 50 if on else 170); cone(im, 135, a=30)
+        z = 4 if t < .35 else 5 if t < .6 else 6 if t < .85 else 8; ZOOM = None if z == 4 else (z, 135, 290 if z < 8 else 268, 3 if int(t * 24) % 2 else -3)
+        return im
+    if t < 1.3: ZOOM = None; return static(t) if t > 1.22 else Image.new("RGBA", (CW, CH), "#ffffff")
     if t < 2.6:
-        im = Image.new("RGBA", (CW, CH), "#000"); im.alpha_composite(IMG["cove_palco"]); op = int(24 * ee(seg(t, .5, 2.4)))
-        if t > 1.5: put(im, AF("x_idle", int(t * 6)), 135, 330, False)
+        im = Image.new("RGBA", (CW, CH), "#000"); im.alpha_composite(IMG["cove_palco"]); op = int(24 * ee(seg(t, 1.3, 2.4)))
+        if t > 1.6: put(im, AF("x_idle", int(t * 6)), 135, 330, False)
         im.alpha_composite(IMG["cove_cortina_esq"], (5 - op, 0)); im.alpha_composite(IMG["cove_cortina_dir"], (135 + op, 0))
-        if t > 1.7: ImageDraw.Draw(im).rectangle([131, 152, 134, 155], fill="#ffe040")  # o olho brilha na fresta
-        ZOOM = (5, 135, 200, 0) if t > 1.9 else None
+        if t > 1.85: ImageDraw.Draw(im).rectangle([131, 152, 134, 155], fill="#ffe040")  # o olho brilha na fresta
+        ZOOM = (5, 135, 200, 0) if t > 2.0 else None
         return cctv(im, t)
     if t < 4.0:
         im = salao(40); put(im, AF("f_olhar", min(3, int((t - 2.6) / .3))), 200, 380)

@@ -44,7 +44,7 @@ def tri(f, d, r=.25): t = T(d); return (2 * np.abs(2 * ((t * f) % 1) - 1) - 1) *
 def brass(f, d): t = T(d); s = (t * f) % 1 * 2 - 1; return F(s, "lowpass", 900) * np.minimum(1, t / .15) * np.minimum(1, (d - t) / .2) * .5
 # ================= TRILHA =================
 t = T(60); drone = (np.sin(2 * np.pi * 41.2 * t) + .5 * np.sin(2 * np.pi * 61.7 * t)) * .25
-lvl = np.interp(t, [0, 5, 16, 21, 26, 36.4, 36.5, 42, 51, 51.2, 55, 60], [.5, .6, .3, .2, .5, .7, 0, .3, .8, 0, .4, .2]); mus += drone * lvl
+lvl = np.interp(t, [0, 5, 16, 21, 26, 36.4, 36.5, 42, 51, 51.2, 55, 60], [.2, .6, .3, .2, .5, .7, 0, .3, .8, 0, .4, .2]); mus += drone * lvl
 def beat(a, b, bpm, bass, kit=1., v=1.):
     st = 60 / bpm / 4; i = 0; x = a
     while x < b:
@@ -65,7 +65,11 @@ beat(49, 51, 180, [33, 33], 1, 1.1); add(mus, 49.0, riser(2.0), .7)
 for i, f in enumerate((45, 43, 41, 40)): add(mus, 52 + i * .7, brass(NT(f), .9), .5)
 for i, x in enumerate(np.arange(57.4, 59.5, .25)): add(mus, x, sq(NT([60, 64, 67, 72][i % 4]), .2, .08), .12)
 # ================= EFEITOS =================
-add(sfx, 0, static(.4), .7); add(sfx, .4, static(2.2), .12); add(sfx, .5, creak(2.0), .8); add(sfx, 1.75, pop(500), .4); add(sfx, 1.75, hit(1.2, 38), .7)
+for x in np.arange(0, 1.15, .1): add(sfx, x, step_f(), .9)
+add(sfx, 0, engine(1.15, 120, 500), .5); add(sfx, .3, whoosh(.5), .7); add(sfx, .6, whoosh(.5), .8)
+t_ = T(.55); scr = np.tanh((((np.cumsum(400 + 900 * t_ / .55) / SR) % 1 * 2 - 1) + F(nz(.55), "bandpass", [1500, 7000])) * 4) * np.minimum(1, (.55 - t_) / .05) * .6
+add(sfx, .6, scr, 1.0); add(sfx, 1.15, S(hit(1.2, 35) * 1.3, metal(.6, 300)), 1.0); add(sfx, 1.15, static(.3), 1.0)
+add(sfx, 1.3, static(1.3), .12); add(sfx, 1.3, creak(1.1), .8); add(sfx, 1.85, pop(500), .4); add(sfx, 1.85, hit(1.2, 38), .7)
 add(sfx, 2.6, static(.1), .5)
 for x in (2.9, 3.3, 3.6): add(sfx, x, servo(.25), .8)
 add(sfx, 3.4, laugh(3, 110), 1.0); add(sfx, 4.0, static(.15), .6); add(sfx, 4.05, S(hit(1.5, 45), metal(1.0, 300)), .9); add(sfx, 4.1, riser(.8)[::-1], .3)
