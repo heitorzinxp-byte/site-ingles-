@@ -48,7 +48,7 @@ def limb(d, a, b, w, pal):
     d.line([(a[0] - w // 4, a[1] - w // 4), (b[0] - w // 4, b[1] - w // 4)], fill=pal[2], width=max(2, w // 5))
 ARML = {"bonbon": ((-110, 220), (-112, 150)), "empty": ((-110, 220), (-112, 150)), "down": ((-88, 236), (-90, 290)), "look": ((-100, 222), (-46, 204)), "up": ((-104, 150), (-108, 86)), "out": ((-116, 198), (-150, 192))}
 ARMR = {"hip": ((112, 236), (76, 266)), "mic": ((98, 236), (92, 190)), "point": ((114, 192), (150, 170)), "down": ((88, 236), (90, 290)), "up": ((104, 150), (108, 86)), "head": ((102, 160), (52, 70)), "out": ((116, 198), (150, 192))}
-def freddy(arml="bonbon", armr="mic", eyes="on", look=0, jaw=7, tilt=0, lean=0, step=0, bow=0, box=False, brow=0):
+def freddy(arml="bonbon", armr="mic", eyes="on", look=0, jaw=7, tilt=0, lean=0, step=0, bow=0, box=False, brow=0, hat=True):
     Lb = Image.new("RGBA", (400, 440)); d = ImageDraw.Draw(Lb); cx = 200 + lean * 2; hx, hy = cx + tilt * 2, 96; G = ("#7a7088", "#d8cee2", "#f6f0fa"); M2 = ("#7a1468", "#c94aac", "#ef9ee0"); DP = ("#2a0c30", "#5a2260", "#8a4a90")
     for s in (-1, 1):  # pernas
         k = step * s; fx = cx + s * 36 + k * 10; fy = 414 - (12 if k > 0 else 0)
@@ -63,7 +63,9 @@ def freddy(arml="bonbon", armr="mic", eyes="on", look=0, jaw=7, tilt=0, lean=0, 
     for y, c in ((231, "#1e3a2a"), (241, "#3a3a40")): d.ellipse([cx - 8, y - 6, cx + 8, y + 6], fill=c, outline=INK); d.ellipse([cx - 5, y - 4, cx - 1, y - 1], fill="#b0b0b0")
     for x in (cx - 12, cx + 12): d.line([x, 140, x, 160], fill=BK[2], width=5)
     for nm, D, s in ((arml, ARML, -1), (armr, ARMR, 1)):  # braços
-        e, h = D[nm]; sh = (cx + s * 70, 176); el = (cx + e[0], e[1]); ha = (cx + h[0], h[1])
+        if isinstance(nm, tuple): e, h = nm[0], nm[1]; nm = nm[2] if len(nm) > 2 else "x"
+        else: e, h = D[nm]
+        sh = (cx + s * 70, 176); el = (cx + e[0], e[1]); ha = (cx + h[0], h[1])
         limb(d, sh, el, 32, G); d.ellipse([el[0] - 12, el[1] - 12, el[0] + 12, el[1] + 12], fill=G[0]); d.ellipse([el[0] - 10, el[1] - 11, el[0] + 9, el[1] + 8], fill=G[1]); limb(d, el, ha, 28, G)
         part(d, [sh[0] - 30, 152, sh[0] + 30, 192], M2, ell=True)
         if s > 0 and nm == "mic":
@@ -102,7 +104,8 @@ def freddy(arml="bonbon", armr="mic", eyes="on", look=0, jaw=7, tilt=0, lean=0, 
             if eyes in ("on", "cross"): d.chord([ex - r - 2, ey - r - 2, ex + r + 2, ey + r + 2], 195, 345, fill=G[1]); d.arc([ex - r - 2, ey - r - 2, ex + r + 2, ey + r + 2], 195, 345, fill=G[0], width=2); d.line([ex - r + 2, ey - 6, ex + r - 2, ey - 6], fill=INK, width=2)
         lift = 8 if eyes == "wide" else 0; b = brow * s * 2
         d.polygon([(ex - 20, ey - 22 - lift + b), (ex + 18, ey - 24 - lift - b), (ex + 18, ey - 16 - lift - b), (ex - 20, ey - 15 - lift + b)], fill=DP[0])
-    ht = hx; d.ellipse([ht - 26, 24, ht + 26, 36], fill=BK[0]); d.ellipse([ht - 24, 24, ht + 24, 33], fill=BK[1]); d.rounded_rectangle([ht - 16, 0, ht + 16, 30], 4, fill=BK[1]); d.line([ht - 10, 3, ht - 10, 16], fill=BK[2], width=3)
+    ht = hx
+    if hat: d.ellipse([ht - 26, 24, ht + 26, 36], fill=BK[0]); d.ellipse([ht - 24, 24, ht + 24, 33], fill=BK[1]); d.rounded_rectangle([ht - 16, 0, ht + 16, 30], 4, fill=BK[1]); d.line([ht - 10, 3, ht - 10, 16], fill=BK[2], width=3)
     if box: part(d, [hx - 44, 0, hx + 44, 46], ("#5a3410", "#b07a3a", "#e0b070"), 4); d.line([hx - 44, 14, hx + 44, 14], fill="#5a3410", width=3)
     L = Image.new("RGBA", (400, 480)); L.alpha_composite(Lb, (0, 37)); L.alpha_composite(Lh, (0, 3))
     L = L.resize((200, 240), Image.LANCZOS); a_ = L.getchannel("A").point(lambda v: 255 if v > 110 else 0); L.putalpha(a_)
