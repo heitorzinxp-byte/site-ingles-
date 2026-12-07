@@ -48,7 +48,7 @@ POSE = {"rock": (((-30, 100), (-34, 70), "rock"), ((32, 98), (16, 113), "hip")),
         "point": (((-32, 98), (-16, 113), "hip"), ((36, 78), (56, 72), "point")), "look": (((-24, 104), (-10, 86), "open"), ((24, 104), (10, 86), "open")),
         "champ": (((-30, 62), (-36, 40), "fist"), ((32, 98), (16, 113), "hip"))}
 def roxy(step=0, lean=0, crouch=0, arm="rock", eyes="on", jaw=4, tilt=0, broken=False, mood="smug"):
-    L = Image.new("RGBA", (140, 200)); d = ImageDraw.Draw(L); cx = 70 + lean; y0 = crouch; hx, hy = cx + tilt, 43 + y0
+    L = Image.new("RGBA", (140, 200)); d = ImageDraw.Draw(L); cx = 70 + lean; y0 = crouch; hx, hy = cx + tilt, 45 + y0
     mane(d, hx, hy)
     for k, (c, t, w, col) in enumerate((((-40, 132), (-64, 150), 24, HR[1]), ((-36, 128), (-60, 140), 18, HR[2]), ((-34, 138), (-54, 160), 14, HR[1]), ((-32, 132), (-52, 146), 6, HR[3]))):  # cauda fofa
         lock(d, (cx - 6, 122 + y0), (cx + c[0], c[1] + y0), (cx + t[0], t[1] + y0), w, 1, col, HR[0] if k < 3 else None)
@@ -84,8 +84,9 @@ def roxy(step=0, lean=0, crouch=0, arm="rock", eyes="on", jaw=4, tilt=0, broken=
             q = .82; wx, wy = el[0] + (ha[0] - el[0]) * q, el[1] + (ha[1] - el[1]) * q; d.ellipse([wx - 5, wy - 3, wx + 5, wy + 3], fill=INK); d.point((wx, wy - 2), fill="#c8c8d4")  # pulseira
         hand(d, ha, kind, mt, s)
     for s in (-1, 1): d.polygon([(cx + s * 11, 72 + y0), (cx + s * 23, 67 + y0), (cx + s * 26, 76 + y0), (cx + s * 18, 81 + y0)], fill=RD[1], outline=RD[0]); d.line([cx + s * 13, 72 + y0, cx + s * 22, 69 + y0], fill=RD[2])  # ombreiras
-    cap(d, (cx, 62 + y0), (cx, 71 + y0), 7, SK); d.rectangle([cx - 7, 62 + y0, cx + 7, 66 + y0], fill=INK); [d.point((x, 64 + y0), fill="#d0d0dc") for x in (cx - 4, cx, cx + 4)]
-    # ---- cabeça de loba ----
+    cap(d, (cx, 65 + y0), (cx, 71 + y0), 7, SK); d.rectangle([cx - 7, 62 + y0, cx + 7, 66 + y0], fill=INK); [d.point((x, 64 + y0), fill="#d0d0dc") for x in (cx - 4, cx, cx + 4)]
+    # ---- cabeça de loba (camada própria, ampliada 10%) ----
+    L0 = L; L = Image.new("RGBA", L0.size); d = ImageDraw.Draw(L)
     for s in (-1, 1):
         d.polygon([(hx + s * 7, hy - 14), (hx + s * 17, hy - 38), (hx + s * 19, hy - 8)], fill=SK[1], outline=SK[0]); d.polygon([(hx + s * 10, hy - 14), (hx + s * 16, hy - 30), (hx + s * 17, hy - 11)], fill="#f0a8e8", outline="#b060c0")
         for py in (-24, -18): d.point((hx + s * 18, hy + py), fill="#e8e8f0")  # piercings
@@ -120,6 +121,7 @@ def roxy(step=0, lean=0, crouch=0, arm="rock", eyes="on", jaw=4, tilt=0, broken=
     bangs(d, hx, hy)
     if broken:
         for k in range(3): lock(d, (hx - 12 + k * 9, hy - 18), (hx - 14 + k * 9, hy - 6), (hx - 16 + k * 10, hy + 6 + k % 2 * 5), 5, 1, HR[2], HR[0])
+    Hs = L.resize((round(140 * 1.1), round(200 * 1.1)), Image.NEAREST); L0.paste(Hs, (round(hx - hx * 1.1), round(hy - hy * 1.1)), Hs); L = L0; d = ImageDraw.Draw(L)
     out = polish(L, 3, 22)
     if broken: out = holes(out, 77, [(cx - 15, 136, 6, 8), (cx + 8, 80 + y0, 5, 5)])
     return finish(out, 54, 20)
