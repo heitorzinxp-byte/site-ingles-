@@ -1,6 +1,7 @@
 """Quem consegue consertar a Mangle? — 180x320 x6, 24 fps, 36 s."""
 import os, sys, math, random
 from chars_mg import *
+from video3 import sweat
 from PIL import ImageFilter, ImageFont
 W, H = 180, 320; SILK = "/tmp/claude-0/s/503472244315/scratchpad/voz/Silk-Bold.ttf"; FT = {s: ImageFont.truetype(SILK, s) for s in (6, 8, 10, 12, 16, 20)}
 def rs(L, w, h):
@@ -67,6 +68,7 @@ def bubble(im, x, y, kind):
     d = ImageDraw.Draw(im); d.ellipse([x - 9, y - 9, x + 9, y + 7], fill="#ffffff", outline="#120818"); d.polygon([(x - 3, y + 5), (x + 2, y + 5), (x - 4, y + 11)], fill="#ffffff", outline="#120818"); d.line([x - 3, y + 5, x + 2, y + 5], fill="#ffffff")
     if kind == "heart": d.polygon([(x, y + 4), (x - 6, y - 2), (x - 3, y - 5), (x, y - 2), (x + 3, y - 5), (x + 6, y - 2)], fill="#e8306a")
     elif kind == "fire": d.polygon([(x, y - 7), (x + 5, y + 3), (x, y + 5), (x - 5, y + 3)], fill="#ff7a1a"); d.polygon([(x, y - 2), (x + 2, y + 3), (x - 2, y + 3)], fill="#ffe040")
+    elif kind == "bulb": d.ellipse([x - 4, y - 7, x + 4, y + 1], fill="#ffe040", outline="#8a6a00"); d.rectangle([x - 2, y + 1, x + 2, y + 4], fill="#8a8a9a"); [d.point(p, fill="#ffffff") for p in ((x - 7, y - 6), (x + 7, y - 6), (x, y - 10))]
     else: d.text((x, y - 1), kind, font=FT[12], fill="#e02020" if kind == "!" else "#2060e0", anchor="mm")
 def up6(im): return im.convert("RGB").resize((W * 6, H * 6), Image.NEAREST)
 # ---------------- quadros parados (etapa 3) ----------------
@@ -82,17 +84,26 @@ def still_try():
     put(im, spr(puppet, .62, eyes="pin", ra=((10, 20), (24, 4))), 140, 216); put(im, spr(toy, .48, who="bonnie", arm=0), 120, 206); put(im, spr(toy, .48, who="chica", arm=0), 154, 250)
     put(im, spr(toy, .58, who="freddy", arm=2, jaw=4), 44, 248); d = ImageDraw.Draw(im); [d.line([86, 150, 86 + 14 * math.cos(a), 150 + 14 * math.sin(a)], fill="#ffffff", width=2) for a in (0, 1.2, 2.4, 3.6, 4.8)]
     cupcake(im, 66, BY, 1., eyes="worry", red=.5, mouth="o"); bubble(im, 66, 160, "?"); label(im, "1ª", 20); vign(im); wm(im, 7); return im
-def still_bb():
-    im = workshop(); lamp(im, 0, True); bench(im); put(im, spr(mangle, .52), BX + 4, BY); cable(im, [(BX + 4, BY - 30), (BX, BY + 4), (SP_ + 22, SY_ - 40)], 3); plug(im, SP_ + 18, SY_ - 34)
-    put(im, spr(bb, .5, True, arms="point"), 132, 250); d = ImageDraw.Draw(im); d.line([SP_ + 22, SY_ - 30, SP_ + 28, SY_ - 24], fill="#ffffff"); d.polygon([(SP_ + 28, SY_ - 30), (SP_ + 30, SY_ - 22), (SP_ + 22, SY_ - 24)], fill="#ffffff")
-    for a in range(6): r = 18; x, y = SP_ + 28 + r * math.cos(a), SY_ - 13 + r * math.sin(a); d.point((x, y), fill="#fff6a0")
-    vign(im); im = im.crop((52, 140, 142, 300)).resize((180, 320), Image.NEAREST); wm(im, 25); return im
+def still_bb():  # BB raciocina (lâmpada) e arranca o plugue na força, inclinado para trás
+    im = workshop(); lamp(im, 0, True); bench(im); put(im, spr(mangle, .52), BX + 4, BY); d = ImageDraw.Draw(im)
+    px, py = SP_ + 12, SY_ - 15; cable(im, [(BX + 4, BY - 30), (BX, BY + 4), (px + 14, py - 14), (px + 2, py)], 3); plug(im, px, py)
+    put(im, spr(bb, .5, True, arms="grab", lean=-8), px + 30, 250)
+    for i in range(3): d.line([px - 6 - i * 3, py - 10 + i * 8, px - 12 - i * 3, py - 12 + i * 8], fill="#ffffff")  # linhas de força
+    d.line([SP_ - 2, SY_ - 8, SP_ + 4, SY_ - 14], fill="#ffe040"); d.line([SP_ + 2, SY_ - 4, SP_ + 8, SY_ - 6], fill="#ffe040")
+    bubble(im, px + 18, py - 66, "bulb"); sweat(d, px + 36, py - 40) if "sweat" in globals() else None
+    vign(im); im = im.crop((48, 140, 138, 300)).resize((180, 320), Image.NEAREST); wm(im, 25); return im
+def still_build():  # montagem manual na força: martelo, empurrão, chave
+    im = workshop(); lamp(im, 0, True); bench(im); put(im, spr(mangle_fixed, .5, arm=1, eyes="stun", tilt=4), BX + 4, BY); plugged(im, SP_ + 28)
+    put(im, spr(toy, .56, who="freddy", arm=2, jaw=4), 30, 248); put(im, spr(toy, .48, who="bonnie", arm=3), 46, 210); put(im, spr(puppet, .62, eyes="pin"), 150, 212); put(im, spr(toy, .52, who="chica", arm=3, fl=True), 146, 250)
+    d = ImageDraw.Draw(im); [d.line([BX + 4, 120, BX + 4 + 12 * math.cos(a), 120 + 12 * math.sin(a)], fill="#ffffff", width=2) for a in (0, 1.2, 2.4, 3.6, 4.8)]
+    for x, y in ((70, 186), (116, 172), (96, 150)): d.ellipse([x - 6, y - 4, x + 6, y + 4], fill=(230, 230, 240, 170))
+    vign(im); wm(im, 27); return im
 def still_end():
-    im = workshop(); lamp(im, 0, True); bench(im); put(im, spr(mangle, .52, up=True, jaw=4), BX + 4, BY); cable(im, [(BX + 4, BY - 30), (BX, BY + 4), (SP_ + 38, SY_ - 30), (SP_ + 30, SY_ - 20)], 3); plug(im, SP_ + 28, SY_ - 13)
-    put(im, spr(toy, .56, who="freddy", arm=2, jaw=4), 26, 246); put(im, spr(toy, .52, who="chica", arm=2), 150, 248); put(im, spr(toy, .5, who="bonnie", arm=2), 130, 214); put(im, spr(puppet, .62, eyes="pin"), 150, 216); put(im, spr(bb, .4, arms="up", mouth="open"), 60, BY)
-    cupcake(im, 126, BY, 1.1); [bubble(im, x, y, "heart") for x, y in ((96, 96), (30, 150), (130, 140))]; d = ImageDraw.Draw(im); [d.point((random.randint(10, 170), random.randint(40, 240)), fill="#fff6a0") for _ in range(30)]
+    im = workshop(); lamp(im, 0, True); bench(im); put(im, spr(mangle_fixed, .52, arm=2, jaw=4), BX + 4, BY); plugged(im, SP_ + 28)
+    put(im, spr(toy, .56, who="freddy", arm=2, jaw=4), 26, 246); put(im, spr(toy, .52, who="chica", arm=2), 150, 248); put(im, spr(toy, .5, who="bonnie", arm=2), 134, 212); put(im, spr(puppet, .62, eyes="pin"), 152, 214); put(im, spr(bb, .4, arms="up", mouth="open"), 58, BY)
+    cupcake(im, 126, BY, 1.1); [bubble(im, x, y, "heart") for x, y in ((96, 96), (30, 150), (130, 140))]; d = ImageDraw.Draw(im); r = random.Random(3); [d.point((r.randint(10, 170), r.randint(40, 240)), fill="#fff6a0") for _ in range(30)]
     vign(im); wm(im, 33); return im
 if __name__ == "__main__":
-    sh = Image.new("RGB", (W * 6 * 4 // 3, H * 6 // 3)); 
-    for i, f in enumerate((still_hook, still_try, still_bb, still_end)): sh.paste(up6(f()).resize((W * 2, H * 2), Image.NEAREST), (i * W * 2, 0))
+    fs = (still_hook, still_try, still_bb, still_build, still_end); sh = Image.new("RGB", (W * 2 * len(fs), H * 2))
+    for i, f in enumerate(fs): sh.paste(up6(f()).resize((W * 2, H * 2), Image.NEAREST), (i * W * 2, 0))
     sh.save("quadros_mg.png"); print("ok")

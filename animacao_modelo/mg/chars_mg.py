@@ -30,3 +30,37 @@ def plug(im, x, y):  # plugue amarelo com triângulo (centro x,y)
     d.polygon([(x, y - 5), (x + 5, y + 4), (x - 5, y + 4)], fill="#1a1000")
 def cable(im, pts, w=4):
     d = ImageDraw.Draw(im); d.line(pts, fill="#0e0a14", width=w + 2, joint="curve"); d.line(pts, fill="#3a3a48", width=w, joint="curve"); d.line([(p[0] - 1, p[1] - 1) for p in pts], fill="#6a6a7a", width=1)
+from chars5 import cap, SE, SR, joint, eye, teeth, finish, BK
+CRM, SAL, BOW = ("#9a8a6a", "#e6dabe", "#fff6e2"), ("#a83848", "#ec7880", "#ffb0b4"), ("#6a0812", "#c8202e", "#ff5a66")
+def mangle_fixed(arm=0, eyes="on", jaw=2, tilt=0, step=0, thumbs=False):
+    """Mangle consertada (referência enviada): creme, peito/short salmão, gancho, laço vermelho. 140x200, pés (70,188)."""
+    L = Image.new("RGBA", (140, 200)); d = ImageDraw.Draw(L); cx = 70
+    for s in (-1, 1):  # pernas grossas segmentadas + pés com dedos rosa
+        k = step * s; fx = cx + s * 15 + k * 3; fy = 188 - (3 if k > 0 else 0)
+        SR(d, [cx + s * 15 - 13, 116, cx + s * 15 + 12, 150], CRM, 9); joint(d, (cx + s * 15, 152), 4); SR(d, [fx - 9, 152, fx + 9, fy - 10], CRM, 6)
+        SR(d, [fx - 13, fy - 12, fx + 13, fy], CRM, 5); [d.ellipse([fx + o - 2, fy - 4, fx + o + 2, fy], fill=SAL[1], outline=SAL[0]) for o in (-8, -3, 2, 7)]
+    d.line([cx + 18, 128, cx + 22, 132], fill="#7a2a40", width=3); d.line([cx + 22, 132, cx + 18, 142], fill="#7a2a40", width=3)  # marca na coxa
+    SR(d, [cx - 25, 108, cx + 25, 124], SAL, 6)  # short
+    T = [(cx - 25, 64), (cx + 25, 64), (cx + 21, 84), (cx + 16, 108), (cx - 16, 108), (cx - 21, 84)]
+    d.polygon([(x + (1 if x > cx else -1), y + 1) for x, y in T], fill=BK[0]); d.polygon(T, fill=CRM[1]); d.polygon([(cx + 16, 64), (cx + 25, 64), (cx + 21, 84), (cx + 16, 108), (cx + 10, 108)], fill=CRM[0])
+    d.line([cx - 22, 66, cx - 18, 86], fill=CRM[2], width=2)
+    C = [(cx - 15, 66), (cx + 13, 66), (cx + 15, 78), (cx + 8, 94), (cx - 1, 100), (cx - 10, 94), (cx - 17, 78)]
+    d.polygon(C, fill=SAL[1], outline=SAL[0]); d.polygon([(cx - 13, 68), (cx - 4, 68), (cx - 12, 80)], fill=SAL[2])  # peito em escudo
+    A = {0: ((-34, 76), (-36, 52)), 1: ((-34, 80), (-30, 100)), 2: ((-34, 66), (-40, 36)), 3: ((-36, 76), (-48, 74))}  # gancho (esq.)
+    B = {0: ((34, 82), (38, 106)), 1: ((34, 82), (38, 106)), 2: ((34, 66), (40, 36)), 3: ((36, 76), (50, 74))}
+    e, h = A[arm]; cap(d, (cx - 24, 68), (cx + e[0], e[1]), 9, CRM); joint(d, (cx + e[0], e[1]), 3); cap(d, (cx + e[0], e[1]), (cx + h[0], h[1]), 8, CRM)
+    hx, hy = cx + h[0], h[1]; d.rectangle([hx - 3, hy - 6, hx + 3, hy], fill="#3a3a44"); d.arc([hx - 9, hy - 22, hx + 5, hy - 4], 150, 360, fill="#2a2a30", width=3); d.line([hx + 5, hy - 13, hx + 2, hy - 6], fill="#2a2a30", width=3)
+    e, h = B[arm]; cap(d, (cx + 24, 68), (cx + e[0], e[1]), 9, CRM); joint(d, (cx + e[0], e[1]), 3); cap(d, (cx + e[0], e[1]), (cx + h[0], h[1]), 8, CRM)
+    hx, hy = cx + h[0], h[1]; SE(d, [hx - 6, hy - 5, hx + 6, hy + 6], CRM, 1)
+    if True: [d.line([hx + o, hy + 4, hx + o, hy + 9], fill=CRM[0], width=2) for o in (-3, 0, 3)]
+    d.polygon([(cx - 14, 56), (cx - 2, 61), (cx - 14, 66)], fill=BOW[1], outline=BOW[0]); d.polygon([(cx + 14, 56), (cx + 2, 61), (cx + 14, 66)], fill=BOW[1], outline=BOW[0]); d.ellipse([cx - 3, 58, cx + 3, 64], fill=BOW[2], outline=BOW[0])
+    hx = cx + tilt
+    for s in (-1, 1):  # orelhas
+        d.polygon([(hx + s * 12, 18), (hx + s * 22, -2 + 8), (hx + s * 26, 22)], fill=CRM[0]); d.polygon([(hx + s * 13, 18), (hx + s * 21, 9), (hx + s * 24, 21)], fill=SAL[1])
+    SE(d, [hx - 24, 14, hx + 24, 50], CRM, 4); [d.polygon([(hx + s * 22, 30), (hx + s * 32, 36), (hx + s * 22, 42)], fill=CRM[1], outline=CRM[0]) for s in (-1, 1)]  # bochechas laterais
+    SE(d, [hx - 10, 34, hx + 10, 56 + jaw], SAL, 2); d.rectangle([hx - 8, 46, hx + 8, 48 + jaw], fill="#2a0810"); teeth(d, hx - 7, hx + 7, 46, 3, 3); teeth(d, hx - 7, hx + 7, 46 + jaw, 2, 3)
+    d.ellipse([hx - 4, 34, hx + 4, 39], fill="#1a0a10")
+    for s in (-1, 1):
+        ex = hx + s * 10; d.ellipse([ex - 8, 21, ex + 8, 35], fill=SAL[1]); eye(d, ex, 28, "#e8c020", eyes, lid=CRM[1] if eyes == "on" else None, lash=s, w=5, h=5)
+        d.ellipse([hx + s * 17 - 5, 36, hx + s * 17 + 5, 46], fill=BOW[1], outline=BOW[0])
+    return finish(L, 41, 0)
