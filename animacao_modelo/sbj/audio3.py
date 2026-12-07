@@ -142,6 +142,9 @@ for i, x in enumerate(np.arange(64.5, 67.4, .2)): add(mus, x, sq(NT([72, 76, 79,
 bassline(64.5, 67.4, 150, [48, 55, 53, 55], .4)
 add(sfx, 64.8, boing(.3, 300), .5); add(sfx, 65.3, pop(1500), .9); add(sfx, 65.35, giggle(2, 600), .6); add(sfx, 65.6, boing(.3, 330), .5); add(sfx, 66.1, chime(NT(88), .8), .7); add(sfx, 66.1, pop(1700), .8)
 add(sfx, 67.0, static(.5), .5)
+for x in (10.2, 20.3, 30.0, 41.0):  # balão de pensamento: brilho mágico
+    for i, m in enumerate((72, 76, 79, 84, 88)): add(sfx, x + i * .05, chime(NT(m), .5), .35)
+    add(sfx, x + 1.85, pop(1000), .5)
 t = T(DUR); hum = (np.sin(2 * np.pi * 60 * t) * .2 + F(nz(DUR), "lowpass", 200) * .4) * .18
 def verb(x, sec, seed):
     r = np.random.default_rng(seed); n = int(sec * SR); ir = r.standard_normal(n) * np.exp(-np.arange(n) / SR / (sec / 5)); ir /= np.sqrt((ir ** 2).sum()); return fftconvolve(x, ir)[:N]

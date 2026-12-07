@@ -32,7 +32,52 @@ def put(im, s, x, y=FY, sh=True, rot=0, cut=None):
     if rot: s = s.rotate(rot, Image.NEAREST, expand=False, center=(fx, fy))
     im.alpha_composite(s, (int(x) - fx, int(y) - fy))
 def kidwalk(who, t, flip=False, **kw):
-    i = int(t * 8) % 4; return KD(flip, who=who, step=(1, 0, -1, 0)[i], jump=(0, 2, 0, 2)[i], **kw)
+    i = int(t * 10) % 4
+    if kw.get("arms", "none") == "none": kw["arms"] = ("swa", "swa", "swb", "swb")[i]
+    kw.setdefault("lean", -3 if flip else 3)
+    return KD(flip, who=who, step=(1, 0, -1, 0)[i], jump=(0, 3, 0, 3)[i], **kw)
+_MC = {}
+def mini(s, f=.32):
+    key = (id(s), f)
+    if key not in _MC: _MC[key] = (s, s.resize((int(s.width * f), int(s.height * f)), Image.NEAREST))
+    return _MC[key][1]
+def cloud(im, cx, cy, tx, ty, k, kind):
+    """balão de pensamento com o plano imaginado (animado em loop)"""
+    if k < 0 or k > 1.9: return
+    g = eo(k / .25) if k < 1.65 else 1 - (k - 1.65) / .25; G = g * 1.3; w, h = int(150 * g), int(96 * g)
+    if w < 8: return
+    d = ImageDraw.Draw(im)
+    for n, r in enumerate((3, 5, 7)): q = (n + 1) / 4; x, y = lerp(tx, cx, q), lerp(ty, cy + 62, q); d.ellipse([x - r, y - r, x + r, y + r], fill="#ffffff", outline="#202028")
+    for ox, oy, r in ((-50, -8, 26), (-20, -28, 30), (20, -26, 30), (50, -6, 26), (0, 10, 40)):
+        d.ellipse([cx + (ox - r) * G, cy + (oy - r * .8) * G, cx + (ox + r) * G, cy + (oy + r * .8) * G], fill="#202028")
+    for ox, oy, r in ((-50, -8, 25), (-20, -28, 29), (20, -26, 29), (50, -6, 25), (0, 10, 39)):
+        d.ellipse([cx + (ox - r) * G, cy + (oy - r * .8) * G, cx + (ox + r) * G, cy + (oy + r * .8) * G], fill="#f4f6ff")
+    if g < .95: return
+    P = Image.new("RGBA", (130, 76)); dp = ImageDraw.Draw(P); q = (k % 1.6) / 1.6; FLp = 70
+    dp.line([0, FLp, 130, FLp], fill="#9098b0", width=2)
+    st = lambda **kw: mini(SPk(flip=True, **kw))
+    def pt(s, x, y=FLp): P.alpha_composite(s, (int(x - s.width / 2), int(y - s.height * 188 / 200)))
+    if kind == "A":  # Springtrap segue a música e cai no X
+        dp.rectangle([24, 50, 38, 68], fill="#1a1a1e"); dp.ellipse([27, 56, 35, 64], fill="#5a5a64"); note(dp, 40, 30 - int(10 * q), "#3a8ae0")
+        dp.rectangle([60, 68, 84, 71], fill="#000" if q > .55 else "#a07a48"); dp.line([66, 68, 78, 71], fill="#e83a3a", width=2); dp.line([78, 68, 66, 71], fill="#e83a3a", width=2)
+        if q < .55: pt(st(step=int(q * 8) % 2), lerp(120, 72, q / .55))
+        else:
+            dy = int(40 * (q - .55) / .45); s = st(eyes="glow"); fy = s.height * 188 // 200; P.alpha_composite(s.crop((0, 0, s.width, max(1, fy - dy))), (int(72 - s.width / 2), FLp + dy - fy))
+            if q > .6: icon(P, "!", 100, 8, "#ff4040", 16)
+    elif kind == "B":  # recorte distrai o Springtrap; eles passam escondidos
+        pt(mini(IMG["recorte"].resize((175, 250), Image.NEAREST)), 40); pt(st(), 95); icon(P, "?", 95, 0, "#e0a000", 16) if q > .3 else None
+        x = lerp(-10, 140, q); pt(mini(KD(who="bb", arms="none", mouth="smile", eyes="side", sign=False, balloon=False), .2), x, FLp + 2); pt(mini(KD(who="jj", arms="none", mouth="smile", eyes="side", sign=False, balloon=False), .2), x - 16, FLp + 2)
+    elif kind == "C":  # Springtrap bate na parede de balões e volta
+        for n in range(5): balloon(dp, 56 + n * 8, 30 + (n % 2) * 8, 6, BCOL[n], "#ffffff80", 56 + n * 8, FLp)
+        x = lerp(125, 82, q / .5) if q < .5 else lerp(82, 120, (q - .5) / .5); pt(st(step=int(q * 8) % 2, tilt=-6 if q > .5 else 0), x)
+        if .5 < q < .8: star(dp, 80, 20, 4); star(dp, 90, 12, 3)
+    else:  # rede cai no Springtrap
+        pt(st(), 65); ny = int(lerp(-10, 30, ee(q / .4))) if q < .4 else 30
+        for x in range(25, 106, 6): dp.line([x, ny, x + 8, ny + 40], fill="#a89860"); dp.line([x, ny, x - 8, ny + 40], fill="#a89860")
+        if q > .4: icon(P, "!", 100, 4, "#ff4040", 16); star(dp, 30, 20, 4)
+    P = P.resize((169, 99), Image.NEAREST); Q = Image.new("RGBA", (CW, CH)); Q.alpha_composite(P, (int(cx - 84), int(cy - 49))); M = Image.new("L", (CW, CH)); dm = ImageDraw.Draw(M)
+    for ox, oy, r in ((-50, -8, 23), (-20, -28, 27), (20, -26, 27), (50, -6, 23), (0, 10, 37)): dm.ellipse([cx + (ox - r) * G, cy + (oy - r * .8) * G, cx + (ox + r) * G, cy + (oy + r * .8) * G], fill=255)
+    from PIL import ImageChops; Q.putalpha(ImageChops.multiply(Q.getchannel("A"), M)); im.alpha_composite(Q)
 def corr(cam):
     im = Image.new("RGBA", (CW, CH), "#000"); im.alpha_composite(IMG["corredor"].crop((int(cam), 0, int(cam) + CW, CH))); return im
 def frente(im, cam): im.alpha_composite(IMG["frente"].crop((int(cam), 0, int(cam) + CW, CH))); return im
@@ -128,6 +173,7 @@ def c2(t):  # PLANO A: caixa de som + placa X
     sgn_y = lerp(-40, 392, eo(seg(k, .9, 1.3))); trig = k > 8.6
     if not trig: im.alpha_composite(IMG["placa_x"], (int(W(300)), int(sgn_y)))
     else: d.ellipse([W(296), 394, W(364), 408], fill="#050505")
+    cloud(im, 150, 150, W(390), 300, k - .2, "A")
     playing = 1.5 < k < 6.4
     if playing:
         for n in range(4): ph = (k * 1.3 + n * .25) % 1; note(d, int(W(185) + 20 * math.sin(ph * 6 + n)), int(350 - 80 * ph), ("#7ae0ff", "#ffe040", "#ff7ae0", "#7aff9a")[n])
@@ -147,7 +193,8 @@ def c2(t):  # PLANO A: caixa de som + placa X
     elif k < 7.8: x = lerp(230, 40, (k - 6.4) / 1.4); put(im, SP("s_andar", int(k * 6), True), W(x))
     # BB vai conferir a placa e cai no alçapão
     if k >= 7.6:
-        if k < 8.6: x = lerp(430, 330, (k - 7.6)); put(im, kidwalk("bb", k, True, arms="point", mouth="flat", eyes="normal", sign=False, balloon=False), W(x))
+        if k < 8.2: x = lerp(430, 330, cl((k - 7.6) / .6)); put(im, kidwalk("bb", k, True, mouth="flat", eyes="normal", sign=False, balloon=False), W(x))
+        elif k < 8.6: put(im, KD(who="bb", arms="up", mouth="flat", eyes="normal", sign=False, balloon=False, jump=int(24 * math.sin(math.pi * (k - 8.2) / .4))), W(330)); ZOOM = (5, W(330), 320, 0)
         else:
             q = seg(k, 8.6, 9.0); put(im, KD(who="bb", arms="up", mouth="o", eyes="wide", sign=False, balloon=False), W(330), FY + int(170 * q * q), sh=False, cut=int(170 * q * q))
             if k > 9.0:  # só a hélice girando
@@ -163,6 +210,7 @@ def c3(t):  # PLANO B: recorte de papelão
     ct = IMG["recorte"].resize((175, 250), Image.NEAREST); put(im, ct, W(cx), FY, rot=(4 * math.sin(k * 12) if k < 1.6 else 0))
     if k < 1.6: put(im, kidwalk("jj", k, False, arms="push", mouth="grin", eyes="shine", sign=False, balloon=False), W(cx - 50))
     elif k < 4.4: put(im, AF("j_joinha", int(k * 6)), W(250)); [star(d, W(300) + 30 * math.cos(n * 2.1 + k * 3), 200 + 40 * math.sin(n * 2.1 + k * 3), 3, "#fff6a0") for n in range(3)] if k < 3 else None
+    cloud(im, 120, 140, W(250), 230, k - .3, "B")
     # BB chega, vê o recorte e se assusta
     if k < 4.0:
         if k > 2.2: x = lerp(470, 360, seg(k, 2.2, 3.6)); put(im, kidwalk("bb", k, True, mouth="smile", sign=False, balloon=True) if k < 3.6 else KD(who="bb", arms="none", mouth="flat", eyes="side", sign=False, balloon=False, flip=True), W(x))
@@ -188,6 +236,7 @@ def c4(t):  # PLANO C: barreira de balões
     k = t - 30.0; ZOOM = None; cam = 230; im = corr(cam); d = ImageDraw.Draw(im); W = lambda x: x - cam
     sx = None
     if 1.6 < k < 4.6: sx = lerp(520, 330, (k - 1.6) / 3.0)
+    cloud(im, 135, 120, W(275), 260, k + .1, "C")
     popped = k > 3.0
     if k < 5.6:
         for n, bx in enumerate(range(380, 471, 15)):
@@ -232,9 +281,10 @@ def c5(t):  # PLANO FINAL: a rede (corda amarrada no balão do BB)
     if k >= 6.0 and not fallen: put(im, KD(who="bb", arms="up", mouth="o", eyes="wide", sign=False, balloon=False), bbx)
     if fallen: put(im, KD(who="bb", arms="up", mouth="o", eyes="wide", sign=False, balloon=False), bbx, FY + 6)
     # JJ amarra a corda no balão
-    if k < 2.8: put(im, KD(who="jj", arms="reach", mouth="grin", eyes="shine", sign=False, balloon=False, jump=int(3 * abs(math.sin(k * 10)))), bbx - 90); ZOOM = (5, bbx - 60, 230, 0)
+    if k < 2.8: put(im, KD(who="jj", arms="reach", mouth="grin", eyes="shine", sign=False, balloon=False, jump=int(3 * abs(math.sin(k * 10)))), bbx - 90); ZOOM = (5, bbx - 60, 230, 0) if k < 1.0 else None
     if 1.2 < k < 2.6: [star(d, hand[0] + 6 * math.cos(k * 9 + n), hand[1] - 46 + 6 * math.sin(k * 9 + n), 2, "#fff6a0") for n in range(3)]
     if 2.8 <= k: put(im, KD(who="jj", arms="point" if k < 6.6 else "up", mouth="grin" if k < 5.2 else "o", eyes="shine" if k < 5.2 else "wide", sign=False, balloon=False), W(180), FY + (6 if fallen else 0))
+    cloud(im, 150, 110, W(180), 230, k - 1.0, "D")
     # Springtrap chega (lento, épico)
     if 2.8 < k < 5.2: put(im, SP("s_andar", int(k * 5), True), W(lerp(560, 430, (k - 2.8) / 2.4))); ZOOM = (6, W(470), 250, 0) if k < 3.6 else None
     elif k >= 5.2: put(im, SPk(flip=True, tilt=4 if k > 7.2 else 0, eyes="glow" if 7.4 < k < 8 else "on"), W(430))

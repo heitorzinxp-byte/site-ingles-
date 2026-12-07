@@ -94,7 +94,7 @@ def kid(who="bb", arms="hold", mouth="smile", eyes="normal", jump=0, step=0, lea
         d.line([sl, el], fill=SK[0], width=8); d.line([sl, el], fill=SK[1], width=5); d.line([el, ha], fill=SK[0], width=8); d.line([el, ha], fill=SK[1], width=5)
         _part(L, [el[0] - 4, el[1] - 4, el[0] + 4, el[1] + 4], "e", fill(SK[1])); _part(L, [ha[0] - 7, ha[1] - 7, ha[0] + 7, ha[1] + 7], "e", fill(SK[2]))
     shL, shR = (cx - 24, 108 + y0), (cx + 24, 108 + y0)
-    A = {"hold": ((cx - 42, 96), (cx + 42, 112)), "point": ((cx - 38, 128), (cx + 50, 90)), "up": ((cx - 38, 74), (cx + 38, 74)), "cover": ((cx - 2, 84), (cx + 38, 130)), "reach": ((cx - 34, 134), (cx + 46, 82)),
+    A = {"hold": ((cx - 42, 96), (cx + 42, 112)), "point": ((cx - 38, 128), (cx + 50, 90)), "up": ((cx - 38, 74), (cx + 38, 74)), "cover": ((cx - 2, 84), (cx + 38, 130)), "reach": ((cx - 34, 134), (cx + 46, 82)), "swa": ((cx - 28, 132), (cx + 36, 118)), "swb": ((cx - 36, 118), (cx + 28, 132)),
          "none": ((cx - 34, 134), (cx + 34, 134)), "push": ((cx - 30, 126), (cx + 48, 108))}[arms]
     hL, hR = (A[0][0], A[0][1] + y0), (A[1][0], A[1][1] + y0)
     if balloon and arms in ("hold", "point", "none"):  # balão listrado com vareta
