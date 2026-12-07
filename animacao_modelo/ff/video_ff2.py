@@ -21,6 +21,14 @@ def hatpop(t, t0): k = t - t0; return 0 if not 0 <= k < .55 else int(46 * math.s
 def F(im, X, Y, sc=.9, sq=1., rot=0, hdy=0, hrot=0, **kw):
     kw.setdefault("hat", False); P(im, FR(sc=sc, **kw), X, Y, sq=sq, br=False, rot=rot)
     if not rot: hat(im, X, Y + (225.6 * sc * (1 - sq)), sc, kw.get("lean", 0), kw.get("tilt", 0), hdy, hrot)
+RY = [0, 1.]
+def run_kw(t, f=3.5):  # ciclo de corrida: braços bombeando, passos alternados, quique e compressão no contato
+    p = t * f * 2 * math.pi; s, c = math.sin(p), abs(math.cos(p)); RY[:] = [-int(8 * (1 - c)), 1 - .05 * c]
+    return dict(step=1 if s > 0 else -1, arml=((-102, 200), (-96, int(212 - 62 * s)), "x"), armr=((102, 200), (96, int(212 + 62 * s)), "x"), jaw=14, brow=3, eyes="on", look=3, tilt=int(4 * s))
+def runfx(im, X, Y, t, dirn=1, f=3.5):
+    d = ImageDraw.Draw(im); p = t * f * 2 * math.pi
+    for i in range(4): y = Y - 60 - i * 34 + 6 * math.sin(i * 2.1); L = 26 + 14 * ((i * 7 + int(t * 24)) % 3); d.line([X - dirn * (70 + L), y, X - dirn * 70, y], fill=(255, 255, 255, 150), width=1)
+    k = (t * f * 2) % 1; puff(im, X - dirn * (30 + 20 * k), Y - 2, k, (200, 190, 210))
 def puff(im, x, y, k, col=(230, 230, 240)):
     d = ImageDraw.Draw(im)
     for i in range(5): a = i * 1.26; r = 4 + 8 * eo(k); d.ellipse([x + 12 * k * math.cos(a) - r, y - 10 * k + 8 * k * math.sin(a) - r, x + 12 * k * math.cos(a) + r, y - 10 * k + 8 * k * math.sin(a) + r], fill=col + (int(220 * (1 - k)),))
@@ -86,15 +94,16 @@ def s3(t):
     if 19.2 < t < 20.6: kw.update(armr=GRAB if t < 19.7 else YANK, arml="down", look=3, jaw=4 if t < 19.7 else 16, eyes="on" if t < 19.7 else "wide"); up = 1 if t > 19.7 else 0
     if 20.6 < t < 21.4: kw.update(armr=YANK, arml="down", eyes="on", jaw=2, brow=0)
     if 21.4 < t < 22.6: kw.update(armr=YANK, arml="out", eyes="closed", jaw=20, tilt=-10)
-    if t > 22.6: kw.update(arml="out", armr="point", eyes="on", brow=3, jaw=10, step=1 if int(t * 7) % 2 else -1); X = lerp(190, 620, ee(seg(t, 23, 25.6)))
+    if t > 22.6: kw.update(run_kw(t)); X = lerp(190, 620, ee(seg(t, 23, 25.6)))
     CN.crate(big, cx_, Y, 34, 30, "star")
     if up == 0 and t < 19.7: duster(d, cx_ - 2, Y - 34)
     yb = -abs(int(10 * math.sin(ph * 3.14))) if t < 19.2 else 0
-    F(big, X, Y + yb, sc=1.0, hdy=hatpop(t, 21.5), **kw)
+    F(big, X, Y + yb + (RY[0] if t > 22.6 else 0), sc=1.0, sq=RY[1] if t > 22.6 else 1., hdy=hatpop(t, 21.5), **kw)
+    if t > 23: runfx(big, X, Y, t)
     if 19.7 <= t < 22.6: hx, hy = hpos(X, Y, YANK, 1, sc=1.0); duster(d, hx, hy - 4, 4)
     if 20.6 < t < 21.4: pop_icon(big, "...", X, 120, t, 20.6, "#ffffff", 28, .8)
     if 21.4 < t < 22.2: puff(big, X + 40, 160, seg(t, 21.45, 22.2)); burst(big, X + 40, 160, seg(t, 21.45, 21.9), "#ffffff", 40); V6.ZOOM_[0] = (1.1, 135 + 5 * math.sin(t * 80), 240, 0)
-    if 20.4 < t < 21.6: k = seg(t, 20.4, 21.6); big.alpha_composite(BB(pose="run", step=1 if int(t * 12) % 2 else -1).copy(), (int(lerp(X - 120, 520, k) - 24), Y - 60))
+    if 20.4 < t < 21.6: k = seg(t, 20.4, 21.6); big.alpha_composite(BB(pose="run", step=1 if int(t * 12) % 2 else -1).copy(), (int(lerp(X - 120, 520, k) - 24), Y - 60 - abs(int(6 * math.sin(t * 36))))); puff(big, lerp(X - 120, 520, k) - 20, Y - 2, (t * 6) % 1)
     if 22.6 < t < 23.4: pop_icon(big, "!", X, 110, t, 22.6, "#ff5040", 40, .8)
     if t < 19.2: [d.text((X - 30 - i * 14, Y - 6), ".", fill="#ffffff") for i in range(2)]
     im, c = crop(big, max(0, min((X + cx_) / 2, X + 60) - 135) if t < 22.6 else X - 135)
@@ -109,8 +118,13 @@ DY = CN.DEP_Y + 2
 def s4(t):
     big = bg(CN.storage, t); d = ImageDraw.Draw(big); Y = DY
     carx = lerp(-40, 470, ee(seg(t, 26, 28))); CN.toycar(big, carx, Y, t, 1, t < 28)
-    if t < 28.2: big.alpha_composite(BB(pose="jump").copy(), (int(carx - 30), Y - 74))
-    else: bb_y = 110 - (abs(int(6 * math.sin(t * 14))) if t > 35 else 0); big.alpha_composite(BB(pose="jump" if t > 35 else "shh", look=-2).copy(), (476, bb_y - 60))
+    if t >= 28: carx = 470 + 8 * math.sin((t - 28) * 18) * math.exp(-(t - 28) * 5)
+    if t < 28.0:
+        P(big, BB(pose="puppet", legs=False, look=3), carx - 4, Y - 12 - abs(int(3 * math.sin(t * 25))), br=False)
+        if t > 26.2: runfx(big, carx + 40, Y + 6, t, 1, 5); [d.line([carx - 40 - 30 * i, Y - 14 - 6 * i, carx - 52 - 50 * i, Y - 14 - 6 * i], fill=(255, 255, 255, 140)) for i in range(3)]
+    elif t < 28.6: k = seg(t, 28.0, 28.6); P(big, BB(pose="jump"), lerp(carx - 4, 500, k), lerp(Y - 12, 112, k) - 80 * math.sin(math.pi * k), br=False)
+    if 27.9 < t < 28.3: puff(big, carx + 30, Y - 4, seg(t, 27.9, 28.3)); puff(big, carx - 26, Y - 4, seg(t, 27.95, 28.3))
+    if t >= 28.6: bb_y = 110 - (abs(int(6 * math.sin(t * 14))) if t > 35 else 0); big.alpha_composite(BB(pose="jump" if t > 35 else "shh", look=-2).copy(), (476, bb_y - 60))
     lid = ee(seg(t, 33.4, 33.7)); boing = seg(t, 33.7, 34.0)
     X = lerp(-60, 200, ee(seg(t, 28.2, 29.4))) if t < 30 else (lerp(200, 330, seg(t, 30, 32.6)) if t < 34.3 else 330); kw = dict(arml="down", armr="down", jaw=6); rot = 0; sq = 1.
     if 29.4 < t < 30: kw.update(eyes="wide", jaw=16, look=3); pop_icon(big, "!", X, 110, t, 29.4, "#ff5040", 40, .6)
@@ -123,14 +137,15 @@ def s4(t):
     if t > 33.7:  # mola + boneco falso
         hx_, hy_ = (X + 20, Y - 190) if t < 34.0 else (CX4 + 4 + 6 * math.sin(t * 20) * (1 - seg(t, 34, 36)), Y - 120 + 10 * math.sin(t * 18) * (1 - seg(t, 34, 36)))
         ex, ey = lerp(CX4, hx_, eo(boing)), lerp(Y - 34, hy_, eo(boing)); spring(d, CX4, Y - 34, ex, ey + 14); decoy(big, ex, ey, 1.2)
-    F(big, X, Y, sq=sq, rot=rot, **kw); d = ImageDraw.Draw(big); bowbox(big, d, t, lid, boing)
+    RY[:] = [0, 1.]
+    if 28.2 < t < 29.4: kw.update(run_kw(t)); runfx(big, X, Y, t)
+    F(big, X, Y + RY[0], sq=sq * RY[1], rot=rot, **kw); d = ImageDraw.Draw(big); bowbox(big, d, t, lid, boing)
     if t > 33.7: spring(d, CX4, Y - 34, ex, ey + 14); decoy(big, ex, ey, 1.2)
-    if rot: hat(big, X - 70 + 40 * (1 - seg(t, 34, 35)), Y + 185, .9, 0, 0, hatpop(t, 34.0) * 2, int(300 * seg(t, 34, 35)))
     if 34.0 < t < 34.35: burst(big, X + 20, Y - 190, (t - 34) / .35, "#ffffff", 46)
     if 34.6 < t < 36.6: dizzy(big, X - 70, Y - 40, t)
     if 34.55 < t < 34.9: dust(big, X - 60, Y, seg(t, 34.55, 34.9), 10, 30)
     if t > 36.6: pop_icon(big, "...", X, 120, t, 36.8, "#ffffff", 28, 1.2)
-    cam = carx - 135 if t < 28.2 else X + 40 - 135; im, c = crop(big, cam)
+    cam = carx - 135 if t < 28.6 else lerp(470 - 135, X + 40 - 135, ee(seg(t, 28.6, 29.4))); im, c = crop(big, cam)
     if 34.0 < t < 34.4: V6.ZOOM_[0] = (1.35, 135 + 7 * math.sin(t * 90), 210, 0)
     if t > 39.6: im.alpha_composite(Image.new("RGBA", im.size, (0, 0, 0, int(255 * seg(t, 39.6, 40)))))
     return im
@@ -212,7 +227,7 @@ def hat(im, X, Y, sc=.9, lean=0, tilt=0, dy=0, rot=0):
     L = Image.new("RGBA", (30, 22)); d = ImageDraw.Draw(L); d.ellipse([1, 15, 29, 21], fill="#060408"); d.ellipse([2, 15, 28, 19], fill="#1e1a24"); d.rounded_rectangle([7, 1, 23, 17], 2, fill="#1e1a24"); d.line([10, 3, 10, 10], fill="#46404e")
     L = rs(L, round(30 * sc), round(22 * sc), rot); im.alpha_composite(L, (int(X + (lean + tilt) * sc - L.width / 2), int(Y - (225.6 - 17) * sc - L.height + 3 - dy)))
 def F(im, X, Y, sc=.9, sq=1., rot=0, hdy=0, hrot=0, **kw):
-    kw.setdefault("hat", False); G = VF.freddy.__globals__; n = round(TN[0] * 24)
+    kw["hat"] = True; G = VF.freddy.__globals__; n = round(TN[0] * 24)
     tg = {"arml": kw.get("arml", "bonbon"), "armr": kw.get("armr", "mic")}; tl = {k: _arm(tg[k], G["ARML" if k == "arml" else "ARMR"]) for k in tg}
     nums = {k: kw.get(k, d0) for k, d0 in (("jaw", 7), ("tilt", 0), ("lean", 0))}
     if _SM["n"] == n - 1 and not rot:  # interpolação suave entre poses (in-betweens automáticos)
@@ -232,7 +247,6 @@ def F(im, X, Y, sc=.9, sq=1., rot=0, hdy=0, hrot=0, **kw):
         if len(_FC) > 300: _FC.clear()
         _FC[key] = VF.freddy(sz=sc, sq=sq, **kw)
     s_ = _FC[key]; put(im, s_, int(X), int(Y), br=False)
-    hat(im, X, Y + (s_.height * 188 / 200 - 225.6 * sc), sc, kw.get("lean", 0), kw.get("tilt", 0), hdy, hrot)
 def decoy(im, x, y, sc=1.):
     L = Image.new("RGBA", (40, 46)); d = ImageDraw.Draw(L)
     for s in (-1, 1): d.polygon([(20 + s * 5, 14), (20 + s * 14, 0), (20 + s * 10, 16)], fill="#4a7ae8", outline="#1a2a6a")
@@ -240,6 +254,28 @@ def decoy(im, x, y, sc=1.):
     for ex in (13, 27): d.line([ex - 3, 18, ex + 3, 24], fill="#000", width=2); d.line([ex + 3, 18, ex - 3, 24], fill="#000", width=2)
     d.arc([12, 24, 28, 34], 20, 160, fill="#000", width=2); d.polygon([(12, 38), (20, 41), (28, 38), (28, 45), (20, 41), (12, 45)], fill="#e01818")
     L = rs(L, round(40 * sc), round(46 * sc)); im.alpha_composite(L, (int(x - L.width / 2), int(y - L.height / 2)))
+EVB, EVF = [15.3, 20.9, 34.1, 55.0], [47.4]; _IC = {}
+def story(t): return (32.9 + t * .74 if t < 1.9 else (34.3 if t < 2.3 else 34.3 - 4 * ee(seg(t, 2.3, 3)))) if t < 3 else t
+def board(t):  # placar Bon-Bon x Freddy (camada 270x48, ampliada 4x por cima do quadro)
+    if not _IC: b = bonbon(); _IC["b"] = rs(b.crop((6, 0, 42, 40)), 18, 20); f = VF.freddy(sz=.17, arml="down", armr="down"); _IC["f"] = f.crop((0, 0, f.width, int(f.height * .43)))
+    st = story(t); nb, nf = sum(st >= e for e in EVB), sum(st >= e for e in EVF)
+    pb = max([1 - (st - e) / .6 for e in EVB if 0 <= st - e < .6] + [0]); pf = max([1 - (st - e) / .8 for e in EVF if 0 <= st - e < .8] + [0])
+    L = Image.new("RGBA", (270, 48)); d = ImageDraw.Draw(L); sh = int(3 * math.sin(t * 60) * max(pb, pf))
+    d.rounded_rectangle([70 + sh, 6, 200 + sh, 38], 8, fill=(24, 8, 34, 215), outline="#ffd84a", width=2)
+    if pb: d.rounded_rectangle([72 + sh, 8, 134 + sh, 36], 6, fill=(60, 110, 255, int(170 * pb)))
+    if pf: d.rounded_rectangle([136 + sh, 8, 198 + sh, 36], 6, fill=(255, 80, 200, int(170 * pf)))
+    L.alpha_composite(_IC["b"], (78 + sh, 12 - int(6 * eo(pb) * pb))); L.alpha_composite(_IC["f"], (170 + sh, 7 - int(6 * pf)))
+    d.text((115 + sh, 22), str(nb), font=V3.FNT[28 if pb > .5 else 20], fill="#ffffff" if not pb else "#ffe040", anchor="mm"); d.text((135 + sh, 22), "x", font=V3.FNT[18], fill="#a090b0", anchor="mm")
+    d.text((156 + sh, 22), str(nf), font=V3.FNT[28 if pf > .5 else 20], fill="#ffffff" if not pf else "#ffe040", anchor="mm")
+    for p, x, c in ((pb, 100, "#8cb0ff"), (pf, 170, "#ff9ee0")):
+        if p: d.text((x + sh, 40 - int(30 * (1 - p))), "+1", font=V3.FNT[18], fill=c, anchor="mm")
+    return L.resize((1080, 192), Image.NEAREST)
+_R0 = VF.render
+def render2(t):
+    im = _R0(t)
+    if t < 56: im = im.convert("RGBA"); im.alpha_composite(board(t), (0, 40)); im = im.convert("RGB")
+    return im
+VF.render = render2
 VF.SC = [(0, 3, hook), (3, 8, s1), (8, 16, s2), (16, 26, s3), (26, 40, s4), (40, 52, s5), (52, 56, s6), (56, 60.6, lambda t: VF.like(t + 2))]
 if __name__ == "__main__":
     if len(sys.argv) > 1:

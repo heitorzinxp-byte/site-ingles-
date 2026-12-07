@@ -43,7 +43,7 @@ A(21.0, riser(.45) * .5, .5); A(21.45, sneeze(), 1.2); A(21.5, hatpop(), .7); A(
 bassline(23, 25.8, 180, [45, 48, 50, 51], .45, mel=[69, 0, 72, 74, 0, 75, 74, 72]); [A(x, step_h(), .4) for x in np.arange(23, 25.6, .143)]
 # ---- 26–40 depósito: caixote surpresa ----
 A(26, engine(2.0, 120, 220) * .5, .6); A(27.6, honk(), .6); A(28.0, honk(640), .6); A(28.2, servo(.3, 700, 300), .4)
-sneak(28.2, 33.3, .4); [A(28.25 + i * .2, step_h(), .3) for i in range(6)]
+sneak(28.2, 33.3, .4); [A(x, step_h(), .35) for x in np.arange(28.25, 29.4, .143)]
 A(29.4, whip(), .7); A(29.45, sting(), .6)
 for x in np.arange(30, 31.2, .2): A(x, brush(.18), .5)
 M(30, F(sq(NT(41), 1.2, .6), "lowpass", 600), .35); M(30.6, F(sq(NT(40), .6, .3), "lowpass", 600), .35)
@@ -69,6 +69,10 @@ A(54.9, S(metal(.9, 1300) * .5, chime(NT(84), 1.2)), .6); [M(54.9, F(tri(NT(m), 
 # ---- like 56–60.5 ----
 bassline(55.8, 60.4, 140, [48, 53, 55, 53], .3, mel=[72, 0, 76, 0, 79, 0, 76, 0]); A(56.0, boing(.3, 450), .4); A(56.9, S(pop(1200), woodblock(1200)), .9); A(57.4, boing(.3, 500), .4); A(58.0, S(pop(1500), woodblock(1500)), .9)
 [A(58.1 + i * .06, chime(NT(m), .7), .3) for i, m in enumerate((79, 84, 88, 91))]
+def ding(): return S(chime(NT(88), .5) * 1.4, np.concatenate([np.zeros(int(.12 * SR)), chime(NT(84), .7) * 1.4]))
+for x in (1.62, 15.3, 20.9, 34.1, 55.0): A(x, ding(), .55)
+A(47.45, S(*[np.concatenate([np.zeros(int(SR * .09 * i)), chime(NT(m), .8)]) for i, m in enumerate((72, 76, 79, 84, 88))]), .6)
+A(26.3, alib.giggle(5, 640), .3); A(27.9, S(F(nz(.4), "bandpass", [1500, 5000]) * env(.4, .01, .15), slide(.35, 1400, 900) * .3), .6); A(28.05, boing(.4, 380), .5); A(28.6, pop(1300), .3)
 d12 = int(.012 * SR); mR = np.concatenate([np.zeros(d12), mus[:-d12]])
 def verb(x, sec, seed): r = np.random.default_rng(seed); n = int(sec * SR); ir = r.standard_normal(n) * np.exp(-np.arange(n) / SR / (sec / 5)); ir /= np.sqrt((ir ** 2).sum()); return fftconvolve(x, ir)[:N]
 L = mus + sfx + verb(mus + sfx, 1., 1) * .2; R = mR + sfx + verb(mus + sfx, 1., 3) * .2
