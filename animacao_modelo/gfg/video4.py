@@ -189,7 +189,10 @@ def c4(t):  # Gregory sai, Faz-Cam, FLASH
     else: putw(im, AF("gr_cam", 3, True), 370, FY + 8)
     if 4.0 < k < 6.9:  # carregando
         d = ImageDraw.Draw(im); q = seg(k, 4.0, 6.9); d.rectangle([195, 260, 195 + int(40 * q), 264], fill="#7ad8ff"); pop_icon(im, "!", 235, 230, k, 6.2, "#ff4040", 32)
-        ZOOM = (6, 205, 300, 0) if k > 5.8 else (5, 125, 290, 0)
+        ZOOM = (8, 218, 315, 0) if k > 6.2 else (6, 225, 290, 0)
+    if 3.4 < k < 6.9:  # foco no Gregory: resto escurece, holofote nele
+        M = Image.new("L", (CW, CH), 170); ImageDraw.Draw(M).ellipse([180, 240, 290, 430], fill=0); M = M.filter(ImageFilter.GaussianBlur(10)); im.paste((0, 0, 0, 255), mask=M)
+        if k > 4.0: g = Image.new("RGBA", (CW, CH)); r_ = int(6 + 10 * seg(k, 4.0, 6.9)); ImageDraw.Draw(g).ellipse([209 - r_, 320 - r_, 209 + r_, 320 + r_], fill=(150, 230, 255, 120)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(3)))
     if 6.9 <= k < 7.6: return Image.new("RGBA", (CW, CH), "#ffffff")
     if 7.6 <= k < 8.4: im.alpha_composite(Image.new("RGBA", (CW, CH), (255, 255, 255, int(255 * (1 - seg(k, 7.6, 8.4))))))
     if k > 7.6:
