@@ -2,13 +2,15 @@
 import os, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
-SR, DUR = 48000, 67.5; OFF = 0.; N = int(SR * DUR); g = np.random.default_rng(3); H = os.path.dirname(os.path.abspath(__file__))
+SR, DUR = 48000, 75.2; OFF = 0.; N = int(SR * DUR); g = np.random.default_rng(3); H = os.path.dirname(os.path.abspath(__file__))
 mus, sfx = np.zeros(N), np.zeros(N)
 def T(d): return np.arange(int(SR * d)) / SR
 def F(x, k, f): return sosfilt(butter(2, f, k, fs=SR, output="sos"), x)
 def nz(d): return g.uniform(-1, 1, int(SR * d))
 def env(d, a=.005, r=.3): t = T(d); return np.minimum(1, t / a) * np.exp(-t / r)
+ST, E0 = 1.12, 64.5 * 1.12
 def add(tr, t, s, v=1.):
+    t = t * ST if t < 64.5 else t - 64.5 + E0
     i = int((t + OFF) * SR); j = min(N, i + len(s))
     if j > i: tr[i:j] += s[:j - i] * v
 def S(*xs):
@@ -137,14 +139,16 @@ add(sfx, 60.4, S(zap(.15), hit(1.2, 40) * 1.2), 1.); add(sfx, 60.5, servo(.5, 25
 add(sfx, 61.4, S(pop(600), hit(.2, 120)), .8); add(sfx, 61.5, mmph(), .9)
 for x in np.arange(61.8, 63.0, .4): add(mus, x, hit(.3, 45), .5)
 add(sfx, 63.0, S(hit(1.0, 38) * 1.3, F(nz(.2), "lowpass", 600) * env(.2, .001, .05)), 1.); add(sfx, 63.45, zap(.08), .4); add(sfx, 64.25, zap(.08), .4)
-# c8 like/inscrever (64.5-67.5)
-for i, x in enumerate(np.arange(64.5, 67.4, .2)): add(mus, x, sq(NT([72, 76, 79, 84, 79, 76][i % 6]), .15, .06), .12)
-bassline(64.5, 67.4, 150, [48, 55, 53, 55], .4)
-add(sfx, 64.8, boing(.3, 300), .5); add(sfx, 65.3, pop(1500), .9); add(sfx, 65.35, giggle(2, 600), .6); add(sfx, 65.6, boing(.3, 330), .5); add(sfx, 66.1, chime(NT(88), .8), .7); add(sfx, 66.1, pop(1700), .8)
-add(sfx, 67.0, static(.5), .5)
+# c8 Springtrap like/inscrever (64.5-67.26)
+for i, x in enumerate(np.arange(64.5, 67.2, .18)): add(mus, x, sq(NT([72, 76, 79, 84, 79, 76][i % 6]), .14, .06), .12)
+bassline(64.5, 67.2, 150, [48, 55, 53, 55], .4); steps(64.5, 65.1, 3, "h", .5)
+add(sfx, 65.0, servo(.3, 300, 600), .7); add(sfx, 65.45, S(pop(1500), hit(.2, 120)), 1.); add(sfx, 65.5, chime(NT(84), .6), .5)
+add(sfx, 65.8, servo(.3, 600, 300), .7); add(sfx, 66.15, S(pop(1700), hit(.2, 120)), 1.)
+for x in np.arange(66.2, 67.2, .09): add(sfx, x, chime(NT(96), .1), .25)  # sininho
+add(sfx, 66.6, zap(.08), .3)
 for x in (10.2, 20.3, 30.0, 41.0):  # balão de pensamento: brilho mágico
     for i, m in enumerate((72, 76, 79, 84, 88)): add(sfx, x + i * .05, chime(NT(m), .5), .35)
-    add(sfx, x + 1.85, pop(1000), .5)
+    add(sfx, x + 2.45, pop(1000), .5)
 t = T(DUR); hum = (np.sin(2 * np.pi * 60 * t) * .2 + F(nz(DUR), "lowpass", 200) * .4) * .18
 def verb(x, sec, seed):
     r = np.random.default_rng(seed); n = int(sec * SR); ir = r.standard_normal(n) * np.exp(-np.arange(n) / SR / (sec / 5)); ir /= np.sqrt((ir ** 2).sum()); return fftconvolve(x, ir)[:N]

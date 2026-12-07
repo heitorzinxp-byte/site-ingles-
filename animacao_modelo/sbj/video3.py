@@ -5,7 +5,8 @@ from PIL import Image, ImageDraw, ImageFont
 import chars3 as C
 from anim3 import frame as AF
 H = os.path.dirname(os.path.abspath(__file__)); CEN = os.path.join(H, "cen")
-CW, CH, FY, FPS, DUR = 270, 480, 400, 24, 67.0
+CW, CH, FY, FPS, DUR = 270, 480, 400, 24, 75.0
+ST = 1.12; E0 = 64.5 * ST
 IMG = {n: Image.open(os.path.join(CEN, n + ".png")).convert("RGBA") for n in ("corredor", "frente", "sala", "quadro_plano", "quadro_bandeira", "quadro_dormindo", "caixa_som", "placa_x", "recorte")}
 SILK = os.path.join(H, "..", "voz", "Silk-Bold.ttf"); INTER = "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"
 FNT = {s: ImageFont.truetype(SILK, s) for s in (12, 16, 24, 32)}
@@ -43,8 +44,8 @@ def mini(s, f=.32):
     return _MC[key][1]
 def cloud(im, cx, cy, tx, ty, k, kind):
     """balão de pensamento com o plano imaginado (animado em loop)"""
-    if k < 0 or k > 1.9: return
-    g = eo(k / .25) if k < 1.65 else 1 - (k - 1.65) / .25; G = g * 1.3; w, h = int(150 * g), int(96 * g)
+    if k < 0 or k > 2.5: return
+    g = eo(k / .25) if k < 2.25 else 1 - (k - 2.25) / .25; G = g * 1.3; w, h = int(150 * g), int(96 * g)
     if w < 8: return
     d = ImageDraw.Draw(im)
     for n, r in enumerate((3, 5, 7)): q = (n + 1) / 4; x, y = lerp(tx, cx, q), lerp(ty, cy + 62, q); d.ellipse([x - r, y - r, x + r, y + r], fill="#ffffff", outline="#202028")
@@ -114,6 +115,23 @@ def net(im, x0, y0, x1, y1, drape=False, wob=0):
     d2 = ImageDraw.Draw(im)
     if drape: d2.arc([x0, y0, x1, y1 + (y1 - y0)], 180, 360, fill="#a89860", width=2)
     else: d2.line([x0, y1, x1, y1], fill="#a89860", width=2); [d2.ellipse([x - 2, y1 - 1, x + 2, y1 + 3], fill="#606068") for x in range(x0, x1 + 1, 16)]
+def trapped(im, k, jx, bx, jm, je, bm, be, flag=False):
+    """presos sob a rede: sentados, achatados, mãos agarrando a rede, se debatendo"""
+    for who, x, m, e, ph in (("jj", jx + 12, jm, je, 0), ("bb", bx - 12, bm, be, 1.5)):
+        s = KD(who=who, arms="up", mouth=m, eyes=e, sign=False, balloon=False, sit=True)
+        s = s.resize((140, 176), Image.NEAREST); r = 0 if flag else int(5 * math.sin(k * 9 + ph))
+        im.alpha_composite(s.rotate(r, Image.NEAREST, center=(70, 165)), (int(x) - 70, FY - 165))
+    if flag:  # bandeira branca saindo pela rede
+        d = ImageDraw.Draw(im); hx, hy = bx + 26, FY - 118; d.line([hx, hy + 30, hx, hy - 40], fill="#a0683a", width=2)
+        for i in range(22): wv = int(3 * math.sin(k * 8 + i * .4)); d.line([hx + 1 + i, hy - 40 + wv, hx + 1 + i, hy - 22 + wv], fill="#ffffff" if i % 6 else "#d8d8e0")
+        tightnet(im, jx - 20, bx + 40, k)
+def tightnet(im, x0, x1, k):
+    T = Image.new("RGBA", (CW, CH)); d = ImageDraw.Draw(T); top = FY - 150 + int(2 * math.sin(k * 9))
+    for x in range(x0 - 160, x1 + 160, 8): d.line([x, top, x + 150, FY + 4], fill="#f0e0a8"); d.line([x, top, x - 150, FY + 4], fill="#f0e0a8")
+    M = Image.new("L", (CW, CH)); ImageDraw.Draw(M).chord([x0, top, x1, FY + 4 + (FY + 4 - top)], 180, 360, fill=255)
+    O = Image.new("RGBA", (CW, CH)); O.paste(T, mask=M); im.alpha_composite(O); d2 = ImageDraw.Draw(im)
+    d2.arc([x0, top, x1, FY + 4 + (FY + 4 - top)], 180, 360, fill="#b0a060", width=2)
+    for x in range(x0 + 6, x1, 18): d2.ellipse([x - 3, FY, x + 3, FY + 6], fill="#505058", outline="#202024")  # pesos no chão
 def rewind(im, t):
     d = ImageDraw.Draw(im); r = random.Random(int(t * 24))
     for _ in range(6): y = r.randint(0, CH); d.rectangle([0, y, CW, y + r.randint(2, 6)], fill=(255, 255, 255, 60))
@@ -274,16 +292,15 @@ def c5(t):  # PLANO FINAL: a rede (corda amarrada no balão do BB)
     # corda: roldana -> balão do BB
     d.line([W(325), 76, W(320), 76], fill="#d0c0a0"); d.line([W(320), 76, bx_ + 2, by_ + 18], fill="#d0c0a0")
     if not fallen: net(im, W(NX0), 60, W(NX1), 110)
-    else: q = eo(seg(k, 6.6, 6.9)); ny = int(lerp(60, 280, q)); net(im, W(NX0), ny, W(NX1), FY + 4, drape=q >= 1, wob=int(3 * math.sin(k * 20)))
     if k < 6.0:
         arms = "hold" if k < 5.2 else "up"; put(im, KD(who="bb", arms=arms, mouth="grin" if k < 5.2 else "open", eyes="shine", sign=False, balloon=arms == "hold", jump=int(10 * abs(math.sin(k * 8))) if k > 5.2 else 0), bbx)
     if k >= 5.2: balloon(d, bx_ + 4, min(by_, hand[1] - 64), 18, *BB_RED)
     if k >= 6.0 and not fallen: put(im, KD(who="bb", arms="up", mouth="o", eyes="wide", sign=False, balloon=False), bbx)
-    if fallen: put(im, KD(who="bb", arms="up", mouth="o", eyes="wide", sign=False, balloon=False), bbx, FY + 6)
+    if fallen: trapped(im, k, W(180), bbx, "o", "wide", "o", "wide"); q = eo(seg(k, 6.6, 6.9)); ny = int(lerp(60, FY - 150, q)); net(im, W(160), ny, W(300), FY + 4, drape=q >= 1, wob=int(3 * math.sin(k * 20))) if q < 1 else tightnet(im, W(160), W(300), k)
     # JJ amarra a corda no balão
     if k < 2.8: put(im, KD(who="jj", arms="reach", mouth="grin", eyes="shine", sign=False, balloon=False, jump=int(3 * abs(math.sin(k * 10)))), bbx - 90); ZOOM = (5, bbx - 60, 230, 0) if k < 1.0 else None
     if 1.2 < k < 2.6: [star(d, hand[0] + 6 * math.cos(k * 9 + n), hand[1] - 46 + 6 * math.sin(k * 9 + n), 2, "#fff6a0") for n in range(3)]
-    if 2.8 <= k: put(im, KD(who="jj", arms="point" if k < 6.6 else "up", mouth="grin" if k < 5.2 else "o", eyes="shine" if k < 5.2 else "wide", sign=False, balloon=False), W(180), FY + (6 if fallen else 0))
+    if 2.8 <= k and not fallen: put(im, KD(who="jj", arms="point" if k < 6.6 else "up", mouth="grin" if k < 5.2 else "o", eyes="shine" if k < 5.2 else "wide", sign=False, balloon=False), W(180), FY + (6 if fallen else 0))
     cloud(im, 150, 110, W(180), 230, k - 1.0, "D")
     # Springtrap chega (lento, épico)
     if 2.8 < k < 5.2: put(im, SP("s_andar", int(k * 5), True), W(lerp(560, 430, (k - 2.8) / 2.4))); ZOOM = (6, W(470), 250, 0) if k < 3.6 else None
@@ -297,14 +314,9 @@ def c6(t):  # RENDIÇÃO: bandeira branca, Springtrap passa direto
     global ZOOM
     k = t - 51.0; ZOOM = None; cam = 120; im = corr(cam); d = ImageDraw.Draw(im); W = lambda x: x - cam
     bbx = W(260)
-    put(im, KD(who="jj", arms="none", mouth="flat", eyes="closed" if k > 4.6 else "side", sign=False, balloon=False), W(180), FY + 6)
-    put(im, KD(who="bb", arms="up", mouth="flat" if k < 3 or k > 4.6 else "grin", eyes="closed" if k > 4.6 else "side", sign=False, balloon=False), bbx, FY + 6)
-    hx, hy = bbx + 38, FY + 6 - 188 + 74  # bandeira branca acenando
-    d.line([hx, hy + 4, hx, hy - 60], fill="#a0683a", width=2)
-    for i in range(22): wv = int(3 * math.sin(k * 8 + i * .4)); d.line([hx + 1 + i, hy - 60 + wv, hx + 1 + i, hy - 42 + wv], fill="#ffffff" if i % 6 else "#d8d8e0")
-    net(im, W(150), 280, W(320), FY + 10, drape=True, wob=int(2 * math.sin(k * 3)))
+    trapped(im, k, W(180), bbx, "flat", "closed" if k > 4.6 else "side", "flat" if k < 3 or k > 4.6 else "grin", "closed" if k > 4.6 else "side", flag=True); d = ImageDraw.Draw(im)
     balloon(d, W(230) + int(20 * math.sin(k)), int(40 - 30 * k), 14, *BB_RED)  # balão sumindo pra cima
-    if k < 2.4: put(im, SPk(flip=True), W(430)); ZOOM = (5, hx - 10, 260, 0) if k < 1.4 else None
+    if k < 2.4: put(im, SPk(flip=True), W(430)); ZOOM = (5, bbx, 280, 0) if k < 1.4 else None
     elif k < 3.0: put(im, SPk(flip=True, tilt=-5), W(lerp(430, 330, (k - 2.4) / .6)))
     elif k < 4.4: put(im, SPk(flip=True, tilt=-7, eyes="glow" if k > 3.6 else "on"), W(330), FY + 2); ZOOM = (5, W(300), 280, 0); sweat(d, bbx + 20, 318)
     else: put(im, SP("s_andar", int(k * 5), True), W(lerp(330, 0, (k - 4.4) / 1.6)), FY + 2)
@@ -338,23 +350,30 @@ def c7(t):  # PIADA FINAL: "não acorde ele" -> "OI!"
             for ex in (120, 150): d.rectangle([ex, 236, ex + 4, 240], fill="#fff6c0")
         ZOOM = None
     return opening(im, k, 0)
-def c8(t):  # like / inscrever com BB e JJ
+def c8(t):  # Springtrap dá like e se inscreve
     global ZOOM
-    k = t - 64.5; ZOOM = None; im = dark(sala("quadro_plano"), 110); d = ImageDraw.Draw(im); lk, sb = k > .8, k > 1.6
-    bx, sx, by = 70, 200, 270
-    d.rectangle([bx - 26, by - 22, bx + 26, by + 22], fill="#2f6bff" if lk else "#1d1a26", outline="#fff", width=2)
-    d.rectangle([bx - 12, by - 2, bx - 6, by + 12], fill="#fff"); d.polygon([(bx - 4, by - 2), (bx + 2, by - 14), (bx + 6, by - 12), (bx + 4, by - 4), (bx + 12, by - 4), (bx + 12, by + 12), (bx - 4, by + 12)], fill="#fff")
-    d.rectangle([sx - 34, by - 22, sx + 34, by + 22], fill="#5a5a66" if sb else "#ff2a2a", outline="#fff", width=2)
-    if sb: sw = int(3 * math.sin(k * 30)); d.ellipse([sx - 8 + sw, by - 12, sx + 8 + sw, by + 8], fill="#ffd84a"); d.rectangle([sx - 10 + sw, by + 4, sx + 10 + sw, by + 8], fill="#ffd84a")
-    else: d.polygon([(sx - 10, by - 10), (sx - 10, by + 10), (sx + 10, by)], fill="#fff")
-    put(im, KD(who="bb", arms="up" if .5 < k < 1.0 else "point", mouth="open", eyes="shine", sign=False, balloon=False, jump=int(30 * math.sin(math.pi * cl((k - .3) / .6)))), bx + 10, FY)
-    put(im, KD(who="jj", arms="up" if 1.3 < k < 1.8 else "point", mouth="grin", eyes="shine", sign=False, balloon=False, jump=int(30 * math.sin(math.pi * cl((k - 1.1) / .6)))), sx - 10, FY)
-    if lk: [star(d, bx + 30 * math.cos(n + k * 4), by + 30 * math.sin(n + k * 4), 3) for n in range(4)]
-    if sb: [star(d, sx + 40 * math.cos(n + k * 4), by + 30 * math.sin(n + k * 4), 3, "#ffffff") for n in range(4)]
-    d.rectangle([118, 216, 122, 220], fill="#fff6c0") if int(k * 3) % 3 else None
-    return opening(im, k, 0)
+    k = t - 64.5; ZOOM = None; im = dark(sala("quadro_dormindo"), 90); d = ImageDraw.Draw(im); lk, sb = k > .95, k > 1.65
+    bx, sx, by = 44, 226, 262; pl = int(3 * math.sin(k * 10))
+    if not lk: d.rectangle([bx - 32 - pl, by - 28 - pl, bx + 32 + pl, by + 28 + pl], outline="#ffe040", width=2)
+    elif not sb: d.rectangle([sx - 40 - pl, by - 28 - pl, sx + 40 + pl, by + 28 + pl], outline="#ffe040", width=2)
+    pr = 3 if .85 < k < 1.05 else 0
+    d.rectangle([bx - 28, by - 24 + pr, bx + 28, by + 24], fill="#2f6bff" if lk else "#1d1a26", outline="#fff", width=3)
+    d.rectangle([bx - 15, by - 2 + pr, bx - 7, by + 15], fill="#fff"); d.polygon([(bx - 5, by - 2 + pr), (bx + 2, by - 16 + pr), (bx + 7, by - 14 + pr), (bx + 5, by - 5 + pr), (bx + 15, by - 5 + pr), (bx + 15, by + 15), (bx - 5, by + 15)], fill="#fff")
+    pr = 3 if 1.55 < k < 1.75 else 0
+    d.rectangle([sx - 36, by - 24 + pr, sx + 36, by + 24], fill="#5a5a66" if sb else "#ff2a2a", outline="#fff", width=3)
+    if sb: sw = int(4 * math.sin(k * 30)); d.ellipse([sx - 10 + sw, by - 14, sx + 10 + sw, by + 9], fill="#ffd84a"); d.rectangle([sx - 13 + sw, by + 5, sx + 13 + sw, by + 10], fill="#ffd84a"); d.ellipse([sx - 3 + sw, by + 10, sx + 3 + sw, by + 15], fill="#ffd84a")
+    else: d.polygon([(sx - 12, by - 13), (sx - 12, by + 13), (sx + 13, by)], fill="#fff")
+    if k < .6: put(im, SP("s_andar", int(k * 6), True), lerp(330, 135, k / .6))
+    elif k < 1.3: put(im, SPk(flip=True, arm=1, lean=-12 if k > .8 else -4, tilt=-4), 120)
+    elif k < 2.0: put(im, SPk(arm=1, lean=12 if k > 1.5 else 4, tilt=4), 150)
+    else: put(im, SPk(eyes="glow", tilt=int(4 * math.sin(k * 3))), 135)
+    if lk: [star(d, bx + 40 * math.cos(n * 1.6 + k * 4), by + 34 * math.sin(n * 1.6 + k * 4), 3) for n in range(4)]
+    if sb: [star(d, sx + 50 * math.cos(n * 1.6 + k * 4), by + 34 * math.sin(n * 1.6 + k * 4), 3, "#ffffff") for n in range(4)]
+    return opening(im, k, 0, .2)
 SC = [(0, 2.0, c0), (2.0, 10.0, c1), (10.0, 20.0, c2), (20.0, 30.0, c3), (30.0, 40.0, c4), (40.0, 51.0, c5), (51.0, 57.0, c6), (57.0, 64.5, c7), (64.5, 67.5, c8)]
 def pix(t):
+    if t >= E0: return c8(t - E0 + 64.5)
+    t = t / ST
     for a, b, f in SC:
         if a <= t < b: return f(t)
     return static(t)
