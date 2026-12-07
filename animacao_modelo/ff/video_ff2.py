@@ -79,14 +79,14 @@ def duster(d, x, y, up=0):
     d.line([x, y, x, y + 26], fill="#8a5a2a", width=3)
     for s in (-1, 1): d.polygon([(x, y), (x + s * 8, y - 14 - up), (x + s * 3, y - 18 - up), (x + s * 1, y)], fill="#3a62e6", outline="#14248a")
 def s3(t):
-    big = bg(CN.corridor, t); d = ImageDraw.Draw(big); Y = CN.COR_Y + 4; cx_ = 370
-    tip = seg(t, 16, 19.2); X = lerp(80, 300, tip) if t < 19.2 else 300; ph = t * 3; kw = dict(arml="up", armr="up", jaw=4, brow=2)
+    big = bg(CN.corridor, t); d = ImageDraw.Draw(big); Y = CN.COR_Y + 4; cx_ = 258
+    tip = seg(t, 16, 19.2); X = lerp(40, 190, tip) if t < 19.2 else 190; ph = t * 3; kw = dict(arml="up", armr="up", jaw=4, brow=2)
     if t < 19.2: kw.update(step=1 if math.sin(ph * 3.14) > 0 else -1, look=3, eyes="on")
     up = 0
     if 19.2 < t < 20.6: kw.update(armr=GRAB if t < 19.7 else YANK, arml="down", look=3, jaw=4 if t < 19.7 else 16, eyes="on" if t < 19.7 else "wide"); up = 1 if t > 19.7 else 0
     if 20.6 < t < 21.4: kw.update(armr=YANK, arml="down", eyes="on", jaw=2, brow=0)
     if 21.4 < t < 22.6: kw.update(armr=YANK, arml="out", eyes="closed", jaw=20, tilt=-10)
-    if t > 22.6: kw.update(arml="out", armr="point", eyes="on", brow=3, jaw=10, step=1 if int(t * 7) % 2 else -1); X = lerp(300, 620, ee(seg(t, 23, 25.6)))
+    if t > 22.6: kw.update(arml="out", armr="point", eyes="on", brow=3, jaw=10, step=1 if int(t * 7) % 2 else -1); X = lerp(190, 620, ee(seg(t, 23, 25.6)))
     CN.crate(big, cx_, Y, 34, 30, "star")
     if up == 0 and t < 19.7: duster(d, cx_ - 2, Y - 34)
     yb = -abs(int(10 * math.sin(ph * 3.14))) if t < 19.2 else 0
