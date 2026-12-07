@@ -27,25 +27,25 @@ def body(d, cx, y0, step, B, T, feet, belly=True, buttons=False, toes=True, hips
     LG = legs or B
     for s in (-1, 1):
         fx = cx + s * lx + s * step * 6; ty = 186 - (4 if step and s == (1 if step > 0 else -1) else 0); kx = cx + s * lx
-        cap(d, (kx, 140 + y0), (kx, 156 + y0), (13 if tw < 30 else 17) if hips else 15, LG); joint(d, (kx, 160 + y0 // 2 + y0 // 2), 3)
-        cap(d, (kx + (fx - kx) // 2, 164 + y0 // 2), (fx, ty - 12), 11 if tw < 30 else 14, LG)
+        cap(d, (kx, 140 + y0), (kx, 156 + y0), (15 if tw < 30 else 17) if hips else 15, LG); joint(d, (kx, 160 + y0 // 2 + y0 // 2), 3)
+        cap(d, (kx + (fx - kx) // 2, 164 + y0 // 2), (fx, ty - 12), 12 if tw < 30 else 14, LG)
         SR(d, [fx - 15, ty - 10, fx + 15, ty + 2], feet, 3)
         if toes:
             for t in (-5, 5): d.line([fx + t, ty - 5, fx + t, ty + 1], fill=feet[0])
         if claws:
             for t in (-10, 0, 10): d.polygon([(fx + t - 2, ty), (fx + t + 2, ty), (fx + t, ty + 5)], fill=claws)
-    if hips: hw = 28 if tw > 29 else 23; SE(d, [cx - hw, 118 + y0, cx + hw, 146 + y0], hips, 3); d.line([cx - hw + 4, 121 + y0, cx + hw - 4, 121 + y0], fill=hips[0])
+    if hips: hw = 28 if tw > 29 else 26; SE(d, [cx - hw, 118 + y0, cx + hw, 146 + y0], hips, 3); d.line([cx - hw + 4, 121 + y0, cx + hw - 4, 121 + y0], fill=hips[0])
     else: SR(d, [cx - 24, 124 + y0, cx + 24, 140 + y0], B, 6)
     d.line([cx - 22, 123 + y0, cx + 22, 123 + y0], fill=BK[0], width=2) if tw > 29 else None
     if tw > 29: SE(d, [cx - tw, 66 + y0, cx + tw, 126 + y0], B, 4)
-    else: SE(d, [cx - tw, 66 + y0, cx + tw, 104 + y0], B, 4); SR(d, [cx - 13, 96 + y0, cx + 13, 124 + y0], B, 6)  # cintura fina
+    else: SE(d, [cx - tw, 66 + y0, cx + tw, 104 + y0], B, 4); SR(d, [cx - 17, 96 + y0, cx + 17, 124 + y0], B, 6)  # cintura fina
     if belly: SE(d, [cx - 21, 78 + y0, cx + 19, 122 + y0], T, 3)
     if buttons:
         for by in (84, 96): SE(d, [cx - 3, by + y0, cx + 3, by + 6 + y0], BK, 1)
 ARMP = {0: ((-40, 104), (-40, 126), (40, 104), (40, 126)), 1: ((-40, 104), (-40, 126), (46, 82), (62, 72)), 2: ((-44, 66), (-44, 44), (44, 66), (44, 44)),
         3: ((-36, 98), (-20, 90), (44, 94), (62, 90)), 4: ((-34, 106), (14, 102), (34, 106), (-14, 98)), 5: ((-48, 84), (-62, 84), (48, 84), (62, 84))}
 def arms(d, cx, y0, arm, B, H_, hands=(True, True), metal=(False, False), skip=(False, False), sw=29):
-    P = ARMP[arm]; k_ = 0 if sw > 28 else 6
+    P = ARMP[arm]; k_ = 0 if sw > 28 else 4
     for i, s in ((0, -1), (2, 1)):
         if skip[i // 2]: continue
         sh = (cx + s * sw, 80 + y0); el = (cx + P[i][0] - s * k_, P[i][1] + y0); ha = (cx + P[i + 1][0] - s * k_, P[i + 1][1] + y0)
@@ -77,12 +77,12 @@ def toy(who="freddy", step=0, lean=0, crouch=0, arm=0, eyes="on", jaw=0, tilt=0,
     p = TP[who]; B, T = p["b"], p["t"]; L = Image.new("RGBA", (140, 200)); d = ImageDraw.Draw(L); cx = 70 + lean; y0 = crouch
     PK = ("#c8306a", "#f05a90", "#ff9ac0")
     body(d, cx, y0, step, B, T, ("#c05a10", "#f0801c", "#ffb050") if who == "chica" else B, belly=who != "chica", buttons=who == "freddy",
-         hips=PK if who == "chica" else None, legs=p["lg"], tw=22 if who == "chica" else 31, lx=11 if who == "chica" else 14)
+         hips=PK if who == "chica" else None, legs=p["lg"], tw=26 if who == "chica" else 31, lx=12 if who == "chica" else 14)
     if who == "chica":  # cintura fina + babador cinza-claro com confete e rabisco
-        d.polygon([(cx - 17, 72 + y0), (cx + 17, 72 + y0), (cx + 13, 102 + y0), (cx - 13, 102 + y0)], fill=T[1]); d.line([cx - 17, 72 + y0, cx + 17, 72 + y0], fill=T[0], width=2)
+        d.polygon([(cx - 20, 72 + y0), (cx + 20, 72 + y0), (cx + 16, 102 + y0), (cx - 16, 102 + y0)], fill=T[1]); d.line([cx - 20, 72 + y0, cx + 20, 72 + y0], fill=T[0], width=2)
         for i, (x, y) in enumerate(((-13, 76), (10, 78), (-10, 96), (10, 94), (-14, 88), (12, 88), (0, 98))): d.polygon([(cx + x, y + y0), (cx + x + 3, y + y0 + 1), (cx + x, y + y0 + 3)], fill=("#e83a8a", "#3a8ae0", "#40c060", "#f0a020")[i % 4])
         for r_ in (82, 92): d.line([cx - 10, r_ + y0, cx + 10, r_ + y0 - 2], fill="#e83a6a", width=4); d.line([cx - 9, r_ + y0 - 1, cx + 9, r_ + y0 - 3], fill="#ffd040", width=1)
-    arms(d, cx, y0, arm, B if who != "freddy" else p["b"], T if who == "bonnie" else B, sw=20 if who == "chica" else 29)
+    arms(d, cx, y0, arm, B if who != "freddy" else p["b"], T if who == "bonnie" else B, sw=24 if who == "chica" else 29)
     if who == "freddy" and mic and arm == 0: hx_, hy_ = cx - 40, 126 + y0; d.line([hx_, hy_ - 2, hx_ + 4, hy_ - 14], fill=BK[1], width=3); SE(d, [hx_ + 1, hy_ - 22, hx_ + 9, hy_ - 13], ("#2a2a30", "#4a4a54", "#8a8a94"), 1)
     if who == "chica" and arm == 0:  # cupcake no prato
         x, y = cx + 42, 120 + y0; d.ellipse([x - 12, y + 2, x + 12, y + 6], fill="#c8c8d0"); d.rectangle([x - 7, y - 6, x + 7, y + 3], fill="#a8642a"); [d.line([x + t, y - 5, x + t, y + 2], fill="#7a4418") for t in (-4, 0, 4)]
