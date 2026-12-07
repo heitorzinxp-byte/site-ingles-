@@ -12,7 +12,10 @@ import chars_rf as CR, cen_rf as CN, cen_rx as CX
 from chars_rf import foxy, william, parrot, musicman
 CW, CH, FPS, DUR = 270, 480, 24, 58.0
 def seg(t, a, b): return cl((t - a) / (b - a), 0, 1)
+import numpy as np
+FENV = np.load(os.path.join(H, "fenv.npy")) if os.path.exists(os.path.join(H, "fenv.npy")) else None
 def FX(fl=False, sc=1., **kw):
+    if FENV is not None and sc == 1.: kw["jaw"] = min(24, kw.get("jaw", 10) // 2 + int(14 * FENV[min(len(FENV) - 1, int(TN[0] * 24))] ** .6))
     if kw.get("eye", "on") == "on" and TN[0] % 3.3 < .1: kw["eye"] = "closed"
     return SPR(foxy, sc, fl, **kw)
 def WL(**kw):
