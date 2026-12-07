@@ -37,6 +37,17 @@ def distort(im, k, seed=0):
 def confetti(im, t, n=30):
     d = ImageDraw.Draw(im); r = random.Random(3)
     for i in range(n): x = (r.uniform(0, CW) + 20 * math.sin(t * 2 + i)) % CW; y = (r.uniform(0, CH) + t * 120 * r.uniform(.6, 1.2)) % CH; d.rectangle([x, y, x + 2, y + 3], fill=r.choice(["#ff3ad0", "#3ae0ff", "#ffe040", "#b06aff"]))
+def bubble(im, x, y, w=40, h=30, tail=(0, 1)):
+    d = ImageDraw.Draw(im); d.ellipse([x - w // 2, y - h // 2, x + w // 2, y + h // 2], fill="#ffffff", outline="#140a1e", width=2)
+    for i, r_ in enumerate((5, 3)): cx_, cy_ = x + tail[0] * (8 + i * 8), y + h // 2 + 6 + i * 8; d.ellipse([cx_ - r_, cy_ - r_, cx_ + r_, cy_ + r_], fill="#ffffff", outline="#140a1e")
+def ico_ice(d, x, y): CN.icecream(d, x, y - 4, 1)
+def ico_rocket(d, x, y, t=0):
+    d.polygon([(x, y - 14), (x + 6, y - 4), (x + 6, y + 8), (x - 6, y + 8), (x - 6, y - 4)], fill="#d8d8e4", outline="#140a1e"); d.ellipse([x - 3, y - 4, x + 3, y + 2], fill="#3ae0ff", outline="#140a1e")
+    d.polygon([(x - 6, y + 2), (x - 11, y + 10), (x - 6, y + 8)], fill="#e02040"); d.polygon([(x + 6, y + 2), (x + 11, y + 10), (x + 6, y + 8)], fill="#e02040"); d.polygon([(x - 4, y + 8), (x + 4, y + 8), (x, y + 14 + 3 * math.sin(t * 40))], fill="#ff9a20")
+def mark(d, x, y, ok, k):  # ✔ verde / ✗ vermelho com pulo
+    s_ = 1 + .4 * max(0, 1 - k * 4)
+    if ok: d.line([(x - 9 * s_, y), (x - 3 * s_, y + 7 * s_), (x + 10 * s_, y - 9 * s_)], fill="#20c040", width=int(5 * s_))
+    else: d.line([x - 9 * s_, y - 9 * s_, x + 9 * s_, y + 9 * s_], fill="#ff2020", width=int(5 * s_)); d.line([x + 9 * s_, y - 9 * s_, x - 9 * s_, y + 9 * s_], fill="#ff2020", width=int(5 * s_))
 STARS = [(9.6, 1), (17.0, 2), (25.4, 3), (32.8, 4), (41.0, 5)]
 def nstars(t):
     n, t0 = 0, 0
@@ -84,26 +95,32 @@ def race(t):  # corrida: Roxanne instantânea; Bonnie descontrolado passa direto
     if 5.3 < k < 6.2: burst(im, 262, 380, (k - 5.3) / .6, "#ffffff", 34); dust(im, 255, 420, (k - 5.3) / .9, 12, 30); pop_icon(im, "BOOM", 210, 330, k - 5.3, 0, "#ffe040", 16, .9)
     if k > 5.4: award(im, k - 5.4, 500 - cam, 300)
     return opening(im, k, 0, .25)
-def quiz(t):  # adivinhe o desenho: sorvete x foguete
-    k = t - 11.0
-    def pr(im, d): CN.easel_board(im, 135, 296); CN.icecream(d, 135, 322, cl(k / 2.0, 0, 1)) if k < 4.8 or int(k * 6) % 2 or k > 5.4 else None
-    im = base(0, pr); d = ImageDraw.Draw(im)
-    if k < 2.2: P(im, SPR(BB, .62, arms="up" if int(k * 6) % 2 else "point", mouth="smile", balloon=False), 135, 476)
-    else: P(im, SPR(BB, .62, arms="point" if k > 4.8 else "none", mouth="open" if k > 4.8 else "smile", balloon=False), 135, 476)
-    rx, bx = 42, 228
-    P(im, R(arm="champ" if 2.3 < k < 3.6 else ("look" if k < 2.1 and int(k * 4) % 2 else "hip"), eyes="closed" if 2.3 < k < 3.6 else "on", jaw=6 if 2.3 < k < 3.6 else 3, lean=int(3 * math.sin(k * 8)) if k < 2.1 else 0), rx, 446)
-    d.ellipse([rx + 2, 448, rx + 34, 454], fill=(0, 0, 0, 120)); CN.buzzer(im, rx + 18, 404, 2.1 < k < 2.5, lit=2.1 < k < 3.0)
-    if 2.1 < k < 2.6: pop_icon(im, "!", rx + 10, 250, k - 2.1, 0, "#ff3ad0", 40, .5)
-    if k < 2.6: P(im, B(fl=True, arm=2 if int(k * 3) % 2 else 0, tilt=int(8 * math.sin(k * 3)), jaw=4 + int(2 * math.sin(k * 9))), bx, 446)
-    elif k < 4.6:  # imita foguete: braços pra cima, pula soltando fumaça
-        hop = abs(math.sin((k - 2.6) * 6)) * 18 if k > 3.4 else 0; P(im, B(fl=True, arm=2, crouch=0 if hop else 6, jaw=10), bx, 446 - hop)
-        if k < 3.3: pop_icon(im, "?", bx, 250, k - 2.6, 0, "#ffe040", 36, .7)
-        if k > 3.4: dust(im, bx, 446, (k * 3) % 1, 6, 18); d.polygon([(bx - 4, 446 - hop), (bx + 4, 446 - hop), (bx, 470 - hop + 6 * math.sin(k * 40))], fill="#ff9a20")
-    else:
-        P(im, B(fl=True, arm=1 if k > 5.4 else 0, tilt=10 if k > 5.4 else 0, jaw=12 if k > 5.4 else 2, eyes="stun" if k < 5.4 else "on"), bx, 446); sweat(d, bx - 20, 300); sweat(d, bx + 18, 296)
+def quiz(t):  # ADIVINHE O DESENHO: BB desenha; Roxanne aperta e pensa "sorvete"; Bonnie pensa "foguete" e imita; BB revela: ✔ e ✗
+    k = t - 11.0; dp = cl(k / 1.4, 0, .45) if k < 4.4 else cl(.45 + (k - 4.4) / .5, 0, 1)  # meio desenho (cone) ... completa na revelação
+    def pr(im, d): CN.easel_board(im, 135, 296); CN.icecream(d, 135, 322, dp)
+    im = base(0, pr); d = ImageDraw.Draw(im); rx, bx = 42, 228
+    drawing = k < 1.4 or 4.4 < k < 4.9
+    P(im, SPR(BB, .62, arms=("up" if int(k * 8) % 2 else "point") if drawing else ("point" if k > 4.9 else "hold"), mouth="open" if k > 4.9 else "smile", balloon=False, jump=abs(int(5 * math.sin(k * 9))) if k > 4.9 else 0), 135, 476)
+    if drawing: d.line([135 + 8, 400, 135 + 10 * math.cos(k * 20), 330 + 10 * math.sin(k * 20)], fill=(255, 255, 255, 90))
+    # Roxanne: espera ansiosa -> aperta (1.4) -> pensa SORVETE -> comemora no ✔
+    win = k > 4.9
+    P(im, R(arm="champ" if win else ("point" if 1.3 < k < 1.7 else ("look" if k < 1.3 and int(k * 4) % 2 else "hip")), eyes="closed" if win and int(k * 3) % 2 else "on", jaw=6 if win else 3, lean=int(3 * math.sin(k * 8)) if k < 1.3 else 0), rx, 446)
+    d.ellipse([rx + 2, 448, rx + 34, 454], fill=(0, 0, 0, 120)); CN.buzzer(im, rx + 18, 404, 1.4 < k < 1.7, lit=1.4 < k < 2.2)
+    if 1.4 < k < 1.8: pop_icon(im, "!", rx + 18, 360, k - 1.4, 0, "#ffe040", 30, .4)
+    if k > 1.7: bubble(im, 56, 214, 44, 40, (-1, 1)); ico_ice(d, 56, 214)
+    if k > 4.9: mark(d, 78, 196, True, k - 4.9)
+    # Bonnie: olha -> "?" -> pensa FOGUETE -> imita (pula com fogo) -> ✗ -> finge que era brincadeira
+    if k < 2.0: P(im, B(fl=True, arm=2 if int(k * 3) % 2 else 0, tilt=int(8 * math.sin(k * 3)), jaw=4), bx, 446); pop_icon(im, "?", bx, 250, k % 1, 0, "#ffe040", 30, 1)
+    elif k < 4.4:
+        hop = abs(math.sin((k - 2.4) * 6)) * 20 if k > 2.4 else 0; P(im, B(fl=True, arm=2, crouch=0 if hop > 4 else 6, jaw=10), bx, 446 - hop)
+        if k > 2.4: dust(im, bx, 446, (k * 3) % 1, 6, 18); d.polygon([(bx - 5, 446 - hop), (bx + 5, 446 - hop), (bx, 474 - hop + 6 * math.sin(k * 40))], fill="#ff9a20"); d.polygon([(bx - 2, 446 - hop), (bx + 2, 446 - hop), (bx, 462 - hop)], fill="#ffe060")
+    elif k < 5.6: P(im, B(fl=True, eyes="stun", jaw=2), bx, 446); sweat(d, bx - 20, 300); sweat(d, bx + 18, 296)
+    else: P(im, B(fl=True, arm=1, tilt=10, jaw=4 + int(6 * abs(math.sin(k * 14)))), bx, 446); pop_icon(im, "HEHE", bx, 262, (k - 5.6) % .7, 0, "#ffe040", 16, .7)
+    if k > 2.0: bubble(im, 214, 214, 44, 40, (1, 1)); ico_rocket(d, 214, 214, t)
+    if k > 4.9: mark(d, 236, 196, False, k - 4.9)
     d.ellipse([bx - 34, 448, bx - 2, 454], fill=(0, 0, 0, 120)); CN.buzzer(im, bx - 18, 404, False, ("#0a3a7a", "#2a8af0", "#9ad0ff"))
-    if 4.8 < k < 5.4: burst(im, 135, 326, (k - 4.8) / .6, "#ffffff", 40)
-    if k > 5.9: award(im, k - 5.9, rx, 300)
+    if 4.9 < k < 5.5: burst(im, 135, 322, (k - 4.9) / .6, "#ffffff", 44)
+    if k > 6.0: award(im, k - 6.0, rx, 300)
     return opening(im, k, 0, .25)
 def makeup(t):  # maquiando o Springtrap
     k = t - 18.0; mk = 1 if 1.6 < k < 3.0 else 2 if k > 4.4 else 0
@@ -169,7 +186,7 @@ def jump(t):  # pulo mais alto: Roxanne voa; barra baixa; só as orelhas do Bonn
     return opening(im, k, 0, .25)
 def trans(t):  # 5 estrelas -> Bonnie investe -> IMPACTO -> Roxanne quebrada -> BB conserta -> polegar
     k = t - 42.0
-    def pr(im, d): CN.vanity(im, 236, 370) if 4.6 < k < 6.6 else None
+    def pr(im, d): CN.vanity(im, 40, 370) if 4.6 < k < 6.6 else None
     im = base(0, pr); d = ImageDraw.Draw(im)
     if k < 2.4:
         P(im, R(arm="champ", eyes="closed", jaw=6), 100, 446); confetti(im, t) if k < 1.6 else None
@@ -180,11 +197,20 @@ def trans(t):  # 5 estrelas -> Bonnie investe -> IMPACTO -> Roxanne quebrada -> 
         P(im, B(fl=True, eyes="stun", jaw=10, tilt=10), 150, 446)
         if k < 3.0: burst(im, 112, 300, (k - 2.4) / .5, "#ffffff", 60); im = flash(im, 1 - (k - 2.4) / .4); im = distort(im, 1 - (k - 2.4) / .6, t * 24)
         dust(im, 105, 360, cl((k - 2.6) / 1.2, 0, .99), 16, 60); pop_icon(im, "POW", 105, 250, k - 2.4, 0, "#ffe040", 22, .8)
-    elif k < 6.6:
-        P(im, R(broken=True, arm="look", eyes="on", jaw=8, tilt=int(3 * math.sin(k * 3))), 100, 446)
-        if k > 4.6:  # reflexo quebrado no espelho
-            m = SPR(roxy, .5, broken=True, arm="look", jaw=8).crop((40, 10, 100, 70)); im.alpha_composite(m, (206, 304)); pop_icon(im, "!?", 100, 250, k - 4.6, 0, "#ff3ad0", 28, 1)
-        P(im, B(fl=True, jaw=2, tilt=-8), 190 if k < 4.6 else 172, 446)
+    elif k < 6.6:  # quebrada: olha as mãos -> vai ao espelho -> susto -> chama o BB
+        P(im, B(fl=True, eyes="stun", jaw=4, tilt=-8), 214, 446); dizzy(im, 214, 266, t)
+        if k < 4.6: P(im, R(broken=True, arm="look", jaw=8, tilt=int(4 * math.sin(k * 5))), 100, 446); pop_icon(im, "?", 100, 250, (k - 3.8) % .8, 0, "#ffe040", 28, .8)
+        else:
+            q = k - 4.6; x = lerp(100, 84, ee(cl(q / .4, 0, 1))); shock = 5.4 - 4.6 < q < 6.0 - 4.6
+            m = SPR(roxy, .62, True, broken=True, arm="look", jaw=14 if shock else 8, tilt=0).crop((22, 0, 66, 46))  # reflexo
+            if shock: m = m.transform(m.size, Image.AFFINE, (1, 0, shake(k, 2), 0, 1, 0))
+            im.alpha_composite(m, (14, 304))
+            if q < 1.3: P(im, R(True, broken=True, arm="look" if q < .8 else "up", jaw=14 if shock else 6, tilt=shake(k, 3) if shock else 0), x, 446)
+            else:  # chama o BB acenando e gritando
+                P(im, R(True, broken=True, arm="up" if int(q * 6) % 2 else "point", jaw=4 + int(10 * abs(math.sin(q * 16)))), x, 446)
+                bubble(im, 150, 214, 50, 42, (-1, 1)); im.alpha_composite(SPR(BB, .2, arms="up", mouth="open", balloon=False), (136, 192)); pop_icon(im, "!", 176, 196, (q * 2) % 1, 0, "#ff3a3a", 24, 1)
+                for n in range(3): a_ = (q * 6 + n * .7) % 1; d.arc([x - 40 - 30 * a_, 300 - 20 * a_, x - 10 + 4 * a_, 340 + 20 * a_], 120, 240, fill=(255, 255, 255, int(200 * (1 - a_))), width=2)  # ondas de grito
+            if shock: pop_icon(im, "!?", 84, 236, q - .8, 0, "#ff3ad0", 34, .6); V6.ZOOM_[0] = (2, 54, 330, 0)
     elif k < 9.0:  # BB reconstrói a Roxanne: varredura de baixo pra cima, parafusos, martelo
         q = k - 6.6; p = cl((q - .6) / 1.5, 0, 1); rx = 100
         sb = R(broken=True, arm="look", jaw=8, tilt=0).copy(); sn = R(arm="look" if p < 1 else "rock", jaw=4, tilt=0); h = sb.height; cut = int(h * (1 - p)) if p < 1 else 0
