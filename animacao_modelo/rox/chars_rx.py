@@ -121,6 +121,7 @@ def roxy(step=0, lean=0, crouch=0, arm="rock", eyes="on", jaw=4, tilt=0, broken=
     if broken: out = holes(out, 77, [(cx - 16, 136, 6, 8), (cx + 8, 82 + y0, 5, 5)])
     return finish(out, 54, 80)
 import chars3 as C3
+from roxy_d import roxy  # Roxanne v3
 def springtrap(step=0, lean=0, tilt=0, eyes="on", arm=0, crouch=0, jaw=0, makeup=0):
     """design do Springtrap já usado (SvBB). makeup: 0 nada, 1 impecável (Roxanne), 2 absurda (Bonnie). eyes='blink' = piscada longa"""
     im = C3.spring(step, lean, tilt, "off" if eyes == "blink" else eyes, arm, crouch, jaw); d = ImageDraw.Draw(im); hx, hy = 70 + lean + tilt, 48 + crouch
@@ -138,7 +139,7 @@ def springtrap(step=0, lean=0, tilt=0, eyes="on", arm=0, crouch=0, jaw=0, makeup
         d.line([hx - 14, hy + 17 + jaw, hx + 4, hy + 22 + jaw], fill="#e0186a", width=3); d.point([(hx - 16, hy + 14), (hx + 14, hy - 20), (hx, hy + 20), (hx + 18, hy + 18)], fill="#ffe040")
     return im
 if __name__ == "__main__":
-    S = [roxy(), roxy(arm="up", step=1), roxy(broken=True, arm="look", jaw=8), springtrap(), springtrap(makeup=1), springtrap(makeup=2, eyes="blink"), w_bonnie(), bb()]
+    S = [roxy(), roxy(arm="champ", eyes="closed", jaw=6), roxy(arm="point", mood="angry", jaw=2), roxy(broken=True, arm="look", jaw=8), springtrap(), springtrap(makeup=1), springtrap(makeup=2, eyes="blink"), w_bonnie(), bb()]
     W = Image.new("RGB", (140 * len(S), 210), "#1a1428")
     for i, s in enumerate(S): W.paste(s, (140 * i, 5), s)
     W.resize((W.width * 2, W.height * 2), Image.NEAREST).save("sheet.png"); print("ok")
