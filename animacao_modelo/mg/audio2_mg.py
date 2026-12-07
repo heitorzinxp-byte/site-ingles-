@@ -63,6 +63,19 @@ def group(a, b, bpm, v=.22):
 for a_, b_, bpm in ((3, 10, 108), (10, 17, 116), (17, 24, 124), (24, 29.5, 134), (42.2, 47.6, 128)): group(a_, b_, bpm)
 for x in (51.25, 52.45): _add(sfx, x, S(woodblock(1500, .1), pop(1200)), .9)
 _add(sfx, 52.5, chime(NT(88), .8), .5); [_add(mus, 50.3 + i * .25, pluck(NT(m), .5), .25) for i, m in enumerate((72, 76, 79, 84, 79, 76, 79, 84, 88, 84, 79, 84, 88, 91, 88, 84, 88))]
+# --- reforço de SFX para retenção ---
+from anim2_mg import FAILS, CAM, LAND, OPS, PARTS
+for p in PARTS:
+    for op in OPS[p]:
+        if op[0] in ("put", "yank"): A(op[1], whoosh(.22), .45)
+for tb, x, y in LAND: A(tb, S(thud(), woodblock(700 + (x % 5) * 60, .06)), .55)
+for a_, b_ in FAILS:
+    for i, (m, d_) in enumerate(((62, .22), (61, .22), (60, .22), (59, .8))): A(a_ + .15 + i * .24, brass(NT(m), d_), .55)
+    A(a_ + .35, laugh(6, 130), .55); A(a_ + .45, giggle(7, 560), .5); A(a_, scratch(), .45)
+for a_, x, y, d_ in CAM: A(a_, S(hit(.3, 48), whoosh(.18)), .6)
+for x in np.arange(20.0, 21.6, .23): A(x, zap(.08), .35)
+A(19.0, riser(.7), .35); A(21.6, subdrop(1.2), 1.1); _add(sfx, 1.2, subdrop(1.0), 1.1); _add(sfx, .4, riser(.8), .4)
+A(25.6, sparkle(.8), .5); A(26.4, rope(.5), .5); A(30.25, fanfare(60, 1.4), .5); A(30.4, cheer(1.6), .45); A(26.95, bonk(), .7)
 d12 = int(.012 * SR); L = sfx + mus; R = np.concatenate([np.zeros(d12), L[:-d12]]) * .9 + sfx * .1
 mix = np.stack([L, R], 1); mix /= np.abs(mix).max() / .89; wavfile.write("mix_mg.wav", SR, (mix * 32767).astype(np.int16)); print("ok")
 

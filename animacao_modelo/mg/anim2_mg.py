@@ -251,12 +251,15 @@ def toy_at(im, n, t, arms_out):
     hpaste(bdy, X, Y + bob, sc); tl, tr_ = tools_of(n, t)
     A, _ = rig_arms(info, toS(X, Y + bob, sc, hL), toS(X, Y + bob, sc, hR), tl, tr_)
     arms_out.append((hires(A, sc * HS), X, Y + bob, sc))
+FAILS = ((6.8, 7.9), (12.0, 13.1), (16.75, 17.9))
+def laughing(t): return any(a + .15 <= t < b for a, b in FAILS)
 def pup(im, t):
     X, Y, sc = where("puppet", t); k = {}
     if 18.25 <= t < 19.45:  # rege a contagem 1-2-3
         b = math.sin((t - 18.25) * math.pi / .35 * 1); k = dict(ra=((14, 18), (26, int(-4 - 10 * abs(b)))), la=((-14, 18), (-26, int(-4 - 10 * abs(b)))))
     elif 19.55 <= t < 20.0 or 30.3 <= t < 33.2: k = dict(ra=((14, 16), (20, -20)), la=((-14, 16), (-20, -20)))
-    elif (20.0 <= t < 21.6) or (6.75 <= t < 7.4) or 12.0 <= t < 12.6 or 16.75 <= t < 17.35 or t >= 34.3: k = dict(ra=((10, 20), (24, 4)), la=((-10, 20), (-24, 4)))
+    elif laughing(t): k = dict(ra=((-12, 18), (-30, 8 + int(4 * math.sin(t * 18)))), la=((-8, 24), (6, 40)))
+    elif (20.0 <= t < 21.6) or t >= 34.3: k = dict(ra=((10, 20), (24, 4)), la=((-10, 20), (-24, 4)))
     tilt = -10 if 21.6 <= t < 27.8 else int(3 * math.sin(t * 2))
     hpaste(hspr(puppet, sc, eyes="pin", tilt=tilt, **k), X, Y + (10 if 21.6 <= t < 27.8 else 0), sc)
 def poly_at(pts, k):
@@ -325,6 +328,7 @@ def bb_draw(im, t, front):
     if isfront != front: return None
     kw = dict(arms="hold", sit=False); lean = 0
     if t < 23.5 or t >= 33.0: kw.update(sit=True, arms="none")
+    if laughing(t): kw.update(mouth="open", arms="hold"); jmp = abs(int(4 * math.sin(t * 20)))
     if 26.4 <= t < 26.95: kw.update(arms="up"); lean = -6 - int(2 * math.sin(t * 50)); x += int(math.sin(t * 60))
     elif 26.95 <= t < 27.2: kw.update(arms="up"); lean = -10
     elif 27.2 <= t < 27.8: kw.update(arms="up")
@@ -385,6 +389,14 @@ def fxs(im, t, ms):
             X, Y, sc = where(n, t); hy_ = Y - 150 * sc
             for i in range(3): a = t * 4 + i * 2.09; d.rectangle([X + 12 * math.cos(a) - 1, hy_ - 6 + 3 * math.sin(a) - 1, X + 12 * math.cos(a) + 1, hy_ - 6 + 3 * math.sin(a) + 1], fill="#ffe040")
             d.ellipse([X - 8, hy_ - 2, X + 6, hy_ + 6], fill="#e0306e"); d.rectangle([X - 2, hy_ + 4, X, hy_ + 10], fill="#e0306e")
+    for tb, x, y in LAND:
+        k = seg(t, tb, tb + .3)
+        if 0 < k < 1:
+            for i in range(5): a = 3.14 + i * .78; r_ = 3 + 10 * eo(k); R_ = 3 * (1 - k) + 1; px, py = x + r_ * math.cos(a), y + 2 + r_ * .4 * math.sin(a); d.ellipse([px - R_, py - R_, px + R_, py + R_], fill=(220, 220, 230, int(220 * (1 - k))))
+    if laughing(t):
+        for x, y in ((where("puppet", t)[0], 118), (108, 70)):
+            for sgn in (-1, 1): q = (t * 3 + (sgn > 0) * .5) % 1; d.ellipse([x + sgn * (10 + 6 * q) - 1, y + 10 * q - 2, x + sgn * (10 + 6 * q) + 1, y + 10 * q + 1], fill="#8ad0ff")
+            for i in range(3): d.line([x + 12 + i * 3, y - 6 - i * 3, x + 15 + i * 3, y - 8 - i * 3], fill="#ffffff")
     # balões de ícone
     B = [(6.8, 7.4, [(26, 196), (16, 140), (150, 150)], "!"), (12.05, 12.6, [(26, 196), (152, 152), (150, 200)], "!"), (16.8, 17.35, [(26, 196), (16, 140), (168, 150)], "!"),
          (20.1, 21.6, [(30, 166), (50, 112), (118, 112)], "!"), (24.6, 25.2, [(112, 214)], "?"), (25.6, 26.2, [(112, 214)], "bulb"), (30.4, 31.2, [(30, 160), (50, 110), (118, 110)], "!"),
@@ -410,7 +422,7 @@ def fxs(im, t, ms):
     if 34.25 <= t < 34.45: impact(im, SXP, SY_ - 14, seg(t, 34.25, 34.45)); sk = 1
     if 33.45 <= t < 33.8: [d.line([MX + s * 26, 160, MX + s * 32, 156], fill="#ffffff") for s in (-1, 1)]
     return sk
-LBL = [(3.0, "1ª"), (8.0, "2ª"), (13.0, "3ª"), (18.0, "4ª")]
+LBL = []
 def frame(t):
     im, ms = scene(t); sk = fxs(im, t, ms)
     for a, s in LBL:
@@ -420,6 +432,13 @@ def frame(t):
 def shake(im, amt, t):
     if amt <= 0: return im
     r = random.Random(int(t * 97)); o = (r.randint(-amt, amt), r.randint(-amt, amt)); im2 = Image.new("RGBA", im.size, "#000"); im2.alpha_composite(im, o); return im2
+CAM = [(6.8, MX, 150, .9), (12.0, MX, 140, .7), (16.75, MX - 6, 150, .7), (20.0, MX + 10, 175, 1.6), (25.0, 104, 232, 1.2), (26.4, 88, 228, .8), (30.25, MX, 150, .9), (33.45, MX, 165, .5)]
+def cam(t):
+    z, cx, cy = 1., W / 2, H / 2
+    for a, x, y, d in CAM:
+        if a <= t < a + d: k = eo(seg(t, a, a + .12)) * (1 - ee(seg(t, a + d - .25, a + d))); z = 1 + .32 * k; cx += (x - cx) * k; cy += (y - cy) * k
+    return z, cx, cy
+LAND = sorted([(op[2], op[3][0], op[3][1]) for p in PARTS for op in OPS[p] if op[0] in ("put", "yank")])
 DUR = 50.; LIKE = 4.5; KT = (36 - 3) / (DUR - 3)
 def tin(t): return t if t < 3 else 3 + (t - 3) * KT
 from PIL import ImageFont
@@ -462,9 +481,10 @@ def render(t_out):
     elif t < 3.0: im, sk = frame(3.0)
     elif t >= 35.2: im, sk = frame(19.6 + (t - 35.2))
     else: im, sk = frame(t)
-    if 2.6 <= t < 3.0: label(im, "1ª", 20 + int(8 * max(0, 1 - (t - 2.6) * 5)))
-    if t < 1.2: label(im, "4ª", 20)
-    hflush(); HI[0] = shake(HI[0], sk * HS, t); vign(LO[0]); hflush(); HI[0].paste(WMI, (190, int(120 + 1580 * (.5 - .5 * math.cos(2 * math.pi * t_out / 15)))), WMI); return HI[0]
+    hflush(); HI[0] = shake(HI[0], sk * HS, t); z, cx, cy = cam(t)
+    if z > 1.001:
+        w, h = W * HS / z, H * HS / z; x0 = cl(cx * HS - w / 2, 0, W * HS - w); y0 = cl(cy * HS - h / 2, 0, H * HS - h); HI[0] = HI[0].crop((int(x0), int(y0), int(x0 + w), int(y0 + h))).resize((W * HS, H * HS), Image.LANCZOS)
+    vign(LO[0]); hflush(); HI[0].paste(WMI, (190, int(120 + 1580 * (.5 - .5 * math.cos(2 * math.pi * t_out / 15)))), WMI); return HI[0]
 EVENTS = dict(clicks=[3.85, 4.2, 4.55, 4.9, 5.3, 9.25, 9.6, 9.95, 10.3, 10.65, 13.95, 14.3, 14.7, 15.05, 15.4, 18.7, 19.05, 19.4, 28.85, 29.2, 29.92],
               hammer=[5.58, 5.83, 6.08], yank=[7.42, 7.54, 7.66, 7.78, 7.9, 12.64, 12.72, 12.8, 12.88, 12.96, 17.5, 17.58, 17.66, 17.74, 17.82],
               boot=[6.5, 11.85, 16.65, 19.75, 30.25], whistle=[(6.7, .7), (12.0, .6), (16.8, .7), (20.0, 1.6)], puf=[21.6], crank=(10.8, 11.6), prop=(11.95, 12.6), thud=[12.6], tape=(15.55, 16.3),
