@@ -356,8 +356,8 @@ def scene(t, hook_mode=False):
     if hv == "glow" and 20.0 <= t < 21.6 and int(t * 14) % 3 == 0: hv = "off"
     st, v = plug_state(t, ms)
     if st == "in": cable(im, cable_pts(v, ms), 3)
+    for A, X, Y, sc in arms_b: paste(im, A, X, Y, sc)  # quem está atrás da bancada: braços atrás da Mangle
     M, (x0, y0) = mangle_img(ms, MX, MY, hv, raw=True); hflush(); HI[0].alpha_composite(hires(M, R.MS * HS), (int(round(x0 * HS)), int(round(y0 * HS)))); tape_bands(im, t, ms)
-    for A, X, Y, sc in arms_b: paste(im, A, X, Y, sc)
     # cabo da Mangle + plugue + cupcake ligado na mesma tomada (medidor de sobrecarga)
     st, v = plug_state(t, ms); red = red_of(t); cxp, cyp = 120, BY
     if st == "in":

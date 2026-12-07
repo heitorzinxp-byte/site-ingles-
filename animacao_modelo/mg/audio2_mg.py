@@ -23,7 +23,6 @@ def wh(t, d, a=0.): s = WH[int(a * SR):int((a + d) * SR)].copy(); n = min(len(s)
 wh(0, 1.2, .4); A(1.2, puf(), 1.5); A(1.2, flash(), .7); [A(1.25 + i * .05, splat(), .45) for i in range(8)]
 A(2.0, tape(.6), 1.); A(2.0, static(.6), .2); A(2.6, pop(1500), .3); A(2.7, chime(NT(84), .5), .3)
 M = [72, 0, 76, 79, 77, 0, 74, 72]
-music(3, 6.5, 120, [48, 48, 55, 53], M); music(8, 11.8, 135, [50, 50, 57, 55], M); music(13, 16.6, 150, [52, 52, 59, 57], M); music(18, 20.0, 170, [53, 53, 60, 58], M)
 for x in E["clicks"]: A(x, S(woodblock(1500, .08), metal(.12, 1100)), .6)
 for x in E["hammer"]: A(x - .1, whoosh(.1), .4); A(x, S(clank(), hit(.15, 90)), 1.)
 for x in E["yank"]: A(x, creak(.12), .4); A(x + .07, whoosh(.2), .35)
@@ -46,9 +45,22 @@ calm = [76, 79, 81, 79, 76, 74, 72, 74]
 for i, m in enumerate(calm * 2): add(mus, 24.0 + i * .4, chime(NT(m), .9), .3)
 for i in range(16): add(mus, 24.0 + i * .4, tri(NT((48, 55, 53, 55)[i // 4 % 4]), .38, .2), .25)
 A(30.25, S(*[np.concatenate([np.zeros(int(SR * .07 * i)), chime(NT(m), .7)]) for i, m in enumerate((60, 64, 67, 72, 76, 79))]), .5)
-music(31, 33.4, 140, [48, 53, 55, 53], [72, 76, 79, 76, 77, 81, 79, 0], .3)
 A(35.35, charge(.4), .4); wh(35.6, .4)  # loop: o assobio continua no gancho
 A(32.6, S(squeak(), boing(.4, 250)), .6); A(33.0, boing(.6, 180), .9); A(33.6, S(woodblock(1500, .1), metal(.3, 600)), .8); A(33.65, slide(.6, 600, 150), .4)
 A(34.2, whistle_c(1.2)[:int(1.2 * SR)], .7); A(35.4, whistle_c(1.2)[:int(.6 * SR)], .0)
+# música de "tarefa em grupo": pluck alegre + baixo + palmas, acelera a cada tentativa (tempo de saída, sem remapear)
+def pluck(f, d): t = T(d); return (np.sin(2 * np.pi * f * t) + .4 * np.sin(4 * np.pi * f * t) + .15 * np.sin(6 * np.pi * f * t)) * np.exp(-t * 7)
+PROG = [(48, [60, 64, 67, 72]), (43, [59, 62, 67, 71]), (45, [60, 64, 69, 72]), (41, [60, 65, 69, 72])]
+MEL = [76, 79, 81, 79, 76, 74, 72, 74, 76, 0, 79, 81, 84, 81, 79, 0]
+def group(a, b, bpm, v=.22):
+    st = 60 / bpm / 2; x = a; i = 0
+    while x < b - .01:
+        bass, ch = PROG[(i // 8) % 4]; _add(mus, x, pluck(NT(ch[i % 4]), st * 1.6), v * .35)
+        if i % 4 == 0: _add(mus, x, tri(NT(bass), st * 1.8, .15), v * .9)
+        if i % 4 == 2: _add(mus, x, F(nz(.08), "bandpass", [900, 3000]) * env(.08, .001, .03), v * .5)
+        if i % 2 == 0 and MEL[(i // 2) % 16]: _add(mus, x, pluck(NT(MEL[(i // 2) % 16]), st * 1.8) * .6, v * .5)
+        x += st; i += 1
+for a_, b_, bpm in ((3, 10, 108), (10, 17, 116), (17, 24, 124), (24, 29.5, 134), (42.2, 47.6, 128)): group(a_, b_, bpm)
 d12 = int(.012 * SR); L = sfx + mus; R = np.concatenate([np.zeros(d12), L[:-d12]]) * .9 + sfx * .1
 mix = np.stack([L, R], 1); mix /= np.abs(mix).max() / .89; wavfile.write("mix_mg.wav", SR, (mix * 32767).astype(np.int16)); print("ok")
+
