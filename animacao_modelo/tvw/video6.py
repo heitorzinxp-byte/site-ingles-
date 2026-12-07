@@ -292,14 +292,33 @@ def r3(t):  # RODADA 3: CONCURSO DE DESENHO do BB. Mangle se esforça (desenho t
     ZOOM = (2, 135, 290, 0) if 3.0 < k < 3.5 else None
     return opening(wipe(im, k, 6.5), k, 0, .2)
 def cupcake(im, x, y, sc=1., squash=1., eyes="on", t=0):
-    d = ImageDraw.Draw(im); w, h = 16 * sc / squash ** .5, 22 * sc * squash
-    d.polygon([(x - w * .8, y - h * .45), (x + w * .8, y - h * .45), (x + w * .6, y), (x - w * .6, y)], fill="#a8642a", outline="#3a1a08"); [d.line([x + i * w * .25, y - h * .4, x + i * w * .22, y - 1], fill="#7a4418") for i in (-2, -1, 0, 1, 2)]
-    d.ellipse([x - w, y - h, x + w, y - h * .35], fill="#e8408a", outline="#5a0a2a"); d.ellipse([x - w * .6, y - h * .95, x + w * .1, y - h * .7], fill="#ff9ac0")
+    d = ImageDraw.Draw(im); w, h = 16 * sc / squash ** .5, 24 * sc * squash; ty = y - h * .42
+    d.polygon([(x - w * .78, ty), (x + w * .78, ty), (x + w * .6, y), (x - w * .6, y)], fill="#d0621e", outline="#3a1606")
+    for i in range(-3, 4): d.line([x + i * w * .2, ty + 2, x + i * w * .16, y - 1], fill="#a84410" if i % 2 else "#e8803a")
+    d.chord([x - w, y - h, x + w, y - h * .2], 180, 360, fill="#e0306e", outline="#4a0620"); d.rectangle([x - w + 1, y - h * .6, x + w - 1, ty + 2], fill="#e0306e")
+    for i in range(-2, 3): d.ellipse([x + i * w * .42 - w * .2, ty - 2, x + i * w * .42 + w * .2, ty + h * .08], fill="#e0306e", outline="#4a0620")
+    d.line([x - w, y - h * .6, x - w, ty], fill="#4a0620"); d.line([x + w, y - h * .6, x + w, ty], fill="#4a0620")
+    for i in range(10): rx, ry = x + w * .8 * math.sin(i * 2.3), y - h * (.5 + .35 * abs(math.cos(i * 1.7))); d.point((rx, ry), fill="#f05a90" if i % 2 else "#b8205a")
+    d.ellipse([x - w * .5, y - h * .97, x - w * .05, y - h * .82], fill="#ff8ab8")
+    d.rectangle([x - w * .22, ty, x - w * .03, ty + h * .14], fill="#ffffff", outline="#000"); d.rectangle([x + w * .03, ty, x + w * .22, ty + h * .14], fill="#ffffff", outline="#000")
     for sx in (-1, 1):
-        ex, ey = x + sx * w * .38, y - h * .66
-        if eyes == "on": d.ellipse([ex - 3 * sc, ey - 3 * sc, ex + 3 * sc, ey + 3 * sc], fill="#ffffff"); d.point((ex, ey), fill="#2a6ad0")
-        else: d.line([ex - 2, ey, ex + 2, ey], fill="#000")
-    d.line([x, y - h, x, y - h - 8 * sc], fill="#c8b8f0", width=2); fl = int(2 * math.sin(t * 30)); d.ellipse([x - 2 + fl, y - h - 13 * sc, x + 2 + fl, y - h - 7 * sc], fill="#ffa020")
+        ex, ey, er = x + sx * w * .44, y - h * .62, 4.2 * sc
+        if eyes == "on":
+            d.ellipse([ex - er - 1, ey - er * .85 - 2, ex + er + 1, ey + er * .85 + 1], fill="#000"); d.ellipse([ex - er, ey - er * .8, ex + er, ey + er * .8], fill="#ffffff")
+            d.ellipse([ex + sx * er * .2 - er * .5, ey - er * .5, ex + sx * er * .2 + er * .5, ey + er * .5], fill="#f0b818", outline="#8a5a00"); d.ellipse([ex + sx * er * .2 - er * .22, ey - er * .22, ex + sx * er * .2 + er * .22, ey + er * .22], fill="#000"); d.point((ex + sx * er * .2 + 1, ey - 1), fill="#ffffff")
+        else: d.line([ex - er, ey, ex + er, ey], fill="#000", width=2)
+    ch = 12 * sc
+    for j in range(int(ch)): d.line([x - 1.5 * sc, y - h - j, x + 1.5 * sc, y - h - j], fill="#f8e070" if (j // 3) % 2 else "#fff6d0")
+    fl = 1.5 * math.sin(t * 30); fy = y - h - ch
+    d.polygon([(x + fl, fy - 7 * sc), (x - 2.2 * sc, fy - 1), (x + 2.2 * sc, fy - 1)], fill="#ffa020"); d.ellipse([x - 1.3 * sc, fy - 3.5 * sc, x + 1.3 * sc, fy], fill="#ffe060")
+def mpiece(d, X, Y, S=2):  # cabeça da Mangle presa na corda (desenhada 1x, ampliada S)
+    tmp = Image.new("RGBA", (32, 32)); x = y = 14; dd = d; d = ImageDraw.Draw(tmp)
+    d.polygon([(x - 7, y - 4), (x - 4, y - 13), (x - 1, y - 5)], fill="#ffffff", outline="#000"); d.polygon([(x + 1, y - 5), (x + 4, y - 13), (x + 7, y - 4)], fill="#ffffff", outline="#000")
+    d.polygon([(x - 5, y - 6), (x - 4, y - 10), (x - 3, y - 6)], fill="#ff7ac0"); d.polygon([(x + 3, y - 6), (x + 4, y - 10), (x + 5, y - 6)], fill="#ff7ac0")
+    d.ellipse([x - 8, y - 7, x + 8, y + 6], fill="#f4f0f4", outline="#000"); d.polygon([(x - 2, y + 1), (x + 10, y + 3), (x + 9, y + 8), (x - 2, y + 6)], fill="#f4f0f4", outline="#000")
+    d.ellipse([x - 6, y - 4, x - 1, y + 1], fill="#ffd030", outline="#000"); d.point((x - 4, y - 2), fill="#000"); d.ellipse([x + 1, y - 2, x + 5, y + 2], fill="#ff8ac0")
+    d.ellipse([x + 8, y + 2, x + 11, y + 5], fill="#e02040", outline="#000"); d.line([x, y + 6, x + 8, y + 7], fill="#ff3a8a", width=2)
+    tmp = tmp.resize((32 * S, 32 * S), Image.NEAREST); dd._image.alpha_composite(tmp, (int(X - 14 * S), int(Y - 14 * S))) if dd._image.mode == "RGBA" else dd._image.paste(tmp, (int(X - 14 * S), int(Y - 14 * S)), tmp)
 def locker(im, x, yb, kh, t=0):  # armário de metal; amassa no impacto
     d = ImageDraw.Draw(im); dn = kh >= 0; sh = int(3 * math.sin(kh * 60) * max(0, 1 - kh * 2)) if dn else 0; x += sh
     d.rectangle([x - 26, yb - 96, x + 26, yb], fill="#7a8494", outline="#1a1e26", width=2); d.line([x, yb - 94, x, yb - 2], fill="#2a303a", width=2)
@@ -401,14 +420,14 @@ def pA(t):  # Plano 1: BB atrai Foxy com balão; peça da Mangle prende o gancho
         it = [(SD(BB, 456, mouth="smile", jump=abs(int(6 * math.sin(k * 9)))), bbx, 456), (SD(FX, 436, run=False, step=(1, 0, -1, 0)[int(k * 6) % 4] if k < 3.1 else 0, jaw=3, tilt=int(4 * math.sin(k * 5)), eye_="on", arm=1 if k > 2.7 else 0, hook=2), fx, 436)]
         im = hall(cam, it); d = ImageDraw.Draw(im)
         if k > 1.0: [star(d, fx - cam - 10 + 8 * i, 236 - 4 * abs(math.sin(k * 4 + i)), 2, "#ff7ad0") for i in range(3)]
-        if k > 2.0: px = 314 - cam; yy = lerp(30, 352, eo((k - 2.0) / 1.3)); d.line([px, 28, px, yy], fill="#c8c8d0", width=2); d.ellipse([px - 6, yy - 6, px + 6, yy + 6], fill="#f4f0f4", outline="#000"); d.point((px - 2, yy - 2), fill="#ffffff")
+        if k > 2.0: px = 314 - cam; yy = lerp(30, 352, eo((k - 2.0) / 1.3)); d.line([px, 28, px, yy], fill="#c8c8d0", width=2); mpiece(d, px, yy)
         badge(im, 1); return opening(im, k, 0, .3)
     r = k - 3.4
-    if r < .6: ZOOM_[0] = (2, 200, 330, 0); cam = 120; it = [(SD(FX, 436, hook=2, arm=1, jaw=10), 340, 436), (SD(BB, 456, arms="up", mouth="o", balloon=True), 430, 456)]; im = hall(cam, it); d = ImageDraw.Draw(im); d.line([194, 28, 194, 352], fill="#c8c8d0", width=2); d.ellipse([188, 346, 200, 358], fill="#f4f0f4", outline="#000"); burst(im, 194, 352, r / .3, "#ffffff", 22); pop_icon(im, "!", 220, 190, r, 0, RD, 32, .6); badge(im, 1); return im
+    if r < .6: ZOOM_[0] = (2, 200, 330, 0); cam = 120; it = [(SD(FX, 436, hook=2, arm=1, jaw=10), 340, 436), (SD(BB, 456, arms="up", mouth="o", balloon=True), 430, 456)]; im = hall(cam, it); d = ImageDraw.Draw(im); d.line([194, 28, 194, 352], fill="#c8c8d0", width=2); burst(im, 194, 352, r / .3, "#ffffff", 22); d = ImageDraw.Draw(im); mpiece(d, 194, 352, 2); pop_icon(im, "!", 220, 190, r, 0, RD, 32, .6); badge(im, 1); return im
     r -= .6; fx = 340 + 170 * eo(cl(r / 2.2)); cam = cl(fx - 135, 120, 540); crashed = r > 2.2
     it = [(SD(FX, 436, hook=2, arm=1, jaw=10, eye_="off" if crashed else "on"), fx if not crashed else 492, 436, {"rot": int(r * 1400) % 360 if not crashed else 70}), (SD(BB, 456, arms="up", mouth="open", balloon=True, jump=abs(int(10 * math.sin(r * 8)))), 330, 456)]
     im = hall(cam, it); d = ImageDraw.Draw(im); locker(im, 572 - cam, 452, (r - 2.2) if r > 2.2 else -1, t)
-    if not crashed: d.line([314 - cam, 28, fx - cam - 20, 350], fill="#c8c8d0", width=2) if r < 1.0 else None
+    if not crashed and r < 1.0: d.line([314 - cam, 28, fx - cam - 20, 350], fill="#c8c8d0", width=2); mpiece(d, fx - cam - 20, 350)
     if not crashed:
         for i in range(4): a = r * 20 + i * 1.57; d.arc([fx - cam - 70, 300, fx - cam + 70, 340], math.degrees(a), math.degrees(a) + 50, fill="#ffffff", width=2)
     else:
