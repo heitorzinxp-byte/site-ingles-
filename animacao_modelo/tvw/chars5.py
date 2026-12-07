@@ -193,7 +193,6 @@ def w_bonnie(step=0, lean=0, crouch=0, arm=0, eyes="on", jaw=0, tilt=0):
     if eyes != "off":
         for ex in (hx - 7, hx + 7): d.point([(ex, hy - 6), (ex + 1, hy - 6)], fill="#ff2020" if eyes != "stun" else "#ffe040"); d.point((ex, hy - 7), fill="#ff8080")
     for x in range(hx - 16, hx + 17, 4): d.polygon([(x, hy + 10 + jaw), (x + 3, hy + 10 + jaw), (x + 1, hy + 6 + jaw)], fill="#f0e8d8")  # dentes inferiores
-    for x in range(hx - 14, hx + 15, 5): d.polygon([(x, hy - 16), (x + 3, hy - 16), (x + 1, hy - 12)], fill="#e8e0d0")  # dentes superiores
     d.arc([hx - 21, hy - 18 + jaw, hx + 21, hy + 24 + jaw], 0, 180, fill=B[2], width=3)
     bowtie(d, hx, 66 + y0, ("#5a1a10", "#8a3020", "#a84a30"))
     return finish(holes(polish(L, 9, 22), 62, [(cx - 22, 142 + y0, 9, 12), (cx + 6, 144 + y0, 8, 10), (cx - 20, 170, 7, 8), (cx + 8, 172, 6, 6)]), 54, 80)
