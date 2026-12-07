@@ -13,7 +13,7 @@ def spr(fn, sc, fl=False, **kw):
     return _C[k]
 def put(im, s, x, y):  # âncora pés (70,188)/140x200
     ImageDraw.Draw(im).ellipse([x - s.width * .2, y - 2, x + s.width * .2, y + 2], fill=(0, 0, 0, 110)); im.alpha_composite(s, (int(x - s.width / 2), int(y - s.height * 188 / 200)))
-BX, BY, SP_, SY_ = 92, 196, 84, 226  # bancada (centro, topo), tomada roxa x, base das tomadas
+BX, BY, SP_, SY_ = 84, 196, 72, 226; YS = SP_ + 24  # bancada (centro, topo), tomada roxa x, base das tomadas
 def workshop(t=0, lamp=0.):
     im = Image.new("RGBA", (W, H), "#2c3646"); d = ImageDraw.Draw(im)
     for x in range(0, W, 30):  # placas metálicas
@@ -43,7 +43,7 @@ def bench(im):
     d.rectangle([BX - 42, BY + 42, BX - 36, BY + 54], fill="#2a3240"); d.rectangle([BX + 36, BY + 42, BX + 42, BY + 54], fill="#2a3240")
     for x, c in ((BX - 34, "#c03030"), (BX + 26, "#3060c0")): d.rectangle([x, BY - 5, x + 8, BY], fill=c, outline="#000")  # ferramentas
     d.line([BX + 10, BY - 2, BX + 22, BY - 2], fill="#c0c8d0", width=2)
-    socket(im, SP_, SY_, "circle"); socket(im, SP_ + 28, SY_, "tri")
+    socket(im, SP_, SY_, "circle"); socket(im, YS, SY_, "tri")
 def lamp(im, ang=0., on=True, target=None):
     d = ImageDraw.Draw(im); px, py = 40, 0; ex, ey = 62, 34; hx, hy = 92 + 30 * math.sin(ang), 56 - 6 * abs(math.sin(ang))
     d.line([px, py, ex, ey], fill="#5a6a7e", width=3); d.line([ex, ey, hx, hy], fill="#5a6a7e", width=3); d.ellipse([ex - 3, ey - 3, ex + 3, ey + 3], fill="#2a3240")
@@ -71,37 +71,45 @@ def bubble(im, x, y, kind):
     elif kind == "bulb": d.ellipse([x - 4, y - 7, x + 4, y + 1], fill="#ffe040", outline="#8a6a00"); d.rectangle([x - 2, y + 1, x + 2, y + 4], fill="#8a8a9a"); [d.point(p, fill="#ffffff") for p in ((x - 7, y - 6), (x + 7, y - 6), (x, y - 10))]
     else: d.text((x, y - 1), kind, font=FT[12], fill="#e02020" if kind == "!" else "#2060e0", anchor="mm")
 def up6(im): return im.convert("RGB").resize((W * 6, H * 6), Image.NEAREST)
-# ---------------- quadros parados (etapa 3) ----------------
+# ---------------- posições fixas com perspectiva (fundo menor/mais alto, frente maior/mais baixo) ----------------
+POS = {"bonnie": (36, 200, .36), "puppet": (136, 200, .46), "freddy": (22, 254, .44), "chica": (146, 254, .42), "bb": (124, BY, .28)}
+def who(im, n, **kw):
+    x, y, sc = POS[n]; x += kw.pop("dx", 0); y += kw.pop("dy", 0); sc *= kw.pop("k", 1)
+    f = puppet if n == "puppet" else (bb if n == "bb" else toy); kw = kw if n in ("puppet", "bb") else dict(who=n, **kw)
+    put(im, spr(f, sc, kw.pop("fl", False), **kw), x, y)
+def base(lampang=0., tgt=None, back=None):  # fundo -> fileira de trás (atrás da bancada) -> bancada
+    im = workshop(); lamp(im, lampang, True, tgt)
+    for n, kw in (back or {}).items(): who(im, n, **kw)
+    bench(im); return im
 def still_hook():
-    im = workshop(); lamp(im, 0, True); bench(im); put(im, spr(mangle, .52, up=False), BX + 4, BY); plugged(im, SP_)
-    put(im, spr(toy, .5, who="bonnie", arm=4, mood="shock"), 130, 214); put(im, spr(puppet, .62, eyes="pin", tilt=-6), 150, 216)
-    put(im, spr(toy, .56, who="freddy", arm=4, mood="shock"), 26, 246); put(im, spr(toy, .52, who="chica", arm=4, mood="shock", fl=False), 150, 248)
-    [bubble(im, x, y, "!") for x, y in ((24, 150), (130, 140))]
-    cupcake(im, 38, 252, 1.9, eyes="worry", red=1., mouth="o"); d = ImageDraw.Draw(im); [d.line([38 + s * 34, 214 + i * 8, 60 + s * 46, 212 + i * 8], fill="#ffffff") for s in (-1, 1) for i in range(3)]
+    im = base(back={"bonnie": dict(arm=4, mood="shock"), "puppet": dict(eyes="pin", tilt=-6)}); put(im, spr(mangle, .46), BX + 4, BY); plugged(im, SP_)
+    who(im, "freddy", arm=4, mood="shock"); who(im, "chica", arm=4, mood="shock")
+    [bubble(im, x, y, "!") for x, y in ((22, 160), (36, 110), (146, 162))]
+    cupcake(im, 84, 262, 1.3, eyes="worry", red=1., mouth="o"); d = ImageDraw.Draw(im); [d.line([84 + s * 27, 230 + i * 8, 84 + s * 33, 224 + i * 8], fill="#ffffff") for s in (-1, 1) for i in range(3)]
     label(im, "4ª TENTATIVA...", 12); vign(im); wm(im, 0); return im
 def still_try():
-    im = workshop(); lamp(im, .9, True, (26, 250)); bench(im); put(im, spr(mangle, .52), BX + 4, BY); plugged(im, SP_)
-    put(im, spr(puppet, .62, eyes="pin", ra=((10, 20), (24, 4))), 140, 216); put(im, spr(toy, .48, who="bonnie", arm=0), 120, 206); put(im, spr(toy, .48, who="chica", arm=0), 154, 250)
-    put(im, spr(toy, .58, who="freddy", arm=2, jaw=4), 44, 248); d = ImageDraw.Draw(im); [d.line([86, 150, 86 + 14 * math.cos(a), 150 + 14 * math.sin(a)], fill="#ffffff", width=2) for a in (0, 1.2, 2.4, 3.6, 4.8)]
-    cupcake(im, 66, BY, 1., eyes="worry", red=.5, mouth="o"); bubble(im, 66, 160, "?"); label(im, "1ª", 20); vign(im); wm(im, 7); return im
+    im = base(.9, (40, 250), {"bonnie": {}, "puppet": dict(eyes="pin", ra=((10, 20), (24, 4)))}); put(im, spr(mangle, .46), BX + 4, BY); plugged(im, SP_)
+    who(im, "chica", arm=4); who(im, "freddy", arm=2, jaw=4, dx=14, dy=-2)
+    d = ImageDraw.Draw(im); [d.line([80, 154, 80 + 14 * math.cos(a), 154 + 14 * math.sin(a)], fill="#ffffff", width=2) for a in (0, 1.2, 2.4, 3.6, 4.8)]
+    cupcake(im, 124, BY, .9, eyes="worry", red=.5, mouth="o"); bubble(im, 124, 160, "?"); label(im, "1ª", 20); vign(im); wm(im, 7); return im
 def still_bb():  # BB raciocina (lâmpada) e arranca o plugue na força, inclinado para trás
-    im = workshop(); lamp(im, 0, True); bench(im); put(im, spr(mangle, .52), BX + 4, BY); d = ImageDraw.Draw(im)
+    im = base(); put(im, spr(mangle, .46), BX + 4, BY); d = ImageDraw.Draw(im)
     px, py = SP_ + 12, SY_ - 15; cable(im, [(BX + 4, BY - 30), (BX, BY + 4), (px + 14, py - 14), (px + 2, py)], 3); plug(im, px, py)
     put(im, spr(bb, .5, True, arms="grab", lean=-8), px + 30, 250)
-    for i in range(3): d.line([px - 6 - i * 3, py - 10 + i * 8, px - 12 - i * 3, py - 12 + i * 8], fill="#ffffff")  # linhas de força
+    for i in range(3): d.line([px - 6 - i * 3, py - 10 + i * 8, px - 12 - i * 3, py - 12 + i * 8], fill="#ffffff")
     d.line([SP_ - 2, SY_ - 8, SP_ + 4, SY_ - 14], fill="#ffe040"); d.line([SP_ + 2, SY_ - 4, SP_ + 8, SY_ - 6], fill="#ffe040")
-    bubble(im, px + 18, py - 66, "bulb"); sweat(d, px + 36, py - 40) if "sweat" in globals() else None
+    bubble(im, px + 18, py - 66, "bulb"); sweat(d, px + 36, py - 40)
     vign(im); im = im.crop((48, 140, 138, 300)).resize((180, 320), Image.NEAREST); wm(im, 25); return im
-def still_build():  # montagem manual na força: martelo, empurrão, chave
-    im = workshop(); lamp(im, 0, True); bench(im); put(im, spr(mangle_fixed, .5, arm=1, eyes="stun", tilt=4), BX + 4, BY); plugged(im, SP_ + 28)
-    put(im, spr(toy, .56, who="freddy", arm=2, jaw=4), 30, 248); put(im, spr(toy, .48, who="bonnie", arm=3), 46, 210); put(im, spr(puppet, .62, eyes="pin"), 150, 212); put(im, spr(toy, .52, who="chica", arm=3, fl=True), 146, 250)
-    d = ImageDraw.Draw(im); [d.line([BX + 4, 120, BX + 4 + 12 * math.cos(a), 120 + 12 * math.sin(a)], fill="#ffffff", width=2) for a in (0, 1.2, 2.4, 3.6, 4.8)]
-    for x, y in ((70, 186), (116, 172), (96, 150)): d.ellipse([x - 6, y - 4, x + 6, y + 4], fill=(230, 230, 240, 170))
+def still_build():  # montagem manual: cada um vai até a bancada pelo seu lado
+    im = base(back={"bonnie": dict(arm=3, dx=8), "puppet": dict(eyes="pin", dx=-6, ra=((-10, 20), (-24, 8)))}); put(im, spr(mangle_fixed, .44, arm=1, eyes="stun", tilt=4), BX + 4, BY); plugged(im, YS)
+    who(im, "freddy", arm=2, jaw=4, dx=10); who(im, "chica", arm=3, fl=True, dx=-6)
+    d = ImageDraw.Draw(im); [d.line([BX + 4, 128, BX + 4 + 12 * math.cos(a), 128 + 12 * math.sin(a)], fill="#ffffff", width=2) for a in (0, 1.2, 2.4, 3.6, 4.8)]
+    for x, y in ((56, 176), (114, 168), (88, 146)): d.ellipse([x - 6, y - 4, x + 6, y + 4], fill=(230, 230, 240, 170))
     vign(im); wm(im, 27); return im
 def still_end():
-    im = workshop(); lamp(im, 0, True); bench(im); put(im, spr(mangle_fixed, .52, arm=2, jaw=4), BX + 4, BY); plugged(im, SP_ + 28)
-    put(im, spr(toy, .56, who="freddy", arm=2, jaw=4), 26, 246); put(im, spr(toy, .52, who="chica", arm=2), 150, 248); put(im, spr(toy, .5, who="bonnie", arm=2), 134, 212); put(im, spr(puppet, .62, eyes="pin"), 152, 214); put(im, spr(bb, .4, arms="up", mouth="open"), 58, BY)
-    cupcake(im, 126, BY, 1.1); [bubble(im, x, y, "heart") for x, y in ((96, 96), (30, 150), (130, 140))]; d = ImageDraw.Draw(im); r = random.Random(3); [d.point((r.randint(10, 170), r.randint(40, 240)), fill="#fff6a0") for _ in range(30)]
+    im = base(back={"bonnie": dict(arm=2), "puppet": dict(eyes="pin")}); put(im, spr(mangle_fixed, .46, arm=2, jaw=4), BX + 4, BY); plugged(im, YS)
+    who(im, "freddy", arm=2, jaw=4); who(im, "chica", arm=2); who(im, "bb", arms="up", mouth="open")
+    cupcake(im, 52, BY, 1.); [bubble(im, x, y, "heart") for x, y in ((88, 104), (36, 112), (146, 150))]; d = ImageDraw.Draw(im); r = random.Random(3); [d.point((r.randint(10, 170), r.randint(40, 240)), fill="#fff6a0") for _ in range(30)]
     vign(im); wm(im, 33); return im
 if __name__ == "__main__":
     fs = (still_hook, still_try, still_bb, still_build, still_end); sh = Image.new("RGB", (W * 2 * len(fs), H * 2))
