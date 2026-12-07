@@ -61,6 +61,8 @@ def group(a, b, bpm, v=.22):
         if i % 2 == 0 and MEL[(i // 2) % 16]: _add(mus, x, pluck(NT(MEL[(i // 2) % 16]), st * 1.8) * .6, v * .5)
         x += st; i += 1
 for a_, b_, bpm in ((3, 10, 108), (10, 17, 116), (17, 24, 124), (24, 29.5, 134), (42.2, 47.6, 128)): group(a_, b_, bpm)
+for x in (51.25, 52.45): _add(sfx, x, S(woodblock(1500, .1), pop(1200)), .9)
+_add(sfx, 52.5, chime(NT(88), .8), .5); [_add(mus, 50.3 + i * .25, pluck(NT(m), .5), .25) for i, m in enumerate((72, 76, 79, 84, 79, 76, 79, 84, 88, 84, 79, 84, 88, 91, 88, 84, 88))]
 d12 = int(.012 * SR); L = sfx + mus; R = np.concatenate([np.zeros(d12), L[:-d12]]) * .9 + sfx * .1
 mix = np.stack([L, R], 1); mix /= np.abs(mix).max() / .89; wavfile.write("mix_mg.wav", SR, (mix * 32767).astype(np.int16)); print("ok")
 

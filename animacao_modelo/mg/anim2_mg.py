@@ -410,7 +410,7 @@ def fxs(im, t, ms):
     if 34.25 <= t < 34.45: impact(im, SXP, SY_ - 14, seg(t, 34.25, 34.45)); sk = 1
     if 33.45 <= t < 33.8: [d.line([MX + s * 26, 160, MX + s * 32, 156], fill="#ffffff") for s in (-1, 1)]
     return sk
-LBL = [(3.0, "1ª"), (8.0, "2ª"), (13.0, "3ª"), (18.0, "4ª TENTATIVA...")]
+LBL = [(3.0, "1ª"), (8.0, "2ª"), (13.0, "3ª"), (18.0, "4ª")]
 def frame(t):
     im, ms = scene(t); sk = fxs(im, t, ms)
     for a, s in LBL:
@@ -420,9 +420,40 @@ def frame(t):
 def shake(im, amt, t):
     if amt <= 0: return im
     r = random.Random(int(t * 97)); o = (r.randint(-amt, amt), r.randint(-amt, amt)); im2 = Image.new("RGBA", im.size, "#000"); im2.alpha_composite(im, o); return im2
-DUR = 50.; KT = (36 - 3) / (DUR - 3)
+DUR = 50.; LIKE = 4.5; KT = (36 - 3) / (DUR - 3)
 def tin(t): return t if t < 3 else 3 + (t - 3) * KT
+from PIL import ImageFont
+WMI = Image.new("RGBA", (700, 120)); _d = ImageDraw.Draw(WMI); _f = ImageFont.truetype("/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf", 60); _w = _d.textlength("heitorzinxp", font=_f)
+_d.text(((700 - _w) / 2 + 3, 33), "heitorzinxp", font=_f, fill=(0, 0, 0, 35)); _d.text(((700 - _w) / 2, 30), "heitorzinxp", font=_f, fill=(255, 255, 255, 55))
+FG = ImageFont.truetype("/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf", 44)
+def like_mg(k, t_out):  # final padrão: Mangle consertada CLICA no like e no inscrever; botão de OURO "heitorzinxp" no meio, em cima
+    im = workshop(t_out); LO[0] = im; HI[0] = Image.new("RGBA", (W * HS, H * HS), "#000"); im.alpha_composite(Image.new("RGBA", im.size, (6, 4, 12, 150)))
+    d = ImageDraw.Draw(im); lk, sb = k > 1.25, k > 2.45; bx, sx, by = 32, 148, 200; pl = int(2 * math.sin(k * 10))
+    for cx_ in (68, 112): [d.ellipse([cx_ - 1, yy, cx_ + 2, yy + 3], outline="#c8b060") for yy in range(0, 112, 4)]
+    gx, gy, o = 90, 120, 0; d.rounded_rectangle([gx - 36, gy - 9 + 2, gx + 36, gy + 9 + 2], 4, fill="#5a3a00"); d.rounded_rectangle([gx - 36, gy - 9, gx + 36, gy + 9], 4, fill="#e8b818", outline="#6a4400", width=1)
+    d.line([gx - 32, gy - 7, gx + 32, gy - 7], fill="#fff4a0"); q = gx - 32 + int((k * 50) % 64); d.line([q, gy - 7, q - 4, gy + 7], fill="#fffbe0", width=2)
+    if not lk: d.rectangle([bx - 22 - pl, by - 18 - pl, bx + 22 + pl, by + 18 + pl], outline="#ffe040")
+    elif not sb: d.rectangle([sx - 26 - pl, by - 18 - pl, sx + 26 + pl, by + 18 + pl], outline="#ffe040")
+    pr = 3 if 1.15 < k < 1.45 else 0; d.rectangle([bx - 19, by - 16 + pr, bx + 19, by + 16], fill="#2f6bff" if lk else "#1d1a26", outline="#fff", width=2)
+    d.rectangle([bx - 10, by - 1 + pr, bx - 5, by + 10], fill="#fff"); d.polygon([(bx - 3, by - 1 + pr), (bx + 1, by - 11 + pr), (bx + 5, by - 9 + pr), (bx + 3, by - 3 + pr), (bx + 10, by - 3 + pr), (bx + 10, by + 10), (bx - 3, by + 10)], fill="#fff")
+    pr = 3 if 2.35 < k < 2.65 else 0; d.rectangle([sx - 24, by - 16 + pr, sx + 24, by + 16], fill="#5a5a66" if sb else "#ff2a2a", outline="#fff", width=2)
+    if sb: w_ = int(3 * math.sin(k * 30)); d.ellipse([sx - 7 + w_, by - 9, sx + 7 + w_, by + 6], fill="#ffd84a"); d.rectangle([sx - 9 + w_, by + 3, sx + 9 + w_, by + 7], fill="#ffd84a"); d.ellipse([sx - 2 + w_, by + 7, sx + 2 + w_, by + 10], fill="#ffd84a")
+    else: d.polygon([(sx - 8, by - 9), (sx - 8, by + 9), (sx + 9, by)], fill="#fff")
+    for c_, on, k0 in ((bx, lk, 1.25), (sx, sb, 2.45)):
+        if on and k - k0 < .4: impact(im, c_, by, (k - k0) / .4)
+    # Mangle consertada anda até cada botão e aperta com a mão
+    mx = tr([(0, (90,)), (.5, (90,)), (1.0, (64,)), (1.6, (64,)), (2.1, (116,)), (36, (104,))], k)[0]; walk = (.5 < k < 1.0) or (1.6 < k < 2.1)
+    hop = -abs(int(8 * math.sin((k - 2.9) * 7))) if k > 2.9 else 0
+    aL = 38 * math.sin(math.pi * seg(k, 1.0, 1.5)); aR = -38 * math.sin(math.pi * seg(k, 2.2, 2.7)) + (-110 + 25 * math.sin(k * 12) if k > 2.9 else 0) * seg(k, 2.8, 3.0)
+    R.MS = .6; MYl = 252 + hop; st = assembled(mx, MYl)
+    for p, rr in (("armL", aL), ("armR", aR), ("legL", 14 * math.sin(k * 20) * walk), ("legR", -14 * math.sin(k * 20) * walk)): x_, y_, _ = st[p]; st[p] = (x_, y_, rr)
+    M, (x0, y0) = mangle_img(st, mx, MYl, "happy", wires=False, raw=True); hflush(); HI[0].alpha_composite(hires(M, R.MS * HS), (int(round(x0 * HS)), int(round(y0 * HS)))); R.MS = .46
+    d2 = ImageDraw.Draw(HI[0]); d2.text((gx * HS, gy * HS + 2), "heitorzinxp", font=FG, fill="#4a2a00", anchor="mm")
+    return HI[0]
 def render(t_out):
+    if t_out >= DUR:
+        hi = like_mg(t_out - DUR, t_out)
+        hi.paste(WMI, (190, int(120 + 1580 * (.5 - .5 * math.cos(2 * math.pi * t_out / 15)))), WMI); return hi
     t = tin(t_out)
     if t < 1.2: im, sk = frame(20.4 + t)
     elif t < 2.0:  # gancho: explosão mais forte e rápida
@@ -432,8 +463,8 @@ def render(t_out):
     elif t >= 35.2: im, sk = frame(19.6 + (t - 35.2))
     else: im, sk = frame(t)
     if 2.6 <= t < 3.0: label(im, "1ª", 20 + int(8 * max(0, 1 - (t - 2.6) * 5)))
-    if t < 1.2: label(im, "4ª TENTATIVA...", 12)
-    hflush(); HI[0] = shake(HI[0], sk * HS, t); vign(LO[0]); wm(LO[0], t_out); hflush(); return HI[0]
+    if t < 1.2: label(im, "4ª", 20)
+    hflush(); HI[0] = shake(HI[0], sk * HS, t); vign(LO[0]); hflush(); HI[0].paste(WMI, (190, int(120 + 1580 * (.5 - .5 * math.cos(2 * math.pi * t_out / 15)))), WMI); return HI[0]
 EVENTS = dict(clicks=[3.85, 4.2, 4.55, 4.9, 5.3, 9.25, 9.6, 9.95, 10.3, 10.65, 13.95, 14.3, 14.7, 15.05, 15.4, 18.7, 19.05, 19.4, 28.85, 29.2, 29.92],
               hammer=[5.58, 5.83, 6.08], yank=[7.42, 7.54, 7.66, 7.78, 7.9, 12.64, 12.72, 12.8, 12.88, 12.96, 17.5, 17.58, 17.66, 17.74, 17.82],
               boot=[6.5, 11.85, 16.65, 19.75, 30.25], whistle=[(6.7, .7), (12.0, .6), (16.8, .7), (20.0, 1.6)], puf=[21.6], crank=(10.8, 11.6), prop=(11.95, 12.6), thud=[12.6], tape=(15.55, 16.3),
@@ -444,5 +475,5 @@ if __name__ == "__main__":
         for i, tt in enumerate(ts): sh.paste(render(tt).convert("RGB").resize((360, 640), Image.LANCZOS), (i * 360, 0))
         sh.save(sys.argv[2] if len(sys.argv) > 2 else "q.png"); print("ok"); sys.exit()
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", "30", "-i", "-", "-c:v", "libx264", "-crf", "18", "-tune", "animation", "-pix_fmt", "yuv420p", "mg_sem_audio.mp4"], stdin=subprocess.PIPE)
-    for n in range(int(DUR * 30)): ff.stdin.write(render(n / 30).convert("RGB").tobytes())
+    for n in range(int((DUR + LIKE) * 30)): ff.stdin.write(render(n / 30).convert("RGB").tobytes())
     ff.stdin.close(); ff.wait(); print("ok")
