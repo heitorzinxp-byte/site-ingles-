@@ -7,9 +7,17 @@ WH = ("#8c8296", "#eee6f0", "#ffffff"); MG = ("#6a0c58", "#c844a8", "#ee98dc"); 
 FY = 207
 ARML = {"bonbon": ((-54, 118), (-50, 84)), "empty": ((-54, 118), (-50, 84)), "down": ((-44, 124), (-46, 150)), "look": ((-52, 114), (-24, 104)), "up": ((-52, 80), (-56, 46)), "out": ((-58, 100), (-74, 98))}
 ARMR = {"hip": ((112, 236), (76, 266)), "mic": ((52, 122), (48, 98)), "point": ((58, 98), (76, 86)), "down": ((44, 124), (46, 150)), "up": ((52, 80), (56, 46)), "head": ((52, 84), (28, 40)), "out": ((58, 100), (74, 98))}
+class _OD:  # desloca todo o desenho do Bon-Bon 8 px para baixo (orelhas completas)
+    def __init__(s, d, oy): s.d, s.oy = d, oy
+    def _sh(s, xy):
+        if isinstance(xy[0], (tuple, list)): return [(p[0], p[1] + s.oy) for p in xy]
+        return [v + (s.oy if i % 2 else 0) for i, v in enumerate(xy)]
+    def __getattr__(s, n):
+        f = getattr(s.d, n)
+        return lambda xy, *a, **k: f(s._sh(xy), *a, **k)
 def bonbon(pose="idle", eyes="on", legs=True, step=0, look=0):
-    """Bon-Bon 48x56, pés em (24,54). pose: idle, shh, wave, run, jump, tap, puppet"""
-    L = Image.new("RGBA", (48, 56)); d = ImageDraw.Draw(L); B = BL; cx = 24
+    """Bon-Bon 48x64, pés em (24,62). pose: idle, shh, wave, run, jump, tap, puppet"""
+    L = Image.new("RGBA", (48, 64)); d = _OD(ImageDraw.Draw(L), 8); B = BL; cx = 24
     if legs:
         for s in (-1, 1): k = step * s; fx = cx + s * 6 + k * 3; fy = 53 - (2 if k > 0 else 0); cap(d, (cx + s * 5, 42), (fx, fy - 4), 6, B); SE(d, [fx - 5, fy - 4, fx + 5, fy + 1], LV, 1)
     SR(d, [cx - 10, 27, cx + 10, 46], B, 6); SE(d, [cx - 6, 31, cx + 6, 44], LV, 2)
@@ -98,12 +106,12 @@ def freddy(arml="bonbon", armr="mic", eyes="on", look=0, jaw=7, tilt=0, lean=0, 
     if box: part(d, [hx - 44, 0, hx + 44, 46], ("#5a3410", "#b07a3a", "#e0b070"), 4); d.line([hx - 44, 14, hx + 44, 14], fill="#5a3410", width=3)
     L = Image.new("RGBA", (400, 480)); L.alpha_composite(Lb, (0, 37)); L.alpha_composite(Lh, (0, 3))
     L = L.resize((200, 240), Image.LANCZOS); a_ = L.getchannel("A").point(lambda v: 255 if v > 110 else 0); L.putalpha(a_)
-    if arml == "bonbon": bb = bonbon("puppet", legs=False).resize((62, 72), Image.NEAREST); hb = ARML['bonbon'][1]; L.alpha_composite(bb, ((cx + hb[0]) // 2 - 31, (hb[1] + 37) // 2 - 60))
+    if arml == "bonbon": bb = bonbon("puppet", legs=False).resize((62, 83), Image.NEAREST); hb = ARML['bonbon'][1]; L.alpha_composite(bb, ((cx + hb[0]) // 2 - 31, (hb[1] + 37) // 2 - 71))
     return finish(L, 31, 0)
 if __name__ == "__main__":
     F = [freddy("bonbon", "hip", tilt=4), freddy("bonbon", "mic"), freddy("empty", "mic", "on", -3, 6, brow=2), freddy("look", "head", "wide", 0, 10), freddy("out", "point", "on", 3, 8, step=1), freddy("down", "down", "spin", 0, 12, 4), freddy("empty", "down", "on", 0, 6, bow=3, box=True, brow=3), freddy("bonbon", "mic", "wide", 0, 20, -4), freddy("bonbon", "mic", "cross", 0, 4)]
     W = Image.new("RGB", (200 * len(F), 360), "#1a1428")
     for i, s in enumerate(F): W.paste(s, (200 * i, 0), s)
     for i, (p, kw) in enumerate((("idle", {}), ("shh", {}), ("run", {"step": 1}), ("wave", {}), ("jump", {}), ("tap", {"look": 2}))):
-        b = bonbon(p, **kw).resize((96, 112), Image.NEAREST); W.paste(b, (20 + i * 120, 244), b)
+        b = bonbon(p, **kw).resize((96, 128), Image.NEAREST); W.paste(b, (20 + i * 120, 230), b)
     W.resize((W.width * 2, W.height * 2), Image.NEAREST).save("sheet.png"); print("ok")
