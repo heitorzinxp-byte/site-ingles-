@@ -158,8 +158,13 @@ def c3(t):  # Bonnie invade; Freddy protege; barriga abre; Gregory entra
         return im
     if k < 6.6:  # barriga abre, Gregory entra
         h = seg(k, 4.5, 5.2); im = office(0, 0, 1, [], [], lightL=True); put(im, AF("bo_bate", 3), 60, FY)
-        put(im, C.gfreddy(hatch=h, greg=k > 6.0, crouch=3, low=k > 6.0 and int(k * 6) % 2 == 0), 150, FY + 8)
-        if k < 6.0: gx = lerp(220, 160, seg(k, 5.3, 6.0)); put(im, GF("gr_corre", k, True, 10), gx, FY + 8 - int(30 * math.sin(math.pi * seg(k, 5.5, 6.0))))
+        hh = h if k < 6.1 else 1 - .85 * seg(k, 6.1, 6.5)
+        put(im, C.gfreddy(hatch=hh, greg=k > 6.0, crouch=3, low=k > 6.0 and int(k * 6) % 2 == 0), 150, FY + 8)
+        if k < 6.0:
+            q = seg(k, 5.3, 6.0); g = GF("gr_corre", k, True, 10); sc = lerp(1, .45, ee(seg(q, .5, 1)))
+            if sc < 1: g = g.resize((int(140 * sc), int(200 * sc)), Image.NEAREST)
+            gx, gy = lerp(220, 150, q), lerp(FY + 8, FY - 90, q) - 40 * math.sin(math.pi * q)
+            im.alpha_composite(g, (int(gx - 70 * sc), int(gy - 188 * sc)))
         ZOOM = (5, 150, 300, 0); pop_icon(im, "!", 150, 180, k, 4.5, "#ffe040")
         return im
     # visão de dentro do compartimento
@@ -191,35 +196,44 @@ def c4(t):  # Gregory sai, Faz-Cam, FLASH
         for x in (40, 100): [star(ImageDraw.Draw(im), x + 18 * math.cos(k * 6 + n * 2.1), 196 + 6 * math.sin(k * 6 + n * 2.1), 3) for n in range(3)]
         if k > 8.8: ZOOM = (5, 70, 260, 0)
     return wipe(im, k, 11.7)
-def c5(t):  # fuga carregando o Gregory, portas no último instante
-    global ZOOM
-    k = t - 46.0; ZOOM = None; V4.CAMX = 135; hud(t, "5:59", 4)
-    if k < 3.0:  # Freddy carrega o Gregory passando pelos atordoados
-        cam = 135; V4.CAMX = cam; im = office(cam, 0, 0, [], [])
-        putw(im, AF("bo_atordoado", int(k * 6)), 175, FY); putw(im, AF("ch_atordoada", int(k * 6), True), 235, FY)
-        if k < .9:  # Freddy se abaixa, Gregory pula no colo
-            q = seg(k, .2, .8); putw(im, C.gfreddy(arm=1, crouch=int(8 * math.sin(math.pi * cl(k / .9))), carry=k > .8), 330, FY + 8)
-            if k <= .8: putw(im, GF("gr_corre", k, False, 10), lerp(400, 334, q), FY + 8 - int(40 * math.sin(math.pi * q)))
-        else: x = lerp(330, 120, (k - .9) / 2.1); putw(im, C.flip(C.gfreddy(arm=3, carry=True, step=(1, 0, -1, 0)[int(k * 8) % 4], crouch=(0, 2, 0, 2)[int(k * 8) % 4], lean=4)), x, FY + 8)
-        return opening(im, k, 0, .2)
-    if k < 6.0:  # Gregory na mesa; os dois se recuperam
-        im = office(135, 0, 0, [], [])
-        rec = k > 4.0; putw(im, AF("bo_andar" if rec else "bo_atordoado", int(k * 6)), lerp(175, 120, seg(k, 4.0, 6.0)), FY); putw(im, AF("ch_andar" if rec else "ch_atordoada", int(k * 6), True), lerp(235, 450, seg(k, 4.0, 6.0)), FY)
-        putw(im, C.gfreddy(arm=1, crouch=2, low=int(k * 6) % 2 == 0), 330, FY + 8); putw(im, GF("gr_aperta" if k > 5.2 else "gr_idle", k * 2), 270, FY + 8)
-        if 4.0 < k < 4.6: pop_icon(im, "!", 40, 190, k, 4.0, "#ff4040", 32)
-        return im
-    # portas descem no último instante + duplo BANG (visão ampla)
-    q = ee(seg(k, 6.0, 6.5)); im = office(135, q, q, [(AF("bo_bate", 0 if k < 6.5 else 1), 100, "L"), (AF("ch_bate", 0 if k < 6.5 else 1), 450, "R")], [(C.gfreddy(arm=1, crouch=2, low=int(k * 6) % 2 == 0), 330), (GF("gr_aperta", 1), 270)], True, True, sh=shake(k, 4) if 6.5 < k < 6.9 else 0)
-    # mostra ambas as portas: compõe duas metades
-    L_ = office(0, q, q, [(AF("bo_bate", 0 if k < 6.5 else 1), 100, "L")], [], True, False); R_ = office(270, q, q, [(AF("ch_bate", 0 if k < 6.5 else 1), 450, "R")], [], False, True)
+def split(k, Lc, Rc, dq, front_L=(), front_R=()):
+    L_ = office(0, dq, dq, Lc, front_L, True, False); R_ = office(270, dq, dq, Rc, front_R, False, True)
     im = Image.new("RGBA", (CW, CH)); im.alpha_composite(L_.crop((0, 0, 135, CH)), (0, 0)); im.alpha_composite(R_.crop((135, 0, 270, CH)), (135, 0))
-    d = ImageDraw.Draw(im); d.line([135, 0, 135, CH], fill="#000", width=3)
-    bang(im, k, 6.5, 85, 260); bang(im, k, 6.5, 185, 260)
-    if k < 6.6: ZOOM = None
-    if 7.4 < k < 12:  # Freddy protege, bateria vermelha, close no relógio
-        im = office(135, 1, 1, [], [(C.gfreddy(arm=1, crouch=2, low=int(k * 6) % 2 == 0), 300), (GF("gr_watch", k), 240)])
-        battery(im, 150, 60, .04, True, k); ZOOM = (5, 150, 300, 0) if k < 9.5 else None
-        if k > 9.5: TXT.append(("5:59", 760, 260, "#ff4040" if int(k * 4) % 2 else "#ffffff"))
+    ImageDraw.Draw(im).line([135, 0, 135, CH], fill="#000", width=3); return im
+def c5(t):  # Freddy empurra os dois pra fora; recuperam; portas fecham juntas
+    global ZOOM
+    k = t - 46.0; ZOOM = None; hud(t, "5:59", 4)
+    if k < 2.4:  # empurra Bonnie pela porta esquerda
+        V4.CAMX = 0; im = office(0, 0, 0, [], []); q = seg(k, .8, 1.9); bx = lerp(175, 85, ee(q))
+        putw(im, AF("bo_atordoado", int(k * 6)), bx, FY, rot=int(8 * q)); fx = lerp(280, 245, seg(k, 0, .8)) if k < .8 else bx + 75
+        putw(im, C.gfreddy(arm=1, lean=-8 if k > .8 else 0, step=(1, 0, -1, 0)[int(k * 8) % 4]), fx, FY + 8)
+        if .8 < k < 2: icon(im, "<", bx - 40, 230, "#ffe040", 32)
+        ZOOM = (5, 140, 290, 0)
+        return opening(im, k, 0, .2)
+    if k < 4.8:  # empurra Chica pela porta direita
+        V4.CAMX = 270; im = office(270, 0, 0, [], []); q = seg(k, 3.2, 4.3); cxp = lerp(365, 455, ee(q))
+        putw(im, AF("ch_atordoada", int(k * 6), True), cxp, FY, rot=-int(8 * q)); fx = lerp(290, 300, seg(k, 2.4, 3.2)) if k < 3.2 else cxp - 70
+        putw(im, C.gfreddy(arm=1, lean=8 if k > 3.2 else 0, step=(1, 0, -1, 0)[int(k * 8) % 4]), fx, FY + 8)
+        putw(im, C.gregory(eyes="wide", arms="hold"), 330 if k < 3.2 else 320, FY + 8)
+        if 3.2 < k < 4.5: icon(im, ">", cxp - 270 + 40, 230, "#ffe040", 32)
+        ZOOM = (5, 130, 290, 0)
+        return im
+    rec = k > 5.2
+    bo = AF("bo_atordoado" if not rec else ("bo_bate" if k < 6.0 else "bo_ataque"), int(k * 6)); ch = AF("ch_atordoada" if not rec else ("ch_bate" if k < 6.0 else "ch_ataque"), int(k * 6))
+    if k < 7.6:  # tela dividida: os dois acordam; Gregory aperta a esquerda, Freddy a direita
+        dq = ee(seg(k, 6.3, 6.6)); press = k > 6.1
+        im = split(k, [(bo, 85 + (14 if k > 6.0 else 0), "L")], [(ch, 455 - (14 if k > 6.0 else 0), "R")], dq,
+                   [(AF("gr_aperta", 1 if press else 0, True), 24)], [(C.gfreddy(arm=1 if press else 0, lean=10 if press else 0), 528)])
+        if 5.2 < k < 6.0: pop_icon(im, "!", 67, 160, k, 5.2, "#ff4040", 32); pop_icon(im, "!", 202, 160, k, 5.25, "#ff4040", 32)
+        bang(im, k, 6.6, 67, 260); bang(im, k, 6.6, 202, 260)
+        if 6.6 < k < 7.0: ZOOM = (4, 135, 240, shake(k, 4)) if False else None
+        return im
+    # Freddy abraça e protege o Gregory; bateria acabando; 5:59 piscando
+    V4.CAMX = 135; im = office(135, 1, 1, [], [])
+    q = seg(k, 7.6, 8.4); putw(im, C.gfreddy(arm=1 if q < 1 else 3, carry=q >= 1, crouch=int(6 * math.sin(math.pi * q)), low=int(k * 6) % 2 == 0), 300, FY + 8)
+    if q < 1: putw(im, GF("gr_corre", k, False, 10), lerp(350, 304, q), FY + 8 - int(30 * math.sin(math.pi * q)))
+    battery(im, 150, 60, .04, True, k); ZOOM = (5, 165, 300, 0) if k < 9.6 else None
+    if k > 9.6: TXT.append(("5:59", 760, 260, "#ff4040" if int(k * 4) % 2 else "#ffffff"))
     return im
 def c6(t):  # 6:00 AM, vitória
     global ZOOM
