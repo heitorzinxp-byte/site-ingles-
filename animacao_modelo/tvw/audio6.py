@@ -94,7 +94,27 @@ def whistle(): return slide(.35, 1200, 2600) * .6
 def spin(d): t = T(d); return np.sin(2 * np.pi * np.cumsum(200 + 900 * t / d) / SR) * (np.sin(2 * np.pi * (4 + 14 * t / d) * t) > 0) * .3
 def show(a, b, v=.5):  # tema de palco alegre (original)
     mel = [72, 76, 79, 76, 77, 81, 79, 0, 74, 77, 81, 77, 76, 79, 72, 0]; bassline(a, b, 140, [48, 48, 53, 55], v, mel=mel)
-def card_(t0, n): add(sfx, t0, S(whoosh(.3), hit(.5, 60), brass(NT(45 + n * 2), .9)), .9); add(sfx, t0 + .35, S(zap(.15), crackle(.3)), .5)
+# ===== sons novos (v7) =====
+def woodblock(f=900, d=.12): t = T(d); return np.sin(2 * np.pi * f * t) * np.exp(-t * 45) + F(nz(d), "bandpass", [f, f * 3]) * np.exp(-t * 90) * .4
+def bonk(): return S(woodblock(700, .2) * 1.2, slide(.5, 900, 180) * .5, hit(.3, 110) * .6)
+def subdrop(d=1.0): t = T(d); return np.sin(2 * np.pi * np.cumsum(90 * np.exp(-t * 2.2) + 30) / SR) * np.exp(-t * 1.6) * .9
+def scribble(d): t = T(d); return F(nz(d), "bandpass", [1800, 5000]) * (0.4 + 0.6 * (np.sin(2 * np.pi * 9 * t + 3 * np.sin(2 * np.pi * 2.3 * t)) > 0)) * .35
+def brush(d=.25): t = T(d); return F(nz(d), "bandpass", [500, 2500]) * np.sin(np.pi * t / d) ** 2 * .5
+def sparkle(d=.8): return S(*[np.concatenate([np.zeros(int(SR * i * .06)), chime(NT(96 + (i * 5) % 12), .25)]) for i in range(int(d / .06))]) * .4
+def cheer(d=2.0):  # plateia vibrando (formantes + palmas)
+    t = T(d); v = sum(F(nz(d), "bandpass", [f, f * 1.25]) * (1 + .5 * np.sin(2 * np.pi * r * t)) for f, r in ((500, 3), (900, 4.3), (1600, 5.1))) * .25
+    cl_ = np.zeros(len(t)); 
+    for x in np.arange(0, d - .05, .07): i = int((x + g.uniform(0, .05)) * SR); cl_[i:i + 600] += F(nz(600 / SR), "highpass", 1500) * np.exp(-np.arange(600) / 120)
+    return (v + cl_ * .5) * np.minimum(1, t / .2) * np.minimum(1, (d - t) / .4)
+def fanfare(root=60, d=1.6):
+    o = np.zeros(int(SR * d))
+    for i, (m, st) in enumerate(((0, 0), (4, .14), (7, .28), (12, .42))): x = brass(NT(root + m), d - st); o[int(st * SR):int(st * SR) + len(x)] += x
+    return o
+def pad(a, b, notes, v=.3):  # pad de cordas desafinadas (tensão)
+    d = b - a; t = T(d); x = sum(((t * NT(n) * dt) % 1 * 2 - 1) for n in notes for dt in (.995, 1.005)); add(mus, a, F(x, "lowpass", 1400) * np.minimum(1, t / 1.0) * np.minimum(1, (d - t) / .5) * .12, v)
+def cardboard(): return S(F(nz(.3), "bandpass", [150, 900]) * env(.3, .002, .08) * 1.2, hit(.25, 90) * .5)
+def tiny_voice(f=900): return formant(lambda t: f + 300 * np.sin(2 * np.pi * 6 * t), .25, (900, 1500), (500, 2600)) * .8
+def card_(t0, n): add(sfx, t0, S(whoosh(.3), hit(.5, 60), brass(NT(45 + n * 2), .9), subdrop(.9)), .9); add(sfx, t0 + .1, sparkle(.4), .5); add(sfx, t0 + .35, S(zap(.15), crackle(.3)), .5)
 def point_(t0, toys): [add(sfx, t0 + i * .1, chime(NT(m), .5), .5) for i, m in enumerate((72, 76, 79, 84) if toys else (60, 63, 66, 72))]; add(sfx, t0, pop(1500), .6); add(sfx, t0 + .05, F(nz(.6), "highpass", 3000) * env(.6, .01, .2), .3)
 def whis(t0): add(sfx, t0, S(whistle(), F(nz(.4), "bandpass", [2000, 4000]) * .2), .8)
 # c0 gancho: prêmio + título
@@ -117,14 +137,14 @@ card_(24.0, 2); whis(25.6)
 for x in np.arange(26.0, 29.0, .55): add(sfx, x, S(scrape(.5), servo(.3, 200, 380)), .5)
 add(sfx, 27.0, mmph(), .5); add(sfx, 29.5, S(jaw(), servo(.4, 150, 90), guitar(70)), 1.); add(sfx, 29.6, S(boing(.3, 500), squeak()), .6)
 add(sfx, 30.0, S(whoosh(.6), slide(.6, 900, 300)), .8); add(sfx, 30.8, thud(), .6); point_(31.0, False); add(sfx, 32.3, whoosh(.3), .5)
-bassline(34.3, 38.3, 150, [38, 38, 41, 43], .35)
-card_(33.0, 3); whis(34.3)
-for x in np.arange(34.9, 37.4, .5): add(sfx, x, S(creak(.5), servo(.3, 160, 260)), .55)
-add(sfx, 35.6, mmph(), .4); add(sfx, 36.6, jaw(), .4); add(sfx, 37.5, S(giggle(4, 520), servo(.5, 300, 700)), .55); add(sfx, 37.6, slide(.5, 600, 300), .4)
-add(sfx, 38.4, S(clank(), metal(.5, 700), hit(.4, 70)), 1.2); add(sfx, 38.5, crackle(.4), .6)
-add(sfx, 39.0, S(whoosh(.7), rope(.6), boing(.4, 180)), .9); add(sfx, 39.85, S(thud(), metal(.4, 500), rope(.4)), 1.0)
-for x in np.arange(40.0, 41.6, .3): add(sfx, x, tweet(2700), .2)
-point_(40.2, False); add(sfx, 40.4, laugh(3, 140), .35); add(sfx, 41.3, whoosh(.3), .5)
+card_(33.0, 3); add(sfx, 34.45, S(F(nz(.15), "highpass", 3000) * env(.15, .001, .04), woodblock(1500)), .8); add(sfx, 34.5, sparkle(.6), .5)
+for i, x in enumerate(np.arange(35.1, 38.1, .32)): add(mus, x, tri(NT([50, 57, 53, 60][i % 4]), .3, .2), .35); add(mus, x + .16, woodblock(2200, .05), .12)
+for i, x in enumerate(np.arange(35.1, 38.1, .64)): add(mus, x, S(chime(NT([74, 77, 81, 79][i % 4]), .5)), .25)
+for x in np.arange(35.1, 38.0, .45): add(sfx, x + g.uniform(0, .1), scribble(.35), .6)
+for x in np.arange(35.4, 38.1, .4): add(sfx, x, brush(.25), .5)
+add(sfx, 36.2, mmph(), .35); add(sfx, 37.4, giggle(3, 300), .3); add(sfx, 38.2, S(slide(.4, 500, 900)), .3)
+add(sfx, 38.5, S(woodblock(800), woodblock(600)), .5); add(sfx, 39.25, S(tiny_voice(500), slide(.3, 700, 400)), .5)
+add(sfx, 40.2, S(fanfare(67, 1.2), sparkle(1.0)), .7); point_(40.2, False); add(sfx, 40.4, S(slide(.8, 600, 250)), .35); add(sfx, 40.5, laugh(3, 140), .35); add(sfx, 41.3, whoosh(.3), .5)
 card_(42.0, 4); whis(43.3)
 for i, x in enumerate(np.arange(43.8, 46.6, .175)): add(mus, x, sq(NT([72, 74, 76, 79, 76, 74, 72, 67][i % 8]), .15, .06), .16)
 steps(43.8, 46.6, 3.2, "h", .35); add(sfx, 46.6, S(scratch(), tape(.4)), .9)
@@ -141,7 +161,8 @@ add(sfx, 56.0, S(chime(NT(84), 1.0), chime(NT(91), 1.0)), .8); add(sfx, 57.0, S(
 # plano 1 e 2
 bassline(62, 80, 150, [43, 43, 47, 50], .45, mel=[67, 71, 74, 0, 71, 0, 67, 0])
 steps(62, 65.4, 5, "s", .35); add(sfx, 63.0, giggle(4, 520), .5); add(sfx, 64.0, servo(1.0, 600, 300), .5); add(sfx, 65.4, S(clank(), pop(700)), 1.)
-add(sfx, 66.0, spin(2.2), .9); add(sfx, 68.2, S(bangd(), crackle(.6)), 1.1)
+add(sfx, 66.0, spin(2.2), .9); add(sfx, 68.2, S(bangd(), cardboard(), cardboard()), 1.2); add(sfx, 68.3, S(sparkle(1.2), pop(1800), pop(1300)), .6)
+for x in (68.6, 68.9, 69.1, 69.3): add(sfx, x, cardboard(), .6)
 for i in range(3): add(sfx, 68.3 + i * .14, thud(), .5)
 point_(69.4, True); add(sfx, 69.6, giggle(5, 560), .5); add(sfx, 71.6, whoosh(.3), .4)
 steps(72, 74, 4, "h", .5); add(sfx, 73.0, S(slide(1.2, 1500, 500), scrape(1.2)), .6); add(sfx, 74.0, S(whoosh(.5), boing(.3, 160)), .7); add(sfx, 74.5, thud(), .6); add(sfx, 74.9, S(bangd(), crackle(.7)), 1.2)
@@ -149,19 +170,24 @@ for i in range(3): add(sfx, 75.0 + i * .14, thud(), .5)
 for x in np.arange(75.2, 77.4, .3): add(sfx, x, tweet(2600), .2)
 point_(77.6, True); add(sfx, 79.6, whoosh(.3), .4)
 # final
-card_(80.0, 6); add(sfx, 80.6, S(F(nz(1.2), "highpass", 3000) * env(1.2, .01, .5)), .4); heart(81.0, 84.4, 120, .55); drone(81, 87.4, 36.7, 1.); add(sfx, 82.2, S(zap(.2), crackle(.5)), .5); add(sfx, 83.4, jaw(), .6)
+card_(80.0, 6); add(sfx, 80.6, S(F(nz(1.2), "highpass", 3000) * env(1.2, .01, .5)), .4); heart(81.0, 84.4, 120, .55); pad(81.0, 87.4, [40, 43, 47, 50], .8); drone(81, 87.4, 36.7, 1.); add(sfx, 82.2, S(zap(.2), crackle(.5)), .5); add(sfx, 83.4, jaw(), .6)
 add(mus, 84.4, riser(3.0), .7)
 for i, x in enumerate(np.arange(84.4, 87.4, .3)): add(sfx, x, step_h(), .6 + i * .03)
 add(sfx, 87.4, S(bangd() * 1.4, bangd(), hit(1.5, 35) * 1.3, crackle(1.5)), 1.6); add(sfx, 87.7, F(nz(2.5), "lowpass", 1200) * np.exp(-T(2.5) / .8), .6)
 add(sfx, 88.0, S(whoosh(.6), whoosh(.6)), .6); add(sfx, 88.5, S(thud(), thud(), metal(.5, 300)), .8)
 for x in np.arange(88.8, 91.6, .3): add(sfx, x, tweet(2600), .22)
 add(sfx, 91.6, whoosh(.3), .5)
-# resolução
-for x in np.arange(92.2, 94.8, .35): add(sfx, x, tweet(2600), .15)
-add(sfx, 92.8, S(servo(1.0, 150, 400), creak(1.0)), .7); add(sfx, 93.65, S(thud(), metal(.3, 400)), .9); add(sfx, 93.8, S(thud(), metal(.3, 300)), .8); add(sfx, 92.6, S(chime(NT(72), .6), chime(NT(72), .6)), .5)
-for x in np.arange(94.8, 95.6, .4): add(sfx, x, squeak(), .5)
-add(sfx, 95.6, S(whoosh(.4), slide(.4, 1500, 500)), .7)
-add(sfx, 96.0, S(pop(600), clank() * .6, hit(.3, 90)), 1.); add(sfx, 96.05, zap(.08), .3); show(96.2, 103.6, .6)
+# resolução: empate -> cupcake -> Toys vencem
+add(sfx, 92.2, S(chime(NT(72), .6), chime(NT(72), .6)), .5); add(sfx, 92.3, F(nz(1.5), "lowpass", 600) * .2, .4)
+add(sfx, 92.9, S(servo(.8, 120, 380), creak(.8)), .7); add(sfx, 93.3, S(jaw(), guitar(65)), .6); pad(92.8, 94.4, [38, 41, 44], .7)
+for i, x in enumerate(np.arange(93.0, 93.9, .15)): add(sfx, x, S(boing(.18, 500 + 60 * i), tiny_voice(900 + 40 * i) * .3), .35)
+add(sfx, 93.9, S(whoosh(.4), slide(.4, 600, 1400)), .6); add(sfx, 94.3, bonk(), 1.4); add(sfx, 94.32, S(hit(.6, 45), crackle(.5)), 1.0); add(sfx, 94.6, S(slide(.6, 700, 120), metal(.4, 300)), .6)
+for x in np.arange(94.6, 95.8, .3): add(sfx, x, tweet(2700), .22)
+add(sfx, 94.8, S(boing(.3, 400), tiny_voice(1100)), .45); add(sfx, 94.9, S(servo(.5, 200, 700), riser(.5)), .6)
+add(sfx, 95.6, S(fanfare(60, 2.0), subdrop(1.0)), 1.0); add(sfx, 95.6, cheer(2.4), .8); point_(95.6, True); add(sfx, 95.7, sparkle(1.6), .6)
+for x in np.arange(96.2, 96.6, .4): add(sfx, x, squeak(), .5)
+add(sfx, 96.6, S(whoosh(.4), slide(.4, 1500, 500)), .7)
+add(sfx, 97.0, S(pop(600), clank() * .6, hit(.3, 90)), 1.); add(sfx, 97.05, zap(.08), .3); show(97.2, 103.6, .6); add(sfx, 97.3, cheer(5.5), .45)
 for x in np.arange(97.5, 103.5, .5): add(sfx, x, F(nz(.05), "highpass", 3000) * env(.05, .001, .02), .2)
 steps(100.2, 101.0, 6, "s", .4); add(sfx, 100.4, S(pop(1200), slide(.3, 800, 1400)), .5); add(sfx, 100.95, S(boing(.5, 220), whoosh(.4)), .7); add(sfx, 101.6, thud(), .5); add(sfx, 102.2, S(giggle(5, 480), laugh(4, 130) * .5), .6)
 add(sfx, 103.3, S(hit(.6, 50), brass(NT(48), .8)), .8)

@@ -115,7 +115,7 @@ def cloud(im, x0, y0, w, h, tail):
 def mini(s, f=.36): return s.resize((int(s.width * f), int(s.height * f)), Image.NEAREST)
 def plus1(im, x, y, k, col): pop_icon(im, "+1", x, y, k, 0, col, 32, 1.6)
 CY, RD = "#6ad8ff", "#ff5050"
-SCORE = [(12.6, 0, 0), (20.0, 1, 0), (31.0, 1, 1), (40.2, 1, 2), (48.5, 1, 3), (69.4, 2, 3), (77.6, 3, 3)]
+SCORE = [(95.6, 4, 3), (12.6, 0, 0), (20.0, 1, 0), (31.0, 1, 1), (40.2, 1, 2), (48.5, 1, 3), (69.4, 2, 3), (77.6, 3, 3)]
 # ---------------- CENAS ----------------
 def c0(t):  # gancho: o PRÊMIO (microfone dourado) + título
     global ZOOM
@@ -233,48 +233,86 @@ def WSIT(sc, jaw=4):
             d.ellipse([x - 13, 174, x + 13, 190], fill=L[0], outline="#140a04")  # pés
         _SIT[key] = finish(c, 9, 0).resize((int(140 * sc), int(200 * sc)), Image.NEAREST) if False else c.resize((int(140 * sc), int(200 * sc)), Image.NEAREST)
     return _SIT[key]
-def r3(t):  # RODADA 3: CABO DE GUERRA. Mangle quase vence; Foxy finca o gancho no chão e puxa: Mangle voa e fica enrolada na corda
+def ico_paint(im, x, y):
+    d = ImageDraw.Draw(im); d.ellipse([x - 22, y - 12, x + 22, y + 14], fill="#e8d0a0", outline="#000"); d.ellipse([x + 6, y + 2, x + 14, y + 10], fill="#000")
+    for i, c in enumerate(("#e83a3a", "#3a7ae8", "#f0c020", "#3ad04a")): d.ellipse([x - 16 + i * 8, y - 8 + (i % 2) * 3, x - 10 + i * 8, y - 2 + (i % 2) * 3], fill=c)
+def easel(d, cx, top, w=56, h=72):
+    d.line([cx - w // 2 + 6, top + h, cx - w // 2 - 4, 452], fill="#6a4424", width=3); d.line([cx + w // 2 - 6, top + h, cx + w // 2 + 4, 452], fill="#6a4424", width=3); d.line([cx, top - 8, cx, 452], fill="#5a3a1a", width=3)
+    d.rectangle([cx - w // 2 - 2, top + h, cx + w // 2 + 2, top + h + 4], fill="#8a5a2a")
+    d.rectangle([cx - w // 2, top, cx + w // 2, top + h], fill="#fbf6ea", outline="#3a2a1a")
+_MS = None
+def mangle_art(d, cx, top, p):  # desenho torto da Mangle (vai aparecendo traço a traço)
+    global _MS
+    if _MS is None:
+        rr = random.Random(4); _MS = []
+        face = [(cx + 16 * math.cos(a) + rr.randint(-3, 3), top + 40 + 18 * math.sin(a) + rr.randint(-3, 3)) for a in [i * .5 for i in range(14)]]
+        _MS.append(("l", face, "#e8a070", 2))
+        for i in range(4): _MS.append(("l", [(cx - 18 + i * 9, top + 24 + rr.randint(-2, 2)), (cx - 12 + i * 9, top + 12 + rr.randint(-3, 3))], ("#d82a3a", "#3a4ab8")[i % 2], 3))
+        _MS += [("e", (cx - 8, top + 36, 5), "#3a8ae0", 0), ("e", (cx + 9, top + 34, 3), "#3a8ae0", 0), ("l", [(cx - 8, top + 50), (cx + 1, top + 55), (cx + 10, top + 48)], "#a01a2a", 2),
+                ("l", [(cx - 4, top + 60), (cx - 10, top + 70), (cx + 8, top + 68)], "#d82a3a", 3), ("e", (cx + 22, top + 14, 6), "#e02a2a", 0), ("l", [(cx + 20, top + 20), (cx + 12, top + 40)], "#555", 1)]
+    for kind, a, c, w in _MS[:int(p * len(_MS))]:
+        if kind == "l": d.line(a, fill=c, width=w)
+        else: d.ellipse([a[0] - a[2], a[1] - a[2], a[0] + a[2], a[1] + a[2]], fill=c)
+def foxy_art(im, cx, top, p):  # retrato caprichado do Foxy (pintado de cima para baixo)
+    d = ImageDraw.Draw(im); h = int(64 * p)
+    if h < 1: return
+    d.rectangle([cx - 24, top + 4, cx + 24, top + 4 + h], fill="#bfe4ff")
+    por = mini(SPR(BB, .9, mouth="smile"), .4); por = por.crop((0, 0, por.width, min(por.height, h + 4)))
+    im.alpha_composite(por, (int(cx - por.width / 2), top + 4))
+    if p >= 1: d.rectangle([cx - 27, top + 1, cx + 27, top + 71], outline="#e0b020", width=3); [star(d, cx + dx, top + dy, 2, "#ffffff") for dx, dy in ((-18, 10), (18, 14), (-14, 60))]
+def r3(t):  # RODADA 3: CONCURSO DE DESENHO do BB. Mangle se esforça (desenho torto); Foxy pinta com o gancho e vence
     global ZOOM
     k = t - 33.0
-    if k < 1.2: return card(t, k, 3, SPR(M, 1., jaw=3), SPR(FX, 1., True, jaw=8, hook=2), ico_rope)
-    k -= 1.2; cam = 270; X0 = 135  # linha do meio (tela)
-    if k < .7: o = 0
-    elif k < 3.2: o = 16 * math.sin((k - .7) * 3.2)
-    elif k < 4.2: o = lerp(16 * math.sin(2.5 * 3.2), -44, ee((k - 3.2) / .8))
-    elif k < 4.8: o = -44
-    else: o = lerp(-44, 60, eo(cl((k - 4.8) / .4)))
-    fly = 4.9 < k < 5.6; down = k >= 5.6
-    mx = 62 + o; fxp = 212 + o * .3 if k < 4.8 else 212 + 8 * eo(cl((k - 4.8) / .3))
-    def back(bg):
-        ref(bg, 292, 398, t, "chk" if k < .7 else (RD if k > 6.0 else None), sc=.5); d = ImageDraw.Draw(bg)
-        for y in range(402, 480, 8): d.line([405, y, 405, y + 4], fill="#ffffff", width=3)  # linha do meio
-    it = []
-    if not fly and not down: it.append((SD(M, 452, jaw=6 if 3.2 < k < 4.8 else 3, sway=-10 if k > .7 else 0, eyes="on"), mx + cam, 452))
-    anc = 4.2 <= k < 5.0; cr = 14 if anc else 2; sf = SD(FX, 452, hook=1, lean=8 if k > .7 else 0, crouch=cr, jaw=10 if k > 4.2 else 6, eye_="on", arm=4 if anc else 3) if k < 6.0 else SD(FX, 452, arm=2, hook=1, jaw=6 + 6 * (int(k * 6) % 2))
-    it.append((sf, fxp + cam, 452))
-    im = hall(cam, it, extra=back, fg=False); spot(im, 135, 400, 150, 120); d = ImageDraw.Draw(im)
-    # corda
-    sc_ = D(452); lx = 8 if k > .7 else 0; hx_, hy_ = (-62, 96 + cr) if not anc else (-50, 146 + cr)
-    b_x = fxp + (lx + hx_) * sc_ - 10; b_y = 452 - (188 - hy_ - 10) * sc_; ry = b_y if not anc else 452 - (188 - 106) * sc_; a_x = mx + 30
-    if not fly and not down:
-        for i in range(0, int(b_x - a_x), 2): px = a_x + i; py = lerp(ry, b_y, i / max(1, b_x - a_x)) + 3 * math.sin(math.pi * i / max(1, b_x - a_x)); d.rectangle([px, py, px + 1, py + 2], fill="#c89a5a" if (i // 4) % 2 else "#8a6232")
-        rx_ = (a_x + b_x) / 2; d.polygon([(rx_ - 5, ry + 2), (rx_ + 5, ry + 2), (rx_, ry + 16)], fill=RD)  # fita
-        for j in range(3 if 3.2 < k < 4.8 else 1): d.ellipse([a_x - 4 - j * 7, ry - 4 + j * 3, a_x + 4 - j * 7, ry + 4 + j * 3], fill="#ffffff", outline="#000")  # mãos da Mangle
-    if anc and k < 4.6:  # gancho cravado no chão (na mão dele)
-        burst(im, b_x, 456, (k - 4.2) / .35, "#ffffff", 24); [d.line([b_x, 458, b_x + dx, 460 + dy], fill="#000", width=1) for dx, dy in ((-14, 2), (12, 3), (-6, 6))]
-    if fly:  # Mangle voa por cima da linha
-        q = (k - 4.9) / .7; s_ = SD(M, 452, jaw=10, eyes="stun").rotate(int(q * 540), Image.NEAREST, expand=True)
-        im.alpha_composite(s_, (int(lerp(40, 165, q) - s_.width / 2), int(lerp(360, 330, q) - 130 * math.sin(math.pi * q) - s_.height / 2)))
-        speed(im, lerp(40, 165, q), 330, 1, 4, 24)
-    if down:  # Mangle enrolada na corda, do lado do Foxy
-        put(im, SPR(M, .8, jaw=6, eyes="stun"), 168, 456, rot=90)
-        for j in range(5): d.ellipse([136 + j * 12, 432, 148 + j * 12, 462], outline="#c89a5a", width=3)
-        dizzy(im, 168, 380, t); burst(im, 168, 430, (k - 5.6) / .35)
-    if 3.4 < k < 4.4: pop_icon(im, "!!", fxp, 210, k, 3.4, RD, 32, .9)
-    if 3.3 < k < 4.3: pop_icon(im, "HA", max(40, mx), 220, k, 3.3, "#ffffff", 16, 1)
-    if k > 6.0: plus1(im, fxp, 180, t - 40.2, RD)
-    ZOOM = None
-    return opening(wipe(im, k, 7.4), k, 0, .2)
+    if k < 1.2: return card(t, k, 3, SPR(M, 1., jaw=3), SPR(FX, 1., True, jaw=8, hook=2), ico_paint)
+    k -= 1.2; cam = 270
+    if k < .9:  # BB faz pose de modelo (flash)
+        im = hall(cam, [(SD(BB, 460, arms="up", mouth="smile", balloon=False), 405, 460)], fg=False); spot(im, 135, 400, 110, 110)
+        if .3 < k < .45: im.alpha_composite(Image.new("RGBA", im.size, (255, 255, 255, 150)))
+        star(ImageDraw.Draw(im), 175, 260, 6, "#ffffff"); ZOOM = (2, 135, 330, 0); return opening(im, k, 0, .2)
+    k -= .9; pM = cl(k / 2.9); pF = cl((k - .3) / 2.7); draw = k < 3.0; judge = k > 3.4
+    bbx = lerp(-30, 100, cl((k - 3.4) / .6)) if k < 4.4 else lerp(100, 170, eo(cl((k - 4.5) / .5)))
+    mj = int(8 * math.sin(k * 14)) if draw else 0
+    it = [(SD(M, 436, sway=mj, jaw=6 if draw else (3 if k < 5.1 else 0), eyes="on" if k < 5.1 else "closed"), 40 + cam, 436),
+          (SD(FX, 436, hook=1, arm=(2 if int(k * 5) % 2 else 1) if draw else (2 if k > 5.1 else 0), jaw=4 if draw else 6 + 6 * (int(k * 6) % 2) * (k > 5.1), eye_="on"), 232 + cam, 436)]
+    if judge: it.append((SD(BB, 470, arms="point" if k > 4.9 else "none", mouth="o" if k < 4.9 else "open", balloon=False, step=(1, 0, -1, 0)[int(k * 8) % 4] if 3.4 < k < 4.0 or 4.5 < k < 5.0 else 0), bbx + cam, 458))
+    def mid(bg):
+        d = ImageDraw.Draw(bg); easel(d, 100 + cam, 250); easel(d, 170 + cam, 250)
+    im = hall(cam, it, extra=mid, fg=False); spot(im, 135, 380, 150, 140); d = ImageDraw.Draw(im)
+    mangle_art(d, 100, 250, pM); foxy_art(im, 170, 250, pF)
+    if draw:  # pincel / gancho tocando a tela
+        rr = random.Random(int(k * 12)); px, py = 100 + rr.randint(-18, 18), 262 + rr.randint(0, 50); d.line([66, 330, px, py], fill="#d82a3a", width=2); d.ellipse([px - 2, py - 2, px + 2, py + 2], fill="#3a4ab8")
+        hx, hy = 232 - 40, 436 - int((188 - (44 if int(k * 5) % 2 else 84)) * D(436)); fx_, fy_ = 170 + rr.randint(-16, 16), 262 + int(60 * pF); d.line([hx, hy, fx_, fy_], fill="#c8c8d0", width=2)
+        c_ = ("#e83a3a", "#3a7ae8", "#f0c020", "#3ad04a")[int(k * 6) % 4]; d.ellipse([fx_ - 3, fy_ - 3, fx_ + 3, fy_ + 3], fill=c_)
+        for i in range(4): sp = random.Random(i + int(k * 3)); d.point((214 + sp.randint(-10, 10), 330 + sp.randint(-30, 20)), fill=c_)
+        sweat(d, 52, 250); 
+    if 4.0 < k < 4.6: pop_icon(im, "?", 100, 214, k, 4.0, "#ffe040", 24, .6)
+    if k > 5.0:
+        pop_icon(im, "!", 170, 214, k, 5.0, "#ffe040", 32, 1); [star(d, 170 + 34 * math.cos(n * 1.6 + k * 4), 286 + 40 * math.sin(n * 1.6 + k * 4), 3) for n in range(4)]
+        hx, hy = handp(bbx, 458, D(458), 50, 92); flagp(im, int(hx), int(hy), RD, t, .9); plus1(im, 232, 180, t - 40.2, RD); pop_icon(im, "…", 40, 250, k, 5.2, "#8ad0ff", 24, 2)
+    ZOOM = (2, 135, 290, 0) if 3.0 < k < 3.5 else None
+    return opening(wipe(im, k, 6.5), k, 0, .2)
+def cupcake(im, x, y, sc=1., squash=1., eyes="on", t=0):
+    d = ImageDraw.Draw(im); w, h = 16 * sc / squash ** .5, 22 * sc * squash
+    d.polygon([(x - w * .8, y - h * .45), (x + w * .8, y - h * .45), (x + w * .6, y), (x - w * .6, y)], fill="#a8642a", outline="#3a1a08"); [d.line([x + i * w * .25, y - h * .4, x + i * w * .22, y - 1], fill="#7a4418") for i in (-2, -1, 0, 1, 2)]
+    d.ellipse([x - w, y - h, x + w, y - h * .35], fill="#e8408a", outline="#5a0a2a"); d.ellipse([x - w * .6, y - h * .95, x + w * .1, y - h * .7], fill="#ff9ac0")
+    for sx in (-1, 1):
+        ex, ey = x + sx * w * .38, y - h * .66
+        if eyes == "on": d.ellipse([ex - 3 * sc, ey - 3 * sc, ex + 3 * sc, ey + 3 * sc], fill="#ffffff"); d.point((ex, ey), fill="#2a6ad0")
+        else: d.line([ex - 2, ey, ex + 2, ey], fill="#000")
+    d.line([x, y - h, x, y - h - 8 * sc], fill="#c8b8f0", width=2); fl = int(2 * math.sin(t * 30)); d.ellipse([x - 2 + fl, y - h - 13 * sc, x + 2 + fl, y - h - 7 * sc], fill="#ffa020")
+def crates(im, x, yb, kh, cols=("#a87a40", "#c89a5a")):  # pilha de caixas: inteira (kh<0) ou voando com confete (kh>=0)
+    pos = [(-14, 0), (14, 0), (0, -24), (-2, -48)]; rr = random.Random(11)
+    for i, (dx, dy) in enumerate(pos):
+        c = Image.new("RGBA", (30, 26)); dd = ImageDraw.Draw(c); dd.rectangle([1, 1, 28, 24], fill=cols[i % 2], outline="#3a2410", width=2); dd.line([14, 1, 14, 9], fill="#e8d8a8", width=4); dd.rectangle([5, 13, 12, 20], fill="#f4ecd4"); star(dd, 21, 16, 3, "#d82a3a")
+        if kh < 0: im.alpha_composite(c, (int(x + dx - 15), int(yb + dy - 25)))
+        else:
+            vx = (dx * 6 + rr.randint(20, 70)) * (1 if i % 2 else -.6); vy = -rr.randint(90, 160); q = min(kh, 1.4)
+            px, py = x + dx + vx * q, yb + dy - 12 + vy * q + 220 * q * q
+            if py > yb: py = yb - 6
+            c = c.rotate(int(q * rr.randint(200, 500)), Image.NEAREST, expand=True); im.alpha_composite(c, (int(px - c.width / 2), int(py - c.height / 2)))
+    if 0 <= kh < 1.2:
+        d = ImageDraw.Draw(im); rr = random.Random(5)
+        for _ in range(40): a = rr.uniform(-3.1, 0); v = rr.uniform(40, 120); d.rectangle([x + v * kh * math.cos(a), yb - 30 + v * kh * math.sin(a) + 120 * kh * kh, x + v * kh * math.cos(a) + 2, yb - 28 + v * kh * math.sin(a) + 120 * kh * kh], fill=rr.choice(["#ff5a8a", "#ffe040", "#5ad0ff", "#7aff7a"]))
 def r4(t):  # RODADA 4: DANÇA DA CADEIRA. BB (DJ) para a música; Withered Freddy empurra com a barriga e senta; Toy Freddy cai sentado no chão
     global ZOOM
     k = t - 42.0
@@ -294,7 +332,7 @@ def r4(t):  # RODADA 4: DANÇA DA CADEIRA. BB (DJ) para a música; Withered Fred
         q = ee(cl((k - 3.7) / .4)); tx, wx = lerp(pT[0], 112, q), lerp(pW[0], 156, q)
         if k < 4.1: it += [(AD("tf_carga", k, cy, rate=14), tx + cam, cy), (SD(WF, cy, True, arm=3, lean=-8, jaw=6), wx + cam, cy)]
         else:
-            b = cl((k - 4.1) / .7); it.append((SPR(T, lerp(D(cy), .66, b), who="freddy", eyes="stun" if b >= 1 else "on", mood="shock"), lerp(112, 78, b) + cam, cy - 110 * math.sin(math.pi * b), {"rot": int(lerp(0, 450, b))}))
+            b = cl((k - 4.1) / .7); it.append((SPR(T, lerp(D(cy), .66, b), who="freddy", eyes="stun" if b >= 1 else "on", mood="shock"), lerp(112, 92, b) + cam, cy - 110 * math.sin(math.pi * b), {"rot": int(lerp(0, 450, b))}))
             s_ = cl((k - 4.3) / .4)
             if s_ < 1: it.append((SD(WF, cy, True, arm=3, crouch=int(14 * s_), jaw=4), lerp(156, 135, s_) + cam, cy + 1))
             else: it.append((WSIT(D(cy), 4 + 4 * (int(k * 6) % 2)), 135 + cam, cy + 1, {"br": False}))
@@ -302,7 +340,7 @@ def r4(t):  # RODADA 4: DANÇA DA CADEIRA. BB (DJ) para a música; Withered Fred
     if on: notes(im, k, (55, 80), 360)
     if 3.4 <= k < 3.7: pop_icon(im, "!", pT[0], 220, k, 3.4, "#ffe040", 32, .4); pop_icon(im, "!", pW[0], 220, k, 3.4, "#ffe040", 32, .4)
     if 4.0 < k < 4.4: burst(im, 134, 380, (k - 4.0) / .35, "#ffffff", 34); pop_icon(im, "BOING", 134, 300, k, 4.0, "#ffe040", 16, .6)
-    if k > 4.8: dizzy(im, 78, 410, t); dust(im, 78, 456, cl((k - 4.8) / .6))
+    if k > 4.8: dizzy(im, 92, 410, t); dust(im, 92, 456, cl((k - 4.8) / .6))
     if k > 5.3: plus1(im, 135, 180, t - 48.5, RD)
     ZOOM = None
     return opening(wipe(im, k, 7.4), k, 0, .2)
@@ -334,11 +372,11 @@ def plan(t):  # o plano: lâmpada + nuvem grande com os 2 passos animados
             p = cl((k - 1.4) / 2.6); badge(im, 1, p > .95); bx = lerp(50, 200, min(1, p / .6)); fx = bx - 70
             s1 = mini(SPR(BB, .9, mouth="smile"), .75); im.alpha_composite(s1, (int(bx) - 48, 60))
             d.line([200, 30, 200, lerp(30, 120, cl((p - .45) / .2))], fill="#808088", width=2); d.ellipse([194, lerp(30, 120, cl((p - .45) / .2)) - 6, 206, lerp(30, 120, cl((p - .45) / .2)) + 6], fill="#ffffff", outline="#000")
-            s2 = mini(SPR(FX, .9, jaw=6, hook=2, arm=1), .75); s2 = s2.rotate(int((p - .7) * 2400) if p > .7 else 0, Image.NEAREST); im.alpha_composite(s2, (int(fx if p < .7 else 150) - 48, 62))
+            s2 = mini(SPR(FX, .9, jaw=6, hook=2, arm=1), .75); s2 = s2.rotate(int((p - .7) * 2400) if p > .7 else 0, Image.NEAREST, expand=True); im.alpha_composite(s2, (int(fx if p < .7 else 150) - 48, 62))
             if p < .6: [star(d, fx + 10 * i - 10, 104, 3, "#ff7ad0") for i in range(3)]
         else:  # PASSO 2: Toy Bonnie desliza por baixo, Withered Bonnie tropeça
             p = cl((k - 4.2) / 2.4); badge(im, 2, p > .95); s1 = mini(SPR(T, .9, who="bonnie", arm=2), .75).rotate(-70, Image.NEAREST, expand=True); im.alpha_composite(s1, (int(lerp(0, 150, p)), 130))
-            s2 = mini(SPR(WB, .9), .75); im.alpha_composite(s2.rotate(int(-90 * cl((p - .45) * 3)), Image.NEAREST), (int(120 - 20 * cl((p - .45) * 3)), 56))
+            s2 = mini(SPR(WB, .9), .75); im.alpha_composite(s2.rotate(int(-90 * cl((p - .45) * 3)), Image.NEAREST, expand=True), (int(110 - 20 * cl((p - .45) * 3)), 56))
             if p > .5: pop_icon(im, "!", 150, 70, p, .5, RD, 16, 1)
     return opening(wipe(im, k, 6.7), k, 0, .3)
 def pA(t):  # Plano 1: BB atrai Foxy com balão; peça da Mangle prende o gancho -> pião -> caixas
@@ -354,11 +392,11 @@ def pA(t):  # Plano 1: BB atrai Foxy com balão; peça da Mangle prende o gancho
     if r < .6: ZOOM_[0] = (2, 220, 320, 0); cam = 120; it = [(SD(FX, 436, hook=2, arm=1, jaw=10), 340, 436), (SD(BB, 456, arms="up", mouth="o", balloon=True), 270, 456)]; im = hall(cam, it); burst(im, 255, 300, r / .4, "#ffffff", 20); pop_icon(im, "!", 220, 190, r, 0, RD, 32, .6); badge(im, 1); return im
     r -= .6; fx = 340 + 170 * eo(cl(r / 2.2)); cam = cl(fx - 135, 120, 540); crashed = r > 2.2
     it = [(SD(FX, 436, hook=2, arm=1, jaw=10, eye_="off" if crashed else "on"), fx if not crashed else 520, 436, {"rot": int(r * 1400) % 360 if not crashed else 70}), (SD(BB, 456, arms="up", mouth="open", balloon=True, jump=abs(int(10 * math.sin(r * 8)))), 330, 456)]
-    im = hall(cam, it); d = ImageDraw.Draw(im)
+    im = hall(cam, it); d = ImageDraw.Draw(im); crates(im, 556 - cam, 452, (r - 2.1) if r > 2.1 else -1)
     if not crashed:
         for i in range(4): a = r * 20 + i * 1.57; d.arc([fx - cam - 70, 300, fx - cam + 70, 340], math.degrees(a), math.degrees(a) + 50, fill="#ffffff", width=2)
     else:
-        burst(im, 540 - cam, 360, (r - 2.2) / .4); dust(im, 540 - cam, 390, cl((r - 2.2) / .8), 14, 40); dizzy(im, 520 - cam, 340, t)
+        burst(im, 540 - cam, 380, (r - 2.2) / .3, "#ffffff", 30); dust(im, 540 - cam, 430, cl((r - 2.2) / .8), 14, 40); dizzy(im, 520 - cam, 370, t)
         if r > 2.8: plus1(im, 330 - cam, 200, t - 69.4, CY)
     badge(im, 1, k > 7.4); return wipe(im, k, 9.7)
 def pB(t):  # Plano 2: TB desliza sob WB -> WB derruba WC -> caixas
@@ -380,8 +418,8 @@ def fin(t):  # FINAL 3x3: Freddys investem -> IMPACTO -> placar quebra
     k = t - 80.0
     if k < 2.0: return card(t, k, "!", SPR(T, 1., who="freddy", arm=3, mood="angry"), SPR(WF, 1., True, arm=3, jaw=6), ico_star)
     if k < 4.4:
-        s = k - 2.0; im = Image.new("RGBA", (CW, CH), "#000"); a = dark(hall(250, [(SPR(T, 1.4, who="freddy", mood="angry", crouch=int(2 * math.sin(s * 8))), 385, 520)], fg=False), 40)
-        b = dark(hall(450, [(SPR(WF, 1.4, True, arm=4, jaw=4 + int(s * 4) % 2 * 4), 585, 520)], fg=False), 40)
+        s = k - 2.0; im = Image.new("RGBA", (CW, CH), "#000"); a = dark(hall(250, [(SPR(T, 1.15, who="freddy", mood="angry", crouch=int(2 * math.sin(s * 8))), 385, 520)], fg=False), 40)
+        b = dark(hall(450, [(SPR(WF, 1.15, True, arm=4, jaw=4 + int(s * 4) % 2 * 4), 585, 520)], fg=False), 40)
         sl = int(lerp(-270, 0, eo(s / .4))); im.alpha_composite(a.crop((0, 140, 270, 380)), (sl, 0)); im.alpha_composite(b.crop((0, 140, 270, 380)), (-sl, 240))
         ImageDraw.Draw(im).line([0, 240, 270, 236], fill="#ffe040", width=4); return im
     s = k - 4.4
@@ -401,25 +439,40 @@ def fin(t):  # FINAL 3x3: Freddys investem -> IMPACTO -> placar quebra
 def res(t):  # EMPATE -> Mangle cai no interruptor -> música -> todos dividem o palco (placar vira coração) -> Foxy tenta levar o microfone
     global ZOOM
     k = t - 92.0
-    if k < 2.8:
-        cam = 270; r = 90 if k < .8 else (90 - 60 * ee((k - .8) / .8) if k < 1.6 else int(30 + 60 * eo((k - 1.6) / .3)))
-        it = [(SPR(T, .74, who="freddy", eyes="stun", mood="shock"), 362, 452, {"rot": int(r)}), (SPR(WF, .74, True, eyes="stun", jaw=6), 448, 452, {"rot": -int(r)})]
+    if k < 4.2:  # EMPATE -> cupcake da Toy Chica nocauteia o Withered Freddy e levanta o Toy Freddy
+        cam = 270; rW = 90 if k < .8 else (lerp(90, 25, ee((k - .8) / .8)) if k < 2.3 else lerp(25, 90, eo(cl((k - 2.3) / .25))))
+        rT = 90 if k < 2.8 else lerp(90, 0, ee(cl((k - 2.8) / .5)))
+        win = k > 3.3
+        it = [(SPR(T, .74, who="freddy", eyes="stun" if k < 3.0 else "on", mood="smile" if win else "shock", arm=2 if win else 0), 362, 452 - (abs(int(8 * math.sin(k * 9))) if win else 0), {"rot": int(rT)}),
+              (SPR(WF, .74, True, eyes="off" if k > 2.3 else "on", jaw=8 if k > 2.3 else 4, arm=0), 448, 452, {"rot": -int(rW)})]
         def bb_(bg):
             ref(bg, 405, 420, t, None, arms="up", sc=.8); hl, hr = handp(405, 420, .8, -38, 72), handp(405, 420, .8, 38, 72)
-            flagp(bg, int(hl[0]), int(hl[1]), CY, t, 1.1); flagp(bg, int(hr[0]), int(hr[1]), RD, t, 1.1)
-        im = hall(cam, it, extra=bb_, fg=False); [dizzy(im, x, 400, t) for x in (85, 185)]
-        pop_icon(im, "=", 135, 170, k, .4, "#ffffff", 32, 2.4)
-        if 1.6 < k < 2.1: dust(im, 75, 440, (k - 1.6) / .5); dust(im, 195, 440, (k - 1.6) / .5)
-        return opening(im, k, 0, .3)
-    if k < 5.6:
-        s = k - 2.8; fall = s > .9; my = 120 if s < .9 else (lerp(120, 205, eo((s - .9) / .3)) if s < 1.4 else 205); on = s > 1.2
+            if k < 3.4: flagp(bg, int(hl[0]), int(hl[1]), CY, t, 1.1); flagp(bg, int(hr[0]), int(hr[1]), RD, t, 1.1)
+            else: flagp(bg, int(hl[0]), int(hl[1]) - int(12 * abs(math.sin(k * 8))), CY, t, 1.4)
+        im = hall(cam, it, extra=bb_, fg=False); d = ImageDraw.Draw(im)
+        if k < 2.8: dizzy(im, 92, 400, t)
+        if k < 1.8: pop_icon(im, "=", 135, 170, k, .2, "#ffffff", 32, 1.6)
+        if 1.3 < k < 2.0: pop_icon(im, "!", 178, 230, k, 1.3, RD, 32, .7)
+        # cupcake: entra pulando, salta na cabeça do WF (BONK), vai até o TF e o levanta
+        if 1.0 <= k < 1.9: q = (k - 1.0) / .9; cx_, cy_ = lerp(-12, 140, q), 458 - abs(math.sin(q * 9)) * 26; cupcake(im, cx_, cy_, 1.6, 1 - .25 * (abs(math.sin(q * 9)) < .15), "on", t)
+        elif k < 2.3: q = (k - 1.9) / .4; cupcake(im, lerp(140, 190, q), lerp(458, 352, q) - 70 * math.sin(math.pi * q), 1.6, 1, "on", t)
+        elif k < 2.8: q = (k - 2.3) / .5; cupcake(im, lerp(190, 120, q), lerp(352, 458, q) - 50 * math.sin(math.pi * q), 1.6, 1, "on", t)
+        elif k < 3.3: cupcake(im, 112 + 4 * math.sin(k * 20), 458, 1.6, .75, "on", t)
+        else: cupcake(im, 128, 458 - abs(math.sin(k * 9)) * 18, 1.6, 1, "on", t)
+        if 2.25 < k < 2.7: burst(im, 190, 350, (k - 2.25) / .35, "#ffe040", 40); pop_icon(im, "BONK", 190, 290, k, 2.25, "#ffffff", 16, .5)
+        if k > 2.5: dizzy(im, 178, 400, t)
+        if 2.8 < k < 3.3: [d.line([100 + i * 8, 470, 100 + i * 8, 462], fill="#ffffff", width=2) for i in range(3)]
+        if k > 3.3: plus1(im, 92, 200, t - 95.6, CY); [star(d, 92 + 50 * math.cos(n * 1.26 + k * 5), 300 + 40 * math.sin(n * 1.26 + k * 5), 3) for n in range(5)]
+        return wipe(opening(im, k, 0, .3), k, 3.9)
+    if k < 6.6:
+        s = k - 4.2 + .4; fall = s > .9; my = 120 if s < .9 else (lerp(120, 205, eo((s - .9) / .3)) if s < 1.4 else 205); on = s > 1.2
         def sw_(bg): CN.switch(ImageDraw.Draw(bg), 400, 210, on)
         im = hall(270, [(SPR(M, .7, up=True, jaw=6 if fall else 3, eyes="stun" if on else "on", sway=int(6 * math.sin(s * 4)) if not fall else 0), 390, my, {"sh": False})], extra=sw_, fg=False)
         if not on: im = dark(im, 110)
         else: notes(im, s, (60, 130, 200), 330); burst(im, 130, 215, (s - 1.2) / .4, "#5aff5a", 30); dizzy(im, 120, 190, t)
         if .5 < s < .9: pop_icon(im, "!", 120, 150, s, .5, RD, 24, .4)
         ZOOM = (2, 125, 190, shake(s, 3) if 1.2 < s < 1.5 else 0); return im
-    s = k - 5.6; fox = 2.6 < s < 4.8; fox_x = 232 if s < 2.6 else (232 + 32 * cl((s - 2.6) / .7) if s < 3.8 else lerp(264, 232, eo((s - 3.8) / .6)))
+    s = k - 6.6 + 1.0; fox = 2.6 < s < 4.8; fox_x = 232 if s < 2.6 else (232 + 32 * cl((s - 2.6) / .7) if s < 3.8 else lerp(264, 232, eo((s - 3.8) / .6)))
     bbx = 135 if s < 3.3 else (lerp(135, 236, cl((s - 3.3) / .4)) if s < 3.8 else lerp(236, 210, eo((s - 3.8) / .6)) if s < 4.4 else lerp(210, 135, cl((s - 4.4) / .4)))
     grab = 3.3 < s < 4.4; dn = lambda i: int(6 * math.sin(s * 8 + i))
     it = [(SPR(WB, .55, arm=2, lean=dn(0)), 40, 326), (SPR(WF, .55, arm=2, jaw=int(s * 6) % 2 * 3, lean=dn(1)), 100, 326), (SPR(WC, .55, arm=2, jaw=6, lean=dn(2)), 166, 326),
@@ -472,13 +525,13 @@ def render(t):
     d = ImageDraw.Draw(bg); d.fontmode = "1"
     if 12.6 <= t < 104:  # PLACAR fixo (prende a atenção do começo ao fim)
         a, b, t0 = 0, 0, 12.6
-        for tt, a_, b_ in SCORE:
+        for tt, a_, b_ in sorted(SCORE):
             if t >= tt: a, b, t0 = a_, b_, tt
-        p = t - t0; big_ = p < .6; sc_ = ("" if t >= 97.6 else "? : ?") if t >= 88.5 else f"{a} : {b}"
+        p = t - t0; big_ = p < .6; sc_ = "? : ?" if 88.5 <= t < 95.6 else f"{a} : {b}"
         d.rectangle([40, 40, 1040, 150], fill=(0, 0, 0)); d.rectangle([40, 40, 1040, 150], outline="#ffe040", width=6)
-        if t >= 97.6:
+        if False:
             hs = 1 + .15 * math.sin(t * 8); hx, hy = 540, 92; d.polygon([(hx, hy + 34 * hs), (hx - 44 * hs, hy - 4 * hs), (hx - 26 * hs, hy - 32 * hs), (hx, hy - 12 * hs), (hx + 26 * hs, hy - 32 * hs), (hx + 44 * hs, hy - 4 * hs)], fill="#ff3a6a", outline="#ffffff")
-        TXT.insert(0, ("TOYS", 64, 52, CY, 70)); TXT.insert(0, ("WITHERED", 64, 52, RD, -70)); TXT.insert(0, (sc_, 54 - (10 if big_ else 0), 76 if big_ else 60, "#ffe040" if big_ else "#ffffff"))
+        TXT.insert(0, ("TOYS", 64 - (8 if t >= 95.6 and int(t * 4) % 2 else 0), 52 + (16 if t >= 95.6 and int(t * 4) % 2 else 0), "#ffe040" if t >= 95.6 and int(t * 4) % 2 else CY, 70)); TXT.insert(0, ("WITHERED", 64, 52, RD, -70)); TXT.insert(0, (sc_, 54 - (10 if big_ else 0), 76 if big_ else 60, "#ffe040" if big_ else "#ffffff"))
     for it in TXT:
         s, y, size, col = it[:4]; f = ImageFont.truetype(SILK, size); w = d.textlength(s, font=f); x = (1080 - w) / 2
         if len(it) > 4: x = it[4] if it[4] > 0 else 1080 + it[4] - w
