@@ -47,12 +47,12 @@ def freddy(arml="bonbon", armr="mic", eyes="on", look=0, jaw=7, tilt=0, lean=0, 
         part(d, [cx + s * 36 - 24, 268, cx + s * 36 + 24, 332], G, 12); part(d, [fx - 21, 326, fx + 21, fy - 20], G, 10); d.line([fx - 2, 346, fx - 2, fy - 26], fill=G[0], width=2); part(d, [cx + s * 36 - 26, 266, cx + s * 36 + 26, 292], M2, 10, o=3)
         part(d, [fx - 26, 318, fx + 26, 342], DP, 10); part(d, [cx + s * 36 - 25, 300, cx + s * 36 + 25, 312], DP, 5, o=2); part(d, [fx - 34, fy - 30, fx + 34, fy], G, 14); part(d, [fx - 20, fy - 28, fx + 20, fy - 16], DP, 6, o=2)
         for x in (-18, -6, 6, 18): d.line([fx + x, fy - 10, fx + x, fy], fill=G[0], width=2)
-    part(d, [cx - 70, 240, cx + 70, 292], G, ell=True, o=5); d.arc([cx - 60, 246, cx + 50, 286], 150, 220, fill=G[2], width=3); d.line([cx, 250, cx, 288], fill=G[0], width=2)
-    d.ellipse([cx - 58, 224, cx + 58, 258], fill=BK[1]); [d.arc([cx - 56, y - 14, cx + 56, y + 10], 10, 170, fill=BK[2], width=2) for y in (232, 238, 244)]
-    d.polygon([(cx - 78, 166), (cx - 66, 152), (cx + 66, 152), (cx + 78, 166), (cx + 66, 238), (cx - 66, 238)], fill=G[0]); d.polygon([(cx - 76, 166), (cx - 64, 154), (cx + 62, 154), (cx + 72, 166), (cx + 62, 232), (cx - 64, 232)], fill=G[1]); d.line([cx - 70, 170, cx - 60, 226], fill=G[2], width=4)
-    d.polygon([(cx - 32, 166), (cx + 32, 166), (cx + 44, 222), (cx + 38, 236), (cx - 38, 236), (cx - 44, 222)], fill=M2[0]); d.polygon([(cx - 31, 167), (cx + 29, 167), (cx + 40, 221), (cx + 35, 232), (cx - 37, 232), (cx - 43, 221)], fill=M2[1]); d.line([cx - 30, 176, cx - 36, 222], fill=M2[2], width=3)
-    sx_ = cx - 4; d.ellipse([sx_ - 15, 192, sx_ + 15, 218], fill="#1a181e"); d.ellipse([sx_ - 12, 195, sx_ + 12, 215], fill="#3a3842"); [d.point((x, y), fill="#1a181e") for x in range(sx_ - 12, sx_ + 13, 3) for y in range(197, 214, 3) if (x - sx_) ** 2 + (y - 205) ** 2 < 120]
-    for y, c in ((224, "#1e3a2a"), (233, "#3a3a40")): d.ellipse([cx - 6, y - 5, cx + 6, y + 5], fill=c, outline=INK); d.ellipse([cx - 4, y - 4, cx - 1, y - 1], fill="#9a9a9a")
+    part(d, [cx - 70, 248, cx + 70, 298], G, ell=True, o=5); d.arc([cx - 60, 254, cx + 50, 292], 150, 220, fill=G[2], width=3); d.line([cx, 258, cx, 294], fill=G[0], width=2)
+    d.ellipse([cx - 58, 232, cx + 58, 262], fill=BK[1]); [d.arc([cx - 56, y - 14, cx + 56, y + 10], 10, 170, fill=BK[2], width=2) for y in (240, 246, 252)]
+    d.polygon([(cx - 78, 166), (cx - 66, 152), (cx + 66, 152), (cx + 78, 166), (cx + 66, 246), (cx - 66, 246)], fill=G[0]); d.polygon([(cx - 76, 166), (cx - 64, 154), (cx + 62, 154), (cx + 72, 166), (cx + 62, 242), (cx - 64, 242)], fill=G[1]); d.line([cx - 70, 170, cx - 60, 226], fill=G[2], width=4)
+    d.polygon([(cx - 32, 166), (cx + 32, 166), (cx + 44, 228), (cx + 38, 246), (cx - 38, 246), (cx - 44, 228)], fill=M2[0]); d.polygon([(cx - 31, 167), (cx + 29, 167), (cx + 40, 227), (cx + 35, 242), (cx - 37, 242), (cx - 43, 227)], fill=M2[1]); d.line([cx - 30, 176, cx - 36, 222], fill=M2[2], width=3)
+    sx_ = cx - 4; d.ellipse([sx_ - 16, 196, sx_ + 16, 226], fill="#1a181e"); d.ellipse([sx_ - 13, 199, sx_ + 13, 223], fill="#3a3842"); [d.point((x, y), fill="#1a181e") for x in range(sx_ - 12, sx_ + 13, 3) for y in range(201, 222, 3) if (x - sx_) ** 2 + (y - 211) ** 2 < 150]
+    for y, c in ((231, "#1e3a2a"), (241, "#3a3a40")): d.ellipse([cx - 8, y - 6, cx + 8, y + 6], fill=c, outline=INK); d.ellipse([cx - 5, y - 4, cx - 1, y - 1], fill="#b0b0b0")
     for x in (cx - 12, cx + 12): d.line([x, 140, x, 160], fill=BK[2], width=5)
     for nm, D, s in ((arml, ARML, -1), (armr, ARMR, 1)):  # braços
         e, h = D[nm]; sh = (cx + s * 70, 176); el = (cx + e[0], e[1]); ha = (cx + h[0], h[1])
@@ -64,13 +64,13 @@ def freddy(arml="bonbon", armr="mic", eyes="on", look=0, jaw=7, tilt=0, lean=0, 
             part(d, [ha[0] - 18, ha[1] - 14, ha[0] + 18, ha[1] + 18], G, ell=True); [d.ellipse([ha[0] - 16 + i * 8, ha[1] - 10, ha[0] - 10 + i * 8, ha[1] - 4], fill=BK[1]) for i in range(4)]
         elif s < 0 and nm in ("bonbon", "empty"): part(d, [ha[0] - 18, ha[1] - 10, ha[0] + 18, ha[1] + 22], G, ell=True); d.ellipse([ha[0] - 8, ha[1] - 4, ha[0] + 8, ha[1] + 10], fill=BK[1])
         else: part(d, [ha[0] - 18, ha[1] - 14, ha[0] + 18, ha[1] + 18], G, ell=True); [d.line([ha[0] + t, ha[1] + 8, ha[0] + t, ha[1] + 22], fill=G[0], width=4) for t in (-10, 0, 10)]
-    bt = bow * 6; by = 174
+    bt = bow * 6; by = 176
     for s in (-1, 1): d.polygon([(cx, by - s * bt // 3), (cx + s * 36, by - 18 - s * bt), (cx + s * 40, by - s * bt), (cx + s * 36, by + 18 - s * bt)], fill=BK[1], outline=INK)
     d.line([cx - 32, by - 12 + bt, cx - 12, by - 2], fill=BK[2], width=3); d.ellipse([cx - 10, by - 10, cx + 10, by + 10], fill=BK[1], outline=INK)
     Lh = Image.new("RGBA", (400, 440)); d = ImageDraw.Draw(Lh)
     # cabeça (mandíbula -> boca -> crânio -> focinho -> olhos)
     jy = 146 + jaw * 2
-    d.rounded_rectangle([hx - 48, jy - 8, hx + 48, jy + 30], 18, fill=G[0]); d.rounded_rectangle([hx - 46, jy - 8, hx + 44, jy + 24], 16, fill=G[1]); d.line([hx - 34, jy + 20, hx + 34, jy + 20], fill="#b8aacc", width=3)
+    d.rectangle([hx - 48, jy - 8, hx + 48, jy + 6], fill=G[0]); d.chord([hx - 48, jy - 26, hx + 48, jy + 32], 0, 180, fill=G[0]); d.rectangle([hx - 46, jy - 8, hx + 44, jy + 4], fill=G[1]); d.chord([hx - 46, jy - 26, hx + 44, jy + 27], 0, 180, fill=G[1]); d.arc([hx - 40, jy - 20, hx + 36, jy + 24], 30, 150, fill="#a89ab8", width=3); d.arc([hx - 40, jy - 22, hx + 10, jy + 16], 110, 160, fill=G[2], width=3)
     d.rectangle([hx - 40, 128, hx + 40, jy - 4], fill="#1c0616")
     for x in range(hx - 36, hx + 34, 9): d.polygon([(x, jy - 6), (x + 7, jy - 6), (x + 6, jy - 14), (x + 1, jy - 14)], fill="#fff4f0", outline="#8a7c80")
     for s in (-1, 1): ex = hx + s * 54; part(d, [ex - 22, 18, ex + 22, 62], G, ell=True); part(d, [ex - 12, 28, ex + 12, 52], M2, ell=True, o=3)
@@ -94,9 +94,9 @@ def freddy(arml="bonbon", armr="mic", eyes="on", look=0, jaw=7, tilt=0, lean=0, 
             if eyes in ("on", "cross"): d.chord([ex - r - 2, ey - r - 2, ex + r + 2, ey + r + 2], 195, 345, fill=G[1]); d.arc([ex - r - 2, ey - r - 2, ex + r + 2, ey + r + 2], 195, 345, fill=G[0], width=2); d.line([ex - r + 2, ey - 6, ex + r - 2, ey - 6], fill=INK, width=2)
         lift = 8 if eyes == "wide" else 0; b = brow * s * 2
         d.polygon([(ex - 20, ey - 22 - lift + b), (ex + 18, ey - 24 - lift - b), (ex + 18, ey - 16 - lift - b), (ex - 20, ey - 15 - lift + b)], fill=DP[0])
-    ht = hx + 22; d.ellipse([ht - 26, 24, ht + 26, 36], fill=BK[0]); d.ellipse([ht - 24, 24, ht + 24, 33], fill=BK[1]); d.rounded_rectangle([ht - 16, 0, ht + 16, 30], 4, fill=BK[1]); d.line([ht - 10, 3, ht - 10, 16], fill=BK[2], width=3)
+    ht = hx; d.ellipse([ht - 26, 24, ht + 26, 36], fill=BK[0]); d.ellipse([ht - 24, 24, ht + 24, 33], fill=BK[1]); d.rounded_rectangle([ht - 16, 0, ht + 16, 30], 4, fill=BK[1]); d.line([ht - 10, 3, ht - 10, 16], fill=BK[2], width=3)
     if box: part(d, [hx - 44, 0, hx + 44, 46], ("#5a3410", "#b07a3a", "#e0b070"), 4); d.line([hx - 44, 14, hx + 44, 14], fill="#5a3410", width=3)
-    L = Image.new("RGBA", (400, 480)); L.alpha_composite(Lb, (0, 37)); L.alpha_composite(Lh, (0, 13))
+    L = Image.new("RGBA", (400, 480)); L.alpha_composite(Lb, (0, 37)); L.alpha_composite(Lh, (0, 3))
     L = L.resize((200, 240), Image.LANCZOS); a_ = L.getchannel("A").point(lambda v: 255 if v > 110 else 0); L.putalpha(a_)
     if arml == "bonbon": bb = bonbon("puppet", legs=False).resize((62, 72), Image.NEAREST); hb = ARML['bonbon'][1]; L.alpha_composite(bb, ((cx + hb[0]) // 2 - 31, (hb[1] + 37) // 2 - 60))
     return finish(L, 31, 0)
