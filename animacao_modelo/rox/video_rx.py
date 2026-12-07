@@ -9,11 +9,18 @@ from video6 import put, dark, burst, dust, speed, flagp, SPR, TXT, TN
 from video3 import cl, ee, eo, lerp, pop_icon, star, dizzy, sweat, opening, shake, WM, VIG, SILK
 import cen_rx as CN, video3 as V3
 for _s in (18, 20, 22, 26, 28, 30, 34, 36, 40): V3.FNT[_s] = ImageFont.truetype(SILK, _s)
-CW, CH, FPS, DUR = 270, 480, 24, 58.0
+CW, CH, FPS, DUR = 270, 480, 24, 60.5
+OFF = 2.5
 C = V6.C; WB, BB, SP = C.w_bonnie, C.bb, CR.springtrap
 AR = CN.arena(); S = .95; FLOOR_Y = 440
-def R(fl=False, **kw): return SPR(roxy, S, fl, **kw)
-def B(fl=False, sc=S, **kw): return SPR(WB, sc, fl, **kw)
+def R(fl=False, **kw):
+    t = TN[0]; kw.setdefault("tilt", int(2.4 * math.sin(t * 2.1)))
+    if kw.get("eyes", "on") == "on" and (t + .7) % 3.1 < .12: kw["eyes"] = "closed"
+    return SPR(roxy, S, fl, **kw)
+def B(fl=False, sc=S, **kw):
+    t = TN[0]; kw.setdefault("tilt", int(3 * math.sin(t * 2.6)))
+    if kw.get("eyes", "on") == "on" and t % 2.7 < .1: kw["eyes"] = "off"
+    return SPR(WB, sc, fl, **kw)
 def base(cam, props=None):
     im = AR.copy()
     if props: props(im, ImageDraw.Draw(im))
@@ -36,8 +43,21 @@ def nstars(t):
     for tt, k in STARS:
         if t >= tt: n, t0 = k, tt
     return n, t0
-def award(im, k, x=135, y=160):  # estrela voando até o placar
-    if 0 <= k < .8: q = ee(k / .8); d = ImageDraw.Draw(im); star(d, lerp(x, 80 + 28 * 4, q), lerp(y, 22, q), int(10 + 6 * math.sin(q * 3.14)), "#ffe040")
+def award(im, k, x=135, y=160):  # estrela voando até o rosto da Roxanne no placar
+    if 0 <= k < .8: q = ee(k / .8); d = ImageDraw.Draw(im); star(d, lerp(x, 70, q), lerp(y, 24, q), int(10 + 6 * math.sin(q * 3.14)), "#ffe040")
+_F = {}
+def face(who):
+    if who not in _F:
+        s = roxy(arm="hip", jaw=4).crop((34, 0, 106, 74)) if who == "r" else WB(jaw=6).crop((36, 0, 104, 72)); _F[who] = s.resize((34, 35), Image.NEAREST)
+    return _F[who]
+def hud(im, tt):  # placar animado: rosto Roxanne (pontos) X rosto Bonnie (pontos)
+    n, t0 = nstars(tt); p = tt - t0 if n else 9; d = ImageDraw.Draw(im)
+    d.rounded_rectangle([36, 4, 234, 44], 10, fill=(16, 6, 30, 230), outline="#ffe040", width=2); d.line([46, 7, 224, 7], fill=(255, 255, 255, 60))
+    bump = int(6 * math.sin(p * 12) * max(0, 1 - p / .6)) if p < .6 else 0; bob = int(2 * math.sin(tt * 4))
+    im.alpha_composite(face("r"), (52, 6 - abs(bump) + bob)); sad = int(2 * math.sin(tt * 30)) if p < .8 else 0
+    im.alpha_composite(face("b"), (184 + sad, 6 - bob))
+    if p < .6: [star(d, 69 + 22 * math.cos(a + p * 8), 24 + 18 * math.sin(a + p * 8), 3, "#ffe040") for a in (0, 2.1, 4.2)]
+    TXT.append((str(n), 46 - (10 if p < .4 else 0), 72 + (20 if p < .4 else 0), "#ffe040", 430)); TXT.append(("X", 52, 64, "#ff3ad0", 540)); TXT.append(("0", 46, 72, "#c8c8d8", 650))
 # ---------------- CENAS ----------------
 def c0(t):  # abertura: Roxanne posa; Bonnie imita e se atrapalha; BB apresenta as 5 estrelas
     k = t; im = base(135); d = ImageDraw.Draw(im)
@@ -71,17 +91,17 @@ def quiz(t):  # adivinhe o desenho: sorvete x foguete
     if k < 2.2: P(im, SPR(BB, .62, arms="up" if int(k * 6) % 2 else "point", mouth="smile", balloon=False), 135, 476)
     else: P(im, SPR(BB, .62, arms="point" if k > 4.8 else "none", mouth="open" if k > 4.8 else "smile", balloon=False), 135, 476)
     rx, bx = 42, 228
-    P(im, R(arm="champ" if 2.3 < k < 3.6 else "hip", eyes="closed" if 2.3 < k < 3.6 else "on", jaw=6 if 2.3 < k < 3.6 else 3), rx, 446)
-    CN.buzzer(im, rx + 18, 392, 2.1 < k < 2.5, lit=2.1 < k < 3.0)
+    P(im, R(arm="champ" if 2.3 < k < 3.6 else ("look" if k < 2.1 and int(k * 4) % 2 else "hip"), eyes="closed" if 2.3 < k < 3.6 else "on", jaw=6 if 2.3 < k < 3.6 else 3, lean=int(3 * math.sin(k * 8)) if k < 2.1 else 0), rx, 446)
+    d.ellipse([rx + 2, 448, rx + 34, 454], fill=(0, 0, 0, 120)); CN.buzzer(im, rx + 18, 404, 2.1 < k < 2.5, lit=2.1 < k < 3.0)
     if 2.1 < k < 2.6: pop_icon(im, "!", rx + 10, 250, k - 2.1, 0, "#ff3ad0", 40, .5)
-    if k < 2.6: P(im, B(fl=True, tilt=int(6 * math.sin(k * 3)), jaw=4), bx, 446)
+    if k < 2.6: P(im, B(fl=True, arm=2 if int(k * 3) % 2 else 0, tilt=int(8 * math.sin(k * 3)), jaw=4 + int(2 * math.sin(k * 9))), bx, 446)
     elif k < 4.6:  # imita foguete: braços pra cima, pula soltando fumaça
         hop = abs(math.sin((k - 2.6) * 6)) * 18 if k > 3.4 else 0; P(im, B(fl=True, arm=2, crouch=0 if hop else 6, jaw=10), bx, 446 - hop)
         if k < 3.3: pop_icon(im, "?", bx, 250, k - 2.6, 0, "#ffe040", 36, .7)
         if k > 3.4: dust(im, bx, 446, (k * 3) % 1, 6, 18); d.polygon([(bx - 4, 446 - hop), (bx + 4, 446 - hop), (bx, 470 - hop + 6 * math.sin(k * 40))], fill="#ff9a20")
     else:
         P(im, B(fl=True, arm=1 if k > 5.4 else 0, tilt=10 if k > 5.4 else 0, jaw=12 if k > 5.4 else 2, eyes="stun" if k < 5.4 else "on"), bx, 446); sweat(d, bx - 20, 300); sweat(d, bx + 18, 296)
-    CN.buzzer(im, bx - 18, 392, False, ("#0a3a7a", "#2a8af0", "#9ad0ff"))
+    d.ellipse([bx - 34, 448, bx - 2, 454], fill=(0, 0, 0, 120)); CN.buzzer(im, bx - 18, 404, False, ("#0a3a7a", "#2a8af0", "#9ad0ff"))
     if 4.8 < k < 5.4: burst(im, 135, 326, (k - 4.8) / .6, "#ffffff", 40)
     if k > 5.9: award(im, k - 5.9, rx, 300)
     return opening(im, k, 0, .25)
@@ -90,10 +110,10 @@ def makeup(t):  # maquiando o Springtrap
     def pr(im, d): CN.vanity(im, 205, 370)
     zoom = k > 5.8
     im = base(0, pr); d = ImageDraw.Draw(im)
-    P(im, SPR(SP, S, eyes="blink" if 6.4 < k < 7.4 else "on", arm=1 if (2.2 < k < 3.0 or 4.6 < k < 5.6) else 0, makeup=mk), 150, 448)
+    P(im, SPR(SP, S, tilt=int(4 * math.sin(k * 3)) if k < 5.8 else 0, eyes="blink" if 6.4 < k < 7.4 else "on", arm=1 if (2.2 < k < 3.0 or 4.6 < k < 5.6) else 0, makeup=mk), 150, 448)
     CN.stool(d, 150, 430)
     if k < 3.0:
-        P(im, R(fl=False, arm="point", jaw=3), 56, 446); CN.brush(d, 56 + 53, 336 + 4 * math.sin(k * 12), -.4)
+        P(im, R(fl=False, arm="point" if int(k * 5) % 3 else "look", jaw=3 + int(2 * math.sin(k * 6)), lean=int(3 * math.sin(k * 5))), 56, 446); CN.brush(d, 116 + 10 * math.cos(k * 9), 306 + 8 * math.sin(k * 9), -.4 + .5 * math.sin(k * 9))
         if k > 1.6: [star(d, 150 + 30 * math.cos(n * 2 + k * 6), 300 + 20 * math.sin(n * 2 + k * 6), 3, "#ffffff") for n in range(4)]
     else:
         tr = shake(k, 6) if k < 4.6 else 0
@@ -111,11 +131,11 @@ def chess(t):  # xadrez: gravata presa -> tabuleiro voa -> rei de cabeça pra ba
     if fallen:  # mesa virada
         T_ = Image.new("RGBA", (100, 70)); CN.chess_table(T_, 50, 14, True); im.alpha_composite(T_.rotate(-70, Image.NEAREST, expand=True), (150, 380))
     else:
-        mv = cl((k - 1.6) / .6, 0, 1); CN.piece(im, lerp(126, 142, mv), lerp(400, 398, mv), "queen", False); CN.piece(im, 128, 399, "pawn"); CN.piece(im, 150, 399, "king"); CN.piece(im, 118, 400, "pawn", False)
+        mv = cl((k - 1.6) / .6, 0, 1); CN.piece(im, lerp(126, 142, mv), lerp(400, 398, mv), "queen", False); CN.piece(im, 128, 399 - (6 * abs(math.sin(k * 6)) if k < 1.4 else 0), "pawn"); CN.piece(im, 150, 399, "king"); CN.piece(im, 118, 400, "pawn", False)
     CN.stool(d, 62, 440); CN.stool(d, 210, 440)
-    P(im, R(arm="look" if 1.4 < k < 2.4 else "hip", eyes="closed" if 2.2 < k < 2.8 else ("confused" if k > 4.2 else "on"), jaw=2), 58, 446)
+    P(im, R(arm="look" if (1.4 < k < 2.4 or (k < 1.4 and int(k * 3) % 2)) else "hip", lean=int(2 * math.sin(k * 4)), eyes="closed" if 2.2 < k < 2.8 else ("confused" if k > 4.2 else "on"), jaw=2), 58, 446)
     if 2.2 < k < 2.8: pop_icon(im, ";)", 58, 250, k - 2.2, 0, "#ffe040", 20, .6)
-    if k < 2.6: P(im, B(fl=True, tilt=int(8 * math.sin(k * 2)), jaw=2), 214, 446); pop_icon(im, "?", 214, 250, k % 1.3, 0, "#ffe040", 30, 1.3); sweat(d, 196, 298)
+    if k < 2.6: P(im, B(fl=True, arm=2 if int(k * 2.5) % 2 else 0, tilt=int(9 * math.sin(k * 2)), jaw=2 + int(2 * math.sin(k * 7))), 214, 446); pop_icon(im, "?", 214, 250, k % 1.3, 0, "#ffe040", 30, 1.3); sweat(d, 196, 298)
     elif k < 3.0: P(im, B(fl=True, jaw=12, arm=1), 214, 446); pop_icon(im, "!", 214, 250, k - 2.6, 0, "#ff3ad0", 40, .4)
     elif k < 4.2:  # dedo preso na gravata: puxa, puxa...
         tug = int(8 * math.sin((k - 3) * 14)); P(im, B(fl=True, arm=4, lean=tug, jaw=6, tilt=-tug), 214, 446); sweat(d, 198, 296)
@@ -165,13 +185,25 @@ def trans(t):  # 5 estrelas -> Bonnie investe -> IMPACTO -> Roxanne quebrada -> 
         if k > 4.6:  # reflexo quebrado no espelho
             m = SPR(roxy, .5, broken=True, arm="look", jaw=8).crop((40, 10, 100, 70)); im.alpha_composite(m, (206, 304)); pop_icon(im, "!?", 100, 250, k - 4.6, 0, "#ff3ad0", 28, 1)
         P(im, B(fl=True, jaw=2, tilt=-8), 190 if k < 4.6 else 172, 446)
-    elif k < 9.0:  # BB conserta com o kit
-        q = k - 6.6; bbx = lerp(-30, 70, cl(q / .5, 0, 1)) + (0 if q < .5 else 40 * math.sin(q * 7))
-        P(im, R(broken=q < 2.2, arm="look" if q < 2.2 else "rock", jaw=4), 100, 446)
-        P(im, SPR(BB, .62, arms="up", mouth="open", balloon=False, jump=abs(int(8 * math.sin(q * 12)))), bbx, 470); CN.toolkit(d, int(bbx) + 18, 470, True)
-        if .5 < q < 2.2: [burst(im, 100 + random.Random(int(q * 8) + n).randint(-30, 30), 330 + random.Random(int(q * 8) + n + 5).randint(-50, 40), (q * 4) % 1, "#ffe040", 12) for n in range(2)]; pop_icon(im, "+", 100, 260, (q * 3) % 1, 0, "#3ae0ff", 26, 1)
-        if q > 2.2: [star(d, 100 + 40 * math.cos(n * 1.3 + q * 5), 330 + 40 * math.sin(n * 1.3 + q * 5), 4, "#ffffff") for n in range(6)]
-        P(im, B(fl=True, jaw=2), 210, 446)
+    elif k < 9.0:  # BB reconstrói a Roxanne: varredura de baixo pra cima, parafusos, martelo
+        q = k - 6.6; p = cl((q - .6) / 1.5, 0, 1); rx = 100
+        sb = R(broken=True, arm="look", jaw=8, tilt=0).copy(); sn = R(arm="look" if p < 1 else "rock", jaw=4, tilt=0); h = sb.height; cut = int(h * (1 - p)) if p < 1 else 0
+        if p >= 1 and q > 2.1: sb = sn
+        else: sb.paste(sn.crop((0, cut, sb.width, h)), (0, cut))
+        P(im, sb, rx, 446, br=False); fy = h * 188 // 200; ly = 446 - fy + cut
+        if 0 < p < 1:
+            glow_ = Image.new("RGBA", im.size); g = ImageDraw.Draw(glow_); g.line([rx - 40, ly, rx + 40, ly], fill=(90, 230, 255, 255), width=2); im.alpha_composite(glow_.filter(ImageFilter.GaussianBlur(2))); im.alpha_composite(glow_)
+            for n in range(5): r_ = random.Random(int(q * 30) + n); d.point((rx + r_.randint(-34, 34), ly + r_.randint(-6, 2)), fill=r_.choice(["#ffffff", "#ffe040", "#3ae0ff"]))
+            for n in range(3): u = ((q * 2.2) + n / 3) % 1; d.rectangle([lerp(46, rx + (n - 1) * 18, u) - 1, lerp(458, ly, u) - 1 - 30 * math.sin(u * 3.14), lerp(46, rx + (n - 1) * 18, u) + 1, lerp(458, ly, u) + 1 - 30 * math.sin(u * 3.14)], fill="#c8c8d4")  # parafusos voando
+        side = int(q / .4) % 2; bbx = lerp(-30, 46, cl(q / .5, 0, 1)) if q < .6 else (54 if side == 0 else 150) if q < 2.1 else 46
+        hop = abs(math.sin(q * 7.85)) * 14 if .6 < q < 2.1 else 0
+        P(im, SPR(BB, .62, fl=side == 1 and .6 < q < 2.1, arms="up" if .6 < q < 2.1 else "hold", mouth="open", balloon=False), bbx, 470 - hop)
+        if .6 < q < 2.1:  # chave inglesa girando na mão do BB
+            hx, hy_ = bbx + (12 if side == 0 else -12), 470 - hop - 66; a_ = q * 18; d.line([hx, hy_, hx + 10 * math.cos(a_), hy_ + 10 * math.sin(a_)], fill="#d8d8e4", width=3); d.ellipse([hx + 10 * math.cos(a_) - 3, hy_ + 10 * math.sin(a_) - 3, hx + 10 * math.cos(a_) + 3, hy_ + 10 * math.sin(a_) + 3], outline="#d8d8e4", width=2)
+            if (q * 2.5) % 1 < .25: burst(im, hx + (14 if side == 0 else -14), hy_ - 4, (q * 2.5) % 1 * 4, "#ffe040", 12)
+        CN.toolkit(d, 30, 470, q > .4)
+        if q > 2.1: [star(d, rx + 44 * math.cos(n * 1.05 + q * 5), 330 + 44 * math.sin(n * 1.05 + q * 5), 4, "#ffffff") for n in range(6)]; sweat(d, bbx + 12, 404)
+        P(im, B(fl=True, jaw=2 + int(6 * p)), 210, 446)
     else:
         q = k - 9.0; P(im, R(arm="point" if q > .8 else "rock", mood="angry" if q > .8 else "smug", jaw=1 if q > .8 else 4), 100, 446)
         bx = lerp(220, 168, ee(cl(q / .7, 0, 1))) if q < 1.4 else 168
@@ -182,7 +214,9 @@ def trans(t):  # 5 estrelas -> Bonnie investe -> IMPACTO -> Roxanne quebrada -> 
 def like(t):  # final: Roxanne CLICA no like e no inscrever; botão de OURO "heitorzinxp" no meio, em cima dos dois (regra)
     k = t - 54.0; im = dark(base(135), 120); d = ImageDraw.Draw(im); lk, sb = k > 1.0, k > 2.1
     bx, sx, by = 52, 218, 318; pl = int(3 * math.sin(k * 10))
-    gx, gy = CN.gold_btn(im, 135, 262, t, pressed=False); TXT.append(("heitorzinxp", gy * 4 - 26, 40, "#4a2a00"))
+    for cx_ in (100, 170): [d.ellipse([cx_ - 2, yy, cx_ + 2, yy + 4], outline="#c8b060") for yy in range(56, 176, 5)]  # correntes
+    gx, gy = CN.gold_btn(im, 135, 186, t, pressed=False); TXT.append(("heitorzinxp", gy * 4 - 26, 40, "#4a2a00"))
+    for x_ in (52, 218): d.rectangle([x_ - 4, 342, x_ + 4, 446], fill="#6a6a78", outline="#1a1a22"); d.line([x_ - 2, 344, x_ - 2, 444], fill="#b0b0bc"); d.ellipse([x_ - 20, 440, x_ + 20, 452], fill="#3a3a48", outline="#1a1a22")  # pedestais
     if not lk: d.rectangle([bx - 32 - pl, by - 28 - pl, bx + 32 + pl, by + 28 + pl], outline="#ffe040", width=2)
     elif not sb: d.rectangle([sx - 40 - pl, by - 28 - pl, sx + 40 + pl, by + 28 + pl], outline="#ffe040", width=2)
     pr = 4 if .9 < k < 1.15 else 0
@@ -202,18 +236,29 @@ def like(t):  # final: Roxanne CLICA no like e no inscrever; botão de OURO "hei
     if sb: [star(d, sx + 50 * math.cos(n * 1.6 + k * 4), by + 34 * math.sin(n * 1.6 + k * 4), 3, "#ffffff") for n in range(4)]
     return opening(im, k, 0, .2)
 SC = [(0, 4, c0), (4, 11, race), (11, 18, quiz), (18, 26, makeup), (26, 34, chess), (34, 42, jump), (42, 54, trans), (54, 58.1, like)]
+def hook(t):  # gancho: o impacto e a Roxanne quebrada... e rebobina
+    if t < 1.1: im = trans(43.6 + t * 1.2)
+    elif t < 1.8: TN[0] = 46.2; im = trans(46.2); pop_icon(im, "?!", 135, 200, t - 1.1, 0, "#ff3ad0", 40, .7); V6.ZOOM_[0] = (2, 100, 330, 0)
+    else: q = (t - 1.8) / .7; im = distort(trans(46.2 - q * 4), 1, t * 30).convert("RGBA"); im.alpha_composite(Image.new("RGBA", im.size, (40, 0, 60, 90))); pop_icon(im, "<<", 135, 220, q, 0, "#ffffff", 40, 1)
+    return im
 def render(t):
     V6.ZOOM_[0] = None; TXT.clear(); TN[0] = t
-    for a, b, f in SC:
-        if a <= t < b: im = f(t); break
+    hk = t < OFF
+    if hk: im = hook(t)
+    else:
+        t = t - OFF; TN[0] = t
+        for a, b, f in SC:
+            if a <= t < b: im = f(t); break
     im = im.convert("RGBA")
-    if 2.6 <= t < 54: n, t0 = nstars(t); CN.stars_hud(im, n, 1 if t - t0 < .5 and n else 0)
+    if not hk and 2.6 <= t < 54: hud(im, t)
     im.alpha_composite(VIG); im = im.convert("RGB"); Z = V6.ZOOM_[0]
     if Z: z, cx, cy, sh = Z; w, h = CW // z, CH // z; x0 = int(cl(cx - w // 2, 0, CW - w)); y0 = int(cl(cy - h // 2, 0, CH - h)); bg = im.crop((x0, y0, x0 + w, y0 + h)).resize((1080, 1920), Image.NEAREST)
     else: bg = im.resize((1080, 1920), Image.NEAREST)
     d = ImageDraw.Draw(bg); d.fontmode = "1"
-    for s, y, size, col in TXT:
-        f = ImageFont.truetype(SILK, size); w = d.textlength(s, font=f); d.text(((1080 - w) / 2, y), s, font=f, fill=col)
+    for it in TXT:
+        s_, y, size, col = it[:4]; f = ImageFont.truetype(SILK, size); w = d.textlength(s_, font=f); x = it[4] - w / 2 if len(it) > 4 else (1080 - w) / 2
+        if len(it) > 4: [d.text((x + ox, y + oy), s_, font=f, fill="#000") for ox in (-5, 0, 5) for oy in (-5, 0, 5)]
+        d.text((x, y), s_, font=f, fill=col)
     bg.paste(WM, (190, int(120 + 1580 * (.5 - .5 * math.cos(2 * math.pi * t / 15)))), WM); return bg
 if __name__ == "__main__":
     if len(sys.argv) > 1:
