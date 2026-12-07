@@ -3,7 +3,10 @@ import os, sys, math, random
 from chars_mg import *
 from video3 import sweat
 from PIL import ImageFilter, ImageFont
-W, H = 180, 320; SILK = "/tmp/claude-0/s/503472244315/scratchpad/voz/Silk-Bold.ttf"; FT = {s: ImageFont.truetype(SILK, s) for s in (6, 8, 10, 12, 16, 20)}
+W, H = 180, 320; SILK = "/tmp/claude-0/s/503472244315/scratchpad/voz/Silk-Bold.ttf"
+class _F(dict):
+    def __missing__(s, k): s[k] = ImageFont.truetype(SILK, k); return s[k]
+FT = _F()
 def rs(L, w, h):
     B = L.resize((L.width * 4, L.height * 4), Image.NEAREST).resize((max(1, w), max(1, h)), Image.LANCZOS); B.putalpha(B.getchannel("A").point(lambda v: 255 if v > 110 else 0)); return B
 _C = {}
@@ -57,7 +60,7 @@ def vign(im):
     L = Image.new("L", (W, H), 0); ImageDraw.Draw(L).ellipse([-50, -20, W + 50, H + 30], fill=255); L = L.filter(ImageFilter.GaussianBlur(28))
     im.alpha_composite(Image.composite(Image.new("RGBA", (W, H), (0, 0, 0, 0)), Image.new("RGBA", (W, H), (6, 4, 12, 200)), L))
 def wm(im, t):
-    p = [(30, 46), (100, 120), (24, 180), (96, 60)][int(t / 6) % 4]; ImageDraw.Draw(im).text(p, "heitorzinxp", font=FT[8], fill=(255, 255, 255, 34))
+    p = [(30, 46), (100, 120), (24, 180), (96, 60)][int(t / 6) % 4]; L = Image.new("RGBA", im.size); ImageDraw.Draw(L).text(p, "heitorzinxp", font=FT[8], fill=(255, 255, 255, 40)); im.alpha_composite(L)
 def label(im, s, sz=16, y=28, col="#ffe040"):  # a fonte não tem "ª": desenha o "a" sobrescrito à mão
     d = ImageDraw.Draw(im); n, rest = s.split("ª") if "ª" in s else (s, None)
     if rest is None: d.text((80, y), s, font=FT[sz], fill=col, anchor="mm", stroke_width=2, stroke_fill="#120818"); return
@@ -111,6 +114,78 @@ def still_end():
     who(im, "freddy", arm=2, jaw=4); who(im, "chica", arm=2); who(im, "bb", arms="up", mouth="open")
     cupcake(im, 52, BY, 1.); [bubble(im, x, y, "heart") for x, y in ((88, 104), (36, 112), (146, 150))]; d = ImageDraw.Draw(im); r = random.Random(3); [d.point((r.randint(10, 170), r.randint(40, 240)), fill="#fff6a0") for _ in range(30)]
     vign(im); wm(im, 33); return im
+# ---------------- animação ----------------
+def blink(t, s): return (t * 1.0 + s * .37) % 3.1 < .12
+def bob(t, s): return int(round(math.sin(t * 5 + s * 1.7)))
+def scene_hook(t, red, parts=0.):  # palco do gancho em t (todos com medo, cupcake tremendo)
+    sh = blink
+    im = workshop(t); lamp(im, .06 * math.sin(t * 2), True)
+    who(im, "bonnie", arm=4, mood="shock", dy=bob(t, 1), eyes="closed" if sh(t, 1) else "on"); who(im, "puppet", eyes="pin", tilt=-6 + int(3 * math.sin(t * 3)))
+    bench(im); m = spr(mangle, .46, sway=int(2 * math.sin(t * 9)))
+    put(im, m, BX + 4, BY); plugged(im, SP_)
+    if parts:  # peças da Mangle voando (k=0 no lugar, k=1 longe)
+        d = ImageDraw.Draw(im); r = random.Random(5)
+        for i in range(9):
+            a = r.uniform(3.6, 5.8); sp = r.uniform(50, 110); x = BX + 4 + math.cos(a) * sp * parts; y = 150 + math.sin(a) * sp * parts + 120 * parts * parts; c = r.choice(["#f4f0f4", "#f05a90", "#9aa8b8"])
+            d.rectangle([x - 3, y - 2, x + 3, y + 2], fill=c, outline="#120818")
+    who(im, "freddy", arm=4, mood="shock", dy=bob(t, 2), eyes="closed" if sh(t, 2) else "on"); who(im, "chica", arm=4, mood="shock", dy=bob(t, 3), eyes="closed" if sh(t, 3) else "on")
+    if red < 1.01:
+        j = int(round(math.sin(t * 70))) ; sq = 1 + .05 * math.sin(t * 40) + .1 * max(0, t - 1.1)
+        cupcake(im, 84 + j, 262, 1.3 * (1 + .06 * max(0, t - 1.0)), sq, eyes="worry", red=red, mouth="o", t=t); d = ImageDraw.Draw(im)
+        for s in (-1, 1):
+            for i in range(3): L_ = 6 + int(3 * math.sin(t * 20 + i)); d.line([84 + s * 28, 232 + i * 8, 84 + s * (28 + L_), 230 + i * 8], fill="#ffffff")
+        k = (t * 3) % 1; d.text((104 + 6 * k, 222 - 12 * k), "~", font=FT[10], fill=(255, 255, 255, int(255 * (1 - k))))  # assobio
+    for (x, y), s in (((22, 160), 0), ((36, 110), .4), ((146, 162), .8)):
+        if t > s * .5: bubble(im, x, y - int(3 * abs(math.sin(t * 6 + s))), "!")
+    return im
+def frosting(im, k, seed=9):  # glacê cobrindo a tela (k 0..1)
+    if k <= 0: return
+    L = Image.new("RGBA", im.size); d = ImageDraw.Draw(L); r = random.Random(seed)
+    for i in range(26):
+        x, y, R0 = r.uniform(-10, 190), r.uniform(-10, 330), r.uniform(28, 60); R1 = R0 * min(1, k * 1.3 - i * .012)
+        if R1 > 0: d.ellipse([x - R1, y - R1, x + R1, y + R1 * .9], fill="#e0306e"); d.ellipse([x - R1 * .6, y - R1 * .7, x - R1 * .1, y - R1 * .3], fill="#ff8ab8")
+        if R1 > 8: d.rectangle([x - 3, y, x + 3, y + R1 + 14 * k], fill="#e0306e"); d.ellipse([x - 4, y + R1 + 10 * k, x + 4, y + R1 + 18 * k], fill="#e0306e")
+    for i in range(70):
+        x, y = r.uniform(0, 180), r.uniform(0, 320)
+        if k > .3: d.rectangle([x, y, x + 2, y + 1], fill=r.choice(["#ffe040", "#5ad0ff", "#ffffff", "#7a3ad8"]))
+    im.alpha_composite(L)
+def boom(im, k):  # PUF de brinquedo: anel, fumaça colorida, confeitos
+    d = ImageDraw.Draw(im); cx, cy = 84, 236
+    for i, c in enumerate(("#ff8ad0", "#ffe040", "#8ad0ff", "#b08aff")):
+        a = i * 1.57 + .7; R = 10 + 40 * k; x, y = cx + 26 * k * math.cos(a), cy - 20 * k + 18 * k * math.sin(a); d.ellipse([x - R, y - R, x + R, y + R], fill=c)
+    d.ellipse([cx - 30 * k - 8, cy - 30 * k - 8, cx + 30 * k + 8, cy + 30 * k + 8], outline="#ffffff", width=3)
+def tapefx(im, t):  # rebobinar: tom roxo, linhas de varredura, "<<"
+    im.alpha_composite(Image.new("RGBA", im.size, (60, 20, 110, 90))); d = ImageDraw.Draw(im); r = random.Random(int(t * 48))
+    for _ in range(6): y = r.randint(0, H - 3); d.rectangle([0, y, W, y + 1], fill=(255, 255, 255, 70))
+    d.text((20, 54), "<<", font=FT[20], fill="#ffffff", stroke_width=2, stroke_fill="#120818")
+def scene_try1(t, tilt=0):  # início da 1ª tentativa (todos calmos, cupcake normal, BB ao fundo olhando o plugue)
+    im = workshop(t); lamp(im, 0, True)
+    who(im, "bonnie", dy=bob(t, 1), eyes="closed" if blink(t, 1) else "on"); who(im, "puppet", eyes="pin", ra=((10, 20), (24, 4)))
+    put(im, spr(bb, .26, arms="none", lean=tilt), 118, 198)
+    bench(im); put(im, spr(mangle, .46), BX + 4, BY); plugged(im, SP_)
+    who(im, "freddy", dy=bob(t, 2), eyes="closed" if blink(t, 2) else "on"); who(im, "chica", dy=bob(t, 3), eyes="closed" if blink(t, 3) else "on")
+    cupcake(im, 52, BY, .9, t=t); return im
+def render(t):
+    if t < 1.5: im = scene_hook(t, min(1., .75 + t * .2)); label(im, "4ª TENTATIVA...", 12)
+    elif t < 2.0:
+        k = (t - 1.5) / .5; im = scene_hook(t, 2., parts=min(1, k * 2)); boom(im, min(1, k * 3)); frosting(im, min(1, k * 2.2))
+    elif t < 2.65:  # rebobina: glacê e peças voltam
+        k = 1 - (t - 2.0) / .65; im = scene_hook(1.5 - (t - 2.0) * 2, 2. if k > .3 else .8, parts=k); frosting(im, k); tapefx(im, t)
+    else:
+        q = (t - 2.65) / .35; im = scene_try1(t, int(-6 * min(1, q * 2))); s = 20 + int(6 * max(0, 1 - q * 3)); label(im, "1ª", s); bubble(im, 124, 150, "?") if q > .5 else None
+    vign(im)
+    if 1.5 <= t < 1.8:  # tremor da explosão
+        o = random.Random(int(t * 99)).randint(-3, 3); im2 = Image.new("RGBA", im.size, "#000"); im2.alpha_composite(im, (o, -o)); im = im2
+    wm(im, t); return im
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "anim":
+    import subprocess; T = float(sys.argv[2]) if len(sys.argv) > 2 else 3.0
+    if len(sys.argv) > 3:
+        ts = [float(x) for x in sys.argv[3].split(",")]; sh = Image.new("RGB", (W * 2 * len(ts), H * 2))
+        for i, tt in enumerate(ts): sh.paste(render(tt).convert("RGB").resize((W * 2, H * 2), Image.NEAREST), (i * W * 2, 0))
+        sh.save("q.png"); print("ok"); sys.exit()
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", "24", "-i", "-", "-c:v", "libx264", "-crf", "18", "-tune", "animation", "-pix_fmt", "yuv420p", "mg_sem_audio.mp4"], stdin=subprocess.PIPE)
+    for n in range(int(T * 24)): ff.stdin.write(up6(render(n / 24)).tobytes())
+    ff.stdin.close(); ff.wait(); print("ok"); sys.exit()
 if __name__ == "__main__":
     fs = (still_hook, still_try, still_bb, still_build, still_end); sh = Image.new("RGB", (W * 2 * len(fs), H * 2))
     for i, f in enumerate(fs): sh.paste(up6(f()).resize((W * 2, H * 2), Image.NEAREST), (i * W * 2, 0))
