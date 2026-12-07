@@ -62,7 +62,7 @@ def rig_arms(info, hl, hr, tl=None, tr=None, hide=(False, False)):
     for s, ha, tool, hd in ((-1, hl, tl, hide[0]), (1, hr, tr, hide[1])):
         if hd: out.append(None); continue
         sh = (cx + s * sw, 80 + y0); el, ha = ik(sh, ha, s); out.append(ha)
-        cap(d, sh, el, 9, B); joint(d, el, 3); cap(d, el, ha, 8, B)
+        cap(d, sh, el, 13, B); joint(d, el, 3); cap(d, el, ha, 11, B)
         if tool: t_ = tool_rot(*tool); L.alpha_composite(t_, (int(ha[0] - 30), int(ha[1] - 30))); d = ImageDraw.Draw(L)
         hand(d, ha, H_, tool is None)
     return finish(polish(L, 2, 11), 51, 4), out

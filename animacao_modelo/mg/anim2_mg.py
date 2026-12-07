@@ -5,7 +5,7 @@ from video_mg import W, H, BX, BY, FT, workshop, lamp, bubble, label, vign, wm, 
 from chars_mg import cupcake, socket, plug, cable, puppet, bb
 import rig_mg as R
 from rig_mg import rig_body, rig_arms, mangle_img, assembled, ORDER, tool_rot
-R.SEG = 34
+R.SEG = 25
 SXP, SXY, SY_ = 80, 100, V.SY_
 MX, MY = 84, BY
 def cl(x, a=0., b=1.): return max(a, min(b, x))
@@ -241,7 +241,8 @@ def toy_at(im, n, t, arms_out):
     if work:  # alcance: agacha e dá passos laterais para a mão alcançar a peça (sem a peça "flutuar")
         s = 1 if X < 84 else -1; h = hR if s == 1 else hL; Rr = 2 * R.SEG * sc * .92
         shy0 = Y + (80 - 188) * sc
-        if kw["crouch"] == 0: kw["crouch"] = int(cl((h[1] - shy0 - Rr * .85) / sc, 0, 16))
+        if kw["crouch"] == 0: kw["crouch"] = int(cl((h[1] - shy0 - Rr * .85) / sc, 0, 26))
+        if h[1] - shy0 < -Rr * .85: Y += max(-18, h[1] - shy0 + Rr * .85); shy0 = Y + (80 - 188) * sc  # fica na ponta dos pés
         shy = shy0 + kw["crouch"] * sc; dy = h[1] - shy; dxm = math.sqrt(max(0, Rr * Rr - dy * dy)); sx = X + s * 29 * sc
         if h[0] - sx > dxm: X += h[0] - sx - dxm
         elif h[0] - sx < -dxm: X += h[0] - sx + dxm
