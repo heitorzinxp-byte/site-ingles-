@@ -49,6 +49,13 @@ def boxes(d, x, n=3):
 def switch(d, x, y, on=False):
     d.rectangle([x, y, x + 10, y + 16], fill="#e8e4d8", outline="#1a1a20"); d.rectangle([x + 3, y + (3 if on else 8), x + 7, y + (8 if on else 13)], fill="#3a3a40")
     d.ellipse([x + 3, y - 7, x + 7, y - 3], fill="#5aff5a" if on else "#5a1a1a")
+def dim(im, a=70):
+    """deixa levemente mais sombrio: escurece + vinheta azulada"""
+    import numpy as np
+    A = np.asarray(im).astype(float); h, w = A.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]
+    v = 1 - 0.35 * np.clip(((yy - h * .55) / (h * .7)) ** 2 + 0 * xx, 0, 1); f = (1 - a / 255) * v
+    A[..., :3] = A[..., :3] * f[..., None] + np.array([10, 12, 30]) * (1 - f[..., None]) * .6
+    return Image.fromarray(A.clip(0, 255).astype("uint8"), "RGBA")
 def save(im, n): im.save(os.path.join(O, n))
 # ---------- PALCO TOY (270x480) ----------
 def palco(curtain=0.0, spot=True):
@@ -70,7 +77,7 @@ def palco(curtain=0.0, spot=True):
     if spot:
         L = Image.new("RGBA", im.size); ImageDraw.Draw(L).polygon([(120, 28), (150, 28), (220, FL + 20), (50, FL + 20)], fill=(255, 244, 190, 34)); im.alpha_composite(L)
         d.rectangle([126, 14, 144, 30], fill="#2a2a30"); d.ellipse([128, 26, 142, 34], fill="#fffbe0")
-    return im
+    return dim(im)
 # ---------- SALÃO (panorama 810x480) ----------
 def salao(light=True, divider_broken=False):
     W = 810; im = Image.new("RGBA", (W, 480)); d = ImageDraw.Draw(im); ceiling(d, 0, W); wall(d, 0, W); streamers(d, 0, W, 124)
@@ -89,7 +96,7 @@ def salao(light=True, divider_broken=False):
     for lx in (135, 405, 675):
         d.line([lx, 28, lx, 50], fill="#1a1a1e", width=2); d.polygon([(lx - 12, 60), (lx + 12, 60), (lx + 6, 50), (lx - 6, 50)], fill="#2a2a34"); d.ellipse([lx - 4, 57, lx + 4, 63], fill="#fff6c0" if light else "#3a3a2a")
         if light: L = Image.new("RGBA", im.size); ImageDraw.Draw(L).polygon([(lx - 10, 62), (lx + 10, 62), (lx + 110, FL + 30), (lx - 110, FL + 30)], fill=(255, 236, 170, 20)); im.alpha_composite(L)
-    return im
+    return dim(im)
 # ---------- props ----------
 def prop(fn, w, h, *a):
     im = Image.new("RGBA", (w, 480)); fn(ImageDraw.Draw(im), *a); return im.crop((0, 480 - h - 74, w, 480 - 74 + 6))
