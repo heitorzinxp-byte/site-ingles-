@@ -130,9 +130,7 @@ def kid(who="bb", arms="hold", mouth="smile", eyes="normal", jump=0, step=0, lea
         o = 5 if mouth == "open" else (2 if mouth == "grin" else 0); mb = [hx - 17, hy + 2 - o, hx + 17, hy + 27 + o]
         M = Image.new("L", L.size); ImageDraw.Draw(M).chord(mb, 0, 180, fill=255); T = Image.new("RGBA", L.size); dt = ImageDraw.Draw(T)
         dt.rectangle([0, 0, 140, 200], fill="#4a0c14"); dt.ellipse([hx - 8, hy + 20 + o, hx + 8, hy + 30 + o], fill="#c83a4a")
-        dt.rectangle([0, hy + 14 - o // 2, 140, hy + 18 - o // 2], fill="#fffaf0"); dt.rectangle([0, hy + 23 + o, 140, hy + 27 + o], fill="#fffaf0")
-        for t in range(-15, 16, 5): dt.line([hx + t, hy + 14 - o // 2, hx + t, hy + 18 - o // 2], fill="#b8b0a8"); dt.line([hx + t + 2, hy + 23 + o, hx + t + 2, hy + 27 + o], fill="#b8b0a8")
-        C = Image.new("RGBA", L.size); C.paste(T, mask=M); L.alpha_composite(C); d.arc(mb, 0, 180, fill="#2a0808", width=1); d.line([mb[0], hy + 14 - o // 2, mb[2], hy + 14 - o // 2], fill="#2a0808")
+        C = Image.new("RGBA", L.size); C.paste(T, mask=M); L.alpha_composite(C); d.arc(mb, 0, 180, fill="#2a0808", width=1)
     elif mouth == "o": d.ellipse([hx - 6, hy + 13, hx + 6, hy + 25], fill="#4a0c14"); d.ellipse([hx - 3, hy + 19, hx + 3, hy + 24], fill="#c83a4a")
     else: d.line([hx - 9, hy + 17, hx + 9, hy + 17], fill="#4a0c14", width=2)
     if sign and arms in ("hold", "none"):  # placa (rabiscos)
