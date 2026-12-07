@@ -120,29 +120,53 @@ def william(pose="sit", eyes="on", mouth="flat", sweat=False, lean=0):
     else: d.ellipse([hx - 5, hy + 5, hx + 5, hy + 16], fill="#1a0a20"); d.ellipse([hx - 3, hy + 12, hx + 3, hy + 16], fill="#c04060")
     if sweat: [d.polygon([(hx + s * 15, hy - 12), (hx + s * 13, hy - 5), (hx + s * 17, hy - 5)], fill="#8ad0ff", outline="#3a7ab0") for s in (-1, 1)]
     return finish(polish(L, 2, 5), 9, 10)
-def musicman(crash=0, confused=False):  # aranha: cabeça + pernas articuladas + pratos (200x160)
-    L = Image.new("RGBA", (200, 160)); d = ImageDraw.Draw(L); B = ("#0c0a10", "#2a2430", "#5a5262")
+def musicman(crash=0, confused=False):  # Music Man UCN corpo inteiro 200x220, pés em y~214
+    L = Image.new("RGBA", (200, 220)); d = ImageDraw.Draw(L)
+    LI = ("#7a5a8a", "#e0c4ec", "#fff0ff"); PU = ("#4a2068", "#9a5ac8", "#d0a0f0"); PI = ("#a01850", "#f04a90", "#ff9ac8"); RD_ = ("#b0b0c0", "#e8d8f0", "#ffffff")
+    # pernas de aranha: varetas lilás, juntas roxas, bases roxas
     for s in (-1, 1):
-        for k in range(3):
-            kn = (100 + s * (52 + k * 16), 92 + k * 6); ft = (100 + s * (62 + k * 18), 154)
-            cap(d, (100 + s * 30, 96 + k * 4), kn, 7, B); joint(d, kn, 3); cap(d, kn, ft, 5, B); d.line([ft[0] - 3, ft[1], ft[0] + 3, ft[1]], fill=MT[1], width=2)
-        px = 100 + s * (74 - crash * 24); el = (100 + s * 52, 96); cap(d, (100 + s * 32, 82), el, 8, B); joint(d, el, 3); cap(d, el, (px, 62), 7, B)
-        d.ellipse([px - 26, 50, px + 26, 66], fill="#c89020", outline="#5a3a00", width=2); d.ellipse([px - 20, 52, px + 20, 62], outline="#f0c050"); d.ellipse([px - 4, 55, px + 4, 61], fill="#7a5010")
-        if crash > .7: d.line([px - s * 26, 48, px - s * 34, 40], fill="#fff0a0", width=2)
-    SE(d, [54, 36, 146, 124], B, 4); d.arc([62, 42, 120, 90], 180, 260, fill=B[2], width=4)
-    for x, y in ((64, 80), (136, 80), (100, 40)): d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=MT[1])
-    d.chord([64, 70, 136, 118], 0, 180, fill="#1a0808", outline=INK); d.chord([66, 72, 134, 114], 0, 180, fill="#f4f0e8")
-    [d.line([x, 94, x, 114], fill="#3a3030") for x in range(70, 132, 6)]; d.line([66, 94, 134, 94], fill=INK, width=2)
+        for k in (0, 1):
+            hip = (100 + s * (14 + k * 10), 160 - k * 4); kn = (100 + s * (46 + k * 30), 150 - k * 6); ft = (100 + s * (38 + k * 34), 206)
+            cap(d, hip, kn, 4, RD_); SE(d, [kn[0] - 5, kn[1] - 5, kn[0] + 5, kn[1] + 5], PU, 1)
+            d.polygon([(kn[0] - 3, kn[1] + 4), (kn[0] + 3, kn[1] + 4), (ft[0] + 4, ft[1] - 4), (ft[0] - 4, ft[1] - 4)], fill=RD_[1], outline=RD_[0]); d.line([kn[0] - 1, kn[1] + 6, ft[0] - 2, ft[1] - 6], fill=RD_[2])
+            SE(d, [ft[0] - 10, ft[1] - 5, ft[0] + 10, ft[1] + 5], PU, 1)
+    # corpo esférico com listras rosa e alto-falante
+    SE(d, [72, 108, 128, 166], LI, 3)
+    for s in (-1, 1): d.chord([72 + (s > 0) * 30, 110, 98 + (s > 0) * 30, 164], 90 + (s > 0) * 180, 270 + (s > 0) * 180, fill=PI[1]) if False else d.arc([76 + s * 6, 110, 124 + s * 6, 164], 250 if s < 0 else -70, 290 if s < 0 else -110, fill=PI[1], width=6)
+    d.ellipse([86, 126, 114, 150], fill=PU[1], outline=PU[0]); d.ellipse([90, 130, 110, 146], fill="#6a6070")
+    for x in range(92, 110, 3): d.line([x, 131, x, 145], fill="#9a90a0")
+    for y in range(132, 146, 3): d.line([91, y, 109, y], fill="#9a90a0")
+    for y in (116, 154): d.rectangle([94, y, 106, y + 5], fill="#2a2030", outline=PU[0])
+    cap(d, (100, 96), (100, 110), 6, ("#2a2a30", "#5a5a64", "#9a9aa4"))
+    # cabeça de palhaço
+    SR(d, [56, 28, 144, 100], LI, 24); d.arc([60, 30, 120, 70], 190, 260, fill=LI[2], width=3)
+    for s in (-1, 1): d.polygon([(100 + s * 8, 34), (100 + s * 34, 34), (100 + s * 34, 44), (100 + s * 8, 44)], fill=PI[1])
+    for s in (-1, 1): SE(d, [100 + s * 38 - 6, 60, 100 + s * 38 + 6, 72], PU, 1)
     for s in (-1, 1):
-        ex = 100 + s * 21; d.ellipse([ex - 11, 52, ex + 11, 76], fill="#ffffff", outline=INK, width=2)
-        px, py = (ex + s * 3, 60) if confused else (ex, 66); d.ellipse([px - 3, py - 3, px + 3, py + 3], fill=INK); d.point((px - 1, py - 1), fill="#fff")
-        if confused: d.line([ex - 9, 46 + (s > 0) * 4, ex + 9, 46 - (s > 0) * 2], fill=B[2], width=3)
-        d.ellipse([100 + s * 36 - 7, 76, 100 + s * 36 + 7, 86], fill="#ff5a90", outline="#a02050")
-    if confused: d.text((94, 14), "?", fill="#ffe040", font=None); d.text((95, 14), "?", fill="#ffe040")
+        ex = 100 + s * 18; d.ellipse([ex - 14, 40, ex + 14, 64], fill=LI[0]); d.ellipse([ex - 12, 42, ex + 12, 62], fill="#0a0612")
+        ox, oy = (s * 3, -4) if confused else (0, 0)
+        d.ellipse([ex - 7 + ox, 46 + oy, ex - 1 + ox, 52 + oy], fill="#f0a020"); d.ellipse([ex + 1 + ox, 45 + oy, ex + 7 + ox, 51 + oy], fill="#3a6aff"); d.ellipse([ex - 2 + ox, 53 + oy, ex + 4 + ox, 58 + oy], fill="#ffffff"); d.point((ex + 7 + ox, 55 + oy), fill="#ff40e0")
+        if confused: d.line([ex - 12, 34 + (s > 0) * 4, ex + 12, 34 - (s > 0) * 3], fill=PU[0], width=3)
+    d.polygon([(96, 46), (104, 46), (110, 66), (90, 66)], fill=PI[1], outline=PI[0]); d.line([98, 50, 96, 62], fill=PI[2])
+    d.rounded_rectangle([66, 68, 134, 96], 8, fill=PI[1], outline=PI[0]); d.rectangle([70, 72, 130, 92], fill="#1a0810")
+    for x in range(71, 129, 6): d.rectangle([x, 72, x + 4, 80], fill="#fff6ff", outline="#9a8aa0"); d.rectangle([x, 84, x + 4, 92], fill="#fff6ff", outline="#9a8aa0")
+    for x in (88, 104): d.rounded_rectangle([x, 98, x + 10, 103], 2, fill=PU[1], outline=PU[0])
+    # cartola
+    SE(d, [72, 22, 128, 32], ("#0a0a0a", "#2a2a2e", "#5a5a60"), 1); SR(d, [82, 0, 118, 26], ("#0a0a0a", "#2a2a2e", "#6a6a72"), 3)
+    d.rectangle([82, 16, 118, 21], fill=PI[2]); d.line([86, 2, 86, 24], fill="#7a7a84")
+    # braços + mãos + pratos
+    for s in (-1, 1):
+        hx = 100 + s * (66 - crash * 30); sh = (100 + s * 26, 124)
+        cap(d, sh, (100 + s * 52, 128), 6, RD_); SR(d, [100 + s * 50 - 12, 108, 100 + s * 50 + 12, 146], PU, 6)
+        cx_ = hx - s * 14; d.polygon([(cx_, 64), (cx_ + s * 8, 92), (cx_, 120), (cx_ - s * 6, 92)], fill="#e08a20", outline="#7a3a00"); d.line([cx_, 70, cx_ + s * 3, 92], fill="#ffc060")
+        d.ellipse([hx - 12, 82, hx + 12, 104], outline=RD_[0], width=2)
+        SE(d, [hx - 12, 82, hx + 12, 106], LI, 3); [d.line([hx - 8, y, hx + 8, y], fill=LI[0]) for y in (90, 96)]
+        if crash > .7: [d.line([100 + s * 6, 70 + t, 100 + s * 18, 64 + t * 2], fill="#fff4a0", width=2) for t in (-6, 4, 14)]
+    if confused: d.text((140, 4), "?", fill="#ffe040"); d.text((141, 4), "?", fill="#ffe040")
     return L
 if __name__ == "__main__":
     S = [foxy(), foxy("hero", 14), foxy("hook", 18, "evil", tilt=6), foxy("bow", 2, "closed"), william("sit", "on", "flat", True), william("reach", "on", "smile"), william("thumb", "on", "forced"), william("scared", "wide", "open", True)]
-    W = Image.new("RGB", (140 * len(S), 390), "#1a1428")
+    W = Image.new("RGB", (140 * len(S), 440), "#1a1428")
     for i, s in enumerate(S): W.paste(s, (140 * i, 5), s)
     p = parrot(); W.paste(p.resize((80, 80), Image.NEAREST), (20, 220), p.resize((80, 80), Image.NEAREST)); p = parrot(1); W.paste(p.resize((80, 80), Image.NEAREST), (120, 220), p.resize((80, 80), Image.NEAREST))
     m = musicman(); W.paste(m, (260, 210), m); m = musicman(1, True); W.paste(m, (480, 210), m)
