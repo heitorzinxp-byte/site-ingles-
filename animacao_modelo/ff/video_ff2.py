@@ -125,7 +125,7 @@ def s4(t):
         ex, ey = lerp(CX4, hx_, eo(boing)), lerp(Y - 34, hy_, eo(boing)); spring(d, CX4, Y - 34, ex, ey + 14); decoy(big, ex, ey, 1.2)
     F(big, X, Y, sq=sq, rot=rot, **kw); d = ImageDraw.Draw(big); bowbox(big, d, t, lid, boing)
     if t > 33.7: spring(d, CX4, Y - 34, ex, ey + 14); decoy(big, ex, ey, 1.2)
-    if rot: hat(big, X - 60 + 40 * (1 - seg(t, 34, 35)), Y - 30, .9, 0, 0, hatpop(t, 34.0) * 2, int(300 * seg(t, 34, 35)))
+    if rot: hat(big, X - 70 + 40 * (1 - seg(t, 34, 35)), Y + 185, .9, 0, 0, hatpop(t, 34.0) * 2, int(300 * seg(t, 34, 35)))
     if 34.0 < t < 34.35: burst(big, X + 20, Y - 190, (t - 34) / .35, "#ffffff", 46)
     if 34.6 < t < 36.6: dizzy(big, X - 70, Y - 40, t)
     if 34.55 < t < 34.9: dust(big, X - 60, Y, seg(t, 34.55, 34.9), 10, 30)
@@ -157,7 +157,7 @@ def s5(t):
         if 47.6 < t < 48.6: bk = dict(pose="wave", look=3)
         P(im, BB(sc=1.17, legs=False, **bk), hx, hy + 7, br=False)
     if 48.6 <= t < 51.0:  # abraço apertado: Bon-Bon espremido no peito
-        cxh, cyh = hpos(X, Y, HUGL, -1); bb_ = BB(sc=1.17, legs=False, eyes="closed" if t > 49.6 else "on"); s_ = bb_.resize((int(bb_.width * 1.25), int(bb_.height * .78)), Image.NEAREST); im.alpha_composite(s_, (int(X - s_.width / 2), int(cyh - s_.height + 18)))
+        cxh, cyh = hpos(X, Y, HUGL, -1); bb_ = BB(sc=1.17, legs=False, eyes="closed" if t > 49.6 else "on"); s_ = rs(bb_, int(bb_.width * 1.25), int(bb_.height * .78)); im.alpha_composite(s_, (int(X - s_.width / 2), int(cyh - s_.height + 18)))
         for n in range(4): k = ((t - 48.6) * 1.2 + n * .25) % 1; d.text((X - 30 + n * 18, 150 - 50 * k), "<3", fill=(255, 90, 160, int(255 * (1 - k))))
         if t < 49.0: burst(im, X, 220, seg(t, 48.6, 49.0), "#ff8ad0", 40)
     if 45.9 < t < 46.6: pop_icon(im, "...", X + 10, 120, t, 45.9, "#ffffff", 28, .7)
@@ -188,6 +188,58 @@ def hook(t):
     q = seg(t, 2.3, 3); im = s4(34.3 - 4 * ee(q)).convert("RGBA"); r = random.Random(int(t * 48)); out = im.copy()
     for _ in range(7): y = r.randint(0, CH - 8); out.paste(im.crop((0, y, CW, y + 6)), (r.randint(-16, 16), y))
     V6.ZOOM_[0] = None; out.alpha_composite(Image.new("RGBA", out.size, (60, 0, 90, 110))); pop_icon(out, "<<", 135, 240, q, 0, "#ffffff", 48, 1); return out
+# ======== v3: pixels limpos (escala sem pixels duplicados) + poses interpoladas ========
+def rs(L, w, h, rot=0):  # redimensiona arte de pixel sem linhas duplicadas: 4x nearest -> (gira) -> lanczos -> alfa binário
+    B = L.resize((L.width * 4, L.height * 4), Image.NEAREST)
+    if rot: B = B.rotate(rot, Image.BICUBIC, expand=True); w, h = round(B.width * w / L.width / 4), round(B.height * h / L.height / 4)
+    B = B.resize((max(1, w), max(1, h)), Image.LANCZOS); B.putalpha(B.getchannel("A").point(lambda v: 255 if v > 110 else 0)); return B
+def _sp(fn, sc=1., fl=False, **kw):
+    k = (fn.__name__, sc, fl, tuple(sorted(kw.items())))
+    if k not in VF._S2:
+        s_ = fn(**kw); s_ = s_.transpose(Image.FLIP_LEFT_RIGHT) if fl else s_
+        if sc != 1: s_ = rs(s_, round(s_.width * sc), round(s_.height * sc))
+        VF._S2[k] = s_
+    return VF._S2[k]
+VF.SP = _sp
+_FC, _SM = {}, {"n": -9}
+def _arm(a, D): return a if isinstance(a, tuple) else (D[a][0], D[a][1], a)
+def _mix(p, q, a): return (round(p[0] + (q[0] - p[0]) * a), round(p[1] + (q[1] - p[1]) * a))
+def hpos(X, Y, arm, side, sc=.9, lean=0, sq=1.):
+    k = "arml" if side < 0 else "armr"; G = VF.freddy.__globals__
+    a = _SM[k] if _SM.get("t" + k) == arm and _SM["n"] == round(TN[0] * 24) else _arm(arm, G["ARML"] if side < 0 else G["ARMR"])
+    return X + ((200 + lean * 2 + a[1][0]) / 2 - 100) * sc / sq ** .5, Y - (225.6 - (a[1][1] + 37) / 2) * sc * sq
+def hat(im, X, Y, sc=.9, lean=0, tilt=0, dy=0, rot=0):
+    L = Image.new("RGBA", (30, 22)); d = ImageDraw.Draw(L); d.ellipse([1, 15, 29, 21], fill="#060408"); d.ellipse([2, 15, 28, 19], fill="#1e1a24"); d.rounded_rectangle([7, 1, 23, 17], 2, fill="#1e1a24"); d.line([10, 3, 10, 10], fill="#46404e")
+    L = rs(L, round(30 * sc), round(22 * sc), rot); im.alpha_composite(L, (int(X + (lean + tilt) * sc - L.width / 2), int(Y - (225.6 - 17) * sc - L.height + 3 - dy)))
+def F(im, X, Y, sc=.9, sq=1., rot=0, hdy=0, hrot=0, **kw):
+    kw.setdefault("hat", False); G = VF.freddy.__globals__; n = round(TN[0] * 24)
+    tg = {"arml": kw.get("arml", "bonbon"), "armr": kw.get("armr", "mic")}; tl = {k: _arm(tg[k], G["ARML" if k == "arml" else "ARMR"]) for k in tg}
+    nums = {k: kw.get(k, d0) for k, d0 in (("jaw", 7), ("tilt", 0), ("lean", 0))}
+    if _SM["n"] == n - 1 and not rot:  # interpolação suave entre poses (in-betweens automáticos)
+        for k in tl: p = _SM[k]; tl[k] = (_mix(p[0], tl[k][0], .55), _mix(p[1], tl[k][1], .55), tl[k][2])
+        for k in nums: nums[k] = round(_SM[k] + (nums[k] - _SM[k]) * .6)
+    _SM.update(n=n, tarml=tg["arml"], tarmr=tg["armr"], **tl, **nums)
+    if tg["arml"] == "bonbon": tl["arml"] = "bonbon"
+    kw.update(nums, **tl)
+    if kw.get("eyes", "on") == "on" and TN[0] % 3.1 < .1: kw["eyes"] = "closed"
+    sq = sq * (1 + .05 * hdy / 46) * (1 + .012 * math.sin(TN[0] * 4.2))  # estica no susto + respiração
+    if rot:  # gira a partir da versão 2x (bordas limpas)
+        s2 = VF.freddy(sz=sc * 2, **kw); fx, fy = s2.width // 2, s2.height * 188 // 200; px, py = fx, int(fy * .6); R_ = int(max(s2.size) * 1.1)
+        B_ = Image.new("RGBA", (2 * R_, 2 * R_)); B_.paste(s2, (R_ - px, R_ - py)); B_ = B_.rotate(rot, Image.BICUBIC).resize((R_, R_), Image.LANCZOS); B_.putalpha(B_.getchannel("A").point(lambda v: 255 if v > 110 else 0))
+        dy = int(.3 * fy * min(1, abs(math.sin(math.radians(rot))))); im.alpha_composite(B_, (int(X) - R_ // 2, int(Y) + (-fy + py - R_ + dy) // 2)); return
+    key = (sc, round(sq, 3), tuple(sorted((k, str(v)) for k, v in kw.items())))
+    if key not in _FC:
+        if len(_FC) > 300: _FC.clear()
+        _FC[key] = VF.freddy(sz=sc, sq=sq, **kw)
+    s_ = _FC[key]; put(im, s_, int(X), int(Y), br=False)
+    hat(im, X, Y + (s_.height * 188 / 200 - 225.6 * sc), sc, kw.get("lean", 0), kw.get("tilt", 0), hdy, hrot)
+def decoy(im, x, y, sc=1.):
+    L = Image.new("RGBA", (40, 46)); d = ImageDraw.Draw(L)
+    for s in (-1, 1): d.polygon([(20 + s * 5, 14), (20 + s * 14, 0), (20 + s * 10, 16)], fill="#4a7ae8", outline="#1a2a6a")
+    d.ellipse([4, 10, 36, 40], fill="#4a7ae8", outline="#1a2a6a"); d.ellipse([9, 14, 18, 20], fill="#7aa0ff")
+    for ex in (13, 27): d.line([ex - 3, 18, ex + 3, 24], fill="#000", width=2); d.line([ex + 3, 18, ex - 3, 24], fill="#000", width=2)
+    d.arc([12, 24, 28, 34], 20, 160, fill="#000", width=2); d.polygon([(12, 38), (20, 41), (28, 38), (28, 45), (20, 41), (12, 45)], fill="#e01818")
+    L = rs(L, round(40 * sc), round(46 * sc)); im.alpha_composite(L, (int(x - L.width / 2), int(y - L.height / 2)))
 VF.SC = [(0, 3, hook), (3, 8, s1), (8, 16, s2), (16, 26, s3), (26, 40, s4), (40, 52, s5), (52, 56, s6), (56, 60.6, lambda t: VF.like(t + 2))]
 if __name__ == "__main__":
     if len(sys.argv) > 1:

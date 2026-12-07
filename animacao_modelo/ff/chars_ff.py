@@ -48,7 +48,7 @@ def limb(d, a, b, w, pal):
     d.line([(a[0] - w // 4, a[1] - w // 4), (b[0] - w // 4, b[1] - w // 4)], fill=pal[2], width=max(2, w // 5))
 ARML = {"bonbon": ((-110, 220), (-112, 150)), "empty": ((-110, 220), (-112, 150)), "down": ((-88, 236), (-90, 290)), "look": ((-100, 222), (-46, 204)), "up": ((-104, 150), (-108, 86)), "out": ((-116, 198), (-150, 192))}
 ARMR = {"hip": ((112, 236), (76, 266)), "mic": ((98, 236), (92, 190)), "point": ((114, 192), (150, 170)), "down": ((88, 236), (90, 290)), "up": ((104, 150), (108, 86)), "head": ((102, 160), (52, 70)), "out": ((116, 198), (150, 192))}
-def freddy(arml="bonbon", armr="mic", eyes="on", look=0, jaw=7, tilt=0, lean=0, step=0, bow=0, box=False, brow=0, hat=True):
+def freddy(arml="bonbon", armr="mic", eyes="on", look=0, jaw=7, tilt=0, lean=0, step=0, bow=0, box=False, brow=0, hat=True, sz=1., sq=1.):
     Lb = Image.new("RGBA", (400, 440)); d = ImageDraw.Draw(Lb); cx = 200 + lean * 2; hx, hy = cx + tilt * 2, 96; G = ("#7a7088", "#d8cee2", "#f6f0fa"); M2 = ("#7a1468", "#c94aac", "#ef9ee0"); DP = ("#2a0c30", "#5a2260", "#8a4a90")
     for s in (-1, 1):  # pernas
         k = step * s; fx = cx + s * 36 + k * 10; fy = 414 - (12 if k > 0 else 0)
@@ -108,8 +108,8 @@ def freddy(arml="bonbon", armr="mic", eyes="on", look=0, jaw=7, tilt=0, lean=0, 
     if hat: d.ellipse([ht - 26, 24, ht + 26, 36], fill=BK[0]); d.ellipse([ht - 24, 24, ht + 24, 33], fill=BK[1]); d.rounded_rectangle([ht - 16, 0, ht + 16, 30], 4, fill=BK[1]); d.line([ht - 10, 3, ht - 10, 16], fill=BK[2], width=3)
     if box: part(d, [hx - 44, 0, hx + 44, 46], ("#5a3410", "#b07a3a", "#e0b070"), 4); d.line([hx - 44, 14, hx + 44, 14], fill="#5a3410", width=3)
     L = Image.new("RGBA", (400, 480)); L.alpha_composite(Lb, (0, 37)); L.alpha_composite(Lh, (0, 3))
-    L = L.resize((200, 240), Image.LANCZOS); a_ = L.getchannel("A").point(lambda v: 255 if v > 110 else 0); L.putalpha(a_)
-    if arml == "bonbon": bb = bonbon("puppet", legs=False).resize((62, 83), Image.NEAREST); hb = ARML['bonbon'][1]; L.alpha_composite(bb, ((cx + hb[0]) // 2 - 31, (hb[1] + 37) // 2 - 71))
+    if arml == "bonbon": bb = bonbon("puppet", legs=False).resize((124, 166), Image.NEAREST); hb = ARML['bonbon'][1]; L.alpha_composite(bb, (cx + hb[0] - 62, hb[1] + 37 - 142))
+    L = L.resize((max(1, round(200 * sz / sq ** .5)), max(1, round(240 * sz * sq))), Image.LANCZOS); a_ = L.getchannel("A").point(lambda v: 255 if v > 110 else 0); L.putalpha(a_)
     return finish(L, 31, 0)
 if __name__ == "__main__":
     F = [freddy("bonbon", "hip", tilt=4), freddy("bonbon", "mic"), freddy("empty", "mic", "on", -3, 6, brow=2), freddy("look", "head", "wide", 0, 10), freddy("out", "point", "on", 3, 8, step=1), freddy("down", "down", "spin", 0, 12, 4), freddy("empty", "down", "on", 0, 6, bow=3, box=True, brow=3), freddy("bonbon", "mic", "wide", 0, 20, -4), freddy("bonbon", "mic", "cross", 0, 4)]
