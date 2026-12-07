@@ -86,7 +86,7 @@ def parrot(flap=0, tilt=0):  # papagaio pino 40x40, pés em (20,38)
     for x in (17, 23): d.line([x, 36, x, 39], fill="#f08a18"); d.line([x - 1, 39, x + 1, 39], fill="#f08a18")
     return L
 WP = ("#2a1040", "#5a2a88", "#8a5ac0"); WS = ("#3a1a58", "#7a4ab0", "#b08ae0"); PN = ("#0a0a14", "#1e1e30", "#34344a")
-def william(pose="sit", eyes="on", mouth="flat", sweat=False, lean=0):
+def william(pose="sit", eyes="on", mouth="flat", sweat=False, lean=0, rarm=None):
     """pose: sit, reach, thumb, scared (sempre sentado, visto de frente)"""
     L = Image.new("RGBA", (140, 200)); d = ImageDraw.Draw(L); cx = 70 + lean
     for s in (-1, 1):
@@ -99,9 +99,10 @@ def william(pose="sit", eyes="on", mouth="flat", sweat=False, lean=0):
     SR(d, [cx - 3, 123, cx + 3, 129], ("#6a6a6a", "#c0c0c0", "#fff"), 1)
     arms = {"sit": ((-26, 104), (-20, 126), (26, 104), (20, 126)), "reach": ((-26, 104), (-20, 126), (34, 84), (56, 76)), "thumb": ((-26, 104), (-20, 126), (32, 98), (36, 76)),
             "scared": ((-32, 70), (-32, 46), (32, 70), (32, 46))}[pose if pose in ("sit", "reach", "thumb", "scared") else "sit"]
+    if rarm: arms = arms[:2] + rarm
     for i, s in ((0, -1), (2, 1)):
         sh = (cx + s * 19, 80); el = (cx + arms[i][0], arms[i][1]); ha = (cx + arms[i + 1][0], arms[i + 1][1]); cap(d, sh, el, 10, WP); cap(d, el, ha, 9, WP); SE(d, [ha[0] - 5, ha[1] - 5, ha[0] + 5, ha[1] + 5], WS, 1)
-        if pose == "reach" and s > 0: d.line([ha[0] + 4, ha[1], ha[0] + 11, ha[1] - 2], fill=WS[1], width=3)
+        if (pose == "reach" or rarm) and s > 0: d.line([ha[0] + 4, ha[1], ha[0] + 11, ha[1] - 2], fill=WS[1], width=3)
         if pose == "thumb" and s > 0: d.line([ha[0], ha[1] - 4, ha[0], ha[1] - 12], fill=WS[1], width=3); d.point((ha[0] - 1, ha[1] - 12), fill=WS[2])
         if pose == "scared": [d.line([ha[0] + t, ha[1] - 4, ha[0] + t * 1.6, ha[1] - 11], fill=WS[1], width=2) for t in (-4, 0, 4)]
     cap(d, (cx, 62), (cx, 74), 9, WS); hx, hy = cx, 44

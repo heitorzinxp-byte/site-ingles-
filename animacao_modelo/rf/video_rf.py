@@ -33,7 +33,7 @@ def room(t, wx=150, wkw=None, fkw=None, fx=64, fy=350, mm=(0, False), par=None, 
     im = office(t, lamp); P(im, MM(*mm), 216 + int(2 * math.sin(t * 3)), 318 - abs(int(3 * math.sin(t * (9 if mm[0] else 3)))), br=False)
     if fkw is not None: fx += 2 * math.sin(t * 2.2); FXP[:] = [fx, fy]; P(im, FX(**fkw), fx, fy + abs(2 * math.sin(t * 4.4)))
     CN.chair(im, chair_x, 330)
-    if wkw is not None: P(im, WL(**wkw), wx + (int(2 * math.sin(t * 17)) if wkw.get('sweat') else int(math.sin(t * 1.7))), 346)
+    if wkw is not None: P(im, WL(**wkw), wx + (0 if wkw.get('pose') == 'reach' or wkw.get('rarm') else int(2 * math.sin(t * 17)) if wkw.get('sweat') else int(math.sin(t * 1.7))), 346)
     if arm_to: d = ImageDraw.Draw(im); d.line([wx + 14, 262, *arm_to], fill="#2a1040", width=7); d.line([wx + 14, 262, *arm_to], fill="#7a4ab0", width=5); d.ellipse([arm_to[0] - 4, arm_to[1] - 4, arm_to[0] + 4, arm_to[1] + 4], fill="#b08ae0")
     if par: P(im, PR(*par[2:]), par[0], par[1], br=False)
     CN.desk(im, t, fan); return im
@@ -134,16 +134,17 @@ def c3(t):  # três ajudas 10–27
 def c4(t):  # perigo 27–39
     lamp = 1 if t < 32 else (.4 + .4 * (int(t * 7) % 3 == 0))
     par = foxpar()
-    if 27.5 < t < 29: k = ee(seg(t, 27.5, 29)); par = (lerp(34, 178, k), lerp(244, 358, k) - 40 * math.sin(k * math.pi), int(t * 10) % 2, 0)
-    elif t >= 29: par = (178, 358, 0, 4 if 29.6 < t < 31 else 0)
-    arm = (lerp(164, 176, seg(t, 31, 31.6)), lerp(262, 340, seg(t, 31, 31.6))) if 31 < t < 32.4 else None
+    if 27.5 < t < 29: k = ee(seg(t, 27.5, 29)); par = (lerp(34, 160, k), lerp(244, 344, k) - 40 * math.sin(k * math.pi), int(t * 10) % 2, 0)
+    elif t >= 29: par = (160, 344, 0, 4 if 29.6 < t < 31 else (2 if 31.4 < t < 32.4 else 0))
+    q = seg(t, 30.8, 31.4) if t < 32.2 else 1 - seg(t, 32.2, 32.7); arm = None
+    rarm = (((int(lerp(24, 34, q) // 2 * 2), int(lerp(104, 112, q) // 2 * 2)), (int(lerp(20, 12, q) // 2 * 2), int(lerp(126, 148, q) // 2 * 2)))) if 30.8 < t < 32.7 else None
     rise = ee(seg(t, 34, 36)); evil = t > 34
     fkw = dict(arm="hook" if t > 35.4 else "idle", jaw=int(6 + 10 * rise), eye="evil" if evil else "on", tilt=int(7 * rise))
     back = ee(seg(t, 36.6, 38.4)) * 16; scared = t > 36.2
-    im = room(t, wx=150 + back, chair_x=150 + back, wkw=dict(pose="scared" if scared else "sit", eyes="wide" if scared else "on", mouth="open" if scared else "flat", sweat=True), fkw=fkw, fx=64 + 20 * rise, fy=350 - 12 * rise, mm=(0, False), par=par, arm_to=arm, lamp=lamp)
+    im = room(t, wx=150 + back, chair_x=150 + back, wkw=dict(pose="scared" if scared else "sit", eyes="wide" if scared else "on", mouth="open" if scared else ("smile" if rarm else "flat"), sweat=not rarm, **({"rarm": rarm} if rarm and not scared else {})), fkw=fkw, fx=64 + 20 * rise, fy=350 - 12 * rise, mm=(0, False), par=par, arm_to=arm, lamp=lamp)
     if t > 32: dark(im, 60 + 40 * seg(t, 32, 34))
     if 32 < t < 34: V6.ZOOM_[0] = (1.5 if t < 33 else 2, 120, 260, 0)
-    if 31.6 < t < 32.4: pop_icon(im, "♥", 178, 330, t, 31.6, "#ff5a90", 18, .8) if False else star(ImageDraw.Draw(im), 178, 330, 4, "#ff8ab0")
+    if 31.6 < t < 32.4: CN_heart = None; [star(ImageDraw.Draw(im), 160 + 10 * math.sin(n * 2 + t * 6), 296 - 14 * seg(t, 31.6, 32.4) - n * 6, 3, "#ff8ab0") for n in range(2)]
     if t > 36.2: pop_icon(im, "!!", 180, 210, t, 36.2, "#ff3a3a", 36, 3)
     return im
 def c5(t):  # jumpscare + reverência 39–51
