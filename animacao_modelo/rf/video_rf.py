@@ -30,10 +30,10 @@ def bighook(im, k, x=135, y=250):  # gancho vindo na câmera (k 0..1)
 def office(t, lamp=1.):
     im = CN.office(t, lamp); return im
 def room(t, wx=150, wkw=None, fkw=None, fx=64, fy=350, mm=(0, False), par=None, fan=True, chair_x=150, arm_to=None, lamp=1.):
-    im = office(t, lamp); P(im, MM(*mm), 216, 318, br=False)
-    if fkw is not None: P(im, FX(**fkw), fx, fy)
+    im = office(t, lamp); P(im, MM(*mm), 216 + int(2 * math.sin(t * 3)), 318 - abs(int(3 * math.sin(t * (9 if mm[0] else 3)))), br=False)
+    if fkw is not None: fx += 2 * math.sin(t * 2.2); FXP[:] = [fx, fy]; P(im, FX(**fkw), fx, fy + abs(2 * math.sin(t * 4.4)))
     CN.chair(im, chair_x, 330)
-    if wkw is not None: P(im, WL(**wkw), wx, 346)
+    if wkw is not None: P(im, WL(**wkw), wx + (int(2 * math.sin(t * 17)) if wkw.get('sweat') else int(math.sin(t * 1.7))), 346)
     if arm_to: d = ImageDraw.Draw(im); d.line([wx + 14, 262, *arm_to], fill="#2a1040", width=7); d.line([wx + 14, 262, *arm_to], fill="#7a4ab0", width=5); d.ellipse([arm_to[0] - 4, arm_to[1] - 4, arm_to[0] + 4, arm_to[1] + 4], fill="#b08ae0")
     if par: P(im, PR(*par[2:]), par[0], par[1], br=False)
     CN.desk(im, t, fan); return im
@@ -44,20 +44,31 @@ def noise(t): return .85 if 10 <= t < 17.6 else .25
 def flying(t, t0):  # papagaio voando em 8 pelo escritório
     a = (t - t0) * 2.2; return 135 + 90 * math.sin(a), 170 + 50 * math.sin(2 * a)
 # ---- cenas ----
-def c1(t):  # gancho 0–3
+def crack(im, x, y, seed=4):
+    d = ImageDraw.Draw(im); r = random.Random(seed)
+    for n in range(9):
+        a = n * .7 + r.uniform(0, .5); px, py = x, y
+        for _ in range(6): nx, ny = px + 26 * math.cos(a) + r.randint(-8, 8), py + 26 * math.sin(a) + r.randint(-8, 8); d.line([px, py, nx, ny], fill="#ffffff", width=2); px, py = nx, ny
+def clock(im, x, y, a):
+    d = ImageDraw.Draw(im); d.ellipse([x - 26, y - 26, x + 26, y + 26], fill="#f4f0e8", outline="#000", width=3)
+    for k in range(12): q = k * math.pi / 6; d.point((x + 21 * math.cos(q), y + 21 * math.sin(q)), fill="#000")
+    d.line([x, y, x + 18 * math.cos(a), y + 18 * math.sin(a)], fill="#000", width=2); d.line([x, y, x + 12 * math.cos(a / 12), y + 12 * math.sin(a / 12)], fill="#c02020", width=3)
+def c1(t):  # gancho 0–3: rosto apavorado -> Foxy salta -> gancho na câmera -> rachadura -> rebobina
+    sh = int(4 * math.sin(t * 80))
     if t < 1.75:
-        k = seg(t, 0, 1.2); im = room(t, wkw=dict(pose="scared", eyes="wide", mouth="open", sweat=True), fkw=dict(arm="hook", jaw=int(8 + 10 * k), eye="evil", tilt=6), fx=lerp(40, 92, ee(k)), lamp=.35 + .2 * (int(t * 12) % 2))
-        dark(im, 90); CN.hud(im, 0, 120, .9); V6.ZOOM_[0] = (2, 140, 250, 0)
-        if t > 1.2: V6.ZOOM_[0] = None; bighook(im, seg(t, 1.2, 1.75))
+        im = room(t, wkw=dict(pose="scared", eyes="wide", mouth="open", sweat=True), fkw=None, lamp=.3 + .5 * (int(t * 14) % 2)); dark(im, 60)
+        if t < .55: V6.ZOOM_[0] = (2.6, 150 + sh, 232, 0); return im
+        k = seg(t, .55, 1.25); P(im, FX(sc=2.2, arm="hook", jaw=int(10 + 14 * k), eye="evil", tilt=6), lerp(-120, 70, eo(k)) + sh, 560, br=False)
+        im.alpha_composite(Image.new("RGBA", im.size, (220, 0, 0, int(50 + 50 * (int(t * 16) % 2)))))
+        d = ImageDraw.Draw(im); [d.line([135, 250, 135 + 300 * math.cos(q), 250 + 300 * math.sin(q)], fill=(255, 255, 255, 90), width=1) for q in np.arange(0, 6.28, .35)]
+        if t > 1.25: bighook(im, seg(t, 1.25, 1.75))
+        V6.ZOOM_[0] = (1.25 + .3 * k, 135 + sh, 250, 0); return im
+    if t < 2.15:
+        im = Image.new("RGBA", (CW, CH), "#ffffff" if t < 1.82 else "#2a0606"); bighook(im, 1, 135, 250); crack(im, 135, 250) if t >= 1.82 else None
         return im
-    if t < 2.2:
-        im = Image.new("RGBA", (CW, CH), "#ffffff" if t < 1.85 else "#1a0a0a"); bighook(im, 1, 135, 250)
-        if t >= 1.85: dark(im, 120); d = ImageDraw.Draw(im); [d.line([135, 250, 135 + 200 * math.cos(a), 250 + 200 * math.sin(a)], fill="#ff3a3a", width=2) for a in (0.4, 1.5, 2.6, 3.7, 4.8, 5.8)]
-        return im
-    q = seg(t, 2.2, 3); im = c1(1.6 - 1.5 * q).convert("RGBA"); r = random.Random(int(t * 48)); px = im.load()
-    sh = Image.new("RGBA", im.size); sh.paste(im, (0, 0))
-    for _ in range(6): y = r.randint(0, CH - 8); band = im.crop((0, y, CW, y + 6)); sh.paste(band, (r.randint(-14, 14), y))
-    sh.alpha_composite(Image.new("RGBA", sh.size, (60, 0, 90, 90))); pop_icon(sh, "<<", 135, 230, q, 0, "#ffffff", 40, 1); return sh
+    q = seg(t, 2.15, 3); im = c1(1.7 - 1.6 * ee(q)).convert("RGBA"); r = random.Random(int(t * 48)); out = im.copy()
+    for _ in range(7): y = r.randint(0, CH - 8); out.paste(im.crop((0, y, CW, y + 6)), (r.randint(-16, 16), y))
+    V6.ZOOM_[0] = None; out.alpha_composite(Image.new("RGBA", out.size, (60, 0, 90, 110))); clock(out, 135, 240, -t * 14); pop_icon(out, "<<", 135, 300, q, 0, "#ffffff", 40, 1); return out
 def c2(t):  # papagaio + entrada do Foxy 3–10
     crash = .5 + .5 * math.sin(t * 6)
     if t < 6.8:
@@ -130,7 +141,7 @@ def c5(t):  # jumpscare + reverência 39–51
         V6.ZOOM_[0] = (1.2, 135 + 6 * math.sin(t * 70) * (1 - k), 240, 0); return im
     pk = ee(seg(t, 43, 45)); par = (lerp(184, 54, pk), lerp(300, 232, pk) - 40 * math.sin(pk * math.pi), int(t * 10) % 2, 0) if t < 45 else (54, 232, 0, 0, False)
     bow = 45.4 < t < 47.6; fkw = dict(arm="bow" if bow else "idle", jaw=2 if bow else 6, eye="closed" if bow else "on", tilt=0)
-    im = office(t, .45); P(im, MM(0, True), 216, 318, br=False); P(im, FX(**fkw), 84, 338 + (8 if bow else 0)); P(im, PR(*par[2:]), par[0], par[1] + (8 if bow else 0), br=False); CN.chair(im, 184, 330); CN.desk(im, t, False); dark(im, 90)
+    im = office(t, .45); P(im, MM(0, True), 216, 318, br=False); FXP[:] = [84, 338]; P(im, FX(**fkw), 84, 338 + (8 if bow else 0)); P(im, PR(*par[2:]), par[0], par[1] + (8 if bow else 0), br=False); CN.chair(im, 184, 330); CN.desk(im, t, False); dark(im, 90)
     if t > 47.8: V6.ZOOM_[0] = (2 + seg(t, 47.8, 50) * 1.2, 112, 196, 0)
     if t > 50: im = Image.new("RGBA", (CW, CH), "#000")
     return im
@@ -164,6 +175,36 @@ def loop(t):  # brilho no escuro -> gancho vindo na câmera (liga com o início)
     if t < 56.6: r = int(2 + 10 * math.sin(k * math.pi)); star(d, 150, 236, r, "#ffffff"); star(d, 150, 236, max(1, r // 3), "#bfe8ff")
     else: bighook(im, .3 + .7 * seg(t, 56.6, 58), 150, 250)
     return im
+def picto(d, im, x, y, k):
+    if k == "heart": d.ellipse([x - 8, y - 6, x, y + 2], fill="#ff3a6a"); d.ellipse([x, y - 6, x + 8, y + 2], fill="#ff3a6a"); d.polygon([(x - 8, y - 1), (x + 8, y - 1), (x, y + 9)], fill="#ff3a6a")
+    elif k == "fire": d.polygon([(x - 8, y + 8), (x - 9, y - 2), (x - 3, y + 1), (x, y - 11), (x + 4, y), (x + 9, y - 4), (x + 8, y + 8)], fill="#ff6a10"); d.polygon([(x - 4, y + 8), (x - 3, y + 2), (x, y - 3), (x + 4, y + 2), (x + 4, y + 8)], fill="#ffd030")
+    elif k == "skull": d.ellipse([x - 8, y - 9, x + 8, y + 5], fill="#d8d8d8", outline="#000"); d.rectangle([x - 5, y + 3, x + 5, y + 9], fill="#d8d8d8", outline="#000"); d.ellipse([x - 6, y - 4, x - 1, y + 1], fill="#000"); d.ellipse([x + 1, y - 4, x + 6, y + 1], fill="#000")
+    elif k == "batt": d.rectangle([x - 10, y - 5, x + 8, y + 5], outline="#000", width=2); d.rectangle([x + 8, y - 2, x + 11, y + 2], fill="#000"); d.rectangle([x - 8, y - 3, x - 6, y + 3], fill="#e02020")
+    elif k == "parrot": p = PR(); im.alpha_composite(p.resize((24, 24), Image.NEAREST), (x - 12, y - 13))
+    elif k == "hook": L = Image.new("RGBA", (40, 40)); CR.hook(ImageDraw.Draw(L), 14, 34); im.alpha_composite(L.resize((26, 26), Image.NEAREST), (x - 13, y - 14))
+    elif k == "mute": CN.silence(im, x, y + 1)
+    elif k == "cym": [d.ellipse([x + s_ * 6 - 7, y - 3, x + s_ * 6 + 7, y + 3], fill="#e0a020", outline="#5a3a00") for s_ in (-1, 1)]
+    else: d.text((x - 4 * len(k), y - 8), k, font=CN.F(16), fill="#e02020" if "!" in k else "#202020")
+BUB = [(3.2, 7.0, "mm", ("cym", "!")), (8.4, 10.9, "fx", ("hook", "?")), (11.0, 15.0, "fx", ("parrot", "heart")), (15.3, 17.9, "fx", ("hook", "?")), (18.0, 21.4, "mm", ("?", "!")),
+       (25.7, 28.0, "fx", ("batt", "heart")), (32.4, 34.6, "fx", ("parrot", "?!")), (34.8, 38.8, "fx", ("fire", "!")), (41.2, 46.4, "mm", ("mute", "skull"))]
+def bubbles(im, t, fxp):
+    d = ImageDraw.Draw(im)
+    for a, b, who, ic in BUB:
+        if not a <= t < b: continue
+        k = eo(seg(t, a, a + .2)); x, y = map(int, (fxp[0] + 52, fxp[1] - 190) if who == "fx" else (196, 196)); x = int(cl(x, 40, 230)); w, h = int(54 * k), int(28 * k)
+        if w < 6: continue
+        y += int(2 * math.sin(t * 8)); d.rounded_rectangle([x - w // 2, y - h // 2, x + w // 2, y + h // 2], 8, fill="#ffffff", outline="#000", width=2)
+        tx = x - 10 if who == "fx" else x + 6; d.polygon([(tx - 4, y + h // 2 - 1), (tx + 4, y + h // 2 - 1), (tx - 8 if who == "fx" else tx + 6, y + h // 2 + 10)], fill="#ffffff", outline="#000")
+        if k > .9: picto(d, im, x - 12, y, ic[0]); picto(d, im, x + 12, y, ic[1])
+CAM = [(3, 1.15, 135, 230), (5.6, 1.15, 135, 230), (6.5, 1.6, 190, 255), (7.4, 1.6, 190, 255), (7.9, 1.2, 90, 240), (10, 1.05, 135, 240), (11.2, 1.35, 150, 255), (13.6, 1.35, 150, 255), (14.6, 1.05, 135, 240),
+       (16.8, 1.6, 210, 255), (19.2, 1.6, 210, 255), (20, 1.3, 160, 255), (21.5, 1.05, 135, 240), (23.3, 1.9, 60, 420), (24.6, 1.9, 60, 420), (25.2, 1.3, 100, 250), (26.2, 1.5, 150, 250),
+       (27.4, 1.05, 135, 240), (29, 1.6, 175, 320), (32, 1.6, 170, 320), (32.01, 1, 135, 240), (34, 1.2, 100, 240), (36.5, 1.6, 140, 250), (38.9, 1.6, 140, 250)]
+def cam(t):
+    if not 3 <= t < 39: return None
+    for (a, z0, x0, y0), (b, z1, x1, y1) in zip(CAM, CAM[1:]):
+        if a <= t < b: k = ee((t - a) / (b - a)); return (lerp(z0, z1, k) + .02 * math.sin(t * 1.3), lerp(x0, x1, k) + 2 * math.sin(t * .9), lerp(y0, y1, k), 0)
+    return None
+FXP = [0, 0]
 SC = [(0, 3, c1), (3, 10, c2), (10, 27, c3), (27, 39, c4), (39, 51, c5), (51, 55.5, like), (55.5, 58.1, loop)]
 def render(t):
     V6.ZOOM_[0] = None; TXT.clear(); TN[0] = t
@@ -171,6 +212,8 @@ def render(t):
         if a <= t < b: im = f(t); break
     im = im.convert("RGBA")
     if 3 <= t < 39: CN.hud(im, power(t), temp(t), noise(t))
+    if 3 <= t < 47: bubbles(im, t, FXP)
+    if V6.ZOOM_[0] is None: V6.ZOOM_[0] = cam(t)
     im.alpha_composite(VIG); im = im.convert("RGB"); Z = V6.ZOOM_[0]
     if Z: z, cx, cy, sh = Z; w, h = int(CW / z), int(CH / z); x0 = int(cl(cx - w // 2, 0, CW - w)); y0 = int(cl(cy - h // 2, 0, CH - h)); bg = im.crop((x0, y0, x0 + w, y0 + h)).resize((1080, 1920), Image.NEAREST)
     else: bg = im.resize((1080, 1920), Image.NEAREST)

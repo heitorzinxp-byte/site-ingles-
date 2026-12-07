@@ -3,7 +3,7 @@ from alib import *
 import math
 def load(f): r, x = wavfile.read(os.path.join(H, f)); return x.astype(np.float32) / 32768
 FX_, MM_ = load("fox48.wav"), load("mm48.wav")
-def clip(x, a, b): y = x[int(a * SR):int(b * SR)].copy(); f = int(.02 * SR); y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f); return y
+def clip(x, a, b): y = x[int(a * SR):int(b * SR)].copy(); y = F(F(y, "highpass", 140), "lowpass", 6500); y = np.tanh(y / (np.sqrt((y ** 2).mean()) + 1e-6) * .35) * .55; f = int(.02 * SR); y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f); return y
 FL = {"what": (0, 2.55), "serv": (3.93, 6.58), "bird": (7.91, 10.07), "favor": (11.6, 15.77), "win": (17.5, 20.14), "fire": (21.23, 25.2), "yah": (30.23, 34.96)}
 ML = {"music": (0, 6.35), "silence": (8.35, 13.7), "down": (15.6, 19.56), "rules": (20.7, 24.66), "song": (26.3, 31.39), "scream": (37.13, 41.4)}
 voice = np.zeros(N); fenv = np.zeros(int(DUR * 24) + 1)
@@ -68,12 +68,12 @@ shanty(51, 55.5, .3); A(51.9, S(pop(1400), woodblock(1200, .1)), .8); A(52.0, ch
 # ---- loop ----
 A(55.6, S(chime(NT(100), 1.2), chime(NT(107), 1.2)), .5); A(56.6, S(riser(1.4), whoosh(1.4)), .7)
 # ---- mix (duck da música sob as falas) ----
-ve = F(np.abs(voice), "lowpass", 8); duck = 1 - np.clip(ve * 6, 0, .65)
-mus *= duck; d12 = int(.012 * SR); mR = np.concatenate([np.zeros(d12), mus[:-d12]])
+ve = F(np.abs(voice), "lowpass", 8); duck = 1 - np.clip(ve * 5, 0, .5)
+mus *= duck; sfx *= 1 - np.clip(ve * 2, 0, .3); d12 = int(.012 * SR); mR = np.concatenate([np.zeros(d12), mus[:-d12]])
 def verb(x, sec, seed):
     r = np.random.default_rng(seed); n = int(sec * SR); ir = r.standard_normal(n) * np.exp(-np.arange(n) / SR / (sec / 5)); ir /= np.sqrt((ir ** 2).sum()); return fftconvolve(x, ir)[:N]
 hum = F(nz(DUR), "lowpass", 200) * .03
-L = mus + sfx + voice * 1.3 + hum + verb(mus + sfx, 1.2, 1) * .2 + verb(voice, .8, 5) * .12
-R = mR + sfx + voice * 1.3 + hum + verb(mus + sfx, 1.2, 3) * .2 + verb(voice, .8, 6) * .12
+L = mus + sfx + voice * .8 + hum + verb(mus + sfx + voice * .8, 1.2, 1) * .24
+R = mR + sfx + voice * .8 + hum + verb(mus + sfx + voice * .8, 1.2, 3) * .24
 mix = np.stack([L, R], 1); mix /= np.abs(mix).max() / .89
 wavfile.write(os.path.join(H, "mix_rf.wav"), SR, (mix * 32767).astype(np.int16)); np.save(os.path.join(H, "fenv.npy"), fenv / max(fenv.max(), 1e-6)); print("ok")
