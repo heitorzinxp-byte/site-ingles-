@@ -46,8 +46,7 @@ def ik(sh, ha, side):
     dx, dy = ha[0] - sh[0], ha[1] - sh[1]; D = math.hypot(dx, dy) or 1
     if D > 2 * SEG - 1: k = (2 * SEG - 1) / D; ha = (sh[0] + dx * k, sh[1] + dy * k); dx, dy, D = dx * k, dy * k, 2 * SEG - 1
     h = math.sqrt(max(0, SEG * SEG - D * D / 4)); mx, my = sh[0] + dx / 2, sh[1] + dy / 2; px, py = -dy / D, dx / D
-    c1, c2 = (mx + px * h, my + py * h), (mx - px * h, my - py * h)
-    el = c1 if (c1[0] - mx) * side + (c1[1] - my) * .6 > (c2[0] - mx) * side + (c2[1] - my) * .6 else c2
+    el = (mx + px * h * side, my + py * h * side)  # cotovelo sempre do mesmo lado (sem trocar de quadro para quadro)
     return el, ha
 @lru_cache(512)
 def toy_body(who, **kw): pass
@@ -63,7 +62,7 @@ def rig_arms(info, hl, hr, tl=None, tr=None, hide=(False, False)):
     for s, ha, tool, hd in ((-1, hl, tl, hide[0]), (1, hr, tr, hide[1])):
         if hd: out.append(None); continue
         sh = (cx + s * sw, 80 + y0); el, ha = ik(sh, ha, s); out.append(ha)
-        cap(d, sh, el, 11, B); joint(d, el, 3); cap(d, el, ha, 9, B)
+        cap(d, sh, el, 9, B); joint(d, el, 3); cap(d, el, ha, 8, B)
         if tool: t_ = tool_rot(*tool); L.alpha_composite(t_, (int(ha[0] - 30), int(ha[1] - 30))); d = ImageDraw.Draw(L)
         hand(d, ha, H_, tool is None)
     return finish(polish(L, 2, 11), 51, 4), out

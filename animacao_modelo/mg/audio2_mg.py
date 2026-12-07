@@ -1,5 +1,7 @@
 """Áudio da Mangle: assobio do cupcake (sempre igual), PUF de brinquedo, fita rebobinando."""
 import sys; import alib; from alib import *
+_add = add
+def add(buf, t, s, v=1.): _add(buf, t if t < 3 else 3 + (t - 3) * 47 / 33, s, v)
 D = float(sys.argv[1]) if len(sys.argv) > 1 else 3.0; alib.N = N2 = int(SR * D); mus, sfx = np.zeros(N2), np.zeros(N2)
 def A(t, s, v=1.): add(sfx, t, s, v)
 def whistle_c(d=1.5):  # assobio do cupcake: sobe de 900 a 2400 Hz com vibrato crescente (idêntico em todas as tentativas)

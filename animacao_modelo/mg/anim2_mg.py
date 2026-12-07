@@ -5,7 +5,7 @@ from video_mg import W, H, BX, BY, FT, workshop, lamp, bubble, label, vign, wm, 
 from chars_mg import cupcake, socket, plug, cable, puppet, bb
 import rig_mg as R
 from rig_mg import rig_body, rig_arms, mangle_img, assembled, ORDER, tool_rot
-R.SEG = 40
+R.SEG = 34
 SXP, SXY, SY_ = 80, 100, V.SY_
 MX, MY = 84, BY
 def cl(x, a=0., b=1.): return max(a, min(b, x))
@@ -236,11 +236,15 @@ def mood_of(n, t):
     return m
 def toy_at(im, n, t, arms_out):
     X, Y, sc = where(n, t); hR, hL = hand(n, 1, t), hand(n, -1, t)
-    work = abs(X - WL[0]) < 1 or abs(X - WR[0]) < 1
-    if work:  # o corpo acompanha a mão que trabalha (passo lateral)
-        hx = hR[0] if X < 84 else hL[0]; X += cl((hx - (X + 12 * (1 if X < 84 else -1))) * .7, -6, 24) if X < 84 else cl((hx - (X - 12)) * .7, -24, 6)
-    kw = mood_of(n, t); low = max(hR[1], hL[1]) - (Y - 30)
-    if kw["crouch"] == 0 and work: kw["crouch"] = int(cl(low * .5, 0, 10))
+    work = abs(X - WL[0]) < 1 or abs(X - WR[0]) < 1 or (n == "freddy" and abs(X - FL[0]) < 1 and t >= 18.4)
+    kw = mood_of(n, t)
+    if work:  # alcance: agacha e dá passos laterais para a mão alcançar a peça (sem a peça "flutuar")
+        s = 1 if X < 84 else -1; h = hR if s == 1 else hL; Rr = 2 * R.SEG * sc * .92
+        shy0 = Y + (80 - 188) * sc
+        if kw["crouch"] == 0: kw["crouch"] = int(cl((h[1] - shy0 - Rr * .85) / sc, 0, 16))
+        shy = shy0 + kw["crouch"] * sc; dy = h[1] - shy; dxm = math.sqrt(max(0, Rr * Rr - dy * dy)); sx = X + s * 29 * sc
+        if h[0] - sx > dxm: X += h[0] - sx - dxm
+        elif h[0] - sx < -dxm: X += h[0] - sx + dxm
     if moving(n, t): kw["step"] = 1 if int(t * 10) % 2 else -1
     bdy, info = body_img(n, sc, **kw); bob = int(round(math.sin(t * 5 + len(n)))) if not moving(n, t) else -abs(int(round(math.sin(t * 31))))
     hpaste(bdy, X, Y + bob, sc); tl, tr_ = tools_of(n, t)
@@ -340,7 +344,13 @@ def scene(t, hook_mode=False):
     bb_draw(im, t, False); arms_b, arms_f = [], []
     for n in sorted(("freddy", "bonnie", "chica"), key=lambda n: where(n, t)[1]):
         if where(n, t)[1] < 232: toy_at(im, n, t, arms_b)
-    pup(im, t); bench2(im); toolbox(im, t); stand(im, ms)
+    pup(im, t); bench2(im); toolbox(im, t); red = red_of(t); cxp, cyp = 120, BY
+    if t < 21.6 or t >= 22.6:
+        sq = 1 + .05 * math.sin(t * 40) * (red > .3) + .15 * red; j = int(round(math.sin(t * 70))) if red > .5 else 0
+        hcup(cxp + j, cyp, .72 * (1 + .1 * red), sq, eyes="worry" if red > .2 else "on", t=t, red=red, mouth="o" if red > .2 else "smile")
+        if red > .3:
+            d = ImageDraw.Draw(im); k = (t * 3) % 1; d.text((cxp + 10 + 6 * k, cyp - 34 - 12 * k), "~", font=FT[10], fill=(255, 255, 255, int(255 * (1 - k))))
+    stand(im, ms)
     hv = headvar(t)
     if hv == "glow" and 20.0 <= t < 21.6 and int(t * 14) % 3 == 0: hv = "off"
     st, v = plug_state(t, ms)
@@ -356,11 +366,6 @@ def scene(t, hook_mode=False):
         if v == SXY and 27.75 <= t < 30.6: sparks(im, t, pts, 27.75, 30.6, "#7aff7a") if t > 30.0 else None
     else:
         px, py = v; tx, ty, _ = ms["torso"]; cable(im, [(tx + 2, ty + 10), (tx - 2, BY + 4), ((tx + px) / 2, max(BY + 20, py + 18)), (px, py + 8)], 3); plug(im, int(px), int(py))
-    if t < 21.6 or t >= 22.6:
-        sq = 1 + .05 * math.sin(t * 40) * (red > .3) + .15 * red; j = int(round(math.sin(t * 70))) if red > .5 else 0
-        hcup(cxp + j, cyp, .72 * (1 + .1 * red), sq, eyes="worry" if red > .2 else "on", t=t, red=red, mouth="o" if red > .2 else "smile")
-        if red > .3:
-            d = ImageDraw.Draw(im); k = (t * 3) % 1; d.text((cxp + 10 + 6 * k, cyp - 34 - 12 * k), "~", font=FT[10], fill=(255, 255, 255, int(255 * (1 - k))))
     for n in sorted(("freddy", "bonnie", "chica"), key=lambda n: where(n, t)[1]):
         if where(n, t)[1] >= 232: toy_at(im, n, t, arms_f)
     for A, X, Y, sc in arms_f: paste(im, A, X, Y, sc)
@@ -414,7 +419,10 @@ def frame(t):
 def shake(im, amt, t):
     if amt <= 0: return im
     r = random.Random(int(t * 97)); o = (r.randint(-amt, amt), r.randint(-amt, amt)); im2 = Image.new("RGBA", im.size, "#000"); im2.alpha_composite(im, o); return im2
-def render(t):
+DUR = 50.; KT = (36 - 3) / (DUR - 3)
+def tin(t): return t if t < 3 else 3 + (t - 3) * KT
+def render(t_out):
+    t = tin(t_out)
     if t < 1.2: im, sk = frame(20.4 + t)
     elif t < 2.0:  # gancho: explosão mais forte e rápida
         im, sk = frame(21.6 + (t - 1.2)); k = (t - 1.2) / .8; boomx(im, (t - 1.2) / .3, 120, 200, 1.6); frosting(im, min(1, k * 3)); sk = int(6 * max(0, 1 - k * 1.5))
@@ -424,7 +432,7 @@ def render(t):
     else: im, sk = frame(t)
     if 2.6 <= t < 3.0: label(im, "1ª", 20 + int(8 * max(0, 1 - (t - 2.6) * 5)))
     if t < 1.2: label(im, "4ª TENTATIVA...", 12)
-    hflush(); HI[0] = shake(HI[0], sk * HS, t); vign(LO[0]); wm(LO[0], t); hflush(); return HI[0]
+    hflush(); HI[0] = shake(HI[0], sk * HS, t); vign(LO[0]); wm(LO[0], t_out); hflush(); return HI[0]
 EVENTS = dict(clicks=[3.85, 4.2, 4.55, 4.9, 5.3, 9.25, 9.6, 9.95, 10.3, 10.65, 13.95, 14.3, 14.7, 15.05, 15.4, 18.7, 19.05, 19.4, 28.85, 29.2, 29.92],
               hammer=[5.58, 5.83, 6.08], yank=[7.42, 7.54, 7.66, 7.78, 7.9, 12.64, 12.72, 12.8, 12.88, 12.96, 17.5, 17.58, 17.66, 17.74, 17.82],
               boot=[6.5, 11.85, 16.65, 19.75, 30.25], whistle=[(6.7, .7), (12.0, .6), (16.8, .7), (20.0, 1.6)], puf=[21.6], crank=(10.8, 11.6), prop=(11.95, 12.6), thud=[12.6], tape=(15.55, 16.3),
@@ -435,5 +443,5 @@ if __name__ == "__main__":
         for i, tt in enumerate(ts): sh.paste(render(tt).convert("RGB").resize((360, 640), Image.LANCZOS), (i * 360, 0))
         sh.save(sys.argv[2] if len(sys.argv) > 2 else "q.png"); print("ok"); sys.exit()
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", "30", "-i", "-", "-c:v", "libx264", "-crf", "18", "-tune", "animation", "-pix_fmt", "yuv420p", "mg_sem_audio.mp4"], stdin=subprocess.PIPE)
-    for n in range(1080): ff.stdin.write(render(n / 30).convert("RGB").tobytes())
+    for n in range(int(DUR * 30)): ff.stdin.write(render(n / 30).convert("RGB").tobytes())
     ff.stdin.close(); ff.wait(); print("ok")
