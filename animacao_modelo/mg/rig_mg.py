@@ -63,7 +63,7 @@ def rig_arms(info, hl, hr, tl=None, tr=None, hide=(False, False)):
     for s, ha, tool, hd in ((-1, hl, tl, hide[0]), (1, hr, tr, hide[1])):
         if hd: out.append(None); continue
         sh = (cx + s * sw, 80 + y0); el, ha = ik(sh, ha, s); out.append(ha)
-        cap(d, sh, el, 13, B); joint(d, el, 3); cap(d, el, ha, 11, B)
+        cap(d, sh, el, 11, B); joint(d, el, 3); cap(d, el, ha, 9, B)
         if tool: t_ = tool_rot(*tool); L.alpha_composite(t_, (int(ha[0] - 30), int(ha[1] - 30))); d = ImageDraw.Draw(L)
         hand(d, ha, H_, tool is None)
     return finish(polish(L, 2, 11), 51, 4), out
@@ -110,7 +110,7 @@ def mf_layer(part, var="on"):
     return finish(L, 41, 0)
 MS = .46  # escala da Mangle no mundo
 def canon_world(part, MX, MY): px, py = PIV[part]; return MX + (px - 70) * MS, MY + (py - 188) * MS
-def mangle_img(state, MX, MY, headvar="on", wires=True):
+def mangle_img(state, MX, MY, headvar="on", wires=True, raw=False):
     """state: {parte: (wx, wy, rot)} posição do pivô no mundo. Devolve (imagem do mundo recortada, (x0,y0))."""
     O = (90, 70); big = Image.new("RGBA", (320, 340)); d = ImageDraw.Draw(big)
     def to_s(wx, wy): return (wx - MX) / MS + 70 + O[0], (wy - MY) / MS + 188 + O[1]
@@ -127,6 +127,7 @@ def mangle_img(state, MX, MY, headvar="on", wires=True):
         lay = mf_layer(p, headvar if p == "head" else "on"); P = Image.new("RGBA", big.size); P.paste(lay, (int(sx - px0), int(sy - py0)))
         if rot: P = P.rotate(-rot, resample=Image.NEAREST, center=(sx, sy))
         big.alpha_composite(P)
+    if raw: return big, (MX - (70 + O[0]) * MS, MY - (188 + O[1]) * MS)
     W_, H_ = round(big.width * MS), round(big.height * MS)
     B4 = big.resize((big.width * 2, big.height * 2), Image.NEAREST).resize((W_, H_), Image.LANCZOS); B4.putalpha(B4.getchannel("A").point(lambda v: 255 if v > 110 else 0))
     return B4, (MX - (70 + O[0]) * MS, MY - (188 + O[1]) * MS)

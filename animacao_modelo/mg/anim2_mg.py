@@ -5,7 +5,7 @@ from video_mg import W, H, BX, BY, FT, workshop, lamp, bubble, label, vign, wm, 
 from chars_mg import cupcake, socket, plug, cable, puppet, bb
 import rig_mg as R
 from rig_mg import rig_body, rig_arms, mangle_img, assembled, ORDER, tool_rot
-R.SEG = 46
+R.SEG = 40
 SXP, SXY, SY_ = 80, 100, V.SY_
 MX, MY = 84, BY
 def cl(x, a=0., b=1.): return max(a, min(b, x))
@@ -202,13 +202,29 @@ def tools_of(n, t):
         if 28.25 <= t < 29.27: return None, ("oil", -10)
         if 29.27 <= t < 30.3: return ("oil", 120 + 10 * math.sin(t * 20)), None
     return None, None
-# ---------------- desenho ----------------
+# ---------------- desenho em Full HD: fundo em pixel 6x, personagens a partir do sprite nativo ----------------
+HI, LO = [None], [None]; HS = 6
+def hflush():
+    lo = LO[0]; HI[0].alpha_composite(lo.resize((W * HS, H * HS), Image.NEAREST)); lo.paste((0, 0, 0, 0), (0, 0, W, H))
+def hires(img, f):
+    w, h = img.size; B = img.resize((w * 4, h * 4), Image.NEAREST).resize((max(1, round(w * f)), max(1, round(h * f))), Image.LANCZOS)
+    B.putalpha(B.getchannel("A").point(lambda v: 255 if v > 110 else 0)); return B
+def hpaste(B, X, Y, sc, ax=70, ay=188, shadow=True):
+    if shadow: ImageDraw.Draw(LO[0]).ellipse([X - 140 * sc * .2, Y - 2, X + 140 * sc * .2, Y + 2], fill=(0, 0, 0, 110))
+    hflush(); HI[0].alpha_composite(B, (int(round((X - ax * sc) * HS)), int(round((Y - ay * sc) * HS))))
+_HSP = {}
+def hspr(fn, sc, **kw):
+    k = (fn.__name__, round(sc, 3), tuple(sorted((a, str(b)) for a, b in kw.items())))
+    if k not in _HSP: _HSP[k] = hires(fn(**kw), sc * HS)
+    return _HSP[k]
+def hcup(x, y, sc, *a, **kw):  # cupcake desenhado em 3x e ampliado 2x (mais definido)
+    hflush(); L = Image.new("RGBA", (W * 3, H * 3)); cupcake(L, x * 3, y * 3, sc * 3, *a, **kw); HI[0].alpha_composite(L.resize((W * HS, H * HS), Image.NEAREST))
 _BS = {}
 def body_img(n, sc, **kw):
     k = (n, round(sc, 3), tuple(sorted(kw.items())))
-    if k not in _BS: im, info = rig_body(n, **kw); _BS[k] = (rs(im, round(140 * sc), round(200 * sc)), info)
+    if k not in _BS: im, info = rig_body(n, **kw); _BS[k] = (hires(im, sc * HS), info)
     return _BS[k]
-def paste(im, L, X, Y): im.alpha_composite(L, (int(X - L.width / 2), int(Y - L.height * 188 / 200)))
+def paste(im, L, X, Y, sc): hpaste(L, X, Y, sc, shadow=False)
 def mood_of(n, t):
     m = dict(mood="smile", eyes="on", jaw=0, crouch=0)
     sh = [(6.75, 7.4), (12.0, 12.6), (16.75, 17.35), (20.0, 21.6), (34.3, 36)]
@@ -227,9 +243,9 @@ def toy_at(im, n, t, arms_out):
     if kw["crouch"] == 0 and work: kw["crouch"] = int(cl(low * .5, 0, 10))
     if moving(n, t): kw["step"] = 1 if int(t * 10) % 2 else -1
     bdy, info = body_img(n, sc, **kw); bob = int(round(math.sin(t * 5 + len(n)))) if not moving(n, t) else -abs(int(round(math.sin(t * 31))))
-    put(im, bdy, X, Y + bob); tl, tr_ = tools_of(n, t)
+    hpaste(bdy, X, Y + bob, sc); tl, tr_ = tools_of(n, t)
     A, _ = rig_arms(info, toS(X, Y + bob, sc, hL), toS(X, Y + bob, sc, hR), tl, tr_)
-    arms_out.append((rs(A, round(140 * sc), round(200 * sc)), X, Y + bob))
+    arms_out.append((hires(A, sc * HS), X, Y + bob, sc))
 def pup(im, t):
     X, Y, sc = where("puppet", t); k = {}
     if 18.25 <= t < 19.45:  # rege a contagem 1-2-3
@@ -237,7 +253,7 @@ def pup(im, t):
     elif 19.55 <= t < 20.0 or 30.3 <= t < 33.2: k = dict(ra=((14, 16), (20, -20)), la=((-14, 16), (-20, -20)))
     elif (20.0 <= t < 21.6) or (6.75 <= t < 7.4) or 12.0 <= t < 12.6 or 16.75 <= t < 17.35 or t >= 34.3: k = dict(ra=((10, 20), (24, 4)), la=((-10, 20), (-24, 4)))
     tilt = -10 if 21.6 <= t < 27.8 else int(3 * math.sin(t * 2))
-    put(im, spr(puppet, sc, eyes="pin", tilt=tilt, **k), X, Y + (10 if 21.6 <= t < 27.8 else 0))
+    hpaste(hspr(puppet, sc, eyes="pin", tilt=tilt, **k), X, Y + (10 if 21.6 <= t < 27.8 else 0), sc)
 def poly_at(pts, k):
     L = [math.dist(a, b) for a, b in zip(pts, pts[1:])]; d = k * sum(L)
     for (a, b), l in zip(zip(pts, pts[1:]), L):
@@ -309,7 +325,7 @@ def bb_draw(im, t, front):
     elif 27.2 <= t < 27.8: kw.update(arms="up")
     elif 30.3 <= t < 32.4: kw.update(arms="up"); jmp = int(6 * abs(math.sin(t * 7)))
     tr_ = tr(BBK, t + .03); kw["step"] = (1 if int(t * 10) % 2 else -1) if abs(tr_[0] - tr(BBK, t)[0]) > .1 and 24.1 <= t < 32.4 else 0
-    put(im, spr(bb, sc, lean=lean, jump=jmp, **kw), x, y); return (x, y, sc)
+    hpaste(hspr(bb, sc, lean=lean, jump=jmp, **kw), x, y, sc); return (x, y, sc)
 def plug_state(t, ms):
     """devolve ('in', socket_x) ou ('free', (x,y))."""
     if t < 26.95: return "in", SXP
@@ -320,7 +336,7 @@ def plug_state(t, ms):
     return "in", SXP
 # ---------------- cena ----------------
 def scene(t, hook_mode=False):
-    ms = mstate(t); im = workshop(t); lamp(im, .08 * math.sin(t * .9), True, (MX, BY))
+    ms = mstate(t); im = workshop(t); LO[0] = im; HI[0] = Image.new("RGBA", (W * HS, H * HS), "#000"); lamp(im, .08 * math.sin(t * .9), True, (MX, BY))
     bb_draw(im, t, False); arms_b, arms_f = [], []
     for n in sorted(("freddy", "bonnie", "chica"), key=lambda n: where(n, t)[1]):
         if where(n, t)[1] < 232: toy_at(im, n, t, arms_b)
@@ -329,8 +345,8 @@ def scene(t, hook_mode=False):
     if hv == "glow" and 20.0 <= t < 21.6 and int(t * 14) % 3 == 0: hv = "off"
     st, v = plug_state(t, ms)
     if st == "in": cable(im, cable_pts(v, ms), 3)
-    M, (x0, y0) = mangle_img(ms, MX, MY, hv); im.alpha_composite(M, (int(x0), int(y0))); tape_bands(im, t, ms)
-    for A, X, Y in arms_b: paste(im, A, X, Y)
+    M, (x0, y0) = mangle_img(ms, MX, MY, hv, raw=True); hflush(); HI[0].alpha_composite(hires(M, R.MS * HS), (int(round(x0 * HS)), int(round(y0 * HS)))); tape_bands(im, t, ms)
+    for A, X, Y, sc in arms_b: paste(im, A, X, Y, sc)
     # cabo da Mangle + plugue + cupcake ligado na mesma tomada (medidor de sobrecarga)
     st, v = plug_state(t, ms); red = red_of(t); cxp, cyp = 120, BY
     if st == "in":
@@ -342,12 +358,12 @@ def scene(t, hook_mode=False):
         px, py = v; tx, ty, _ = ms["torso"]; cable(im, [(tx + 2, ty + 10), (tx - 2, BY + 4), ((tx + px) / 2, max(BY + 20, py + 18)), (px, py + 8)], 3); plug(im, int(px), int(py))
     if t < 21.6 or t >= 22.6:
         sq = 1 + .05 * math.sin(t * 40) * (red > .3) + .15 * red; j = int(round(math.sin(t * 70))) if red > .5 else 0
-        cupcake(im, cxp + j, cyp, .72 * (1 + .1 * red), sq, eyes="worry" if red > .2 else "on", t=t, red=red, mouth="o" if red > .2 else "smile")
+        hcup(cxp + j, cyp, .72 * (1 + .1 * red), sq, eyes="worry" if red > .2 else "on", t=t, red=red, mouth="o" if red > .2 else "smile")
         if red > .3:
             d = ImageDraw.Draw(im); k = (t * 3) % 1; d.text((cxp + 10 + 6 * k, cyp - 34 - 12 * k), "~", font=FT[10], fill=(255, 255, 255, int(255 * (1 - k))))
     for n in sorted(("freddy", "bonnie", "chica"), key=lambda n: where(n, t)[1]):
         if where(n, t)[1] >= 232: toy_at(im, n, t, arms_f)
-    for A, X, Y in arms_f: paste(im, A, X, Y)
+    for A, X, Y, sc in arms_f: paste(im, A, X, Y, sc)
     bb_draw(im, t, True)
     return im, ms
 def fxs(im, t, ms):
@@ -408,16 +424,16 @@ def render(t):
     else: im, sk = frame(t)
     if 2.6 <= t < 3.0: label(im, "1ª", 20 + int(8 * max(0, 1 - (t - 2.6) * 5)))
     if t < 1.2: label(im, "4ª TENTATIVA...", 12)
-    im = shake(im, sk, t); vign(im); wm(im, t); return im
+    hflush(); HI[0] = shake(HI[0], sk * HS, t); vign(LO[0]); wm(LO[0], t); hflush(); return HI[0]
 EVENTS = dict(clicks=[3.85, 4.2, 4.55, 4.9, 5.3, 9.25, 9.6, 9.95, 10.3, 10.65, 13.95, 14.3, 14.7, 15.05, 15.4, 18.7, 19.05, 19.4, 28.85, 29.2, 29.92],
               hammer=[5.58, 5.83, 6.08], yank=[7.42, 7.54, 7.66, 7.78, 7.9, 12.64, 12.72, 12.8, 12.88, 12.96, 17.5, 17.58, 17.66, 17.74, 17.82],
               boot=[6.5, 11.85, 16.65, 19.75, 30.25], whistle=[(6.7, .7), (12.0, .6), (16.8, .7), (20.0, 1.6)], puf=[21.6], crank=(10.8, 11.6), prop=(11.95, 12.6), thud=[12.6], tape=(15.55, 16.3),
               bump=[17.25], pop=[26.95, 33.8], plugin=[27.75, 34.3], tools=[28.2], hug=[33.45])
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        ts = [float(x) for x in sys.argv[1].split(",")]; sh = Image.new("RGB", (W * 2 * len(ts), H * 2))
-        for i, tt in enumerate(ts): sh.paste(render(tt).convert("RGB").resize((W * 2, H * 2), Image.NEAREST), (i * W * 2, 0))
+        ts = [float(x) for x in sys.argv[1].split(",")]; sh = Image.new("RGB", (360 * len(ts), 640))
+        for i, tt in enumerate(ts): sh.paste(render(tt).convert("RGB").resize((360, 640), Image.LANCZOS), (i * 360, 0))
         sh.save(sys.argv[2] if len(sys.argv) > 2 else "q.png"); print("ok"); sys.exit()
-    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", "24", "-i", "-", "-c:v", "libx264", "-crf", "18", "-tune", "animation", "-pix_fmt", "yuv420p", "mg_sem_audio.mp4"], stdin=subprocess.PIPE)
-    for n in range(864): ff.stdin.write(up6(render(n / 24)).tobytes())
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", "30", "-i", "-", "-c:v", "libx264", "-crf", "18", "-tune", "animation", "-pix_fmt", "yuv420p", "mg_sem_audio.mp4"], stdin=subprocess.PIPE)
+    for n in range(1080): ff.stdin.write(render(n / 30).convert("RGB").tobytes())
     ff.stdin.close(); ff.wait(); print("ok")
