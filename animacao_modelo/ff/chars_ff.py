@@ -21,7 +21,7 @@ def bonbon(pose="idle", eyes="on", legs=True, step=0, look=0):
     if legs:
         for s in (-1, 1): k = step * s; fx = cx + s * 6 + k * 3; fy = 53 - (2 if k > 0 else 0); cap(d, (cx + s * 5, 42), (fx, fy - 4), 6, B); SE(d, [fx - 5, fy - 4, fx + 5, fy + 1], LV, 1)
     SR(d, [cx - 10, 27, cx + 10, 46], B, 6); SE(d, [cx - 6, 31, cx + 6, 44], LV, 2)
-    A = {"idle": ((-15, 38), (15, 38)), "shh": ((-15, 38), (2, 22)), "wave": ((-15, 38), (17, 12)), "run": ((-15, 30), (15, 42)), "jump": ((-17, 16), (17, 16)), "tap": ((-15, 38), (20, 30)), "puppet": ((-18, 16), (18, 16))}[pose]
+    A = {"wave2": ((-15, 38), (22, 18)), "laugh": ((-11, 42), (11, 42)), "idle": ((-15, 38), (15, 38)), "shh": ((-15, 38), (2, 22)), "wave": ((-15, 38), (17, 12)), "run": ((-15, 30), (15, 42)), "jump": ((-17, 16), (17, 16)), "tap": ((-15, 38), (20, 30)), "puppet": ((-18, 16), (18, 16))}[pose]
     for s, h in zip((-1, 1), A): cap(d, (cx + s * 9, 31), (cx + h[0], h[1]), 5, B); SE(d, [cx + h[0] - 4, h[1] - 4, cx + h[0] + 4, h[1] + 4], LV, 1)
     hx = cx + look
     for s in (-1, 1):  # orelhas segmentadas

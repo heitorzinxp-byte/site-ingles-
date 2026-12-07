@@ -29,6 +29,14 @@ def runfx(im, X, Y, t, dirn=1, f=3.5):
     d = ImageDraw.Draw(im); p = t * f * 2 * math.pi
     for i in range(4): y = Y - 60 - i * 34 + 6 * math.sin(i * 2.1); L = 26 + 14 * ((i * 7 + int(t * 24)) % 3); d.line([X - dirn * (70 + L), y, X - dirn * 70, y], fill=(255, 255, 255, 150), width=1)
     k = (t * f * 2) % 1; puff(im, X - dirn * (30 + 20 * k), Y - 2, k, (200, 190, 210))
+def eob(k): k = cl(k, 0, 1); c = 1.7; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2  # ease-out com overshoot
+def PB(im, x, y, sq=1., sc=1., **kw):  # Bon-Bon com squash & stretch (âncora nos pés)
+    s = BB(sc=sc, **kw)
+    if abs(sq - 1) > .01: s = rs(s, round(s.width / sq ** .5), round(s.height * sq))
+    P(im, s, x, y, br=False)
+def hopq(k): return 1 + .14 * math.sin(math.pi * k) if 0 < k < 1 else 1.  # estica no ar
+def landq(t, t0, d=.18): k = (t - t0) / d; return 1 - .22 * math.sin(math.pi * k) if 0 <= k < 1 else 1.  # amassa ao pousar
+def wv(t): return "wave" if int(t * 7) % 2 else "wave2"
 def puff(im, x, y, k, col=(230, 230, 240)):
     d = ImageDraw.Draw(im)
     for i in range(5): a = i * 1.26; r = 4 + 8 * eo(k); d.ellipse([x + 12 * k * math.cos(a) - r, y - 10 * k + 8 * k * math.sin(a) - r, x + 12 * k * math.cos(a) + r, y - 10 * k + 8 * k * math.sin(a) + r], fill=col + (int(220 * (1 - k)),))
@@ -72,7 +80,7 @@ def s2(t):  # 8–16: debaixo do alto-falante, dentro do microfone, atrás da co
     CN.speaker(im, 52, SY + 4)
     if t < 13.0:
         X = lerp(52, 120, ee(seg(t, 11.0, 11.5))); F(im, X, Y, armr=MICEYE if t > 11.6 else "mic", arml="down", eyes="cross" if t > 11.8 else "on", jaw=4, tilt=4)
-        if 11.6 < t < 12.9: BBp = BB(pose="wave", sc=.7); P(im, BBp, 236, SY - 30, br=False)
+        if 11.6 < t < 12.9: r_ = eob(seg(t, 11.6, 11.9)) - ee(seg(t, 12.6, 12.9)); PB(im, 240, SY - 30 + 46 * (1 - r_), 1 + .1 * (1 - r_) * (r_ > 0), .7, pose=wv(t) if 11.9 < t < 12.6 else "jump", look=-2); CN.speaker(im, 240, SY + 4)
         if t > 12.3: pop_icon(im, "?", X, 120, t, 12.3, "#ffe040", 28, .7)
         return im
     X = lerp(120, 170, ee(seg(t, 13, 13.5))); pull = ee(seg(t, 13.8, 14.3)) - ee(seg(t, 15.2, 15.6))
@@ -80,7 +88,11 @@ def s2(t):  # 8–16: debaixo do alto-falante, dentro do microfone, atrás da co
     hx, hy = hpos(X, Y, CURT, 1); L = Image.new("RGBA", im.size); g = ImageDraw.Draw(L)
     g.polygon([(228, 0), (228 + 30 * pull, hy), (228, SY)], fill="#b01828"); [g.line([228, y, 228 + 30 * pull * (y / hy if y < hy else (SY - y) / (SY - hy)), y], fill="#d83040") for y in range(10, SY, 24)]; im.alpha_composite(L)
     if 14.3 < t < 15.2: pop_icon(im, "?", X + 30, 110, t, 14.3, "#ffe040", 36, .9)
-    if 14.6 < t < 15.6: P(im, BB(pose="shh", sc=.7), 26, SY - 30, br=False)
+    if 14.6 < t < 15.7:
+        r_ = eob(seg(t, 14.6, 14.85)); k_ = seg(t, 15.25, 15.7)
+        if k_ == 0: PB(im, 52, SY - 30 + 46 * (1 - r_), 1, .7, pose="shh", look=2)
+        else: PB(im, lerp(52, -30, k_), SY - 30 - 40 * math.sin(math.pi * k_), hopq(k_), .7, pose="jump", look=-2)
+        CN.speaker(im, 52, SY + 4)
     return im
 # ---------- CORREDOR (16–26): orelhas atrás da caixa = espanador! ----------
 def duster(d, x, y, up=0):
@@ -122,9 +134,11 @@ def s4(t):
     if t < 28.0:
         P(big, BB(pose="puppet", legs=False, look=3), carx - 4, Y - 12 - abs(int(3 * math.sin(t * 25))), br=False)
         if t > 26.2: runfx(big, carx + 40, Y + 6, t, 1, 5); [d.line([carx - 40 - 30 * i, Y - 14 - 6 * i, carx - 52 - 50 * i, Y - 14 - 6 * i], fill=(255, 255, 255, 140)) for i in range(3)]
-    elif t < 28.6: k = seg(t, 28.0, 28.6); P(big, BB(pose="jump"), lerp(carx - 4, 500, k), lerp(Y - 12, 112, k) - 80 * math.sin(math.pi * k), br=False)
+    elif t < 28.6: k = seg(t, 28.0, 28.6); PB(big, lerp(carx - 4, 440, k), lerp(Y - 12, 112, k) - 80 * math.sin(math.pi * k), hopq(k), pose="jump")
     if 27.9 < t < 28.3: puff(big, carx + 30, Y - 4, seg(t, 27.9, 28.3)); puff(big, carx - 26, Y - 4, seg(t, 27.95, 28.3))
-    if t >= 28.6: bb_y = 110 - (abs(int(6 * math.sin(t * 14))) if t > 35 else 0); big.alpha_composite(BB(pose="jump" if t > 35 else "shh", look=-2).copy(), (476, bb_y - 60))
+    if t >= 28.6:
+        if t > 35: PB(big, 440, 112 - abs(int(8 * math.sin(t * 13))), 1 - .12 * abs(math.cos(t * 13)), pose="laugh", eyes="closed")
+        else: PB(big, 440, 112, landq(t, 28.6), pose="shh" if t < 33.4 else "idle", look=-2)
     lid = ee(seg(t, 33.4, 33.7)); boing = seg(t, 33.7, 34.0)
     X = lerp(-60, 200, ee(seg(t, 28.2, 29.4))) if t < 30 else (lerp(200, 330, seg(t, 30, 32.6)) if t < 34.3 else 330); kw = dict(arml="down", armr="down", jaw=6); rot = 0; sq = 1.
     if 29.4 < t < 30: kw.update(eyes="wide", jaw=16, look=3); pop_icon(big, "!", X, 110, t, 29.4, "#ff5040", 40, .6)
@@ -163,14 +177,15 @@ def s5(t):
     else: kw.update(arml="empty", armr="out", eyes="on", jaw=14, brow=0); sq = 1.
     F(im, X, Y, sq=sq, hdy=hd, **kw); hx, hy = hpos(X, Y, "empty", -1, sq=sq)
     if 41.6 < t < 47.4: cloud(im, X, 120, t); [puff(im, X + 20, 190, seg(t, q, q + .8)) for q in (42.2, 45.0) if q < t < q + .8]
+    if 42.3 < t <= 43.0: PB(im, lerp(290, 250, seg(t, 42.3, 42.85)), Y - (0 if t > 42.85 else abs(int(3 * math.sin(t * 20)))), .8 if t > 42.85 else 1, pose="jump" if t > 42.85 else "run", step=1 if int(t * 8) % 2 else -1, look=-3)
     if 43.0 < t < 44.8:  # Bon-Bon volta: alto-falante -> mão
-        pts = [(300, Y), (230, SY - 36), (hx, hy + 7)]; i = 0 if t < 43.9 else 1; k = seg(t, 43.0, 43.9) if i == 0 else seg(t, 43.9, 44.8); (x0, y0), (x1, y1) = pts[i], pts[i + 1]
-        P(im, BB(pose="jump"), lerp(x0, x1, k), lerp(y0, y1, k) - 40 * math.sin(math.pi * k), br=False)
+        pts = [(250, Y), (230, SY - 36), (hx, hy + 7)]; i = 0 if t < 43.9 else 1; k = seg(t, 43.0, 43.9) if i == 0 else seg(t, 43.9, 44.8); (x0, y0), (x1, y1) = pts[i], pts[i + 1]
+        PB(im, lerp(x0, x1, k), lerp(y0, y1, k) - 40 * math.sin(math.pi * k), hopq(k) * (landq(t, 43.9, .12) if i else 1), pose="jump")
     elif 44.8 <= t < 48.6 or t >= 51.0:
         bk = dict(look=3)
         if 45.6 < t < 46.0 or 46.2 < t < 46.5: bk = dict(pose="tap", look=3)
-        if 47.6 < t < 48.6: bk = dict(pose="wave", look=3)
-        P(im, BB(sc=1.17, legs=False, **bk), hx, hy + 7, br=False)
+        if 47.6 < t < 48.6: bk = dict(pose=wv(t), look=3)
+        PB(im, hx, hy + 7, landq(t, 44.8) * (1 + .08 * math.sin(t * 20) * (47.6 < t < 48.6)), 1.17, legs=False, **bk)
     if 48.6 <= t < 51.0:  # abraço apertado: Bon-Bon espremido no peito
         cxh, cyh = hpos(X, Y, HUGL, -1); bb_ = BB(sc=1.17, legs=False, eyes="closed" if t > 49.6 else "on"); s_ = rs(bb_, int(bb_.width * 1.25), int(bb_.height * .78)); im.alpha_composite(s_, (int(X - s_.width / 2), int(cyh - s_.height + 18)))
         for n in range(4): k = ((t - 48.6) * 1.2 + n * .25) % 1; d.text((X - 30 + n * 18, 150 - 50 * k), "<3", fill=(255, 90, 160, int(255 * (1 - k))))
