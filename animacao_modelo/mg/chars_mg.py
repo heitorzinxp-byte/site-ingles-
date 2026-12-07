@@ -6,20 +6,19 @@ from chars5 import toy, mangle, bb
 _PP = "/home/user/site-ingles-/animacao_modelo/gf_vs_puppet/etapa2"; sys.path.insert(0, _PP)
 _src = open(os.path.join(_PP, "sprites.py")).read().split("prev_dir =")[0]; _g = {"__file__": os.path.join(_PP, "sprites.py")}; exec(_src, _g)
 def puppet(**o): return _g["frame"]("puppet", o)
-def cupcake(im, x, y, sc=1., squash=1., eyes="on", t=0, red=0.):
-    d = ImageDraw.Draw(im); w, h = 16 * sc / squash ** .5, 22 * sc * squash
-    fr = tuple(int(a + (b - a) * red) for a, b in zip((232, 64, 138), (230, 30, 30))); hl = tuple(int(a + (b - a) * red) for a, b in zip((255, 154, 192), (255, 120, 100)))
-    d.polygon([(x - w * .8, y - h * .45), (x + w * .8, y - h * .45), (x + w * .6, y), (x - w * .6, y)], fill="#a8642a", outline="#3a1a08")
-    for i in (-2, -1, 0, 1, 2): d.line([x + i * w * .25, y - h * .4, x + i * w * .22, y - 1], fill="#7a4418")
-    d.ellipse([x - w, y - h, x + w, y - h * .35], fill=fr, outline="#5a0a2a"); d.ellipse([x - w * .6, y - h * .95, x + w * .1, y - h * .7], fill=hl)
-    for sx in (-1, 1):
-        ex, ey = x + sx * w * .38, y - h * .66
-        if eyes == "on": d.ellipse([ex - 3 * sc, ey - 3 * sc, ex + 3 * sc, ey + 3 * sc], fill="#ffffff", outline="#000"); d.point((ex, ey), fill="#2a6ad0")
-        elif eyes == "worry": d.ellipse([ex - 3 * sc, ey - 3 * sc, ex + 3 * sc, ey + 3 * sc], fill="#ffffff", outline="#000"); d.point((ex, ey + 1), fill="#000"); d.line([ex - 3 * sc, ey - 4 * sc - sx * 2, ex + 3 * sc, ey - 4 * sc + sx * 2], fill="#000")
-        else: d.line([ex - 2, ey, ex + 2, ey], fill="#000")
-    if eyes == "worry": d.ellipse([x - 2 * sc, y - h * .5, x + 2 * sc, y - h * .42], fill="#000")  # boca de assobio
-    else: d.arc([x - 4 * sc, y - h * .56, x + 4 * sc, y - h * .4], 20, 160, fill="#000")
-    d.line([x, y - h, x, y - h - 8 * sc], fill="#c8b8f0", width=2); fl = int(2 * math.sin(t * 30)); d.ellipse([x - 2 + fl, y - h - 13 * sc, x + 2 + fl, y - h - 7 * sc], fill="#ffa020")
+import numpy as np
+for _p in ("sbj", "rox"): sys.path.insert(0, os.path.join(S, "..", _p))
+import video6 as V6  # cupcake refinado do TVW (v10)
+def cupcake(im, x, y, sc=1., squash=1., eyes="on", t=0, red=0., mouth="smile"):
+    L = Image.new("RGBA", im.size); V6.cupcake(L, x, y, sc, squash, "on" if eyes in ("on", "worry") else eyes, t)
+    if red:
+        a = np.array(L).astype(np.float32); m = (a[..., 0] > 150) & (a[..., 1] < 140) & (a[..., 2] > 60) & (a[..., 3] > 0)
+        a[m, :3] = a[m, :3] * (1 - red) + np.array([235, 28, 28]) * red; L = Image.fromarray(a.astype(np.uint8))
+    d = ImageDraw.Draw(L); w, h = 16 * sc / squash ** .5, 24 * sc * squash; ty = y - h * .42
+    if eyes == "worry":
+        for sx in (-1, 1): ex, ey = x + sx * w * .44, y - h * .62; d.line([ex - 4 * sc, ey - 5 * sc + sx * 2 * sc, ex + 4 * sc, ey - 5 * sc - sx * 2 * sc], fill="#000", width=max(1, int(sc)))
+    if mouth == "o": d.rectangle([x - w * .3, ty - 2, x + w * .3, ty + h * .18], fill="#e0306e" if not red else (235, 28, 28)); d.ellipse([x - 2.2 * sc, ty - 1, x + 2.2 * sc, ty + 3.5 * sc], fill="#2a0010", outline="#000")
+    im.alpha_composite(L)
 PU, YE = ("#3a1060", "#8a3ad8", "#c890ff"), ("#6a4a00", "#f0c020", "#fff08a")
 def socket(im, x, y, kind="circle", plugged=False):  # tomada grande 22x26 (centro x, base y)
     d = ImageDraw.Draw(im); c = PU if kind == "circle" else YE
