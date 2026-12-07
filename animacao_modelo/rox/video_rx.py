@@ -130,11 +130,13 @@ def makeup(t):  # maquiando o Springtrap
     P(im, SPR(SP, S, tilt=int(4 * math.sin(k * 3)) if k < 5.8 else 0, eyes="blink" if 6.4 < k < 7.4 else "on", arm=1 if (2.2 < k < 3.0 or 4.6 < k < 5.6) else 0, makeup=mk), 150, 448)
     CN.stool(d, 150, 430)
     if k < 3.0:
-        P(im, R(fl=False, arm="point" if int(k * 5) % 3 else "look", jaw=3 + int(2 * math.sin(k * 6)), lean=int(3 * math.sin(k * 5))), 56, 446); CN.brush(d, 116 + 10 * math.cos(k * 9), 306 + 8 * math.sin(k * 9), -.4 + .5 * math.sin(k * 9))
+        cx_, cy_ = 4 * math.cos(k * 9), 3 * math.sin(k * 9)  # pincel em círculos na bochecha
+        rxx = 92 + cx_; P(im, R(arm="brush", jaw=3 + int(2 * math.sin(k * 6)), tilt=2), rxx, 446)
+        hx, hy = rxx + 52 * S, 446 - (188 - 50) * S; tx, ty = 142 + cx_, 316 + cy_; d.line([hx - 3, hy + 3, tx, ty], fill="#3a2010", width=3); d.line([hx - 3, hy + 3, tx, ty], fill="#9a6a34"); d.ellipse([tx - 2, ty - 2, tx + 2, ty + 2], fill="#e0186a" if k < 1.6 else "#9a40e0", outline="#140a1e")
         if k > 1.6: [star(d, 150 + 30 * math.cos(n * 2 + k * 6), 300 + 20 * math.sin(n * 2 + k * 6), 3, "#ffffff") for n in range(4)]
     else:
         tr = shake(k, 6) if k < 4.6 else 0
-        P(im, B(arm=1, jaw=8 if k > 4.6 else 4, lean=tr // 2, tilt=-6 if k > 4.6 else 0), 52, 446); CN.brush(d, 52 + 58 + tr, 336 + tr, -.4)
+        P(im, B(arm=1, jaw=8 if k > 4.6 else 4, lean=tr // 2, tilt=-6 if k > 4.6 else 0), 82, 446); hx, hy = 82 + (62 + tr // 2) * S, 446 - (188 - 72) * S; tx, ty = (144 + tr, 314 + tr) if k < 4.6 else (hx + 12, hy - 12); d.line([hx, hy, tx, ty], fill="#3a2010", width=3); d.line([hx, hy, tx, ty], fill="#9a6a34"); d.ellipse([tx - 2, ty - 2, tx + 2, ty + 2], fill="#30d040", outline="#140a1e")
         if 3.4 < k < 4.6: [d.line([150 + random.Random(int(k * 20) + n).randint(-16, 16), 290 + random.Random(n).randint(-10, 14), 150 + random.Random(int(k * 20) + n + 9).randint(-16, 16), 300 + n * 3], fill=("#e0186a", "#2a8af0", "#30d040")[n % 3], width=2) for n in range(4)]
         if 4.8 < k < 5.8: pop_icon(im, "*", 70, 250, k - 4.8, 0, "#ffe040", 30, 1)
     if 3.0 <= k < 3.3: im = opening(im, k - 3.0, 0, .3)
@@ -148,9 +150,10 @@ def chess(t):  # xadrez: gravata presa -> tabuleiro voa -> rei de cabeça pra ba
     if fallen:  # mesa virada
         T_ = Image.new("RGBA", (100, 70)); CN.chess_table(T_, 50, 14, True); im.alpha_composite(T_.rotate(-70, Image.NEAREST, expand=True), (150, 380))
     else:
-        mv = cl((k - 1.6) / .6, 0, 1); CN.piece(im, lerp(126, 142, mv), lerp(400, 398, mv), "queen", False); CN.piece(im, 128, 399 - (6 * abs(math.sin(k * 6)) if k < 1.4 else 0), "pawn"); CN.piece(im, 150, 399, "king"); CN.piece(im, 118, 400, "pawn", False)
-    CN.stool(d, 62, 440); CN.stool(d, 210, 440)
-    P(im, R(arm="look" if (1.4 < k < 2.4 or (k < 1.4 and int(k * 3) % 2)) else "hip", lean=int(2 * math.sin(k * 4)), eyes="closed" if 2.2 < k < 2.8 else ("confused" if k > 4.2 else "on"), jaw=2), 58, 446)
+        mv = cl((k - 1.6) / .6, 0, 1); qx = lerp(122, 142, ee(mv)); CN.piece(im, qx, 399 - 8 * math.sin(mv * math.pi), "queen"); CN.piece(im, 112, 400, "pawn"); CN.piece(im, 150, 399, "king"); CN.piece(im, 118, 400, "pawn", False)
+    CN.stool(d, 80, 440); CN.stool(d, 210, 440)
+    mv_ = cl((k - 1.6) / .6, 0, 1); rxx = (lerp(122, 142, ee(mv_)) - 44 * S) if 1.3 < k < 2.3 else 80
+    P(im, R(arm="move" if 1.3 < k < 2.3 else ("look" if k < 1.3 and int(k * 1.5) % 2 else "hip"), eyes="closed" if 2.3 < k < 2.8 else ("confused" if k > 4.2 else "on"), jaw=2, lean=int(2 * math.sin(k * 4))), rxx, 446)
     if 2.2 < k < 2.8: pop_icon(im, ";)", 58, 250, k - 2.2, 0, "#ffe040", 20, .6)
     if k < 2.6: P(im, B(fl=True, arm=2 if int(k * 2.5) % 2 else 0, tilt=int(9 * math.sin(k * 2)), jaw=2 + int(2 * math.sin(k * 7))), 214, 446); pop_icon(im, "?", 214, 250, k % 1.3, 0, "#ffe040", 30, 1.3); sweat(d, 196, 298)
     elif k < 3.0: P(im, B(fl=True, jaw=12, arm=1), 214, 446); pop_icon(im, "!", 214, 250, k - 2.6, 0, "#ff3ad0", 40, .4)

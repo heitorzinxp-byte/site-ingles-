@@ -46,6 +46,7 @@ def hand(d, p, kind, metal=False, side=-1):
 POSE = {"rock": (((-30, 100), (-34, 70), "rock"), ((32, 98), (16, 113), "hip")), "up": (((-30, 62), (-36, 40), "fist"), ((30, 62), (36, 40), "fist")),
         "hip": (((-32, 98), (-16, 113), "hip"), ((32, 98), (16, 113), "hip")), "down": (((-24, 100), (-26, 122), "open"), ((24, 100), (26, 122), "open")),
         "point": (((-32, 98), (-16, 113), "hip"), ((36, 78), (56, 72), "point")), "look": (((-24, 104), (-10, 86), "open"), ((24, 104), (10, 86), "open")),
+        "brush": (((-32, 98), (-16, 113), "hip"), ((34, 72), (52, 50), "fist")), "move": (((-32, 98), (-16, 113), "hip"), ((28, 100), (46, 126), "fist")),
         "champ": (((-30, 62), (-36, 40), "fist"), ((32, 98), (16, 113), "hip"))}
 def roxy(step=0, lean=0, crouch=0, arm="rock", eyes="on", jaw=4, tilt=0, broken=False, mood="smug"):
     L = Image.new("RGBA", (140, 200)); d = ImageDraw.Draw(L); cx = 70 + lean; y0 = crouch; hx, hy = cx + tilt, 45 + y0
