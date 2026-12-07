@@ -397,17 +397,18 @@ def plan(t):  # o plano: lâmpada + nuvem grande com os 2 passos animados
 def pA(t):  # Plano 1: BB atrai Foxy com balão; peça da Mangle prende o gancho -> pião -> caixas
     k = t - 62.0
     if k < 3.4:
-        cam = lerp(0, 120, k / 3.4); bbx = lerp(120, 330, k / 3.4); fx = lerp(-40, 220, k / 3.4) if k > .5 else -40
-        it = [(SD(BB, 456, mouth="smile", jump=abs(int(6 * math.sin(k * 9)))), bbx, 456), (SD(FX, 436, run=False, step=(1, 0, -1, 0)[int(k * 6) % 4], jaw=3, tilt=int(4 * math.sin(k * 5)), eye_="on"), fx, 436)]
+        cam = lerp(0, 120, k / 3.4); bbx = lerp(120, 420, k / 3.4); fx = lerp(-40, 340, cl((k - .5) / 2.6))
+        it = [(SD(BB, 456, mouth="smile", jump=abs(int(6 * math.sin(k * 9)))), bbx, 456), (SD(FX, 436, run=False, step=(1, 0, -1, 0)[int(k * 6) % 4] if k < 3.1 else 0, jaw=3, tilt=int(4 * math.sin(k * 5)), eye_="on", arm=1 if k > 2.7 else 0, hook=2), fx, 436)]
         im = hall(cam, it); d = ImageDraw.Draw(im)
         if k > 1.0: [star(d, fx - cam - 10 + 8 * i, 236 - 4 * abs(math.sin(k * 4 + i)), 2, "#ff7ad0") for i in range(3)]
-        if k > 2.0: yy = lerp(30, 300, eo((k - 2.0) / 1.2)); d.line([230 + 0 * cam, 28, 230, yy], fill="#c8c8d0", width=2); d.ellipse([224, yy - 6, 236, yy + 6], fill="#f4f0f4", outline="#000")
+        if k > 2.0: px = 314 - cam; yy = lerp(30, 352, eo((k - 2.0) / 1.3)); d.line([px, 28, px, yy], fill="#c8c8d0", width=2); d.ellipse([px - 6, yy - 6, px + 6, yy + 6], fill="#f4f0f4", outline="#000"); d.point((px - 2, yy - 2), fill="#ffffff")
         badge(im, 1); return opening(im, k, 0, .3)
     r = k - 3.4
-    if r < .6: ZOOM_[0] = (2, 220, 320, 0); cam = 120; it = [(SD(FX, 436, hook=2, arm=1, jaw=10), 340, 436), (SD(BB, 456, arms="up", mouth="o", balloon=True), 270, 456)]; im = hall(cam, it); burst(im, 255, 300, r / .4, "#ffffff", 20); pop_icon(im, "!", 220, 190, r, 0, RD, 32, .6); badge(im, 1); return im
+    if r < .6: ZOOM_[0] = (2, 200, 330, 0); cam = 120; it = [(SD(FX, 436, hook=2, arm=1, jaw=10), 340, 436), (SD(BB, 456, arms="up", mouth="o", balloon=True), 430, 456)]; im = hall(cam, it); d = ImageDraw.Draw(im); d.line([194, 28, 194, 352], fill="#c8c8d0", width=2); d.ellipse([188, 346, 200, 358], fill="#f4f0f4", outline="#000"); burst(im, 194, 352, r / .3, "#ffffff", 22); pop_icon(im, "!", 220, 190, r, 0, RD, 32, .6); badge(im, 1); return im
     r -= .6; fx = 340 + 170 * eo(cl(r / 2.2)); cam = cl(fx - 135, 120, 540); crashed = r > 2.2
     it = [(SD(FX, 436, hook=2, arm=1, jaw=10, eye_="off" if crashed else "on"), fx if not crashed else 492, 436, {"rot": int(r * 1400) % 360 if not crashed else 70}), (SD(BB, 456, arms="up", mouth="open", balloon=True, jump=abs(int(10 * math.sin(r * 8)))), 330, 456)]
     im = hall(cam, it); d = ImageDraw.Draw(im); locker(im, 572 - cam, 452, (r - 2.2) if r > 2.2 else -1, t)
+    if not crashed: d.line([314 - cam, 28, fx - cam - 20, 350], fill="#c8c8d0", width=2) if r < 1.0 else None
     if not crashed:
         for i in range(4): a = r * 20 + i * 1.57; d.arc([fx - cam - 70, 300, fx - cam + 70, 340], math.degrees(a), math.degrees(a) + 50, fill="#ffffff", width=2)
     else:
