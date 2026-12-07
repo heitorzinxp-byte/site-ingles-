@@ -300,6 +300,21 @@ def cupcake(im, x, y, sc=1., squash=1., eyes="on", t=0):
         if eyes == "on": d.ellipse([ex - 3 * sc, ey - 3 * sc, ex + 3 * sc, ey + 3 * sc], fill="#ffffff"); d.point((ex, ey), fill="#2a6ad0")
         else: d.line([ex - 2, ey, ex + 2, ey], fill="#000")
     d.line([x, y - h, x, y - h - 8 * sc], fill="#c8b8f0", width=2); fl = int(2 * math.sin(t * 30)); d.ellipse([x - 2 + fl, y - h - 13 * sc, x + 2 + fl, y - h - 7 * sc], fill="#ffa020")
+def locker(im, x, yb, kh, t=0):  # armário de metal; amassa no impacto
+    d = ImageDraw.Draw(im); dn = kh >= 0; sh = int(3 * math.sin(kh * 60) * max(0, 1 - kh * 2)) if dn else 0; x += sh
+    d.rectangle([x - 26, yb - 96, x + 26, yb], fill="#7a8494", outline="#1a1e26", width=2); d.line([x, yb - 94, x, yb - 2], fill="#2a303a", width=2)
+    for sx in (-13, 13):
+        for y in range(yb - 88, yb - 70, 4): d.line([x + sx - 7, y, x + sx + 7, y], fill="#2a303a")
+        d.rectangle([x + sx + (4 if sx < 0 else -6), yb - 54, x + sx + (6 if sx < 0 else -4), yb - 46], fill="#c8ccd4")
+    d.line([x - 24, yb - 94, x - 24, yb - 4], fill="#aab4c4"); d.line([x - 26, yb - 96, x + 26, yb - 96], fill="#aab4c4")
+    if dn:  # amassado: buraco côncavo + vincos + parafuso solto
+        d.polygon([(x - 26, yb - 62), (x - 6, yb - 56), (x + 2, yb - 44), (x - 6, yb - 30), (x - 26, yb - 26)], fill="#4a5260", outline="#1a1e26")
+        d.polygon([(x - 26, yb - 56), (x - 12, yb - 50), (x - 8, yb - 42), (x - 14, yb - 34), (x - 26, yb - 32)], fill="#353b46")
+        for a, b_ in (((x - 6, yb - 56), (x + 12, yb - 68)), ((x + 2, yb - 44), (x + 20, yb - 40)), ((x - 6, yb - 30), (x + 8, yb - 16)), ((x - 12, yb - 50), (x - 20, yb - 70))): d.line([a, b_], fill="#1a1e26", width=1)
+        d.line([x - 26, yb - 62, x - 22, yb - 58], fill="#c8d0dc")
+        if kh < .5:
+            rr = random.Random(int(kh * 40))
+            for _ in range(12): a = rr.uniform(-3.0, .3); r_ = rr.uniform(8, 40) * kh * 2.5; d.line([x - 26, yb - 44, x - 26 + r_ * math.cos(a), yb - 44 + r_ * math.sin(a)], fill=rr.choice(["#fff6a0", "#ffd040", "#ffffff"]), width=2)
 def crates(im, x, yb, kh, cols=("#a87a40", "#c89a5a")):  # pilha de caixas: inteira (kh<0) ou voando com confete (kh>=0)
     pos = [(-14, 0), (14, 0), (0, -24), (-2, -48)]; rr = random.Random(11)
     for i, (dx, dy) in enumerate(pos):
@@ -391,12 +406,12 @@ def pA(t):  # Plano 1: BB atrai Foxy com balão; peça da Mangle prende o gancho
     r = k - 3.4
     if r < .6: ZOOM_[0] = (2, 220, 320, 0); cam = 120; it = [(SD(FX, 436, hook=2, arm=1, jaw=10), 340, 436), (SD(BB, 456, arms="up", mouth="o", balloon=True), 270, 456)]; im = hall(cam, it); burst(im, 255, 300, r / .4, "#ffffff", 20); pop_icon(im, "!", 220, 190, r, 0, RD, 32, .6); badge(im, 1); return im
     r -= .6; fx = 340 + 170 * eo(cl(r / 2.2)); cam = cl(fx - 135, 120, 540); crashed = r > 2.2
-    it = [(SD(FX, 436, hook=2, arm=1, jaw=10, eye_="off" if crashed else "on"), fx if not crashed else 520, 436, {"rot": int(r * 1400) % 360 if not crashed else 70}), (SD(BB, 456, arms="up", mouth="open", balloon=True, jump=abs(int(10 * math.sin(r * 8)))), 330, 456)]
-    im = hall(cam, it); d = ImageDraw.Draw(im); crates(im, 556 - cam, 452, (r - 2.1) if r > 2.1 else -1)
+    it = [(SD(FX, 436, hook=2, arm=1, jaw=10, eye_="off" if crashed else "on"), fx if not crashed else 492, 436, {"rot": int(r * 1400) % 360 if not crashed else 70}), (SD(BB, 456, arms="up", mouth="open", balloon=True, jump=abs(int(10 * math.sin(r * 8)))), 330, 456)]
+    im = hall(cam, it); d = ImageDraw.Draw(im); locker(im, 572 - cam, 452, (r - 2.2) if r > 2.2 else -1, t)
     if not crashed:
         for i in range(4): a = r * 20 + i * 1.57; d.arc([fx - cam - 70, 300, fx - cam + 70, 340], math.degrees(a), math.degrees(a) + 50, fill="#ffffff", width=2)
     else:
-        burst(im, 540 - cam, 380, (r - 2.2) / .3, "#ffffff", 30); dust(im, 540 - cam, 430, cl((r - 2.2) / .8), 14, 40); dizzy(im, 520 - cam, 370, t)
+        burst(im, 540 - cam, 380, (r - 2.2) / .3, "#ffffff", 30); dust(im, 540 - cam, 430, cl((r - 2.2) / .8), 14, 40); dizzy(im, 492 - cam, 370, t)
         if r > 2.8: plus1(im, 330 - cam, 200, t - 69.4, CY)
     badge(im, 1, k > 7.4); return wipe(im, k, 9.7)
 def pB(t):  # Plano 2: TB desliza sob WB -> WB derruba WC -> caixas

@@ -161,8 +161,7 @@ add(sfx, 56.0, S(chime(NT(84), 1.0), chime(NT(91), 1.0)), .8); add(sfx, 57.0, S(
 # plano 1 e 2
 bassline(62, 80, 150, [43, 43, 47, 50], .45, mel=[67, 71, 74, 0, 71, 0, 67, 0])
 steps(62, 65.4, 5, "s", .35); add(sfx, 63.0, giggle(4, 520), .5); add(sfx, 64.0, servo(1.0, 600, 300), .5); add(sfx, 65.4, S(clank(), pop(700)), 1.)
-add(sfx, 66.0, spin(2.2), .9); add(sfx, 68.2, S(bangd(), cardboard(), cardboard()), 1.2); add(sfx, 68.3, S(sparkle(1.2), pop(1800), pop(1300)), .6)
-for x in (68.6, 68.9, 69.1, 69.3): add(sfx, x, cardboard(), .6)
+add(sfx, 66.0, spin(2.2), .9); add(sfx, 68.2, S(bangd() * 1.4, metal(1.4, 180) * 1.6, metal(1.0, 330), clank(), hit(.8, 40)), 1.6); add(sfx, 68.22, S(metal(1.8, 95) * 1.2, crackle(.5)), 1.0); add(sfx, 68.5, S(creak(.9), metal(.6, 520) * .5), .6)
 for i in range(3): add(sfx, 68.3 + i * .14, thud(), .5)
 point_(69.4, True); add(sfx, 69.6, giggle(5, 560), .5); add(sfx, 71.6, whoosh(.3), .4)
 steps(72, 74, 4, "h", .5); add(sfx, 73.0, S(slide(1.2, 1500, 500), scrape(1.2)), .6); add(sfx, 74.0, S(whoosh(.5), boing(.3, 160)), .7); add(sfx, 74.5, thud(), .6); add(sfx, 74.9, S(bangd(), crackle(.7)), 1.2)
