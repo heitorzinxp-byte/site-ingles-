@@ -221,6 +221,18 @@ def boombox(d, x, y, on, t):
     d.rectangle([x - 18, y - 22, x + 18, y], fill="#2a2a34", outline="#000"); d.line([x - 12, y - 22, x - 6, y - 30, x + 6, y - 30, x + 12, y - 22], fill="#8a8a94", width=2)
     for sx in (-9, 9): r_ = 6 + (1 if on and int(t * 8) % 2 else 0); d.ellipse([x + sx - r_, y - 11 - r_, x + sx + r_, y - 11 + r_], fill="#101014", outline="#6a6a74")
     d.rectangle([x - 3, y - 20, x + 3, y - 16], fill="#5aff5a" if on else "#ff3a3a")
+_SIT = {}
+def WSIT(sc, jaw=4):
+    key = (sc, jaw)
+    if key not in _SIT:
+        b = WF(arm=4, jaw=jaw); c = Image.new("RGBA", (140, 200)); c.alpha_composite(b.crop((0, 0, 140, 142)), (0, 14)); d = ImageDraw.Draw(c)
+        L = ("#3a2410", "#6a4424", "#8a5e34")
+        for sx in (-1, 1):
+            x = 70 + sx * 15; d.ellipse([x - 14, 146, x + 14, 166], fill=L[1], outline="#140a04"); d.ellipse([x - 8, 149, x + 2, 157], fill=L[2])  # joelhos vindo para a frente
+            d.rectangle([x - 8, 164, x + 8, 180], fill=L[1], outline="#140a04"); d.line([x - 4, 166, x - 4, 178], fill=L[0])  # canelas
+            d.ellipse([x - 13, 174, x + 13, 190], fill=L[0], outline="#140a04")  # pés
+        _SIT[key] = finish(c, 9, 0).resize((int(140 * sc), int(200 * sc)), Image.NEAREST) if False else c.resize((int(140 * sc), int(200 * sc)), Image.NEAREST)
+    return _SIT[key]
 def r3(t):  # RODADA 3: CABO DE GUERRA. Mangle quase vence; Foxy finca o gancho no chão e puxa: Mangle voa e fica enrolada na corda
     global ZOOM
     k = t - 33.0
@@ -238,20 +250,18 @@ def r3(t):  # RODADA 3: CABO DE GUERRA. Mangle quase vence; Foxy finca o gancho 
         for y in range(402, 480, 8): d.line([405, y, 405, y + 4], fill="#ffffff", width=3)  # linha do meio
     it = []
     if not fly and not down: it.append((SD(M, 452, jaw=6 if 3.2 < k < 4.8 else 3, sway=-10 if k > .7 else 0, eyes="on"), mx + cam, 452))
-    sf = SD(FX, 452, True, hook=2, lean=10 if k > .7 else 0, crouch=10 if 4.2 < k < 5.0 else 4, jaw=10 if k > 4.2 else 6, eye_="on", arm=0) if k < 6.0 else SD(FX, 452, True, arm=2, hook=2, jaw=6 + 6 * (int(k * 6) % 2))
+    anc = 4.2 <= k < 5.0; cr = 14 if anc else 2; sf = SD(FX, 452, hook=1, lean=8 if k > .7 else 0, crouch=cr, jaw=10 if k > 4.2 else 6, eye_="on", arm=4 if anc else 3) if k < 6.0 else SD(FX, 452, arm=2, hook=1, jaw=6 + 6 * (int(k * 6) % 2))
     it.append((sf, fxp + cam, 452))
     im = hall(cam, it, extra=back, fg=False); spot(im, 135, 400, 150, 120); d = ImageDraw.Draw(im)
     # corda
-    ry = 340; a_x = mx + 30; b_x = (fxp - 34) if k < 4.2 else 214
-    if k >= 4.2: b_y = lerp(ry, 470, eo(cl((k - 4.2) / .25)))
-    else: b_y = ry
+    sc_ = D(452); lx = 8 if k > .7 else 0; hx_, hy_ = (-62, 96 + cr) if not anc else (-50, 146 + cr)
+    b_x = fxp + (lx + hx_) * sc_ - 10; b_y = 452 - (188 - hy_ - 10) * sc_; ry = b_y if not anc else 452 - (188 - 106) * sc_; a_x = mx + 30
     if not fly and not down:
         for i in range(0, int(b_x - a_x), 2): px = a_x + i; py = lerp(ry, b_y, i / max(1, b_x - a_x)) + 3 * math.sin(math.pi * i / max(1, b_x - a_x)); d.rectangle([px, py, px + 1, py + 2], fill="#c89a5a" if (i // 4) % 2 else "#8a6232")
         rx_ = (a_x + b_x) / 2; d.polygon([(rx_ - 5, ry + 2), (rx_ + 5, ry + 2), (rx_, ry + 16)], fill=RD)  # fita
         for j in range(3 if 3.2 < k < 4.8 else 1): d.ellipse([a_x - 4 - j * 7, ry - 4 + j * 3, a_x + 4 - j * 7, ry + 4 + j * 3], fill="#ffffff", outline="#000")  # mãos da Mangle
-    if k >= 4.2:  # gancho fincado no chão
-        d.line([214, 470, 206, 482], fill="#c8c8d0", width=3); d.arc([200, 458, 216, 474], 180, 360, fill="#e0e0e8", width=3)
-        if k < 4.8: burst(im, 214, 468, (k - 4.2) / .35, "#ffffff", 24); [d.line([214, 472, 214 + dx, 476 + dy], fill="#000", width=1) for dx, dy in ((-14, 2), (12, 3), (-6, 6))]
+    if anc and k < 4.6:  # gancho cravado no chão (na mão dele)
+        burst(im, b_x, 456, (k - 4.2) / .35, "#ffffff", 24); [d.line([b_x, 458, b_x + dx, 460 + dy], fill="#000", width=1) for dx, dy in ((-14, 2), (12, 3), (-6, 6))]
     if fly:  # Mangle voa por cima da linha
         q = (k - 4.9) / .7; s_ = SD(M, 452, jaw=10, eyes="stun").rotate(int(q * 540), Image.NEAREST, expand=True)
         im.alpha_composite(s_, (int(lerp(40, 165, q) - s_.width / 2), int(lerp(360, 330, q) - 130 * math.sin(math.pi * q) - s_.height / 2)))
@@ -263,7 +273,7 @@ def r3(t):  # RODADA 3: CABO DE GUERRA. Mangle quase vence; Foxy finca o gancho 
     if 3.4 < k < 4.4: pop_icon(im, "!!", fxp, 210, k, 3.4, RD, 32, .9)
     if 3.3 < k < 4.3: pop_icon(im, "HA", max(40, mx), 220, k, 3.3, "#ffffff", 16, 1)
     if k > 6.0: plus1(im, fxp, 180, t - 40.2, RD)
-    ZOOM = (2, 200, 430, shake(k, 3)) if 4.2 < k < 4.75 else None
+    ZOOM = None
     return opening(wipe(im, k, 7.4), k, 0, .2)
 def r4(t):  # RODADA 4: DANÇA DA CADEIRA. BB (DJ) para a música; Withered Freddy empurra com a barriga e senta; Toy Freddy cai sentado no chão
     global ZOOM
@@ -275,7 +285,7 @@ def r4(t):  # RODADA 4: DANÇA DA CADEIRA. BB (DJ) para a música; Withered Fred
     a = (k - .6) * 2.4 if k > .6 else 0; a = min(a, 2.8 * 2.4)
     pT = (cx + 92 * math.cos(a + math.pi), cy + 14 * math.sin(a + math.pi)); pW = (cx + 92 * math.cos(a), cy + 14 * math.sin(a))
     walk = on; dirT = math.sin(a + math.pi) > 0
-    it = [(CHAIR(D(cy)), cx + cam, cy, {"sh": True, "br": False})]
+    it = [(CHAIR(D(cy)), cx + cam + (16 if k > 4.7 else 0), cy - 1, {"sh": True, "br": False})]
     if k < 3.7:
         frz = 3.4 <= k < 3.7
         it.append((AD("tf_andar", k, pT[1], dirT) if walk else SD(T, pT[1], who="freddy", mood="shock" if frz else "smile", arm=5 if frz else 0), pT[0] + cam, pT[1]))
@@ -285,9 +295,10 @@ def r4(t):  # RODADA 4: DANÇA DA CADEIRA. BB (DJ) para a música; Withered Fred
         if k < 4.1: it += [(AD("tf_carga", k, cy, rate=14), tx + cam, cy), (SD(WF, cy, True, arm=3, lean=-8, jaw=6), wx + cam, cy)]
         else:
             b = cl((k - 4.1) / .7); it.append((SPR(T, lerp(D(cy), .66, b), who="freddy", eyes="stun" if b >= 1 else "on", mood="shock"), lerp(112, 78, b) + cam, cy - 110 * math.sin(math.pi * b), {"rot": int(lerp(0, 450, b))}))
-            s_ = cl((k - 4.3) / .4); it.append((SD(WF, cy, True, arm=4 if s_ >= 1 else 3, crouch=int(22 * s_), jaw=4 + 4 * (int(k * 6) % 2) * (s_ >= 1)), lerp(156, 135, s_) + cam, cy + 1 - int(8 * s_) * 0))
+            s_ = cl((k - 4.3) / .4)
+            if s_ < 1: it.append((SD(WF, cy, True, arm=3, crouch=int(14 * s_), jaw=4), lerp(156, 135, s_) + cam, cy + 1))
+            else: it.append((WSIT(D(cy), 4 + 4 * (int(k * 6) % 2)), 135 + cam, cy + 1, {"br": False}))
     im = hall(cam, it, extra=back, fg=False); spot(im, 135, 410, 150, 110); d = ImageDraw.Draw(im)
-    if k > 4.7: d.rectangle([cx - 28, cy - 54, cx + 28, cy - 46], fill="#d82a3a", outline="#2a0a10")  # assento por cima: ele está SENTADO
     if on: notes(im, k, (55, 80), 360)
     if 3.4 <= k < 3.7: pop_icon(im, "!", pT[0], 220, k, 3.4, "#ffe040", 32, .4); pop_icon(im, "!", pW[0], 220, k, 3.4, "#ffe040", 32, .4)
     if 4.0 < k < 4.4: burst(im, 134, 380, (k - 4.0) / .35, "#ffffff", 34); pop_icon(im, "BOING", 134, 300, k, 4.0, "#ffe040", 16, .6)
