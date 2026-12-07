@@ -30,7 +30,7 @@ def foxy(arm="idle", jaw=10, eye="on", tilt=0, lean=0, step=0):
     st = [(cx + 1 + 11 * math.sin(i * math.pi / 5) * (1 if i % 2 == 0 else .42), 94 - 11 * math.cos(i * math.pi / 5) * (1 if i % 2 == 0 else .42)) for i in range(10)]
     d.polygon(st, fill="#ffc818", outline="#8a5a00"); d.polygon([st[0], st[1], (cx + 1, 94), st[9]], fill="#ffe870")
     d.line([cx - 14, 118, cx + 14, 118], fill=RD[0])
-    P = FP[arm]
+    P = FP[arm] if isinstance(arm, str) else arm
     for i, s in ((0, -1), (2, 1)):
         sh = (cx + s * 30, 76); el = (cx + P[i][0], P[i][1]); ha = (cx + P[i + 1][0], P[i + 1][1])
         cap(d, sh, el, 14, RD); SE(d, [el[0] - 6, el[1] - 6, el[0] + 6, el[1] + 6], RD, 2); cap(d, el, ha, 12, RD)

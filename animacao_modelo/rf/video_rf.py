@@ -53,18 +53,36 @@ def clock(im, x, y, a):
     d = ImageDraw.Draw(im); d.ellipse([x - 26, y - 26, x + 26, y + 26], fill="#f4f0e8", outline="#000", width=3)
     for k in range(12): q = k * math.pi / 6; d.point((x + 21 * math.cos(q), y + 21 * math.sin(q)), fill="#000")
     d.line([x, y, x + 18 * math.cos(a), y + 18 * math.sin(a)], fill="#000", width=2); d.line([x, y, x + 12 * math.cos(a / 12), y + 12 * math.sin(a / 12)], fill="#c02020", width=3)
-def c1(t):  # gancho 0–3: rosto apavorado -> Foxy salta -> gancho na câmera -> rachadura -> rebobina
+WIND, SWIPE = ((-34, 106), (-34, 128), (50, 50), (44, 24)), ((-34, 106), (-34, 128), (20, 100), (-30, 112))
+def armlerp(k): return tuple((round(lerp(p[0], q[0], k) / 4) * 4, round(lerp(p[1], q[1], k) / 4) * 4) for p, q in zip(WIND, SWIPE))
+def lunge_head(im, k, t):  # cabeça avançando na câmera: boca escancarando, olho brilhando, rastro
+    s = foxy(arm="idle", jaw=int(14 + 12 * k), eye="evil", tilt=4); hd = s.crop((24, 0, 124, 80)); sh = int(5 * math.sin(t * 90))
+    for i, kk in enumerate((max(0, k - .18), max(0, k - .09), k)):
+        z = 2.6 + 7 * kk ** 1.6; w, h = int(100 * z), int(80 * z); L = hd.resize((w, h), Image.NEAREST).rotate(-8 * kk * math.sin(t * 30), resample=Image.NEAREST, expand=False)
+        if i < 2: L.putalpha(L.getchannel("A").point(lambda v, i=i: int(v * (.25 + .2 * i))))
+        im.alpha_composite(L, (int(135 - w * .5 + sh), int(250 - h * .55 + sh)))
+    gl = Image.new("RGBA", im.size); ImageDraw.Draw(gl).ellipse([150, 200, 210, 260], fill=(255, 40, 20, int(160 * k))); im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(12)))
+def c1(t):  # gancho 0–3: rosto apavorado -> Foxy prepara, avança, golpeia com o gancho, cabeça na câmera -> racha -> rebobina
     sh = int(4 * math.sin(t * 80))
-    if t < 1.75:
+    if t < 1.82:
         im = room(t, wkw=dict(pose="scared", eyes="wide", mouth="open", sweat=True), fkw=None, lamp=.3 + .5 * (int(t * 14) % 2)); dark(im, 60)
-        if t < .55: V6.ZOOM_[0] = (2.6, 150 + sh, 232, 0); return im
-        k = seg(t, .55, 1.25); P(im, FX(sc=2.2, arm="hook", jaw=int(10 + 14 * k), eye="evil", tilt=6), lerp(-120, 70, eo(k)) + sh, 560, br=False)
-        im.alpha_composite(Image.new("RGBA", im.size, (220, 0, 0, int(50 + 50 * (int(t * 16) % 2)))))
-        d = ImageDraw.Draw(im); [d.line([135, 250, 135 + 300 * math.cos(q), 250 + 300 * math.sin(q)], fill=(255, 255, 255, 90), width=1) for q in np.arange(0, 6.28, .35)]
-        if t > 1.25: bighook(im, seg(t, 1.25, 1.75))
-        V6.ZOOM_[0] = (1.25 + .3 * k, 135 + sh, 250, 0); return im
+        if t < .5: V6.ZOOM_[0] = (2.6, 150 + sh, 232, 0); return im
+        d = ImageDraw.Draw(im)
+        if t < .85:  # preparo: recua, agacha, gancho alto atrás da cabeça
+            k = ee(seg(t, .5, .85)); P(im, FX(sc=2.0, arm=WIND, jaw=int(6 + 8 * k), eye="evil", tilt=-4, lean=-int(6 * k)), lerp(-80, 90, eo(seg(t, .5, .65))) + sh, 590 + 14 * k, br=False, sq=1 - .08 * k)
+            V6.ZOOM_[0] = (1.3, 135, 250, 0)
+        elif t < 1.12:  # golpe: braço varre em arco, corpo avança
+            k = seg(t, .85, 1.12); P(im, FX(sc=2.0 + .5 * k, arm=armlerp(ee(k)), jaw=20, eye="evil", tilt=6, lean=int(8 * k)), 90 + 20 * k + sh, 590 + 30 * k, br=False, sq=1 + .06 * k)
+            for j in range(10): q = -1.1 + 2.6 * min(1, k * 1.1) * j / 9; d.arc([20, 120, 300, 400], math.degrees(q) - 4, math.degrees(q) + 4, fill=(255, 255, 255, 60 + 18 * j), width=3 + j // 2)
+            V6.ZOOM_[0] = (1.3 + .25 * k, 140 + 6 * math.sin(t * 70), 250, 0)
+        else:  # cabeça na câmera
+            k = seg(t, 1.12, 1.78); lunge_head(im, ee(k), t); V6.ZOOM_[0] = (1.0 + .2 * k, 135 + 8 * math.sin(t * 80), 250, 0)
+        im.alpha_composite(Image.new("RGBA", im.size, (220, 0, 0, int(40 + 50 * (int(t * 16) % 2)))))
+        [d.line([135, 250, 135 + 300 * math.cos(q), 250 + 300 * math.sin(q)], fill=(255, 255, 255, 30), width=1) for q in np.arange(0, 6.28, .5)] if t > 1.12 else None
+        return im
     if t < 2.15:
-        im = Image.new("RGBA", (CW, CH), "#ffffff" if t < 1.82 else "#2a0606"); bighook(im, 1, 135, 250); crack(im, 135, 250) if t >= 1.82 else None
+        im = Image.new("RGBA", (CW, CH), "#ffffff" if t < 1.88 else "#2a0606")
+        if t >= 1.88: lunge_head(im, 1, 0); dark(im, 120); crack(im, 135, 250)
         return im
     q = seg(t, 2.15, 3); im = c1(1.7 - 1.6 * ee(q)).convert("RGBA"); r = random.Random(int(t * 48)); out = im.copy()
     for _ in range(7): y = r.randint(0, CH - 8); out.paste(im.crop((0, y, CW, y + 6)), (r.randint(-16, 16), y))
