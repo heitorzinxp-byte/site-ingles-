@@ -19,29 +19,27 @@ def mane_back(d, hx, hy, seed=3):
     for s_ in (-1, 1):
         y = hy - 22; i = 0
         while y < hy + 84:
-            w = 20 + 22 * math.sin(math.pi * min(1, (y - hy + 26) / 118)) + rnd.randint(-2, 6)
-            tips.append((s_, i, hx + s_ * w, y + rnd.randint(-3, 3))); y += rnd.randint(7, 12); i += 1
+            w = 20 + 22 * math.sin(math.pi * min(1, (y - hy + 26) / 118)) + rnd.randint(0, 4)
+            tips.append((s_, i, hx + s_ * w, y + rnd.randint(-3, 3))); y += rnd.randint(14, 18); i += 1
     L_ = sorted([t for t in tips if t[0] < 0], key=lambda t: t[3]); R_ = sorted([t for t in tips if t[0] > 0], key=lambda t: t[3])
-    bot = [(hx + x + rnd.randint(-2, 2), hy + 82 + rnd.randint(0, 10) - abs(x) // 4) for x in range(30, -31, -10)]
+    bot = [(hx + x + rnd.randint(-2, 2), hy + 82 + rnd.randint(0, 10) - abs(x) // 4) for x in range(24, -25, -16)]
     poly = [(hx, hy - 30)]
     for t in R_: poly += [(t[2] - 5, t[3] - 6), (t[2], t[3])]
     poly += bot
     for t in L_[::-1]: poly += [(t[2], t[3]), (t[2] + 5, t[3] - 6)]
-    d.polygon(poly, fill=HB[0], outline="#34346e")
-    for layer, cols in ((0, HB), (1, HM), (2, HL)):
+    d.polygon(poly, fill=HB[1], outline="#34346e")
+    for layer, cols in ((1, HM),):
         for (s_, i, tx, ty) in tips:
-            if (i + layer) % 2 and layer < 2: continue
+            pass
             k = 1 - layer * .13; tx2 = hx + (tx - hx) * k; ty2 = hy + (ty - hy) * k - layer * 4
             rx, ry = hx + s_ * min(16, 5 + i * 1.6), hy - 22 + min(i, 6) * 3
-            strand(d, (rx, ry), (hx + s_ * (abs(tx2 - hx) + 6), ry + (ty2 - ry) * .35), (tx2, ty2), 12 - layer * 3, 1, cols[(i + s_) % 3], "#4a4a8c" if layer < 2 else None, HL[0] if layer == 1 else None)
-    for (tx, ty) in bot[1:-1:2]: strand(d, (hx + (tx - hx) * .3, hy + 30), (tx, hy + 60), (tx, ty), 12, 1, HB[2], "#4a4a8c", HM[1])
+            strand(d, (rx, ry), (hx + s_ * (abs(tx2 - hx) + 6), ry + (ty2 - ry) * .35), (tx2, ty2), 14, 2, HM[(i % 2) * 2], "#6a6aa8", HL[0] if i % 2 == 0 else None)
 def mane_front(d, hx, hy):
-    for k, (ox, ex, ey) in enumerate(((-4, -24, -2), (-2, -16, -8), (2, -6, -10), (-6, -28, 10))):  # franja caindo pro lado
+    for k, (ox, ex, ey) in enumerate(((-2, -18, -6), (-6, -27, 8))):  # franja caindo pro lado
         strand(d, (hx + ox, hy - 22), (hx + (ox + ex) / 2 - 2, hy - 26), (hx + ex, hy + ey), 9, 1, HM[k % 3], "#8a84b8", HL[0])
-    for k, (dx, h) in enumerate(((-14, 18), (-6, 24), (4, 20))):  # topete pontudo macio
+    for k, (dx, h) in enumerate(((-12, 18), (-3, 22))):  # topete pontudo macio
         strand(d, (hx + dx, hy - 18), (hx + dx - 2, hy - 18 - h * .7), (hx + dx - 8, hy - 18 - h), 9, 1, HL[k % 3] if k != 1 else HM[1], "#8a84b8", "#ffffff")
     strand(d, (hx + 2, hy - 20), (hx + 12, hy - 50), (hx + 30, hy - 36), 10, 2, "#6ac020", "#2a6a10", "#b8f060")  # mecha verde
-    strand(d, (hx + 6, hy - 20), (hx + 14, hy - 42), (hx + 28, hy - 30), 5, 1, "#4a9a18", None)
 def stripes(d, x0, y0, x1, y1, n=4):
     for k in range(n): y = y0 + (k + .5) * (y1 - y0) / n; d.line([x0 + 2, y, x1 - 2, y + 2], fill="#100818", width=2)
 ROXP = {"down": ((-26, 100), (-28, 122), (26, 100), (28, 122)), "rock": ((-34, 70), (-38, 44), (24, 96), (12, 116)), "hip": ((-28, 98), (-14, 116), (28, 98), (14, 116)),
@@ -58,7 +56,7 @@ def roxy(step=0, lean=0, crouch=0, arm="rock", eyes="on", jaw=4, tilt=0, broken=
     L = Image.new("RGBA", (140, 200)); d = ImageDraw.Draw(L); cx = 70 + lean; y0 = crouch; hx, hy = cx + tilt, 40 + y0
     mane_back(d, hx, hy)
     d.polygon([(cx + 6, 120 + y0), (cx + 30, 110 + y0), (cx + 50, 108 + y0), (cx + 64, 116 + y0), (cx + 58, 124 + y0), (cx + 66, 132 + y0), (cx + 52, 136 + y0), (cx + 56, 146 + y0), (cx + 36, 142 + y0), (cx + 10, 134 + y0)], fill=HB[0], outline="#34346e")  # cauda fofa
-    for k in range(9): strand(d, (cx + 10, 124 + y0 + k % 3 * 3), (cx + 34, 114 + y0 + k * 3), (cx + 50 + (k % 3) * 5, 110 + y0 + k * 4), 11 - k // 2, 1, (HB + HM + HL)[k % 9], "#4a4a8c" if k < 6 else None, HL[0] if k % 2 else None)
+    for k in range(0, 9, 3): strand(d, (cx + 10, 124 + y0 + k % 3 * 3), (cx + 34, 114 + y0 + k * 3), (cx + 50 + (k % 3) * 5, 110 + y0 + k * 4), 11 - k // 2, 1, (HB + HM + HL)[k % 9], "#4a4a8c" if k < 6 else None, HL[0] if k % 2 else None)
     END = ("#1a1a20", "#4a4a52", "#7a7a84")
     for s_ in (-1, 1):  # pernas: coxa fina + bota-polaina listrada + pata
         kx = cx + s_ * 10; fx = kx + s_ * step * 6; ty = 186 - (4 if step and s_ == (1 if step > 0 else -1) else 0)
