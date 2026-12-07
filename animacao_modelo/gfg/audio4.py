@@ -96,9 +96,9 @@ for x, v in ((2.2, .9), (2.5, .9), (2.8, 1.)): add(sfx, x, S(hit(.5, 50), metal(
 bassline(2.2, 4.6, 150, [40, 40, 43, 46], .6)
 # c1 suspense
 drone(4.6, 22, 41.2, .8); heart(4.6, 12, 70, .35)
-for x in (5.2, 6.2, 8.6): add(sfx, x, static(.3), .5)
-add(sfx, 6.0, guitar(73), .5); steps(6.2, 7.2, 2, "h", .4); add(sfx, 7.5, pans(), .9); add(sfx, 9.0, S(jaw(), servo(.3, 400, 200)), .7); steps(8.6, 9.6, 2, "h", .4)
-add(sfx, 10.2, slide(.25, 600, 900), .4); add(sfx, 10.6, steps(10.6, 11.4, 3, "h", .6) or np.zeros(1), 0); add(sfx, 11.3, servo(.4, 200, 400), .7)
+for x in (5.6, 7.4, 8.6): add(sfx, x, static(.3), .5)
+add(sfx, 6.2, guitar(73), .5); steps(5.8, 7.4, 2, "h", .4); add(sfx, 7.6, pans(), .9); add(sfx, 9.3, S(jaw(), servo(.3, 400, 200)), .7); steps(8.8, 10.4, 2, "h", .4)
+add(sfx, 10.4, slide(.25, 600, 900), .4); add(sfx, 10.6, steps(10.6, 11.4, 3, "h", .6) or np.zeros(1), 0); add(sfx, 11.3, servo(.4, 200, 400), .7)
 # c2 portas
 bassline(12.4, 21.5, 132, [40, 40, 41, 40, 43, 41], .5); add(sfx, 12.4, zap(.1), .3); add(sfx, 13.6, doorslam(), 1.); add(sfx, 14.3, bangd(), 1.2); add(sfx, 14.4, crackle(.3), .4)
 add(sfx, 15.6, whoosh(.5), .6); add(sfx, 16.4, zap(.1), .3); add(sfx, 17.2, doorslam(), 1.); add(sfx, 17.9, bangd(), 1.2)
@@ -116,7 +116,7 @@ add(sfx, 38.0, charge(2.9), .9); add(sfx, 39.6, S(jaw(), guitar(110)), .6); hear
 add(sfx, 40.9, flash(), 1.3); add(sfx, 41.6, crackle(1.5), .6); add(sfx, 42.0, zap(.2), .6); add(sfx, 43.0, servo(.8, 300, 120), .6)
 for x in np.arange(41.8, 45.5, .35): add(sfx, x, tweet(2600), .2)
 # c5 clímax
-bassline(46, 52, 168, [33, 33, 36, 38, 33, 40], .6); steps(46.0, 49.0, 3.5, "h", .7); add(sfx, 49.4, slide(.2, 700, 1000), .3)
+bassline(46, 52, 168, [33, 33, 36, 38, 33, 40], .6); add(sfx, 46.3, S(servo(.4, 300, 150), whoosh(.4)), .7); add(sfx, 46.8, S(thud(), slide(.2, 600, 900)), .6); steps(46.9, 49.0, 3.5, "h", .7); add(sfx, 49.4, slide(.2, 700, 1000), .3)
 add(sfx, 50.0, S(servo(.5, 120, 400), zap(.15)), .8); add(sfx, 50.0, riser(2.0), .6); steps(50.0, 52.0, 4, "h", .6); add(sfx, 51.2, pop(800), .6)
 add(sfx, 52.0, S(doorslam(), doorslam()), 1.); add(sfx, 52.5, S(bangd() * 1.3, bangd()), 1.4); add(sfx, 52.55, crackle(.8), .8)
 for x in np.arange(53.4, 58, .5): add(sfx, x, alarm(.15), .45)

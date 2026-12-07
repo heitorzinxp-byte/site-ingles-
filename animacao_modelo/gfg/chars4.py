@@ -36,7 +36,7 @@ def _eyes(d, hx, hy, iris, mode, rim=BK[0], dx=10, w=7):
         c = "#ffffff" if mode == "glow" else iris; d.ellipse([ex - 3, hy - 3, ex + 3, hy + 3], fill=c); d.point((ex, hy), fill="#000" if mode != "glow" else "#fff"); d.point((ex - 1, hy - 2), fill="#fff")
 # ---------------- GLAMROCK FREDDY ----------------
 GO = ("#a8501a", "#e08a2c", "#f6b45a"); GC = ("#c09a6a", "#ecd2a0", "#fff0cc"); GR = ("#8a1a18", "#c8302a", "#f06a50"); CY = "#3ae0d8"
-def gfreddy(step=0, lean=0, crouch=0, arm=0, hatch=0, eyes="on", jaw=0, tilt=0, low=False, greg=False):
+def gfreddy(step=0, lean=0, crouch=0, arm=0, hatch=0, eyes="on", jaw=0, tilt=0, low=False, greg=False, carry=False):
     """arm: 0 normal, 1 bloqueio (braços à frente), 2 joinha, 3 carregando. hatch 0..1 barriga aberta. low: bateria baixa (luz vermelha)"""
     L = Image.new("RGBA", (140, 200)); d = ImageDraw.Draw(L); cx = 70 + lean; y0 = crouch
     for s in (-1, 1):  # pernas: coxa laranja, canela vermelha com remendo creme, pé creme com garras ciano
@@ -59,6 +59,8 @@ def gfreddy(step=0, lean=0, crouch=0, arm=0, hatch=0, eyes="on", jaw=0, tilt=0, 
         d.line([cx - 18, 118 + y0, cx + 18, 118 + y0], fill=MT[2])
         for s in (-1, 1): d.line([cx + s * 18, 80 + y0, cx + s * 18, 116 + y0], fill=CY)
     if low: d.ellipse([cx - 3, 70 + y0, cx + 3, 76 + y0], fill="#ff2020")
+    if carry:
+        g = gregory(arms="hold", eyes="wide", mouth="open", step=step).crop((40, 62, 100, 190)); g = g.resize((48, 102), Image.NEAREST); L.alpha_composite(g, (cx - 24 + 4, 60 + y0))
     shL, shR = (cx - 28, 78 + y0), (cx + 28, 78 + y0)
     P = {0: ((cx - 38, 102), (cx - 40, 124), (cx + 38, 102), (cx + 40, 124)), 1: ((cx - 30, 98), (cx - 8, 92), (cx + 30, 98), (cx + 8, 92)),
          2: ((cx - 38, 102), (cx - 40, 124), (cx + 42, 86), (cx + 40, 66)), 3: ((cx - 32, 100), (cx - 12, 106), (cx + 32, 100), (cx + 12, 106))}[arm]
@@ -162,14 +164,16 @@ def classic(who="bonnie", step=0, lean=0, crouch=0, arm=0, eyes="on", jaw=0, til
         SE(d, [hx - 14, hy - 1, hx + 14, hy + 11], BL, 2)
         for t in range(-10, 11, 5): d.rectangle([hx + t - 1, hy + 9, hx + t + 2, hy + 12], fill="#f4efe6")
         SE(d, [hx - 4, hy, hx + 4, hy + 4], BK, 1)
-    else:  # bico: maxila curva com narinas + mandíbula com dentes
-        d.polygon([(hx - 13, hy + 9 + jy), (hx + 13, hy + 9 + jy), (hx + 9, hy + 18 + jy), (hx - 9, hy + 18 + jy)], fill=CO[0]); d.line([hx - 9, hy + 17 + jy, hx + 9, hy + 17 + jy], fill="#6a3008")
-        d.rectangle([hx - 11, hy + 9 + jy, hx + 11, hy + 11 + jy], fill="#3a0808")
-        for t in range(-9, 10, 4): d.rectangle([hx + t - 1, hy + 9 + jy, hx + t + 1, hy + 12 + jy], fill="#f4efe6")
-        d.polygon([(hx - 17, hy - 2), (hx + 17, hy - 2), (hx + 16, hy + 6), (hx + 6, hy + 11), (hx - 6, hy + 11), (hx - 16, hy + 6)], fill=CO[1])
-        d.polygon([(hx - 15, hy - 1), (hx + 15, hy - 1), (hx + 13, hy + 2), (hx - 13, hy + 2)], fill=CO[2]); d.line([hx - 16, hy + 6, hx - 6, hy + 11], fill=CO[0]); d.line([hx + 16, hy + 6, hx + 6, hy + 11], fill=CO[0])
-        d.point([(hx - 4, hy + 2), (hx + 4, hy + 2)], fill="#6a3008")
-        for t in range(-9, 10, 4): d.rectangle([hx + t - 1, hy + 9, hx + t + 1, hy + 12], fill="#f4efe6")
+    else:
+        by = hy + 5  # espaço entre olhos e bico
+        # bico: maxila curva com narinas + mandíbula com dentes
+        d.polygon([(hx - 13, by + 9 + jy), (hx + 13, by + 9 + jy), (hx + 9, by + 18 + jy), (hx - 9, by + 18 + jy)], fill=CO[0]); d.line([hx - 9, by + 17 + jy, hx + 9, by + 17 + jy], fill="#6a3008")
+        d.rectangle([hx - 11, by + 9 + jy, hx + 11, by + 11 + jy], fill="#3a0808")
+        for t in (-6, -2, 2, 6): d.rectangle([hx + t - 1, by + 11 + jy, hx + t, by + 12 + jy], fill="#f4efe6")
+        d.polygon([(hx - 17, by - 2), (hx + 17, by - 2), (hx + 16, by + 6), (hx + 6, by + 11), (hx - 6, by + 11), (hx - 16, by + 6)], fill=CO[1])
+        d.polygon([(hx - 15, by - 1), (hx + 15, by - 1), (hx + 13, by + 2), (hx - 13, by + 2)], fill=CO[2]); d.line([hx - 16, by + 6, hx - 6, by + 11], fill=CO[0]); d.line([hx + 16, by + 6, hx + 6, by + 11], fill=CO[0])
+        d.point([(hx - 4, by + 2), (hx + 4, by + 2)], fill="#6a3008")
+        for t in (-5, -1, 3): d.rectangle([hx + t, by + 9, hx + t + 1, by + 10], fill="#f4efe6")
     return finish(polish(L, 9, 3), 43 if bon else 44, 120)
 if __name__ == "__main__":
     P = [gfreddy(), gfreddy(step=1, arm=1), gfreddy(hatch=1, greg=True, low=True), gfreddy(arm=2, jaw=3),

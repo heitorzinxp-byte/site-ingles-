@@ -89,25 +89,34 @@ def c_title(t):  # cena de título estilo "versus"
     if k > .8: TXT.append(("BONNIE", 720, 110, "#7a5ad0")); TXT.append(("& CHICA", 850, 64, "#e8c840"))
     if k < .25 or .48 < k < .56 or .78 < k < .86: im.alpha_composite(Image.new("RGBA", (CW, CH), (255, 255, 255, 90)))
     return wipe(im, k, 2.3)
-def c1(t):  # 5:59 — câmeras: Bonnie oeste, cozinha, Chica leste; Freddy protege
+def minimap(im, side, q):
+    """mapa simples: escritório (Gregory azul) + dois corredores; ponto do personagem vindo em direção ao escritório"""
+    d = ImageDraw.Draw(im); x0, y0 = 176, 300
+    d.rectangle([x0 - 4, y0 - 4, x0 + 84, y0 + 120], fill=(0, 0, 0, 170), outline="#e0e0e0")
+    for hx in (x0 + 12, x0 + 68): d.rectangle([hx - 6, y0 + 6, hx + 6, y0 + 90], outline="#a0a0a0")
+    d.rectangle([x0 + 18, y0 + 90, x0 + 62, y0 + 112], outline="#ffffff", width=2); d.ellipse([x0 + 37, y0 + 98, x0 + 43, y0 + 104], fill="#3a8ae0")
+    if side:
+        hx = x0 + 12 if side == "L" else x0 + 68; yy = int(y0 + 14 + 66 * q); col = "#9a6ae0" if side == "L" else "#f0d040"
+        d.ellipse([hx - 5, yy - 5, hx + 5, yy + 5], fill=col, outline="#000"); d.polygon([(hx - 4, yy + 9), (hx + 4, yy + 9), (hx, yy + 15)], fill="#ff4040")
+        d.rectangle([hx - 7, y0 + 6, hx + 7, y0 + 90], outline="#ff4040")
+def c1(t):  # 5:59 — câmeras com mapa: Bonnie à esquerda, cozinha, Chica à direita
     global ZOOM
     k = t - 4.6; ZOOM = None; hud(t, "5:59", 23)
-    if k < 1.4:
-        im = office(135, front=[(GF("gr_watch", k), 250), (GF("gf_idle", k), 330)]); ZOOM = (5, 135, 300, 0) if k > .5 else None
-        d = ImageDraw.Draw(im); d.rectangle([60, 280, 100, 320], fill=(60, 200, 120, 60))
+    if k < 1.0:  # Gregory pega o tablet: rosto iluminado de verde
+        im = office(135, front=[(GF("gr_watch", k), 250), (GF("gf_idle", k), 330)]); ZOOM = (6, 115, 300, 0)
+        g = Image.new("RGBA", (CW, CH)); ImageDraw.Draw(g).ellipse([90, 240, 150, 320], fill=(80, 255, 140, 50)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(6)))
         return opening(im, k, 0, .25)
-    if k < 2.6: im = cam_feed("corredor_oeste", AF("bo_andar", int(k * 4)), t, 135 + int(6 * math.sin(k * 3)), .8, "2A"); pop_icon(im, "!", 135, 120, k, 1.6, "#ff4040", 32); return im
-    if k < 3.6:
+    if k < 2.8: q = seg(k, 1.0, 2.8); im = cam_feed("corredor_oeste", AF("bo_andar", int(k * 4)), t, 135, lerp(.6, .9, q), "2A"); minimap(im, "L", q); pop_icon(im, "!", 135, 100, k, 1.6, "#ff4040", 32); return im
+    if k < 4.0:
         im = cctv(Image.new("RGBA", (CW, CH), "#050505"), t, "6"); d = ImageDraw.Draw(im)
         for n in range(3): rr = 14 + n * 14 + int((k * 40) % 14); d.arc([135 - rr, 230 - rr, 135 + rr, 230 + rr], -50, 50, fill="#e0e0e0", width=2)
         d.rectangle([108, 220, 122, 240], fill="#e0e0e0"); d.polygon([(122, 220), (134, 208), (134, 252), (122, 240)], fill="#e0e0e0")
-        if int(k * 8) % 2: icon(im, "!", 200, 160, "#ffe040", 32)
-        return im
-    if k < 4.8: im = cam_feed("corredor_leste", AF("ch_andar", int(k * 4)), t, 135 + int(6 * math.sin(k * 3)), .8, "4A"); pop_icon(im, "!", 135, 120, k, 3.8, "#ff4040", 32); return im
-    if k < 6.0:
-        im = office(135, front=[(K_("gr_idle_wide"), 250), (GF("gf_idle", k), 330)]); ZOOM = (6, 255, 300, 0); pop_icon(im, "!", 250, 230, k, 4.9, "#ff4040", 24); return im
-    q = seg(k, 6.0, 6.8); im = office(135, front=[(K_("gr_idle_wide"), 250), (GF("gf_andar", k) if q < 1 else GF("gf_protege", k), lerp(330, 260, q) if q < 1 else 262)])
-    if k > 6.8: ZOOM = (5, 262, 300, 0)
+        for n in range(3): x = 80 + n * 50 + int(6 * math.sin(k * 20 + n)); y = 320 + int(30 * ((k * 2 + n * .3) % 1)); d.ellipse([x - 10, y - 4, x + 10, y + 4], outline="#e0e0e0", width=2); d.line([x + 10, y, x + 20, y - 4], fill="#e0e0e0", width=2)  # panelas
+        minimap(im, "R", 0); return im
+    if k < 5.8: q = seg(k, 4.0, 5.8); im = cam_feed("corredor_leste", AF("ch_andar", int(k * 4)), t, 135, lerp(.6, .9, q), "4A"); minimap(im, "R", .2 + .6 * q); pop_icon(im, "!", 135, 100, k, 4.5, "#ff4040", 32); return im
+    q = seg(k, 6.2, 6.9); im = office(135, front=[(K_("gr_idle_wide"), 250), (GF("gf_andar", k) if q < 1 else GF("gf_protege", k), lerp(330, 262, q))])
+    pop_icon(im, "!", 115, 230, k, 5.8, "#ff4040", 24)
+    ZOOM = (6, 115, 300, 0) if k < 6.2 else (5, 127, 300, 0)
     return wipe(im, k, 7.1)
 @lru_cache(None)
 def K_(n):
@@ -186,10 +195,12 @@ def c5(t):  # fuga carregando o Gregory, portas no último instante
     global ZOOM
     k = t - 46.0; ZOOM = None; V4.CAMX = 135; hud(t, "5:59", 4)
     if k < 3.0:  # Freddy carrega o Gregory passando pelos atordoados
-        cam = lerp(135, 270, ee(seg(k, 0, 3.0))); V4.CAMX = cam; im = office(cam, 0, 0, [], [])
+        cam = 135; V4.CAMX = cam; im = office(cam, 0, 0, [], [])
         putw(im, AF("bo_atordoado", int(k * 6)), 175, FY); putw(im, AF("ch_atordoada", int(k * 6), True), 235, FY)
-        x = lerp(360, 120, k / 3.0) if False else lerp(150, 430, k / 3.0); putw(im, GF("gf_carrega", k, False, 8), x, FY + 8)
-        g = C.gregory(arms="hold", eyes="wide"); putw(im, g, x + 4, FY - 30, sh=False)
+        if k < .9:  # Freddy se abaixa, Gregory pula no colo
+            q = seg(k, .2, .8); putw(im, C.gfreddy(arm=1, crouch=int(8 * math.sin(math.pi * cl(k / .9))), carry=k > .8), 330, FY + 8)
+            if k <= .8: putw(im, GF("gr_corre", k, False, 10), lerp(400, 334, q), FY + 8 - int(40 * math.sin(math.pi * q)))
+        else: x = lerp(330, 120, (k - .9) / 2.1); putw(im, C.flip(C.gfreddy(arm=3, carry=True, step=(1, 0, -1, 0)[int(k * 8) % 4], crouch=(0, 2, 0, 2)[int(k * 8) % 4], lean=4)), x, FY + 8)
         return opening(im, k, 0, .2)
     if k < 6.0:  # Gregory na mesa; os dois se recuperam
         im = office(135, 0, 0, [], [])
