@@ -52,7 +52,7 @@ def _spr(w, kw):
             if ph % 2 == 0 and not up: [d.line([(56 + dx + i * 3, 108 + y0), (52 + dx + i * 3, 100 + y0)], fill="#fff6a0", width=1) for i in range(3)]  # vibração das cordas
         else:  # rosa: braço esquerdo solto, o direito estende a rosa (ext 0..1)
             arm_((cx - 29, 80 + y0), (cx - 37, 104 + y0), (cx - 40, 126 + y0))
-            e = ext; ha = (lerp(cx + 40, cx + 66, e), lerp(126, 90, e) + y0); el = (lerp(cx + 38, cx + 50, e), lerp(104, 102, e) + y0)
+            e = ext; ha = (lerp(cx + 40, cx + 54, e), lerp(126, 88, e) + y0); el = (lerp(cx + 38, cx + 46, e), lerp(104, 102, e) + y0)  # rosa inteira dentro do quadro
             rose(d, ha[0] + 2, ha[1] - 20, 0, 255, 1.6)
             arm_((cx + 29, 80 + y0), el, ha)
     if mr: rose(d, 70 + k.get("lean", 0) + k.get("tilt", 0) - 20, 60 + k.get("crouch", 0), 90, 255, 1.4)  # rosa na boca enquanto toca
@@ -354,8 +354,9 @@ def world(s):
     layer(im, st["back"])
     for a in sorted(st["act"], key=lambda a: a["z"]): put(im, a)
     layer(im, st["front"]); return im, st["cam"]
-def view(im, cam):
-    cx, cy, z = cam; cw, ch = W / 3 / z, HH / z
+ZF = .85  # câmera um pouco mais afastada
+def view(im, cam, zf=ZF):
+    cx, cy, z = cam; z = max(1., z * zf); cw, ch = W / 3 / z, HH / z
     if cy is None: cy = FL + 50 - ch * .5
     x0 = cl(cx - cw / 2, 0, W - cw); y0 = cl(cy - ch / 2, 0, HH - ch); return im.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((270, 480), Image.NEAREST)
 CUTS = [0, 2.91, 3.31, 3.96, 5, 6.06, 7.01, 8.16, 8.91, 9.36, 10, 12, 14, 16, 18, 20, 22.61, 23.01, 24.81, 25.21, 28, 29.41, 31.01, 32.41, 33.81, 34.81, 36]
@@ -395,8 +396,8 @@ def cta(k):  # like/inscrever no enquadramento padrão: placa dourada pendurada,
     return sm
 def small(t):
     if t < HOOK:  # GANCHO: o beijo em close e o ciúme do Withered Bonnie
-        if t < 1.0: im, _ = world(37.7 + t * .5); return view(im, (402, FL - 160, 3.4 - .5 * eo(t))), "hook"
-        im, _ = world(38.6 + (t - 1) * .4); return view(im, (480, FL - 165, 3.2)), "hook"
+        if t < 1.0: im, _ = world(37.7 + t * .5); return view(im, (402, FL - 160, 3.4 - .5 * eo(t)), 1.), "hook"
+        im, _ = world(38.6 + (t - 1) * .4); return view(im, (480, FL - 165, 3.2), 1.), "hook"
     if t < T0: return story(lerp(38.5, 0., ease((t - HOOK) / RW))), "rewind"
     if t < END: return story(smap(t - T0)), "story"
     return cta(t - END), "cta"

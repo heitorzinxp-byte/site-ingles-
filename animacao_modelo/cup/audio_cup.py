@@ -83,6 +83,38 @@ M(s(37.9), S(F(brass(NT(37), .6), "lowpass", 900), F(brass(NT(38), .6), "lowpass
 E = V.END
 for i, n in enumerate([72, 76, 79, 84, 79, 76, 72, 74, 77, 81, 86, 81]): A(E + .1 + i * .36, chime(NT(n), .6), .2)
 A(E + 1.2, S(pop(1500), hit(.2, 120)), .9); A(E + 2.4, S(pop(1700), hit(.2, 120)), .9); [A(x, chime(NT(96), .1), .2) for x in np.arange(E + 2.5, E + 3.3, .09)]
+# ===== CAMADA RICA DE EFEITOS (sem silêncio) =====
+amb = F(nz(DUR), "lowpass", 300) * .06 + F(nz(DUR), "bandpass", [800, 2500]) * .012; sfx += amb  # ambiente da pizzaria
+pad(O, E, [60, 64, 67, 71], .07); [M(x, chime(NT((72, 76, 79, 83, 79, 76)[i % 6]), .9), .05) for i, x in enumerate(np.arange(O, E, .75))]  # cama musical contínua
+def tap(f=1200, v=1.): return F(nz(.05), "bandpass", [f * .6, f * 1.6]) * env(.05, .001, .015) * v
+def hmm(): t = T(.6); return F(sq(140 + 30 * np.sin(np.pi * t / .6), .6, .3), "lowpass", 900) * np.sin(np.pi * t / .6)  # pensamento "hmm?"
+def ding(): return S(chime(NT(96), .7), chime(NT(91), .7), pop(2600) * .5)
+for x in V.CUTS[1:]: A(s(x), F(whoosh(.22), "highpass", 1500), .22)  # cada corte com um "swish"
+for x in (6.1, 21.6): A(s(x), hmm(), .5); A(s(x) + .05, chime(NT(79), .3), .15)  # "?"
+for x in (2.9, 25.5): A(s(x), S(slide(.25, 600, 1400), chime(NT(88), .3)), .4)  # "!"
+A(s(6.35), ding(), .5); A(s(6.4), S(*(chime(NT(n), .9) for n in (84, 88, 91))), .25)  # ideia
+for x in np.arange(5.0, 8.4, .23): A(s(x) + rv.uniform(0, .05), F(nz(.18), "bandpass", [2500, 5500]) * env(.18, .01, .06) * (1 + np.sin(2 * np.pi * 35 * T(.18))), .16)  # caneta rabiscando o plano
+for x in (5.3, 6.6, 7.6): A(s(x), S(pop(1200), chime(NT(84), .3)), .25)  # cada quadrinho "pronto"
+for x in np.arange(25.2, 27.0, .07): A(s(x), F(nz(.03), "highpass", 4000) * env(.03, .001, .01), .2 * rv.uniform(.3, 1))  # confete caindo
+for x in np.arange(36.3, 39.0, .35): A(s(x), chime(NT(int(rv.choice([84, 88, 91, 96]))), .4), .12)  # brilhos do beijo
+A(s(37.22), smooch() * .7, .6); A(s(37.6), smooch() * .5, .4)  # selinho bem audível
+for x in (36.0, 36.45, 36.9): A(s(x), S(hit(.18, 52), hit(.15, 46)), .35)  # coração acelerado
+# passos e guitarra amostrados da cena
+last, lph = {}, None
+for i in range(int(O * 24), int(E * 24)):
+    t = i / 24
+    try: st = V.state(V.smap(t - O))
+    except Exception: continue
+    for a in st["act"]:
+        w = a["w"]; kw = a["kw"]; stp = kw.get("step", 0); sg = (stp > .3) - (stp < -.3)
+        if sg and last.get(w) not in (None, sg) and a["y"] > -20:
+            A(t, tap({"TB": 900, "TC": 1400, "TF": 700, "BB": 1800, "WF": 500, "WC": 600, "WX": 1100, "WB": 450}[w], 1.), .35 if w[0] == "W" else .28)
+            if w[0] == "W": A(t, metal(.08, 900 + rv.uniform(0, 400)) * .3, .25)
+        if sg: last[w] = sg
+        if w == "TB":
+            ph = kw.get("ph", kw.get("guitar", 0) - 1) if (kw.get("pose") == "gtr" or kw.get("guitar")) else None
+            if ph is not None and ph != lph and ph % 2 == 0: strum(t, [[52, 59, 64, 67], [57, 64, 69, 72], [53, 60, 65, 69], [55, 62, 67, 71]][int(t * .9) % 4], .16, .5)
+            lph = ph
 # MIX
 def verb(x, sec, seed):
     r = np.random.default_rng(seed); n = int(sec * SR); ir = r.standard_normal(n) * np.exp(-np.arange(n) / SR / (sec / 5)); ir /= np.sqrt((ir ** 2).sum()); return fftconvolve(x, ir)[:N]
