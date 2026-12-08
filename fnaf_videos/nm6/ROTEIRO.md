@@ -1,6 +1,6 @@
 # NIGHTMARE vs FREDDY, BONNIE, CHICA e FOXY: roteiro v6 (rascunho para aprovação)
-Tom: vida ou morte. O Nightmare é o diabo e os quatro não ganham dele, só sobrevivem.
-Duração: cerca de 80 s, com o ritmo sempre alto. Câmera: lateral dinâmica.
+Tom: vida ou morte. O Nightmare é o diabo e os quatro não ganham dele. O Foxy se sacrifica para segurá-lo até as 6 AM.
+Duração: cerca de 84 s, com o ritmo sempre alto. Câmera: lateral dinâmica.
 Regra visual: o Nightmare só existe no escuro. Cada piscar de luz revela uma situação nova (corte em estroboscópio).
 
 ## Poderes (pela lore do jogo)
@@ -19,9 +19,10 @@ Regra visual: o Nightmare só existe no escuro. Cada piscar de luz revela uma si
 | 18–32 s | **Caos simultâneo, em estroboscópio.** Clarão: Foxy acerta, o Nightmare vira fumaça. Clarão: ele está atrás do Foxy. Clarão: Bonnie cai da porta escura nas costas dele. Clarão: Chica sai debaixo da mesa e morde o braço dele. Clarão: só os olhos do Freddy, perto demais. Quatro golpes acertam e a vida dele quase não cai (100% → 91%). | Euforia, depois "não está funcionando" |
 | 32–42 s | **O diabo responde.** Ele ri, abre os braços e a sala inteira escurece. Alucinações: quatro cópias dele, uma para cada animatrônico. Bonnie perde a orelha e a placa do rosto racha. Chica é arremessada contra a parede da cozinha. POWER cai rápido. | Ansiedade |
 | 42–58 s | **POWER 0%: o território do Freddy.** Escuridão total. Toca o Toreador. Só se veem dois pares de olhos (brancos do Freddy, vermelhos do Nightmare) girando um em volta do outro. Impactos aparecem só como faíscas. Foxy cruza o escuro guiado pelos olhos do Freddy, os dois acertam juntos e o Nightmare cambaleia pela primeira vez (91% → 74%). O Toreador para no meio de uma nota. Os olhos do Freddy apagam. | Respiração presa |
-| 58–70 s | **Última resistência.** 5:58 AM. Bonnie (com um braço), Chica (com o bico quebrado) e Foxy se jogam juntos para segurá-lo. Ele ergue o Freddy pela cabeça (é o gancho do início). O relógio vira 5:59. Ele aperta. | Quase insuportável |
-| 70–74 s | **6:00 AM.** O sino toca. No meio do aperto, o Nightmare se desfaz em fumaça e o Freddy cai. O Nightmare termina com 74% de vida: eles não venceram, sobreviveram. | Alívio, mas é derrota |
-| 74–80 s | Silêncio. Os quatro destruídos, um apoiado no outro. Corte para o monitor de segurança: no canto escuro, dois olhos abrem devagar. Final com like/inscrever. | "Ele volta" |
+| 58–68 s | **Última resistência.** 5:58 AM. Bonnie (com um braço) e Chica (com o bico quebrado) tentam segurá-lo e são jogados longe. Ele ergue o Freddy pela cabeça (é o gancho do início) e aperta. | Quase insuportável |
+| 68–74 s | **O sacrifício do Foxy.** Foxy olha para o relógio (5:59), depois para o Freddy, e entende. Faz a última arrancada, crava o gancho no peito do Nightmare e o arrasta para a escuridão da Pirate Cove, longe dos outros. O Freddy cai. Atrás da cortina: rugidos, metal rasgando, faíscas. O Foxy não solta. | Desespero |
+| 74–77 s | **6:00 AM.** O sino toca. A cortina para de mexer e a fumaça do Nightmare escorre por baixo dela. O Nightmare termina com 70% de vida: eles não venceram, só ganharam tempo. | Alívio que dói |
+| 77–84 s | Freddy, Bonnie e Chica abrem a cortina: só o gancho do Foxy no chão, ainda tremendo. Silêncio. Corte para o monitor: no canto escuro da Cove, dois olhos abrem devagar. Final com like/inscrever. | "Ele volta" |
 
 ## Para a animação (etapas seguintes)
 - Os quatro serão redesenhados em peças no estilo do Nightmare, de perfil.
