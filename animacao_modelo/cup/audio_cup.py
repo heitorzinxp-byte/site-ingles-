@@ -50,7 +50,10 @@ CMAJ = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]]
 KISS1, KISS2, KISSL = ksamp(.55, .9), ksamp(2.0, 2.4), ksamp(3.2, 4.1)
 smooch = lambda: KISS1
 # GANCHO: beijo no 1º milésimo (som de beijo do canal)
-A(0, KISS1 * 1.0, 1.4); A(0, pop(1800), .5); M(0, S(chime(NT(76), 1.0), chime(NT(79), 1.0), chime(NT(84), 1.0), hit(.6, 50)), .7); [A(.1 + i * .08, chime(NT(88 + i * 2), .3), .25) for i in range(5)]
+KB = np.zeros(N)  # trilha só do beijo enviado (sem limitador, por cima de tudo)
+def KS(t, x, v=1.): AL.add(KB, t, x, v)
+FULLK = ksamp(.55, 4.1)  # o efeito completo: estalo, estalo, beijo longo
+KS(0, KISS1, 1.0); M(0, S(chime(NT(76), 1.0), chime(NT(79), 1.0), chime(NT(84), 1.0)), .35)
 M(1.0, S(F(brass(NT(37), .5), "lowpass", 900), F(brass(NT(38), .5), "lowpass", 900), static(.2) * .4), .7)  # ciúme
 A(V.HOOK, S(tape(.5)[::-1], static(.5) * .4), .8)  # fita rebobinando
 # CENA 2 — rejeição
@@ -90,7 +93,7 @@ A(s(28.3), S(whoosh(1.0), creak(1.0) * .3), .4)  # cortina abre
 A(s(34.0), F(slide(.8, 700, 300), "lowpass", 1500), .3); A(s(34.85), boing(), .5)
 # CENAS 7-8 — beijo
 M(s(36.0), S(chime(NT(72), 1.2), chime(NT(76), 1.2)), .2); [A(s(36.2) + i * .5, S(hit(.2, 50), hit(.2, 45)), .4) for i in range(2)]  # coração batendo
-A(s(37.2), KISSL, 1.1); [A(s(37.25) + i * .09, chime(NT(84 + i * 3), .5), .25) for i in range(6)]; M(s(37.2), S(*(slide(1.5, NT(n), NT(n) * 1.01) for n in (60, 64, 67))) * .5, .4)
+KS(s(37.2), FULLK, 1.0); [A(s(37.25) + i * .09, chime(NT(84 + i * 3), .5), .25) for i in range(6)]; M(s(37.2), S(*(slide(1.5, NT(n), NT(n) * 1.01) for n in (60, 64, 67))) * .5, .4)
 M(s(37.9), S(F(brass(NT(37), .6), "lowpass", 900), F(brass(NT(38), .6), "lowpass", 900)), .55)
 # CTA
 E = V.END
@@ -110,7 +113,7 @@ for x in np.arange(5.0, 8.4, .23): A(s3(x) + rv.uniform(0, .05), F(nz(.18), "ban
 for x in (5.3, 6.6, 7.6): A(s3(x), S(pop(1200), chime(NT(84), .3)), .25)  # cada quadrinho "pronto"
 for x in np.arange(25.2, 27.0, .07): A(s(x), F(nz(.03), "highpass", 4000) * env(.03, .001, .01), .2 * rv.uniform(.3, 1))  # confete caindo
 for x in np.arange(36.3, 39.0, .35): A(s(x), chime(NT(int(rv.choice([84, 88, 91, 96]))), .4), .12)  # brilhos do beijo
-A(s(37.95), KISS2, .7)
+
 for x in (36.0, 36.45, 36.9): A(s(x), S(hit(.18, 52), hit(.15, 46)), .35)  # coração acelerado
 # mais efeitos: vozes de multidão (sem palavras), risadinhas, palmas, assobio, pano
 def vox(f0, d, f1, f2, n=4):
@@ -125,7 +128,7 @@ def clap(): return F(nz(.08), "bandpass", [900, 3500]) * env(.08, .0008, .02)
 A(s(5.0), S(slide(.22, 1600, 2300), slide(.25, 2300, 1500)), .35)  # assobio chamando os amigos
 A(s(6.05), S(whoosh(.5), F(nz(.4), "bandpass", [300, 1500]) * env(.4, .005, .15)), .55); A(s(6.15), S(chime(NT(84), .6), chime(NT(91), .6)), .3)  # puxa o pano: tcharam
 A(s(6.2), vox(220, .7, 300, 870), .25)  # "óóó"
-A(s(25.35), vox(240, 1.0, 300, 870), .35); A(s(35.6), vox(200, 1.1, 700, 1100), .3); A(s(37.5), vox(210, 1.3, 700, 1100), .3)  # "óóó" / "ówww"
+A(s(25.35), vox(240, 1.0, 300, 870), .35); A(s(35.6), vox(200, 1.1, 700, 1100), .3); A(s(39.0), vox(210, 1.0, 700, 1100), .25)  # "óóó" / "ówww"
 for x in (29.6, 30.8, 32.0, 33.2, 34.0): giggle(s(x) + rv.uniform(0, .2), .3)  # risadinhas da Chica
 for x in np.arange(s(31.0), s(33.8), 60 / 120): A(x + rv.uniform(-.01, .01), S(clap(), clap() * .6), .35)  # palmas da dança
 for x in np.arange(32.4, 34.0, .2): A(s(x), F(slide(.15, 900, 1300), "lowpass", 2500), .12)  # balões subindo
@@ -151,7 +154,10 @@ for i in range(int(O * 24), int(E * 24)):
 # MIX
 def verb(x, sec, seed):
     r = np.random.default_rng(seed); n = int(sec * SR); ir = r.standard_normal(n) * np.exp(-np.arange(n) / SR / (sec / 5)); ir /= np.sqrt((ir ** 2).sum()); return fftconvolve(x, ir)[:N]
-sfx = np.tanh(sfx * 1.2) / 1.2; d12 = int(.012 * SR); mR = np.concatenate([np.zeros(d12), mus[:-d12]])
+ki = np.abs(KB) > 1e-3; duck = np.ones(N); idx = np.where(ki)[0]
+for j in idx[::480]: duck[max(0, j - 2400):j + 4800] = .4
+from scipy.ndimage import uniform_filter1d; duck = uniform_filter1d(duck, 2400); mus *= duck; sfx *= duck
+sfx = np.tanh(sfx * 1.2) / 1.2 + KB * .9; d12 = int(.012 * SR); mR = np.concatenate([np.zeros(d12), mus[:-d12]])
 L = mus + sfx + verb(mus, 1.4, 1) * .22 + verb(sfx, 1.2, 2) * .15; R = mR + sfx + verb(mus, 1.4, 3) * .22 + verb(sfx, 1.2, 4) * .15
 fade = np.ones(N); fade[-int(.8 * SR):] = np.linspace(1, 0, int(.8 * SR)); mix = np.stack([L * fade, R * fade], 1); mix /= np.abs(mix).max() / .89
 out = sys.argv[1] if len(sys.argv) > 1 else "mix_cup.wav"; wavfile.write(out, SR, (mix * 32767).astype(np.int16)); print("ok", out)
