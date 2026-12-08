@@ -55,6 +55,20 @@ def base():
     for y in range(FLOOR, WH, 12):  # piso de placas metálicas molhadas
         for x in range(-(y % 24), WW, 24): d.rectangle([x, y, x + 23, y + 11], fill="#1e222a" if (x // 24 + y // 12) % 2 else "#23272f", outline="#111318")
     d.line([0, FLOOR, WW, FLOOR], fill="#3a404c", width=2)
+    for y in range(48, FLOOR):  # refinamento: sombra pontilhada (Bayer) no topo e na base da parede
+        k = max(0, 1 - (y - 48) / 40) + max(0, (y - FLOOR + 30) / 30)
+        for x in range(WW):
+            if im.getpixel((x, y))[:3] in ((22, 26, 34), (12, 14, 20)) and ((x * 3 + y * 5) % 16) / 16 < k * .6: im.putpixel((x, y), (9, 11, 16, 255))
+    for x in range(0, WW, 24):  # escorridos de ferrugem sob os canos
+        if r.random() < .55:
+            h = r.randint(20, 70); [d.point((x + 10, 40 + j), fill="#3a1e14") for j in range(h) if j % 3 != 2]
+    for cx in (34, 300, 452):  # feixes de cabos pendurados do teto
+        for j in range(3): d.arc([cx - 14 + j * 4, 10, cx + 14 + j * 4, 70 + j * 10], 0, 180, fill=("#1a1a20", "#2a2228", "#202630")[j], width=2)
+    for px, pw in ((70, 60), (250, 80), (420, 50)):  # poças d'água com brilho
+        d.ellipse([px - pw // 2, FLOOR + 22, px + pw // 2, FLOOR + 34], fill="#14202c"); d.line([px - pw // 4, FLOOR + 25, px, FLOOR + 25], fill="#3a5a7a")
+    d.line([0, FLOOR + 2, WW, FLOOR + 2], fill="#0a0c10", width=3)  # oclusão no rodapé
+    x0, x1 = COL; d.line([x0 + 1, 0, x0 + 1, FLOOR], fill="#4a5262")  # aresta iluminada da coluna
+    for i, ch in enumerate((0, 1, 0, 1, 0)): d.rectangle([x0 + 26 + i * 9, 230, x0 + 32 + i * 9, 236], fill="#c8a020" if ch else "#1a1a1a")  # faixa de aviso
     _BASE["b"] = im; return im
 def lever(d, k):  # alavanca vermelha: k 0 em cima, 1 puxada
     lx, ly = LEVER; a = -1.2 + 2.0 * k; ex, ey = lx + 14 * math.cos(a) * .4, ly + 8 - 14 * math.cos(a + 1.57) * -1
@@ -74,6 +88,10 @@ def hall(t, lever_k=0., gate_k=0., door_k=0., dark=0.):
         if on: dl.polygon([(x - 4, y + 4), (x + 4, y + 4), (x + 60, FLOOR), (x - 60, FLOOR)], fill=col + (int(34 * on),)); dl.ellipse([x - 70, FLOOR + 4, x + 70, FLOOR + 40], fill=col + (int(40 * on),))
         for _ in range(int(14 * on)): px, py = x + r.uniform(-40, 40), r.uniform(y + 10, FLOOR); dl.point((px, py), fill=(255, 230, 200, 150))
     im.alpha_composite(L.filter(ImageFilter.GaussianBlur(2)))
+    for i, x in enumerate((96, 330, 444)):  # gotas caindo dos canos (animadas)
+        y = 40 + ((t * 90 + i * 77) % (FLOOR - 40)); d.line([x, y, x, y + 3], fill="#6a8aaa")
+    for j in range(4):  # vapor saindo de um cano
+        k = (t * .6 + j / 4) % 1; d.ellipse([20 + k * 30 - 4 - k * 6, 30 - k * 24 - 3 - k * 4, 20 + k * 30 + 4 + k * 6, 30 - k * 24 + 3 + k * 4], fill=(150, 160, 170, int(60 * (1 - k))))
     for i, (x, y, on) in enumerate(lamps(t)): d.rectangle([x - 5, y - 3, x + 5, y + 3], fill=("#ff3a2a" if i != 1 else "#4a8aff") if on else "#3a1010", outline="#06070a")
     if dark: im.alpha_composite(Image.new("RGBA", im.size, (0, 0, 0, int(255 * dark))))
     return im
