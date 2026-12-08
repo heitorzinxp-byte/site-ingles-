@@ -84,7 +84,8 @@ def ennard(step=0, lean=0, tilt=0, eyes="on", arm=0, crouch=0, t=0., spread=0.):
             xeye(d, fx + 1, 164, "#40c060")
         for o in (-9, -4, 1, 6): coil(d, (fx, 180), (fx + o * 1.3, 189), 4)  # pés de tubos
     for k in range(5): coil(d, (cx - 18 + k * 2, 108 + y0 + k * 3), (cx + 18 - k * 2, 108 + y0 + k * 3), 3, k)  # cintura de voltas
-    for k in range(3): coil(d, (cx - 10 + k * 8, 96 + y0), (cx - 6 + k * 6, 112 + y0), 4, k)
+    SE(d, [cx - 15, 88 + y0, cx + 15, 114 + y0], LV, 3)  # barriga preenchida: feixe trançado
+    for k in range(6): coil(d, (cx - 14 + k * 6, 88 + y0), (cx + 13 - k * 5, 112 + y0), 4, k)
     xeye(d, cx + 6, 100 + y0, "#d04a9a")  # olho na barriga
     for s in (-1, 1):  # leque de costelas
         for k in range(6): a = -1.1 + k * .36; coil(d, (cx + s * 2, 74 + y0), (cx + s * (6 + 18 * math.cos(a)), 76 + y0 + 18 * math.sin(a)), 4, k)
@@ -139,9 +140,9 @@ def mimic(step=0, lean=0, tilt=0, eyes="on", arm=0, crouch=0, fall=False):
     for s_, (el, ha) in zip((-1, 1), poses):
         sh = (cx + s_ * 26, 55 + y0 + (s_ > 0) * 3); el = (cx + el[0], el[1] + y0); ha = (cx + ha[0], ha[1] + y0)
         gear(d, *sh, 5); ribbed(d, sh, el, 8) if s_ < 0 else ribbed(d, sh, el, 8); d.ellipse([el[0] - 4, el[1] - 4, el[0] + 4, el[1] + 4], fill=MB[1], outline=MB[3])
-        cap(d, el, ha, 6, ("#5a1808", "#c84a1a", "#ff8a4a") if s_ < 0 else MB[:3])
+        cap(d, el, ha, 6, ("#2a2a34", "#6e6e7c", "#b4b4c4"))
         if s_ < 0: d.line([sh[0] + 3, sh[1] + 2, el[0] + 3, el[1]], fill="#e0b020")
-        ang = math.atan2(ha[1] - el[1], ha[0] - el[0]); col = ("#c84a1a", "#ff8a4a") if s_ < 0 else (MB[2], MB[3])
+        ang = math.atan2(ha[1] - el[1], ha[0] - el[0]); col = ("#5a5a68", "#c8c8d8")
         for o in (-.6, -.2, .2, .6): m = (ha[0] + 7 * math.cos(ang + o), ha[1] + 7 * math.sin(ang + o)); e = (m[0] + 6 * math.cos(ang + o * .3 + .6 * s_), m[1] + 6 * math.sin(ang + o * .3 + .6 * s_)); d.line([ha, m, e], fill=col[0], width=2); d.point((round(e[0]), round(e[1])), fill=col[1])
     hx, hy = cx + 6 + tilt, 30 + y0  # cabeça: crânio em grade + olhos amarelos enormes + sorriso
     d.rounded_rectangle([hx - 14, hy - 20, hx + 14, hy + 14], 6, fill=MB[1], outline=MB[0]); [d.line([hx + o, hy - 20, hx + o, hy - 8], fill=MB[3]) for o in (-6, 0, 6)]; d.line([hx - 12, hy - 14, hx + 12, hy - 14], fill=MB[2])
