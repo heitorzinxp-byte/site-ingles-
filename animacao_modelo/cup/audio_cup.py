@@ -85,7 +85,7 @@ for i, n in enumerate([72, 76, 79, 84, 79, 76, 72, 74, 77, 81, 86, 81]): A(E + .
 A(E + 1.2, S(pop(1500), hit(.2, 120)), .9); A(E + 2.4, S(pop(1700), hit(.2, 120)), .9); [A(x, chime(NT(96), .1), .2) for x in np.arange(E + 2.5, E + 3.3, .09)]
 # ===== CAMADA RICA DE EFEITOS (sem silêncio) =====
 amb = F(nz(DUR), "lowpass", 300) * .06 + F(nz(DUR), "bandpass", [800, 2500]) * .012; sfx += amb  # ambiente da pizzaria
-pad(O, E, [60, 64, 67, 71], .07); [M(x, chime(NT((72, 76, 79, 83, 79, 76)[i % 6]), .9), .05) for i, x in enumerate(np.arange(O, E, .75))]  # cama musical contínua
+pad(O, E + 4.5, [60, 64, 67, 71], .11); [M(x, chime(NT((72, 76, 79, 83, 79, 76)[i % 6]), .9), .09) for i, x in enumerate(np.arange(O, E, .75))]  # cama musical contínua
 def tap(f=1200, v=1.): return F(nz(.05), "bandpass", [f * .6, f * 1.6]) * env(.05, .001, .015) * v
 def hmm(): t = T(.6); return F(sq(140 + 30 * np.sin(np.pi * t / .6), .6, .3), "lowpass", 900) * np.sin(np.pi * t / .6)  # pensamento "hmm?"
 def ding(): return S(chime(NT(96), .7), chime(NT(91), .7), pop(2600) * .5)
