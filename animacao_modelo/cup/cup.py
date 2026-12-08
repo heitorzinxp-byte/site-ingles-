@@ -18,10 +18,12 @@ from regras import HOOK_DUR
 import v5_sml as V5
 from v9_sml import tw, ease, eo, ei, lerp, cl, bt, q, path, gold_btn, sparks, burst, dust, FNT, shade
 FPS = 24; W, HH = 810, 480; HOOK = HOOK_DUR; RW = .5; T0 = HOOK + RW  # história começa em T0
-KN = [(0, 0), (7.0, 5), (17.0, 10), (28.0, 20), (37.0, 28), (45.5, 36), (50.0, 39)]  # vídeo->história: mais respiro na rejeição e na surpresa
+KN = [(0, 0), (1.0, .7), (4.5, 2.3), (7.0, 2.9), (10.5, 3.75), (11.3, 3.96), (16.0, 5.0), (18.0, 6.3), (20.5, 7.3), (24.0, 7.8), (27.5, 9.5), (30.5, 10.0),
+      (42.0, 18.0), (45.5, 20.0), (55.0, 28.0), (64.5, 36.0), (70.0, 39.0)]  # vídeo->história (70 s): tempo para entender a serenata, a distração, a tristeza, a ideia, o ciúme e a ajuda
+VT = [0.]  # relógio do vídeo: balanço/dedilhado seguem o tempo real, não o tempo esticado da história
 def smap(v): return float(np.interp(v, [a for a, b in KN], [b for a, b in KN]))
 def vt(x): return float(np.interp(x, [b for a, b in KN], [a for a, b in KN]))
-END = T0 + 50.0; DUR = END + 5.0  # 39 s de história + CTA
+END = T0 + 70.0; DUR = END + 5.0  # 39 s de história + CTA
 def rr(s): return random.Random(s)
 # ---------------- sprites ----------------
 FN = {"TB": lambda **k: toy("bonnie", **k), "TC": lambda **k: toy("chica", **k), "TF": lambda **k: toy("freddy", **k), "BB": bb, "WF": w_freddy, "WC": w_chica, "WX": w_foxy, "WB": w_bonnie}
@@ -48,7 +50,9 @@ def _spr(w, kw):
         if pose == "gtr":
             sy = (-7, 0, 7, 0)[ph % 4]; hs = (cx - 34, 44 + y0) if up else (63 + dx, 118 + y0 + sy)
             arm_((cx - 29, 80 + y0), (cx - 40, 62 + y0) if up else (cx - 38, 104 + y0), hs)
-            f = .42 + .1 * (fr % 4); arm_((cx + 29, 80 + y0), (cx + 42, 104 + y0), (70 + dx + 46 * f, 120 + y0 - 40 * f))
+            if ext:  # toca com uma mão e estende a rosa com a outra
+                e = ext; ha = (lerp(cx + 40, cx + 54, e), lerp(110, 88, e) + y0); rose(d, ha[0] + 2, ha[1] - 20, 0, 255, 1.6); arm_((cx + 29, 80 + y0), (cx + 44, 100 + y0), ha)
+            else: f = .42 + .1 * (fr % 4); arm_((cx + 29, 80 + y0), (cx + 42, 104 + y0), (70 + dx + 46 * f, 120 + y0 - 40 * f))
             if ph % 2 == 0 and not up: [d.line([(56 + dx + i * 3, 108 + y0), (52 + dx + i * 3, 100 + y0)], fill="#fff6a0", width=1) for i in range(3)]  # vibração das cordas
         else:  # rosa: braço esquerdo solto, o direito estende a rosa (ext 0..1)
             arm_((cx - 29, 80 + y0), (cx - 37, 104 + y0), (cx - 40, 126 + y0))
@@ -193,7 +197,7 @@ def put(im, a):
     im.alpha_composite(sp, (int(a["x"] - ox), int(FL + a["y"] - oy)))
 def walk(t, keys, stride=26):
     x, vx, ph = path(t, keys, stride); mv = abs(vx) > 8; return x, (q(math.sin(ph * 2 * math.pi)) if mv else 0.), (-int(abs(math.sin(ph * 2 * math.pi)) * 2) if mv else 0), vx
-def bob(t, s=1.): return int(1 + math.sin(t * 2.4 + s)) // 2
+def bob(t, s=1.): return int(1 + math.sin(VT[0] * 2.4 + s)) // 2
 # ---------------- roteiro (s = tempo da história, 0..39) ----------------
 def C(cx, z, cy=None): return (cx, cy, z)
 def ckeys(s, keys):  # [(s, cx, z, cy)] interpolado
@@ -205,21 +209,28 @@ def S2(s):  # A REJEIÇÃO
     act, back, front = [], [], []; u = s
     bx, bst, bb_, _ = walk(u, [(0, 330), (.7, 252)]); bkw = dict(step=bst, mood="smile", crouch=bob(u), pose="gtr", ph=0, fr=0, mr=1)  # entra com a guitarra e a rosa na boca
     if bt(u, .7, 1.1): bkw.update(lean=-2, tilt=5, crouch=-2)
-    if bt(u, 1.1, 2.3): bkw.update(ph=int(u * 8) % 4, fr=int(u * 2.5) % 4, tilt=int(3 * math.sin(u * 8)), crouch=bob(u) + (1 if int(u * 4) % 2 else 0))
-    if u >= 2.3: bkw = dict(step=0, mood="smile", crouch=bob(u), pose="rose", gb=1, ext=q(ease((u - 2.3) / .35), 8), lean=3 if u > 2.6 else 0)  # tira a rosa da boca e estende
-    if u >= 3.9: bkw.update(ears=1, crouch=5, tilt=-4, lean=1, ext=q(1 - .4 * ease((u - 4.1) / .5), 8), mood="shock" if u < 4.2 else "smile")
+    if bt(u, 1.1, 3.9): bkw.update(ph=int(VT[0] * 8) % 4, fr=int(VT[0] * 2.5) % 4, tilt=int(3 * math.sin(VT[0] * 8)), crouch=bob(u) + (1 if int(VT[0] * 4) % 2 else 0))
+    if u >= 2.3: bkw.update(mr=0, ext=q(ease((u - 2.3) / .35), 8), lean=3 if u > 2.6 else 0)  # sem parar de tocar, tira a rosa da boca e entrega
+    if u >= 3.9: bkw.update(ph=0, tilt=-4, ears=1, crouch=5, lean=1, ext=q(1 - .4 * ease((u - 4.1) / .5), 8), mood="shock" if u < 4.2 else "smile")
+    if u >= 4.4: ty = FL - 141 + 5 + ((u - 4.4) * 1.6 % 1) * 45; front.append(lambda d: d.ellipse([bx - 15, ty, bx - 10, ty + 7], fill="#8ad0ff"))  # lágrima
     act.append(A("TB", bx, -1, bb_, **bkw))
     if u >= 4.3: hx, hy = bx - 4 - 24, FL - 120; front.append(lambda d: d.ellipse([hx + 4 * math.sin(u * 9), hy + 60 * ((u - 4.3) / .7), hx + 4 + 4 * math.sin(u * 9), hy + 4 + 60 * ((u - 4.3) / .7)], fill="#d02040"))  # pétala cai
     if u >= 4.2: front.append(lambda d: gloom(d, bx, FL - 225, u))
     cx_, cst, cb, cvx = walk(u, [(0, 150), (3.2, 150), (3.6, 122), (3.75, 122), (5.0, -90)]); tf = 1 if u < 2.9 else -1
     ckw = dict(step=cst, arm=4 if u < 3.3 else (5 if u < 3.7 else 0), mood="smile", crouch=bob(u, 2), tilt=4 if bt(u, 2.4, 2.9) else 0)
-    if bt(u, 2.5, 2.85): ckw["love"] = 1
+    if bt(u, 2.5, 2.85) or bt(u, 3.05, 3.6): ckw["love"] = 1  # coração pela rosa... e mais ainda pelo cupcake
     act.append(A("TC", cx_, tf, cb, **ckw))
     if u < 3.7: back.append(lambda d: small_cup(d, 75, FL - 52))
-    if bt(u, 2.85, 3.3): front.append(lambda d: [sparks(d, 75, FL - 66, ((u - 2.85) * 2) % 1, i, 6, (255, 240, 140)) for i in range(2)]); front.append(lambda d: icon(d, "!", cx_, FL - 218, "#ff4060", u - 2.9))
+    if bt(u, 2.85, 3.3): front.append(lambda d: [sparks(d, 75, FL - 66, ((u - 2.85) * 2) % 1, i, 6, (255, 240, 140)) for i in range(2)]); front.append(lambda d: icon(d, "!", cx_, FL - 218, "#ff4060", u - 2.9) if u < 3.05 else None)
+    if bt(u, 3.05, 3.7): front.append(lambda d: think(d, cx_ - 4, FL - 222, lambda d: (cupmini(d, cx_ - 8, FL - 214, .55), heart(d, cx_ + 10, FL - 236, 5)), u - 3.05)); front.append(lambda d: d.ellipse([cx_ + 4, FL - 150 + ((u * 3) % 1) * 12, cx_ + 7, FL - 145 + ((u * 3) % 1) * 12], fill="#c8f0ff"))  # baba
     if bt(u, 1.1, 2.3): front.append(lambda d: [notes_(d, bx - 30, FL - 120, u)])
     cam = ckeys(u, [(0, 205, 1.5, None), (2.9, 205, 1.5, None), (2.91, 115, 2.3, FL - 120), (3.3, 115, 2.3, FL - 120), (3.31, 160, 1.4, None), (3.95, 160, 1.4, None), (3.96, 245, 2.4, FL - 150), (5, 245, 2.6, FL - 150)])
     return dict(bg=(0., True, 0.), act=act, back=back, front=front, cam=cam)
+def think(d, x, y, draw_in, k):  # balão de pensamento
+    if k <= 0: return
+    r = eo(min(1, k * 4)); d.ellipse([x - 4, y + 34, x + 2, y + 40], fill="#ffffff", outline="#1a1020"); d.ellipse([x + 2, y + 24, x + 12, y + 32], fill="#ffffff", outline="#1a1020")
+    d.ellipse([x - 32 * r, y - 22 * r - 6, x + 32 * r, y + 22 * r - 6], fill="#ffffff", outline="#1a1020", width=2)
+    if r > .9: draw_in(d)
 def notes_(d, x, y, t, n=4):
     for i in range(n):
         ph = (t * .8 + i / n) % 1; px = x + math.sin(ph * 6 + i * 2) * 18; py = y - ph * 100; a = int(255 * math.sin(math.pi * ph))
@@ -241,14 +252,16 @@ def S3(s):  # REUNIÃO SECRETA
         act.append(A(w, x, 1, jy * (1 if cheer else 0), z=1, **kw))
     act.append(A("BB", 345, 1, 0, z=2, arms="up" if cheer else "hold", jump=-jy if cheer else 0, balloon=False))
     if bt(u, 1.1, 1.5): front.append(lambda d: [icon(d, "?", x, FL - 212, "#ffe040", u - 1.1) for x in (452, 504)])
-    if bt(u, 1.35, 2.0): front.append(lambda d: bulb(d, 568, FL - 222, u - 1.35))
+    if bt(u, 1.35, 2.0): front.append(lambda d: bulb(d, 545, FL - 226, u - 1.35))
+    if bt(u, 1.5, 2.0): front.append(lambda d: think(d, 596, FL - 262, lambda d: (cupmini(d, 590, FL - 244, .9), heart(d, 612, FL - 278, 6), heart(d, 570, FL - 276, 4)), u - 1.5))  # a IDEIA do Toy Freddy: um cupcake gigante
     if cheer: front.append(lambda d: burst_hearts(d, 500, FL - 200, (u - 3.2) / .7, 10, 4, 80))
     # Withered Bonnie afastado, com uma rosa
     wkw = dict(arm=4 if u > 4.55 else 0, eyes="on", tilt=-5 if u > 4.55 else 3, crouch=bob(u, 5)); act.append(A("WB", 300, 1, 0, **wkw))
     if u <= 4.55: hx, hy = hand(300, 1, 0, 0); front.append(lambda d: rose(d, hx - 4, hy - 6, -20 if u < 4.3 else 0))
     else: front.append(lambda d: rose(d, 322, FL - 82, 80))
+    if u > 4.5: front.append(lambda d: [d.ellipse([292 + 16 * j - ((u * 2 + j * .5) % 1) * 6, FL - 215 - ((u * 2 + j * .5) % 1) * 40, 304 + 16 * j, FL - 205 - ((u * 2 + j * .5) % 1) * 40], fill=(220, 220, 230, int(200 * (1 - (u * 2 + j * .5) % 1)))) for j in range(2)])  # fumaça de ciúme
     if u > 4.6: front.append(lambda d: icon(d, "#", 300, FL - 218, "#ff4060", u - 4.6) if False else [d.line([(285 + i * 8, FL - 214), (289 + i * 8, FL - 206)], fill="#ff3040", width=3) for i in range(4)])  # veias de raiva
-    cam = ckeys(u, [(0, 712, 1.75, FL - 150), (1.05, 712, 1.75, FL - 150), (1.06, 520, 1.2, None), (2.0, 540, 1.2, None), (2.01, 722, 1.75, FL - 150), (3.15, 722, 1.75, FL - 150), (3.16, 500, 1.2, None), (3.9, 500, 1.2, None), (3.91, 735, 1.9, FL - 155), (4.35, 735, 1.9, FL - 155), (4.36, 300, 2.0, FL - 140), (5, 300, 2.3, FL - 145)])
+    cam = ckeys(u, [(0, 712, 1.75, FL - 150), (1.05, 712, 1.75, FL - 150), (1.06, 520, 1.2, None), (1.3, 530, 1.2, None), (1.31, 572, 2.0, FL - 175), (2.0, 572, 2.15, FL - 175), (2.01, 722, 1.75, FL - 150), (3.15, 722, 1.75, FL - 150), (3.16, 500, 1.2, None), (3.9, 500, 1.2, None), (3.91, 735, 1.9, FL - 155), (4.35, 735, 1.9, FL - 155), (4.36, 300, 2.0, FL - 140), (5, 300, 2.3, FL - 145)])
     return dict(bg=(0., True, 0.), act=act, back=back, front=front, cam=cam)
 SEAT = (("WX", 400), ("WC", 452), ("WF", 504), ("TF", 568))
 def S3g(u):  # transição: o Toy Bonnie chama os amigos até o quadro coberto e puxa o pano
@@ -289,7 +302,7 @@ def S4(s):  # PREPARANDO O PLANO — montagem
         if bt(v, .6, 1.4): front.append(lambda d: icon(d, "!", 560, top - 70 + 60, "#ff4060", v - .6) if False else None)
         cam = (590, (FL + up - 90) if v > .6 else None, 1.35)
     else:  # Toy Bonnie ensaia; Withered Bonnie esconde a rosa
-        g = 1 + int(v * 8) % 4; slip = bt(v, 1.0, 1.4)
+        g = 1 + int(VT[0] * 8) % 4; slip = bt(v, 1.0, 1.4)
         act.append(A("TB", 405, -1, 0, guitar=g, fr=int(v * 3) % 4, up=1 if bt(v, .5, 1.0) else 0, lean=8 if bt(v, .5, 1.0) else 0, tilt=5 if v > 1.4 else 0, mood="shock" if slip else "smile", ang=-18 * math.sin(math.pi * (v - 1.0) / .4) if slip else 0))
         if bt(v, 0, .5) or v > 1.4: front.append(lambda d: notes_(d, 380, FL - 120, u))
         act.append(A("WB", 240, 1, 0, arm=4 if v > 1.5 else 0, tilt=-4, crouch=bob(u)))
@@ -324,7 +337,7 @@ def S6(s):  # A CONQUISTA
     back.append(lambda d: big_cup(d, 470, 1., 1., part="wrap"))
     if u < .4: tx, ty = lerp(470, 430, ease(u / .4)), int(40 - 120 * math.sin(math.pi * u / .4) * .5)
     else: tx, ty = 430, 0
-    strum = 1 + int(u * 8) % 4; fin = bt(u, 6.8, 8.0)
+    strum = 1 + int(VT[0] * 8) % 4; fin = bt(u, 6.8, 8.0)
     tkw = dict(guitar=0 if u > 7.4 else strum, fr=int(u * 2) % 4, up=1 if fin else 0, arm=0, lean=8 if fin else 0, mood="smile", crouch=bob(u) + (1 if int(u * 4) % 2 else 0))
     wob = 12 * math.sin((u - 6.8) * 14) * (1 - ease((u - 6.8) / .9)) if fin else 0
     act.append(A("TB", tx, -1, ty, z=1.5, ang=wob, **tkw))
@@ -425,6 +438,7 @@ def cta(k):  # like/inscrever no enquadramento padrão: placa dourada pendurada,
     if k < .3: sm.alpha_composite(Image.new("RGBA", sm.size, (0, 0, 0, int(255 * (1 - k / .3)))))
     return sm
 def small(t):
+    VT[0] = t
     if t < HOOK:  # GANCHO: o beijo em close e o ciúme do Withered Bonnie
         if t < 1.0: im, _ = world(37.7 + t * .5); return view(im, (402, FL - 160, 3.4 - .5 * eo(t)), 1.), "hook"
         im, _ = world(38.6 + (t - 1) * .4); return view(im, (480, FL - 165, 3.2), 1.), "hook"

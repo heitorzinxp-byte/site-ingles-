@@ -53,7 +53,8 @@ smooch = lambda: KISS1
 KB = np.zeros(N)  # trilha só do beijo enviado (sem limitador, por cima de tudo)
 def KS(t, x, v=1.): AL.add(KB, t, x, v)
 FULLK = ksamp(.55, 4.1)  # o efeito completo: estalo, estalo, beijo longo
-KS(0, KISS1, 1.0); M(0, S(chime(NT(76), 1.0), chime(NT(79), 1.0), chime(NT(84), 1.0)), .35)
+KSN = ksamp(2.0, 3.0); KSN = np.tanh(KSN * 2.5) / np.tanh(2.5)  # o beijo do segundo 2-3 do efeito enviado, com mais corpo
+KS(0, KSN, 1.0)
 M(1.0, S(F(brass(NT(37), .5), "lowpass", 900), F(brass(NT(38), .5), "lowpass", 900), static(.2) * .4), .7)  # ciúme
 A(V.HOOK, S(tape(.5)[::-1], static(.5) * .4), .8)  # fita rebobinando
 # CENA 2 — rejeição
@@ -61,10 +62,11 @@ s = lambda x: O + V.vt(x)  # tempo da história -> vídeo
 s3 = lambda x: s(5 + 1.3 + (x - 5) * 3.7 / 5)  # batidas da reunião depois da transição
 PROG = [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]]
 MEL = [76, 0, 79, 0, 81, 79, 76, 0, 74, 0, 76, 79, 74, 0, 71, 0, 72, 0, 76, 0, 79, 81, 84, 0, 81, 0, 79, 77, 76, 0, 0, 0]
-pad(s(0), s(1.1), [60, 64, 67], .1); gmel(s(1.1), s(2.35), PROG, MEL, 96, .34)  # serenata (com a rosa na boca)
+pad(s(0), s(1.1), [60, 64, 67], .1); gmel(s(1.1), s(3.9), PROG, MEL, 96, .34)  # serenata (com a rosa na boca)
 A(s(.75), S(chime(NT(96), .3), chime(NT(100), .3)), .2)  # brilho do sorriso
 A(s(2.9), S(chime(NT(88), .6), chime(NT(93), .6), chime(NT(96), .6)), .4)  # o cupcake brilha
-A(s(3.7), pop(900), .5); wah(s(3.9), .45); A(s(4.2), F(nz(.8), "bandpass", [2000, 6000]) * .2, .5)
+A(s(3.7), pop(900), .5); gmel(s(4.3), s(5.0), [[57, 60, 64], [53, 57, 60], [52, 56, 59], [57, 60, 64]], [69, 0, 67, 0, 65, 0, 64, 0, 0, 0, 62, 0, 64, 0, 0, 0], 70, .22, 1)  # violão triste
+wah(s(3.9), .45); A(s(4.2), F(nz(.8), "bandpass", [2000, 6000]) * .2, .5)
 # CENA 3 — reunião secreta (pizzicato de espião)
 bassl(s(5), s(10), 120, [45, 48, 50, 51, 52, 51, 50, 48], .3); [M(s(5) + i * .5, chime(NT(69 + (i % 4) * 3), .2), .12) for i in range(10)]
 for x in (5.2, 5.8, 6.3, 6.8, 9.0): A(s3(x), F(nz(.35), "bandpass", [2500, 5000]) * env(.35, .01, .1) * (1 + np.sin(2 * np.pi * 30 * T(.35))), .25)  # caneta
@@ -93,7 +95,7 @@ A(s(28.3), S(whoosh(1.0), creak(1.0) * .3), .4)  # cortina abre
 A(s(34.0), F(slide(.8, 700, 300), "lowpass", 1500), .3); A(s(34.85), boing(), .5)
 # CENAS 7-8 — beijo
 M(s(36.0), S(chime(NT(72), 1.2), chime(NT(76), 1.2)), .2); [A(s(36.2) + i * .5, S(hit(.2, 50), hit(.2, 45)), .4) for i in range(2)]  # coração batendo
-KS(s(37.2), FULLK, 1.0); [A(s(37.25) + i * .09, chime(NT(84 + i * 3), .5), .25) for i in range(6)]; M(s(37.2), S(*(slide(1.5, NT(n), NT(n) * 1.01) for n in (60, 64, 67))) * .5, .4)
+KS(s(37.2), KSN, 1.0); [A(s(37.25) + i * .09, chime(NT(84 + i * 3), .5), .25) for i in range(6)]; M(s(37.2), S(*(slide(1.5, NT(n), NT(n) * 1.01) for n in (60, 64, 67))) * .5, .4)
 M(s(37.9), S(F(brass(NT(37), .6), "lowpass", 900), F(brass(NT(38), .6), "lowpass", 900)), .55)
 # CTA
 E = V.END
@@ -155,7 +157,7 @@ for i in range(int(O * 24), int(E * 24)):
 def verb(x, sec, seed):
     r = np.random.default_rng(seed); n = int(sec * SR); ir = r.standard_normal(n) * np.exp(-np.arange(n) / SR / (sec / 5)); ir /= np.sqrt((ir ** 2).sum()); return fftconvolve(x, ir)[:N]
 ki = np.abs(KB) > 1e-3; duck = np.ones(N); idx = np.where(ki)[0]
-for j in idx[::480]: duck[max(0, j - 2400):j + 4800] = .4
+for j in idx[::240]: duck[max(0, j - 7200):j + 14400] = .12
 from scipy.ndimage import uniform_filter1d; duck = uniform_filter1d(duck, 2400); mus *= duck; sfx *= duck
 sfx = np.tanh(sfx * 1.2) / 1.2 + KB * .9; d12 = int(.012 * SR); mR = np.concatenate([np.zeros(d12), mus[:-d12]])
 L = mus + sfx + verb(mus, 1.4, 1) * .22 + verb(sfx, 1.2, 2) * .15; R = mR + sfx + verb(mus, 1.4, 3) * .22 + verb(sfx, 1.2, 4) * .15
