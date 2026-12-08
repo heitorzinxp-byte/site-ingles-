@@ -49,96 +49,107 @@ def lefty(step=0, lean=0, tilt=0, eyes="on", arm="mic", crouch=0, jaw=0, hatch=0
     d.line([hx - 16, hy - 17, hx - 5, hy - 15], fill=BL[0], width=2)
     SR(d, [hx - 9, hy - 34, hx + 9, hy - 22], RD); d.rectangle([hx - 13, hy - 23, hx + 13, hy - 20], fill=RD[1], outline=RD[0]); d.line([hx - 9, hy - 26, hx + 9, hy - 26], fill="#2a0408", width=2)
     return finish(L, 31, 30)
-WT = ("#5e5868", "#c8c0cc", "#f6f0fa")
-def coil(d, a, b, w, ph=0.):  # tubo em espiral: voltas que alternam claro/escuro
-    L_ = math.dist(a, b); n = max(3, int(L_ / 3)); ang = math.atan2(b[1] - a[1], b[0] - a[0]); px, py = -math.sin(ang), math.cos(ang)
+# rampas por material (escuro/contorno, base, claro, brilho) — regras de pixel art do skill
+LV = ("#2a2236", "#7a7094", "#b8b0d0", "#f2eeff"); WT = LV
+def coil(d, a, b, w, ph=0.):  # tubo em espiral: anéis com contorno, base/claro alternados e brilho no lado da luz
+    L_ = math.dist(a, b); n = max(3, int(L_ / 2.6)); ang = math.atan2(b[1] - a[1], b[0] - a[0]); px, py = -math.sin(ang), math.cos(ang)
+    d.line([a, b], fill=LV[0], width=w + 2)
     for i in range(n + 1):
-        k = i / n; x, y = a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k; o = .35 * math.sin(i * 2.1 + ph)
-        d.line([x - px * w / 2 + o, y - py * w / 2, x + px * w / 2 + o, y + py * w / 2], fill=WT[0], width=3); d.line([x - px * (w / 2 - 1), y - py * (w / 2 - 1), x + px * (w / 2 - 1), y + py * (w / 2 - 1)], fill=WT[2] if i % 2 else WT[1], width=2)
-def curl(d, x, y, a, ln, t, seed, w=2):  # fio que termina enrolado
+        k = i / n; x, y = a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k
+        d.line([x - px * w / 2, y - py * w / 2, x + px * w / 2, y + py * w / 2], fill=LV[2] if i % 2 else LV[1], width=2)
+        if i % 2: d.point((round(x - px * w / 4), round(y - py * w / 4)), fill=LV[3])
+def curl(d, x, y, a, ln, t, seed, w=2):  # fio solto que termina enrolado
     for i in range(7):
         a += (.35 + .25 * math.sin(t * 3 + seed)) * (1 if seed % 2 else -1) * (i > 3); nx, ny = x + ln / 7 * math.cos(a), y + ln / 7 * math.sin(a)
-        d.line([x, y, nx, ny], fill=WT[0], width=w + 1); d.line([x, y, nx, ny], fill=WT[1] if i % 2 else WT[2], width=w); x, y = nx, ny
+        d.line([x, y, nx, ny], fill=LV[0], width=w + 2); d.line([x, y, nx, ny], fill=LV[2] if i % 2 else LV[1], width=w); x, y = nx, ny
+def xeye(d, x, y, iris):  # olho extra no corpo
+    d.ellipse([x - 4, y - 4, x + 4, y + 4], fill="#f4f0f0", outline=LV[0]); d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=iris); d.point((x, y), fill="#000")
+def chook(d, c, r, a0, t):  # mão em "C" feita de espiral, com fios nas pontas
+    pts = [(c[0] + r * math.cos(a0 + k * .35), c[1] + r * math.sin(a0 + k * .35)) for k in range(9)]
+    for p, q in zip(pts, pts[1:]): coil(d, p, q, 6)
+    for e in (pts[0], pts[-1]):
+        for o in (-.5, 0, .5): d.line([e, (e[0] + 5 * math.cos(a0 + 1.6 + o), e[1] + 5 * math.sin(a0 + 1.6 + o))], fill=LV[2])
 def ennard(step=0, lean=0, tilt=0, eyes="on", arm=0, crouch=0, t=0., spread=0.):
-    """Emaranhado de fios dos Funtime. arm 0 solto, 1 estendendo os braços. spread 0..1: fios abertos."""
+    """Ennard (ref.): emaranhado de tubos espirais lilás, leque de costelas, olhos extras, mãos em C. arm 1 estende; spread abre os fios."""
     L = Image.new("RGBA", (140, 200)); d = ImageDraw.Draw(L); cx = 70 + lean; y0 = crouch; r = random.Random(5)
-    for i in range(22):  # fios soltos por todo o corpo
-        a = r.uniform(0, 6.283); rx, ry = cx + r.uniform(-18, 18), r.uniform(70, 150) + y0
-        curl(d, rx, ry, a, 8 + 22 * spread + r.randint(0, 6), t, i, 1 + (i % 3 == 0))
-    for s in (-1, 1):  # pernas: espirais grossas + pés com garras
-        fx = 70 + s * 13 + s * step * 6; coil(d, (70 + s * 10, 124 + y0), (70 + s * 13, 154 + y0), 12, s); coil(d, (70 + s * 13, 154 + y0), (fx, 180), 10, s + 1)
-        d.ellipse([70 + s * 13 - 4, 150 + y0, 70 + s * 13 + 4, 158 + y0], fill="#8a8494", outline="#2a2630")
-        for o in (-9, -4, 1, 6): d.line([fx, 180, fx + o * 1.2, 189], fill="#3a3640", width=3); d.line([fx + o * 1.2, 189, fx + o * 1.2 + 2, 190], fill=WT[1])
-    for k in range(5): coil(d, (cx - 12 + k * 6, 104 + y0), (cx - 10 + k * 5, 126 + y0), 6, k)  # cintura de feixes
-    for side in (-1, 1):  # peito: leque de costelas em espiral saindo do botão
-        for k in range(6): a = -1.2 + k * .42; coil(d, (cx + side * 3, 86 + y0), (cx + side * (8 + 16 * math.cos(a)), 86 + y0 + 22 * math.sin(a)), 6, k)
-    SE(d, [cx - 7, 80 + y0, cx + 7, 94 + y0], RD, 2); d.line([cx - 3, 87 + y0, cx + 3, 87 + y0], fill=RD[0]); d.line([cx, 84 + y0, cx, 90 + y0], fill=RD[0])
-    d.ellipse([cx + 4, 108 + y0, cx + 10, 114 + y0], fill="#8a8494", outline="#2a2630"); d.point((cx + 7, 111 + y0), fill="#7a5ae0")  # olho extra no corpo
-    for s in (-1, 1):  # braços: ombro esférico + espirais + mãos de garras finas
-        sh = (cx + s * 20, 70 + y0); el = (cx + s * (34 + 10 * arm), 96 + y0 - 14 * arm); ha = (cx + s * (40 + 26 * arm), 122 + y0 - 34 * arm)
-        SE(d, [sh[0] - 6, sh[1] - 6, sh[0] + 6, sh[1] + 6], WT, 2); coil(d, sh, el, 8, s); coil(d, el, ha, 7, s + 2)
-        for o in (-.7, -.25, .25, .7): ang = math.atan2(ha[1] - el[1], ha[0] - el[0]) + o; curl(d, ha[0], ha[1], ang, 12, t, int(o * 10) + 3, 1)
-    hx, hy = cx + tilt, 40 + y0
-    coil(d, (hx, hy + 18), (cx, 72 + y0), 6)
-    SE(d, [hx - 25, hy - 4, hx - 15, hy + 8], WT, 2)  # bolinha lateral
-    SE(d, [hx - 20, hy - 20, hx + 18, hy + 22], WT, 3)  # máscara branca (metade esquerda)
-    d.chord([hx - 2, hy - 20, hx + 18, hy + 22], -90, 90, fill="#5a5664"); d.line([hx - 1, hy - 19, hx - 1, hy + 21], fill="#2a2630", width=2)  # metade direita: endo exposto
-    d.ellipse([hx + 3, hy - 9, hx + 15, hy + 3], fill="#8a8494", outline="#2a2630"); d.ellipse([hx + 6, hy - 6, hx + 12, hy], fill="#d8d0ff"); d.point((hx + 9, hy - 3), fill="#4a3aa0")  # olho de endo
-    for k in range(3): d.line([hx + 2, hy + 6 + k * 4, hx + 14, hy + 6 + k * 4], fill="#3a3640")
-    d.polygon([(hx + 16, hy - 22), (hx + 30, hy - 14), (hx + 32, hy + 10), (hx + 20, hy + 16)], fill=WT[1], outline="#2a2630"); d.line([hx + 19, hy - 16, hx + 22, hy + 12], fill=WT[0])  # placa aberta (dobradiça)
-    d.line([hx + 28, hy - 12, hx + 30, hy + 8], fill=WT[2])
-    d.ellipse([hx - 15, hy - 9, hx - 3, hy + 1], fill="#101016"); d.ellipse([hx - 11, hy - 7, hx - 6, hy - 2], fill="#7a8aff" if eyes != "off" else "#101016"); d.arc([hx - 16, hy - 12, hx - 2, hy - 2], 200, 340, fill="#101016", width=2)  # olho da máscara
-    d.ellipse([hx - 9, hy + 1, hx - 1, hy + 9], fill="#e02020", outline="#6a0000"); d.point((hx - 7, hy + 3), fill="#ff9090")  # nariz
-    d.polygon([(hx - 17, hy + 10), (hx - 1, hy + 11), (hx - 1, hy + 18), (hx - 14, hy + 15)], fill="#141018"); [d.line([hx - 15 + k * 3, hy + 11, hx - 15 + k * 3, hy + 16], fill="#e8e0e8") for k in range(5)]  # sorriso com dentes
-    d.polygon([(hx - 16, hy - 16), (hx - 4, hy - 34), (hx + 4, hy - 15)], fill="#e8d040", outline="#6a5a00"); [d.line([hx - 13 + k * 3, hy - 20 - k * 4, hx + 2 - k, hy - 18 - k * 4], fill="#40b060", width=2) for k in range(3)]
-    SE(d, [hx - 9, hy - 40, hx + 1, hy - 31], ("#a04000", "#f08020", "#ffc070"), 1)
-    return finish(L, 47, 20)
+    for i in range(8 + int(10 * spread)):  # fios soltos dos ombros/costas
+        a = r.uniform(-3.0, -.1); rx, ry = cx + r.uniform(-22, 22), r.uniform(64, 80) + y0; curl(d, rx, ry, a, 10 + 24 * spread + r.randint(0, 8), t, i, 1)
+    for s in (-1, 1):  # pernas
+        hx_ = 70 + s * 11; kx = 70 + s * 13 + s * step * 3; fx = 70 + s * 13 + s * step * 7
+        for o in (-4, 0, 4): coil(d, (hx_ + o, 124 + y0), (kx + o * .6, 152 + y0), 3, o)
+        if s < 0:  # canela = mola solta
+            for k in range(8): y_ = 154 + k * 3 + y0 // 2; d.ellipse([fx - 6, y_ - 2, fx + 6, y_ + 2], outline=LV[0]); d.arc([fx - 6, y_ - 2, fx + 6, y_ + 2], 0, 180, fill=LV[2], width=2)
+        else:
+            for o in (-3, 1, 4): coil(d, (kx + o, 154 + y0), (fx + o, 178), 4, o)
+            xeye(d, fx + 1, 164, "#40c060")
+        for o in (-9, -4, 1, 6): coil(d, (fx, 180), (fx + o * 1.3, 189), 4)  # pés de tubos
+    for k in range(5): coil(d, (cx - 18 + k * 2, 108 + y0 + k * 3), (cx + 18 - k * 2, 108 + y0 + k * 3), 3, k)  # cintura de voltas
+    for k in range(3): coil(d, (cx - 10 + k * 8, 96 + y0), (cx - 6 + k * 6, 112 + y0), 4, k)
+    xeye(d, cx + 6, 100 + y0, "#d04a9a")  # olho na barriga
+    for s in (-1, 1):  # leque de costelas
+        for k in range(6): a = -1.1 + k * .36; coil(d, (cx + s * 2, 74 + y0), (cx + s * (6 + 18 * math.cos(a)), 76 + y0 + 18 * math.sin(a)), 4, k)
+    SE(d, [cx - 7, 72 + y0, cx + 7, 86 + y0], RD, 2); [d.point((cx + p, 78 + y0 + q), fill=RD[0]) for p in (-2, 2) for q in (0, 3)]  # botão vermelho com furos
+    for s in (-1, 1):
+        sh = (cx + s * 22, 68 + y0); el = (cx + s * (32 + 10 * arm), 92 + y0 - 14 * arm); ha = (cx + s * (38 + 24 * arm), 116 + y0 - 32 * arm)
+        SE(d, [sh[0] - 6, sh[1] - 6, sh[0] + 6, sh[1] + 6], LV[1:], 2)
+        for o in (-2, 2): coil(d, (sh[0] + o, sh[1]), (el[0] + o, el[1]), 5); coil(d, (el[0] + o, el[1]), (ha[0] + o, ha[1]), 5)
+        if s < 0: xeye(d, int(sh[0] - 4), int(sh[1] + 10), "#e08a2a")
+        chook(d, (ha[0] + s * 4, ha[1] + 8), 8, (-2.6 if s < 0 else -.4) + (1.2 if arm else 0) * s, t)
+    hx, hy = cx + tilt, 38 + y0
+    coil(d, (hx, hy + 18), (cx, 68 + y0), 6)
+    for s_ in (-1, 1): SE(d, [hx + s_ * 21 - 4, hy - 4, hx + s_ * 21 + 4, hy + 5], ("#8a8a90", "#e8e8ec", "#ffffff"), 1)  # "orelhas"
+    SE(d, [hx - 20, hy - 20, hx + 20, hy + 22], ("#8a8890", "#ecebf2", "#ffffff"), 3); d.line([hx, hy - 20, hx, hy + 21], fill="#a8a6b0")  # máscara com emenda
+    for s_ in (-1, 1): d.arc([hx + s_ * 9 - 8, hy - 16, hx + s_ * 9 + 8, hy - 6], 200, 340, fill="#d02020", width=2)  # sobrancelhas vermelhas
+    d.ellipse([hx - 16, hy - 9, hx - 2, hy + 3], fill="#2a2830"); d.chord([hx - 16, hy - 9, hx - 2, hy + 3], 180, 360, fill="#d8d6e0"); d.ellipse([hx - 11, hy - 3, hx - 7, hy + 1], fill="#5a6aa0" if eyes != "off" else "#2a2830")  # olho piscando
+    d.ellipse([hx + 2, hy - 9, hx + 16, hy + 3], fill="#2a2830"); d.ellipse([hx + 4, hy - 7, hx + 14, hy + 1], fill="#8a96b8" if eyes != "off" else "#2a2830"); d.ellipse([hx + 7, hy - 4, hx + 11, hy - 1], fill="#101018"); d.point((hx + 6, hy - 6), fill="#fff")
+    SE(d, [hx - 4, hy + 2, hx + 4, hy + 10], RD, 2)  # nariz
+    d.chord([hx - 14, hy + 6, hx + 14, hy + 21], 0, 180, fill="#141018"); [d.line([hx - 11 + k * 3, hy + 13, hx - 11 + k * 3, hy + 17], fill="#c8c6d0") for k in range(8)]  # sorriso
+    d.polygon([(hx - 10, hy - 16), (hx + 1, hy - 38), (hx + 10, hy - 17)], fill="#e8d040", outline="#6a5a00"); d.line([hx - 8, hy - 18, hx + 9, hy - 19], fill="#e05a20", width=2); [d.line([hx - 6 + k * 2, hy - 23 - k * 5, hx + 7 - k * 2, hy - 23 - k * 5], fill="#40b060", width=2) for k in range(2)]
+    SE(d, [hx - 4, hy - 46, hx + 6, hy - 36], ("#a04000", "#f07020", "#ffb060"), 1)
+    return finish(L, 47, 10)
 PK = ("#7a1a50", "#e0509a", "#ffa8d0")
-MR = ("#120c0a", "#2c201a", "#56402e"); RU = ("#5a1e12", "#8a3420", "#c06040")
+MB = ("#06060a", "#1c1c24", "#3a3a46", "#9a9aac"); CR = ("#5a5040", "#c8b898", "#ece0c4")
+def gear(d, x, y, r):  # junta de ombro com dentes
+    for k in range(8): a = k * .785; d.line([x, y, x + (r + 2) * math.cos(a), y + (r + 2) * math.sin(a)], fill=MB[3], width=2)
+    d.ellipse([x - r, y - r, x + r, y + r], fill=MB[1], outline=MB[0]); d.point((x - 1, y - 1), fill=MB[3])
+def ribbed(d, a, b, w):  # segmento sanfonado (preto com anéis)
+    cap(d, a, b, w, MB[:3]); n = int(math.dist(a, b) / 3); ang = math.atan2(b[1] - a[1], b[0] - a[0]); px, py = -math.sin(ang) * w / 2, math.cos(ang) * w / 2
+    for i in range(1, n): x, y = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n; d.line([x - px, y - py, x + px, y + py], fill=MB[0])
 def mimic(step=0, lean=0, tilt=0, eyes="on", arm=0, crouch=0, fall=False):
-    """Mimic sem fantasia (ref.): endo escuro e curvado, cabeça pequena inclinada com pano, óculos laranja, peito-caixa com painel aberto,
-    coxa de feixes de cabos, canela com parafusos, garras longas. arm 0: uma garra à frente (ref.), 1: duas garras à frente, 2: agarrando."""
-    L = Image.new("RGBA", (140, 200)); d = ImageDraw.Draw(L); cx = 66 + lean; y0 = crouch + 4; r = random.Random(9)
-    for s_, kx, fx in ((-1, 50, 44), (1, 84, 88)):  # pernas afastadas, joelhos dobrados
-        kx += s_ * step * 4; fx += s_ * step * 9; hip = (cx + s_ * 9, 112 + y0)
-        cap(d, hip, (kx, 146 + y0), 13 if s_ < 0 else 9, MR)
-        if s_ < 0: [d.line([hip[0] - 4 + k * 3, hip[1] + 4, kx - 4 + k * 2, 142 + y0], fill=RU[1] if k % 2 else MR[2]) for k in range(4)]  # coxa: feixe de cabos
-        else: [d.arc([kx - 2 + k * 2, 118 + y0 + k * 8, kx + 10, 138 + y0 + k * 6], 90, 270, fill=RU[0]) for k in range(3)]
-        SE(d, [kx - 8, 140 + y0, kx + 8, 154 + y0], MR, 2); cap(d, (kx, 150 + y0), (fx, 176), 9, MR)
-        for k in range(4): y_ = 156 + k * 5; d.line([fx - 6, y_, fx + 6, y_ + 1], fill=RU[0]); d.line([fx - 8 if k % 2 else fx + 6, y_, fx - 11 if k % 2 else fx + 10, y_ - 1], fill=MR[2], width=2)  # parafusos
-        if s_ < 0: [d.line([fx, 178, fx + o, 189], fill=MR[0], width=4) for o in (-12, -6, 0)] + [d.line([fx + o, 188, fx + o - 1, 190], fill=MR[2]) for o in (-12, -6, 0)]  # pé de garras
-        else: d.polygon([(fx - 7, 177), (fx + 7, 177), (fx + 11, 189), (fx - 7, 189)], fill=MR[1], outline=MR[0])
-    SE(d, [cx - 13, 102 + y0, cx + 11, 118 + y0], ("#8a7a5a", "#b8a47a", "#d8c8a0"), 2); d.rectangle([cx - 6, 104 + y0, cx + 4, 114 + y0], fill=MR[1])  # quadril com tecido bege
-    d.rectangle([cx - 4, 84 + y0, cx + 3, 104 + y0], fill=MR[1], outline=MR[0]); d.line([cx + 6, 86 + y0, cx + 5, 102 + y0], fill=MR[2])  # cintura fina (coluna)
-    T = [(cx - 26, 58 + y0), (cx + 22, 52 + y0), (cx + 24, 76 + y0), (cx + 14, 88 + y0), (cx - 14, 90 + y0), (cx - 24, 76 + y0)]  # peito-caixa inclinado
-    d.polygon([(x + 1, y + 1) for x, y in T], fill="#000000"); d.polygon(T, fill=MR[1], outline=MR[0])
-    d.polygon([(cx - 16, 66 + y0), (cx + 14, 62 + y0), (cx + 12, 80 + y0), (cx - 14, 84 + y0)], fill=RU[0], outline=MR[0])  # painel aberto
-    for k in range(5): d.line([cx - 11 + k * 5, 68 + y0, cx - 12 + k * 5, 80 + y0], fill=("#d8b090", "#8a8a90", RU[2])[k % 3], width=2)
-    d.line([cx - 24, 60 + y0, cx + 20, 54 + y0], fill=MR[2], width=2)
-    for _ in range(40): d.point((cx + r.randint(-22, 20), r.randint(56, 88) + y0), fill=r.choice(RU))
-    for p in ((-22, 62), (18, 56), (-20, 78), (18, 74)): d.point((cx + p[0], p[1] + y0), fill="#a89888")
-    poses = {0: (((-42, 88), (-58, 104)), ((34, 90), (42, 120))), 1: (((-40, 84), (-60, 92)), ((40, 84), (60, 92))), 2: (((-36, 92), (-48, 112)), ((36, 92), (48, 112)))}[arm]
+    """Mimic (ref. Security Breach): endo fino preto/cromado, olhos amarelos enormes, sorriso de dentes, barra dos ombros com engrenagens,
+    caixa azul-petróleo no peito, fios coloridos, partes sanfonadas, mão laranja. arm 0 solto, 1 garras à frente, 2 agarrando."""
+    L = Image.new("RGBA", (140, 200)); d = ImageDraw.Draw(L); cx = 70 + lean; y0 = crouch
+    for s_ in (-1, 1):  # pernas
+        hp = (cx + s_ * 14, 112 + y0); kx = 70 + s_ * 18 + s_ * step * 3; fx = 70 + s_ * 18 + s_ * step * 8; kn = (kx, 146 + y0)
+        if s_ < 0: cap(d, hp, kn, 9, MB[:3]); d.line([hp[0] + 2, hp[1] + 4, kn[0] + 3, kn[1] - 4], fill="#e0b020"); d.arc([hp[0] - 12, hp[1] + 4, hp[0] + 2, kn[1] - 6], 90, 270, fill="#a03030")
+        else: ribbed(d, hp, kn, 9)
+        d.ellipse([kx - 5, 142 + y0, kx + 5, 152 + y0], fill=MB[2], outline=MB[0])
+        if s_ < 0: ribbed(d, (kx, 150 + y0), (fx, 178), 7)
+        else: d.rectangle([fx - 5, 152 + y0, fx + 4, 176], fill=CR[1], outline=CR[0]); d.line([fx - 1, 154 + y0, fx, 174], fill="#3060c0"); d.line([fx + 2, 154 + y0, fx + 1, 174], fill="#e0b020")
+        d.rectangle([fx - 6, 176, fx + 6, 182], fill=MB[1], outline=MB[0])
+        for o in (-6, -2, 2, 6): d.line([fx + o, 182, fx + o * 1.3, 189], fill=MB[2], width=2); d.point((round(fx + o * 1.3), 189), fill=MB[3])
+    d.line([cx - 16, 112 + y0, cx + 16, 112 + y0], fill=MB[2], width=3); [d.ellipse([cx + s_ * 16 - 3, 109 + y0, cx + s_ * 16 + 3, 115 + y0], fill=MB[1], outline=MB[3]) for s_ in (-1, 1)]  # barra do quadril
+    d.polygon([(cx - 8, 98 + y0), (cx + 8, 98 + y0), (cx, 110 + y0)], outline=MB[3]); d.line([cx - 8, 98 + y0, cx + 8, 98 + y0], fill=MB[2], width=2)  # quadril triangular
+    for k in range(4): d.ellipse([cx - 3, 76 + k * 6 + y0, cx + 3, 81 + k * 6 + y0], fill=MB[1], outline=MB[0]); d.point((cx - 1, 77 + k * 6 + y0), fill=MB[3])  # coluna em vértebras
+    for col, o in (("#e0b020", 0), ("#3060c0", 3), ("#a03030", 6)): d.arc([cx - 22 + o, 56 + y0 + o, cx + 18 - o, 82 + y0 - o], 20, 200, fill=col)  # fios coloridos
+    d.rectangle([cx - 9, 62 + y0, cx + 9, 76 + y0], fill="#1e4a52", outline="#0a1a1e"); d.line([cx - 7, 64 + y0, cx + 7, 64 + y0], fill="#3a7a84")  # caixa do peito
+    d.line([cx - 26, 54 + y0, cx + 24, 58 + y0], fill=MB[2], width=4); d.line([cx - 26, 53 + y0, cx + 24, 57 + y0], fill=MB[3])  # barra dos ombros
+    d.line([cx, 46 + y0, cx, 62 + y0], fill=MB[2], width=3)
+    poses = {0: (((-34, 80), (-40, 108)), ((32, 82), (36, 112))), 1: (((-38, 76), (-56, 86)), ((38, 78), (56, 88))), 2: (((-34, 86), (-44, 104)), ((34, 86), (44, 104)))}[arm]
     for s_, (el, ha) in zip((-1, 1), poses):
-        sh = (cx + s_ * 24, 62 + y0); el = (cx + el[0], el[1] + y0); ha = (cx + ha[0], ha[1] + y0)
-        SE(d, [sh[0] - 8, sh[1] - 7, sh[0] + 8, sh[1] + 7], MR, 2); cap(d, sh, el, 9, MR); joint(d, el, 4); cap(d, el, ha, 8, MR)
-        ang = math.atan2(ha[1] - el[1], ha[0] - el[0]); n = 4 if s_ < 0 else 5
-        for i in range(n):  # dedos: longos tubos (esq.) / lâminas (dir.)
-            o = -.7 + 1.4 * i / (n - 1); m = (ha[0] + 9 * math.cos(ang + o), ha[1] + 9 * math.sin(ang + o)); e = (m[0] + 8 * math.cos(ang + o * .4 + .5 * s_), m[1] + 8 * math.sin(ang + o * .4 + .5 * s_))
-            d.line([ha, m], fill=MR[0], width=4); d.line([m, e], fill=MR[0], width=3); d.line([ha, m], fill=MR[2]); d.point((int(e[0]), int(e[1])), fill="#c8b8a8" if s_ > 0 else MR[2])
-        SE(d, [ha[0] - 6, ha[1] - 5, ha[0] + 6, ha[1] + 5], MR, 2)
-    hx, hy = cx + 6 + tilt, 30 + y0  # cabeça pequena, deslocada e inclinada
-    for k in range(3): d.line([cx + 2 + k * 2, 52 + y0, hx - 2 + k * 3, hy + 14], fill=MR[2] if k == 1 else MR[1], width=2)  # pescoço de hastes
-    SE(d, [hx - 12, hy - 14, hx + 12, hy + 16], MR, 3)
-    d.rectangle([hx - 8, hy + 6, hx + 8, hy + 15], fill="#080404"); teeth(d, hx - 7, hx + 7, hy + 6, 3, 3, "#c8b090"); teeth(d, hx - 7, hx + 7, hy + 12, 3, 3, "#c8b090")
-    d.rectangle([hx - 4, hy - 12, hx + 6, hy - 4], fill=RU[1]); [d.point((hx - 3 + k * 2, hy - 10 + k % 2 * 3), fill=RU[2]) for k in range(5)]  # testa exposta
-    d.rectangle([hx - 13, hy - 4, hx + 13, hy], fill=MR[0])
-    for s_ in (-1, 1):  # óculos redondos brilhando
-        ex = hx + s_ * 7; d.ellipse([ex - 7, hy - 8, ex + 7, hy + 5], fill="#1a0e08", outline=MR[2])
-        if eyes != "off": d.ellipse([ex - 5, hy - 6, ex + 5, hy + 3], fill="#e83a10"); d.ellipse([ex - 3, hy - 4, ex + 3, hy + 1], fill="#ff8a40"); d.ellipse([ex - 1, hy - 3, ex + 1, hy - 1], fill="#ffe0b0")
-    d.polygon([(hx - 10, hy - 16), (hx + 8, hy - 18), (hx + 18, hy - 8), (hx + 20, hy + 16), (hx + 16, hy + 22), (hx + 13, hy + 6), (hx + 10, hy - 10)], fill="#2a2620", outline="#0a0806")  # pano caído no lado
-    d.line([hx + 14, hy - 4, hx + 17, hy + 16], fill="#4a4436")
-    for k in range(4): d.arc([hx - 14 + k * 5, hy - 22, hx - 4 + k * 5, hy - 10], 180, 330, fill=MR[2])  # fios no topo
-    im = finish(L, 59, 60)
+        sh = (cx + s_ * 26, 55 + y0 + (s_ > 0) * 3); el = (cx + el[0], el[1] + y0); ha = (cx + ha[0], ha[1] + y0)
+        gear(d, *sh, 5); ribbed(d, sh, el, 8) if s_ < 0 else ribbed(d, sh, el, 8); d.ellipse([el[0] - 4, el[1] - 4, el[0] + 4, el[1] + 4], fill=MB[1], outline=MB[3])
+        cap(d, el, ha, 6, ("#5a1808", "#c84a1a", "#ff8a4a") if s_ < 0 else MB[:3])
+        if s_ < 0: d.line([sh[0] + 3, sh[1] + 2, el[0] + 3, el[1]], fill="#e0b020")
+        ang = math.atan2(ha[1] - el[1], ha[0] - el[0]); col = ("#c84a1a", "#ff8a4a") if s_ < 0 else (MB[2], MB[3])
+        for o in (-.6, -.2, .2, .6): m = (ha[0] + 7 * math.cos(ang + o), ha[1] + 7 * math.sin(ang + o)); e = (m[0] + 6 * math.cos(ang + o * .3 + .6 * s_), m[1] + 6 * math.sin(ang + o * .3 + .6 * s_)); d.line([ha, m, e], fill=col[0], width=2); d.point((round(e[0]), round(e[1])), fill=col[1])
+    hx, hy = cx + 6 + tilt, 30 + y0  # cabeça: crânio em grade + olhos amarelos enormes + sorriso
+    d.rounded_rectangle([hx - 14, hy - 20, hx + 14, hy + 14], 6, fill=MB[1], outline=MB[0]); [d.line([hx + o, hy - 20, hx + o, hy - 8], fill=MB[3]) for o in (-6, 0, 6)]; d.line([hx - 12, hy - 14, hx + 12, hy - 14], fill=MB[2])
+    for s_ in (-1, 1):
+        ex = hx + s_ * 9; d.ellipse([ex - 9, hy - 9, ex + 9, hy + 7], fill="#f0ece0", outline=MB[0])
+        if eyes != "off": d.ellipse([ex - 7, hy - 8, ex + 7, hy + 6], fill="#e8b418", outline="#8a5a00"); d.ellipse([ex - 4, hy - 5, ex + 4, hy + 3], outline="#8a5a00"); d.ellipse([ex - 1, hy - 2, ex + 1, hy], fill="#2a1a00"); d.point((ex - 4, hy - 5), fill="#fff8c0")
+    d.rectangle([hx - 12, hy + 7, hx + 12, hy + 16], fill="#0a0a0e"); teeth(d, hx - 11, hx + 11, hy + 8, 3, 3, "#f0ece0"); teeth(d, hx - 11, hx + 11, hy + 13, 3, 3, "#f0ece0")
+    im = finish(L, 59, 25)
     return im.rotate(-80, center=(70, 150)) if fall else im
 from chars5 import toy
 def mimic_suit(who="chica", skates=None, step=0, lean=0, arm=0, crouch=0, tilt=0, eyes="on"):
