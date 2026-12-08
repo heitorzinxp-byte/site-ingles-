@@ -7,20 +7,28 @@ H = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(H, ".."); sys.p
 from chars5 import toy, w_freddy, w_bonnie, w_chica, w_foxy, bb
 from cen5 import salao, palco, FL
 from chars import flip, SR as SRECT
-from chars5 import TP
+from chars5 import TP, cap, joint, hand as hnd
+import chars5 as C5
+_arms0 = C5.arms; NOARM = [False]
+def _arms(*a, **k):  # permite desenhar o Toy Bonnie sem os braços de fábrica, para braços que seguram de verdade
+    if NOARM[0]: k["skip"] = (True, True)
+    return _arms0(*a, **k)
+C5.arms = _arms
 from regras import HOOK_DUR
 import v5_sml as V5
 from v9_sml import tw, ease, eo, ei, lerp, cl, bt, q, path, gold_btn, sparks, burst, dust, FNT, shade
 FPS = 24; W, HH = 810, 480; HOOK = HOOK_DUR; RW = .5; T0 = HOOK + RW  # história começa em T0
-KN = [(0, 0), (5.6, 5), (20.6, 20), (29.0, 28), (40.0, 39)]  # vídeo->história: mais respiro na rejeição e na surpresa
+KN = [(0, 0), (7.0, 5), (15.0, 10), (27.0, 20), (36.5, 28), (45.5, 36), (50.0, 39)]  # vídeo->história: mais respiro na rejeição e na surpresa
 def smap(v): return float(np.interp(v, [a for a, b in KN], [b for a, b in KN]))
 def vt(x): return float(np.interp(x, [b for a, b in KN], [a for a, b in KN]))
-END = T0 + 40.0; DUR = END + 5.0  # 39 s de história + CTA
+END = T0 + 50.0; DUR = END + 5.0  # 39 s de história + CTA
 def rr(s): return random.Random(s)
 # ---------------- sprites ----------------
 FN = {"TB": lambda **k: toy("bonnie", **k), "TC": lambda **k: toy("chica", **k), "TF": lambda **k: toy("freddy", **k), "BB": bb, "WF": w_freddy, "WC": w_chica, "WX": w_foxy, "WB": w_bonnie}
 EYES = {"TB": ((58, 42), (82, 42)), "TC": ((58, 44), (82, 44))}
-def guitar(d, strum=0):  # guitarra vermelha do Toy Bonnie
+def guitar(d, strum=0, dx=0, dy=0):  # guitarra vermelha do Toy Bonnie
+    if dx or dy:
+        L = Image.new("RGBA", (140, 200)); guitar(ImageDraw.Draw(L), strum); d._image.alpha_composite(L, (dx, dy)) if hasattr(d, "_image") else None; return
     d.line([(70, 120), (116, 80)], fill="#3a1a08", width=7); d.line([(70, 120), (116, 80)], fill="#8a5a2a", width=4); d.rectangle([112, 72, 122, 82], fill="#2a2a30")
     d.ellipse([40, 108, 82, 140], fill="#d0202a", outline="#4a0408", width=2); d.ellipse([50, 112, 70, 128], fill="#ff5a5a"); d.ellipse([58, 118, 66, 126], fill="#150406")
     for k in range(3): d.line([(60 + k, 122), (116 + k, 78)], fill="#f0f0f0")
@@ -29,7 +37,25 @@ def guitar(d, strum=0):  # guitarra vermelha do Toy Bonnie
 def _spr(w, kw):
     k = dict(kw); g = k.pop("guitar", 0); ears = k.pop("ears", 0); cl_ = k.pop("closed", 0); love = k.pop("love", 0); trn = k.pop("turn", 0)
     if cl_ or love: k["eyes"] = "off"
-    im = FN[w](**k); d = ImageDraw.Draw(im)
+    pose = k.pop("pose", None); ph = k.pop("ph", 0); fr = k.pop("fr", 0); ext = k.pop("ext", 0.); up = k.pop("up", 0); mr = k.pop("mr", 0); gb = k.pop("gb", 0)
+    if g and w == "TB": pose, ph = "gtr", g - 1; g = 0
+    NOARM[0] = pose is not None; im = FN[w](**k); NOARM[0] = False; d = ImageDraw.Draw(im)
+    if pose:  # braços que seguram de verdade: guitarra (palheta + mão no braço) ou rosa
+        cx, y0 = 70 + k.get("lean", 0), k.get("crouch", 0); B, Tt = TP["bonnie"]["b"], TP["bonnie"]["t"]; dx, dy = k.get("lean", 0), y0
+        def arm_(sh, el, ha, opn=False): cap(d, sh, el, 13, B); joint(d, el, 3); cap(d, el, ha, 11, B); hnd(d, ha, Tt, opn)
+        if pose == "gtr" or gb:
+            G = Image.new("RGBA", (140, 200)); guitar(ImageDraw.Draw(G), 0); G = G.rotate(4 * math.sin(ph * 1.57), center=(61, 124), resample=Image.NEAREST); im.alpha_composite(G, (dx, dy)); d = ImageDraw.Draw(im)
+        if pose == "gtr":
+            sy = (-7, 0, 7, 0)[ph % 4]; hs = (cx - 34, 44 + y0) if up else (63 + dx, 118 + y0 + sy)
+            arm_((cx - 29, 80 + y0), (cx - 40, 62 + y0) if up else (cx - 38, 104 + y0), hs)
+            f = .42 + .1 * (fr % 4); arm_((cx + 29, 80 + y0), (cx + 42, 104 + y0), (70 + dx + 46 * f, 120 + y0 - 40 * f))
+            if ph % 2 == 0 and not up: [d.line([(56 + dx + i * 3, 108 + y0), (52 + dx + i * 3, 100 + y0)], fill="#fff6a0", width=1) for i in range(3)]  # vibração das cordas
+        else:  # rosa: braço esquerdo solto, o direito estende a rosa (ext 0..1)
+            arm_((cx - 29, 80 + y0), (cx - 37, 104 + y0), (cx - 40, 126 + y0))
+            e = ext; ha = (lerp(cx + 40, cx + 66, e), lerp(126, 90, e) + y0); el = (lerp(cx + 38, cx + 50, e), lerp(104, 102, e) + y0)
+            rose(d, ha[0] + 2, ha[1] - 20, 0, 255, 1.6)
+            arm_((cx + 29, 80 + y0), el, ha)
+    if mr: rose(d, 70 + k.get("lean", 0) + k.get("tilt", 0) - 20, 60 + k.get("crouch", 0), 90, 255, 1.4)  # rosa na boca enquanto toca
     if w in EYES and (cl_ or love):
         y0 = k.get("crouch", 0); lx = k.get("lean", 0) + k.get("tilt", 0); fc = im.getpixel((70 + lx, 30 + y0))
         for ex, ey in EYES[w]:
@@ -57,9 +83,9 @@ def heart(d, x, y, s, col="#ff3a7a", a=255, ol="#6a0020"):
     c = tuple(int(col[i:i + 2], 16) for i in (1, 3, 5)) + (a,); o = tuple(int(ol[i:i + 2], 16) for i in (1, 3, 5)) + (a,)
     d.polygon([(x, y + s), (x - s, y), (x - s * .9, y - s * .55), (x - s * .5, y - s * .75), (x, y - s * .35), (x + s * .5, y - s * .75), (x + s * .9, y - s * .55), (x + s, y)], fill=c, outline=o)
     d.rectangle([x - s * .55, y - s * .5, x - s * .35, y - s * .3], fill=(255, 255, 255, a))
-def rose(d, x, y, ang=0, a=255):
-    ex, ey = x + 16 * math.sin(math.radians(ang)), y + 16 * math.cos(math.radians(ang)); d.line([(x, y), (ex, ey)], fill=(40, 140, 50, a), width=2)
-    d.ellipse([x - 5, y - 6, x + 5, y + 3], fill=(210, 20, 50, a), outline=(90, 0, 20, a)); d.arc([x - 3, y - 4, x + 3, y + 1], 0, 270, fill=(255, 90, 110, a))
+def rose(d, x, y, ang=0, a=255, s=1.):
+    ex, ey = x + 16 * s * math.sin(math.radians(ang)), y + 16 * s * math.cos(math.radians(ang)); d.line([(x, y), (ex, ey)], fill=(40, 140, 50, a), width=max(2, int(2 * s)))
+    d.ellipse([x - 5 * s, y - 6 * s, x + 5 * s, y + 3 * s], fill=(210, 20, 50, a), outline=(90, 0, 20, a)); d.arc([x - 3 * s, y - 4 * s, x + 3 * s, y + 1 * s], 0, 270, fill=(255, 90, 110, a), width=max(1, int(s)))
     d.polygon([(lerp(x, ex, .5), lerp(y, ey, .5)), (lerp(x, ex, .5) + 6, lerp(y, ey, .5) - 3), (lerp(x, ex, .5) + 2, lerp(y, ey, .5) + 2)], fill=(60, 170, 60, a))
 def small_cup(d, x, y):  # cupcake no balcão
     d.polygon([(x - 7, y), (x + 7, y), (x + 9, y - 9), (x - 9, y - 9)], fill="#3ac0c8", outline="#0a3a40"); d.ellipse([x - 10, y - 18, x + 10, y - 6], fill="#ff8ac0", outline="#7a1a50")
@@ -81,20 +107,23 @@ def big_cup(d, x, s=1., opn=0., part="all", eyes=True):  # cupcake gigante cenog
         lid = lid.rotate(-35 * opn, resample=Image.NEAREST, expand=True)
         if a < 255: g = np.array(lid); g[..., 3] = (g[..., 3] * a / 255).astype(np.uint8); lid = Image.fromarray(g, "RGBA")
         return lid, (int(x - lid.width / 2 + ox), int(FL - 70 * s - lid.height * .78 + oy))
-def board(d, x, items, u):  # quadro com desenhos que aparecem
-    d.line([(x - 40, FL), (x - 30, FL - 110)], fill="#5a3a1a", width=4); d.line([(x + 40, FL), (x + 30, FL - 110)], fill="#5a3a1a", width=4)
-    d.rectangle([x - 62, FL - 200, x + 62, FL - 104], fill="#f4f4ee", outline="#3a3a40", width=3); d.rectangle([x - 60, FL - 104, x + 60, FL - 100], fill="#8a8a90")
-    pts = {"chica": (x - 38, FL - 162), "cup": (x - 4, FL - 158), "gui": (x + 30, FL - 160), "heart": (x, FL - 124), "bonnie": (x + 26, FL - 160)}
-    for it, t0 in items:
-        k = cl((u - t0) / .4, 0, 1)
-        if k <= 0: continue
-        px, py = pts[it]
-        if it == "chica": d.ellipse([px - 13, py - 13, px + 13, py + 13], outline="#e0a000", width=2); d.polygon([(px - 5, py + 2), (px + 5, py + 2), (px, py + 8)], fill="#ff8a1a"); [d.point((px + o, py - 4), fill="#000") for o in (-5, 5)]
-        if it == "bonnie": d.ellipse([px - 12, py - 10, px + 12, py + 14], outline="#2a8ad0", width=2); [d.line([(px + o, py - 9), (px + o * 1.4, py - 28)], fill="#2a8ad0", width=2) for o in (-6, 6)]
-        if it == "cup": d.polygon([(px - 8, py + 14), (px + 8, py + 14), (px + 11, py), (px - 11, py)], outline="#2aa0a8", fill=None); d.ellipse([px - 13, py - 12, px + 13, py + 4], outline="#e0508a", width=2)
-        if it == "gui": d.ellipse([px - 9, py + 2, px + 7, py + 16], outline="#d0202a", width=2); d.line([(px + 2, py + 6), (px + 14, py - 12)], fill="#8a5a2a", width=2)
-        if it == "heart": heart(d, px, py, int(12 * eo(k * 2)), "#ff3a7a", 255)
-        if k < 1: d.rectangle([px + 14 - 28 * (1 - k), py - 16, px + 16, py + 18], fill="#f4f4ee")  # traço sendo desenhado
+def board(d, x, items, u):  # o PLANO em 3 quadrinhos: (1) a Chica ama cupcake (2) Bonnie escondido no cupcake gigante (3) ele surge tocando -> coração
+    d.line([(x - 50, FL), (x - 40, FL - 104)], fill="#5a3a1a", width=4); d.line([(x + 50, FL), (x + 40, FL - 104)], fill="#5a3a1a", width=4)
+    d.rectangle([x - 72, FL - 214, x + 72, FL - 104], fill="#f4f4ee", outline="#3a3a40", width=3); d.rectangle([x - 70, FL - 104, x + 70, FL - 100], fill="#8a8a90")
+    for o in (-24, 24): d.line([(x + o, FL - 206), (x + o, FL - 112)], fill="#c8c8d0", width=1)
+    k = lambda t0: cl((u - t0) / .45, 0, 1); y = FL - 160
+    p = x - 48  # 1: Chica + cupcake + coração
+    if k(.2): d.ellipse([p - 15, y - 26, p + 7, y - 4], outline="#e0a000", width=2); d.polygon([(p - 8, y - 12), (p, y - 12), (p - 4, y - 6)], fill="#ff8a1a"); [d.point((p - 9 + o, y - 18), fill="#000") for o in (0, 8)]; [d.line([(p - 6 + o, y - 34), (p - 4 + o, y - 26)], fill="#e0a000", width=2) for o in (-3, 3)]
+    if k(.6): d.polygon([(p + 4, y + 30), (p + 18, y + 30), (p + 21, y + 16), (p + 1, y + 16)], outline="#2aa0a8"); d.ellipse([p, y + 4, p + 22, y + 19], outline="#e0508a", width=2)
+    if k(1.0): heart(d, p + 4, y + 2, 6)
+    if k(1.2): d.line([(x - 26, y), (x - 20, y)], fill="#3a3a40", width=2); d.polygon([(x - 20, y - 3), (x - 20, y + 3), (x - 17, y)], fill="#3a3a40")
+    p = x  # 2: cupcake gigante com orelhas de Bonnie saindo
+    if k(1.6): d.polygon([(p - 14, y + 34), (p + 14, y + 34), (p + 18, y + 6), (p - 18, y + 6)], outline="#2aa0a8", width=2); d.ellipse([p - 20, y - 12, p + 20, y + 10], outline="#e0508a", width=2)
+    if k(2.0): [d.rectangle([p + o - 3, y - 32, p + o + 3, y - 12], outline="#2a8ad0", width=2) for o in (-6, 6)]
+    if k(2.3): d.line([(x + 22, y), (x + 28, y)], fill="#3a3a40", width=2); d.polygon([(x + 28, y - 3), (x + 28, y + 3), (x + 31, y)], fill="#3a3a40")
+    p = x + 48  # 3: Bonnie surge com a guitarra, a Chica com coração
+    if k(2.6): d.ellipse([p - 10, y - 18, p + 6, y - 2], outline="#2a8ad0", width=2); [d.line([(p - 5 + o, y - 18), (p - 5 + o, y - 34)], fill="#2a8ad0", width=2) for o in (-3, 4)]; d.ellipse([p - 12, y + 2, p + 2, y + 14], outline="#d0202a", width=2); d.line([(p - 2, y + 6), (p + 10, y - 6)], fill="#8a5a2a", width=2)
+    if k(3.0): heart(d, p + 10, y + 22, int(9 * eo(k(3.0) * 2)))
 def hballoon(d, x, y, s=11, col="#ff3a7a", sx=None, sy=None):
     if sx is not None: d.line([(x, y + s), (sx, sy)], fill=(230, 230, 230), width=1)
     heart(d, x, y, s, col)
@@ -158,17 +187,16 @@ def ckeys(s, keys):  # [(s, cx, z, cy)] interpolado
     k = keys[-1]; return k[1], k[3], k[2]
 def S2(s):  # A REJEIÇÃO
     act, back, front = [], [], []; u = s
-    bx, bst, bb_, _ = walk(u, [(0, 330), (.7, 245)]); bkw = dict(step=bst, arm=0, mood="smile", crouch=bob(u))
+    bx, bst, bb_, _ = walk(u, [(0, 330), (.7, 252)]); bkw = dict(step=bst, mood="smile", crouch=bob(u), pose="gtr", ph=0, fr=0, mr=1)  # entra com a guitarra e a rosa na boca
     if bt(u, .7, 1.1): bkw.update(lean=-2, tilt=5, crouch=-2)
-    if bt(u, 1.1, 2.3): bkw.update(guitar=2 if (u * 6) % 1 < .5 else 1, tilt=3 * math.sin(u * 8))
-    if u >= 2.3: bkw.update(arm=1, lean=3)
-    if u >= 3.9: bkw.update(ears=1, crouch=5, tilt=-4, lean=1, mood="shock" if u < 4.2 else "smile")
+    if bt(u, 1.1, 2.3): bkw.update(ph=int(u * 8) % 4, fr=int(u * 2.5) % 4, tilt=int(3 * math.sin(u * 8)), crouch=bob(u) + (1 if int(u * 4) % 2 else 0))
+    if u >= 2.3: bkw = dict(step=0, mood="smile", crouch=bob(u), pose="rose", gb=1, ext=q(ease((u - 2.3) / .35), 8), lean=3 if u > 2.6 else 0)  # tira a rosa da boca e estende
+    if u >= 3.9: bkw.update(ears=1, crouch=5, tilt=-4, lean=1, ext=q(1 - .4 * ease((u - 4.1) / .5), 8), mood="shock" if u < 4.2 else "smile")
     act.append(A("TB", bx, -1, bb_, **bkw))
-    if u >= 2.3: hx, hy = hand(bx, -1, bb_, 1, bkw.get("crouch", 0)); ang = 0 if u < 4.1 else 70 * ease((u - 4.1) / .5); front.append(lambda d, hx=hx, hy=hy, ang=ang: rose(d, hx, hy, ang))
-    if u >= 4.3: front.append(lambda d: d.ellipse([hx - 30 + 4 * math.sin(u * 9), hy - 10 + 60 * ((u - 4.3) / .7), hx - 26 + 4 * math.sin(u * 9), hy - 6 + 60 * ((u - 4.3) / .7)], fill="#d02040"))  # pétala cai
+    if u >= 4.3: hx, hy = bx - 4 - 24, FL - 120; front.append(lambda d: d.ellipse([hx + 4 * math.sin(u * 9), hy + 60 * ((u - 4.3) / .7), hx + 4 + 4 * math.sin(u * 9), hy + 4 + 60 * ((u - 4.3) / .7)], fill="#d02040"))  # pétala cai
     if u >= 4.2: front.append(lambda d: gloom(d, bx, FL - 225, u))
-    cx_, cst, cb, cvx = walk(u, [(0, 165), (3.2, 165), (3.6, 122), (3.75, 122), (5.0, -90)]); tf = 1 if u < 2.9 else -1
-    ckw = dict(step=cst, arm=5 if u < 3.7 else 0, mood="smile", crouch=bob(u, 2), tilt=4 if bt(u, 2.4, 2.9) else 0)
+    cx_, cst, cb, cvx = walk(u, [(0, 150), (3.2, 150), (3.6, 122), (3.75, 122), (5.0, -90)]); tf = 1 if u < 2.9 else -1
+    ckw = dict(step=cst, arm=4 if u < 3.3 else (5 if u < 3.7 else 0), mood="smile", crouch=bob(u, 2), tilt=4 if bt(u, 2.4, 2.9) else 0)
     if bt(u, 2.5, 2.85): ckw["love"] = 1
     act.append(A("TC", cx_, tf, cb, **ckw))
     if u < 3.7: back.append(lambda d: small_cup(d, 75, FL - 52))
@@ -183,26 +211,26 @@ def notes_(d, x, y, t, n=4):
 def S3(s):  # REUNIÃO SECRETA
     u = s - 5; act, back, front = [], [], []
     items = [("chica", .2), ("cup", .8), ("gui", 1.3), ("heart", 1.8), ("bonnie", 4.0)]
-    back.append(lambda d: board(d, 765, items, u))
-    draw = bt(u, 0, 2.2) or bt(u, 3.95, 4.4)
-    act.append(A("TB", 690, 1, 0, arm=1 if draw and (u * 3) % 1 < .6 else 0, lean=3 if draw else 0, mood="smile", crouch=bob(u), tilt=2))
+    back.append(lambda d: board(d, 735, items, u))
+    draw = bt(u, 0, 1.4) or bt(u, 1.55, 3.4)
+    act.append(A("TB", 640, 1, 0, arm=1 if draw and (u * 3) % 1 < .6 else 0, lean=3 if draw else 0, mood="smile", crouch=bob(u), tilt=2))
     cheer = bt(u, 3.2, 3.9); jy = -int(14 * abs(math.sin((u - 3.2) * 9))) if cheer else 0
-    for i, (w, x) in enumerate((("WX", 450), ("WC", 505), ("WF", 560), ("TF", 615))):
+    for i, (w, x) in enumerate((("WX", 400), ("WC", 452), ("WF", 504), ("TF", 568))):
         kw = dict(crouch=bob(u, i))
-        if w == "TF": kw.update(mood="shock" if bt(u, 2.6, 2.8) else "smile", arm=1 if bt(u, 2.7, 3.2) else (2 if cheer else 0))
+        if w == "TF": kw.update(mood="shock" if bt(u, 1.4, 1.6) else "smile", arm=1 if bt(u, 1.5, 3.4) else (2 if cheer else 0))
         elif w == "WX": kw = dict(crouch=bob(u, i), lean=4 if cheer else 0)
         else: kw.update(arm=2 if cheer else (0 if w == "WF" else 5))
         act.append(A(w, x, 1, jy * (1 if cheer else 0), z=1, **kw))
-    act.append(A("BB", 652, 1, 0, z=2, arms="up" if cheer else "hold", jump=-jy if cheer else 0, balloon=False))
-    if bt(u, 2.3, 2.7): front.append(lambda d: [icon(d, "?", x, FL - 212, "#ffe040", u - 2.3) for x in (505, 560)])
-    if bt(u, 2.55, 3.3): front.append(lambda d: bulb(d, 615, FL - 222, u - 2.55))
-    if cheer: front.append(lambda d: burst_hearts(d, 560, FL - 200, (u - 3.2) / .7, 10, 4, 80))
+    act.append(A("BB", 540, 1, 0, z=2, arms="up" if cheer else "hold", jump=-jy if cheer else 0, balloon=False))
+    if bt(u, 1.1, 1.5): front.append(lambda d: [icon(d, "?", x, FL - 212, "#ffe040", u - 1.1) for x in (452, 504)])
+    if bt(u, 1.35, 2.0): front.append(lambda d: bulb(d, 568, FL - 222, u - 1.35))
+    if cheer: front.append(lambda d: burst_hearts(d, 500, FL - 200, (u - 3.2) / .7, 10, 4, 80))
     # Withered Bonnie afastado, com uma rosa
     wkw = dict(arm=4 if u > 4.55 else 0, eyes="on", tilt=-5 if u > 4.55 else 3, crouch=bob(u, 5)); act.append(A("WB", 300, 1, 0, **wkw))
     if u <= 4.55: hx, hy = hand(300, 1, 0, 0); front.append(lambda d: rose(d, hx - 4, hy - 6, -20 if u < 4.3 else 0))
     else: front.append(lambda d: rose(d, 322, FL - 82, 80))
     if u > 4.6: front.append(lambda d: icon(d, "#", 300, FL - 218, "#ff4060", u - 4.6) if False else [d.line([(285 + i * 8, FL - 214), (289 + i * 8, FL - 206)], fill="#ff3040", width=3) for i in range(4)])  # veias de raiva
-    cam = ckeys(u, [(0, 720, 1.7, FL - 130), (2.2, 735, 1.8, FL - 130), (2.21, 560, 1.15, None), (3.9, 560, 1.15, None), (3.91, 750, 2.0, FL - 150), (4.35, 750, 2.0, FL - 150), (4.36, 300, 2.0, FL - 140), (5, 300, 2.3, FL - 145)])
+    cam = ckeys(u, [(0, 712, 1.75, FL - 150), (1.05, 712, 1.75, FL - 150), (1.06, 520, 1.2, None), (2.0, 540, 1.2, None), (2.01, 722, 1.75, FL - 150), (3.15, 722, 1.75, FL - 150), (3.16, 500, 1.2, None), (3.9, 500, 1.2, None), (3.91, 735, 1.9, FL - 155), (4.35, 735, 1.9, FL - 155), (4.36, 300, 2.0, FL - 140), (5, 300, 2.3, FL - 145)])
     return dict(bg=(0., True, 0.), act=act, back=back, front=front, cam=cam)
 def S4(s):  # PREPARANDO O PLANO — montagem
     u = s - 10; act, back, front = [], [], []; i = min(4, int(u / 2)); v = u - i * 2; cur, light, dk = 0., True, 0.; extra = {}
@@ -231,8 +259,8 @@ def S4(s):  # PREPARANDO O PLANO — montagem
         if bt(v, .6, 1.4): front.append(lambda d: icon(d, "!", 560, top - 70 + 60, "#ff4060", v - .6) if False else None)
         cam = (590, (FL + up - 90) if v > .6 else None, 1.35)
     else:  # Toy Bonnie ensaia; Withered Bonnie esconde a rosa
-        g = 2 if (v * 6) % 1 < .5 else 1; slip = bt(v, 1.0, 1.4)
-        act.append(A("TB", 405, -1, 0, guitar=g, arm=0, lean=8 if bt(v, .5, 1.0) else 0, tilt=5 if v > 1.4 else 0, mood="shock" if slip else "smile", ang=-18 * math.sin(math.pi * (v - 1.0) / .4) if slip else 0))
+        g = 1 + int(v * 8) % 4; slip = bt(v, 1.0, 1.4)
+        act.append(A("TB", 405, -1, 0, guitar=g, fr=int(v * 3) % 4, up=1 if bt(v, .5, 1.0) else 0, lean=8 if bt(v, .5, 1.0) else 0, tilt=5 if v > 1.4 else 0, mood="shock" if slip else "smile", ang=-18 * math.sin(math.pi * (v - 1.0) / .4) if slip else 0))
         if bt(v, 0, .5) or v > 1.4: front.append(lambda d: notes_(d, 380, FL - 120, u))
         act.append(A("WB", 240, 1, 0, arm=4 if v > 1.5 else 0, tilt=-4, crouch=bob(u)))
         if v <= 1.5: hx, hy = hand(240, 1, 0, 0); front.append(lambda d: rose(d, hx - 4, hy - 6, -20 + 40 * ease((v - 1.1) / .4)))
@@ -249,7 +277,7 @@ def S5(s):  # A GRANDE SURPRESA
     back.append(lambda d: lever_box(d, 552, ease((u - 4.85) / .3) if u > 4.85 else 0.))
     back.append(lambda d: big_cup(d, 405, 1., opn, part="wrap"))
     if u > 5.25:
-        ty = int(lerp(200, 40, eo((u - 5.25) / .45))); act.append(A("TB", 405, -1, ty, z=1.5, guitar=1, arm=2 if u > 5.6 else 0, mood="smile", clip=FL - 66))
+        ty = int(lerp(200, 40, eo((u - 5.25) / .45))); act.append(A("TB", 405, -1, ty, z=1.5, guitar=1, up=1 if u > 5.6 else 0, mood="smile", clip=FL - 66))
         front.append(lambda d: big_cup(d, 405, 1., opn, part="wrap"))
     front.append(("lid", opn, 405, 1.))
     if bt(u, 1.6, 2.2): front.append(lambda d: icon(d, "?", cx_, FL - 214, "#ffe040", u - 1.6))
@@ -266,8 +294,8 @@ def S6(s):  # A CONQUISTA
     back.append(lambda d: big_cup(d, 470, 1., 1., part="wrap"))
     if u < .4: tx, ty = lerp(470, 430, ease(u / .4)), int(40 - 120 * math.sin(math.pi * u / .4) * .5)
     else: tx, ty = 430, 0
-    strum = 2 if (u * 6) % 1 < .5 else 1; fin = bt(u, 6.8, 8.0)
-    tkw = dict(guitar=0 if u > 7.4 else strum, arm=2 if fin else 0, lean=8 if fin else 0, mood="smile", crouch=bob(u))
+    strum = 1 + int(u * 8) % 4; fin = bt(u, 6.8, 8.0)
+    tkw = dict(guitar=0 if u > 7.4 else strum, fr=int(u * 2) % 4, up=1 if fin else 0, arm=0, lean=8 if fin else 0, mood="smile", crouch=bob(u) + (1 if int(u * 4) % 2 else 0))
     wob = 12 * math.sin((u - 6.8) * 14) * (1 - ease((u - 6.8) / .9)) if fin else 0
     act.append(A("TB", tx, -1, ty, z=1.5, ang=wob, **tkw))
     cx_, cst, cb, _ = walk(u, [(0, 330), (7.0, 330), (7.5, 362)])
@@ -298,6 +326,9 @@ def S78(s):  # FINAL + BEIJO
     act.append(A("TB", 430, -1, 0, z=1.5, turn=tn, mood="shock" if u < .9 else "smile", closed=1 if u > .9 else 0, crouch=0))
     act.append(A("TC", tcx, 1, -KY if u > 1.0 else 0, z=1.6, turn=tn, arm=1, closed=1 if u > .6 else 0, mood="smile"))
     if kiss: front.append(lambda d: burst_hearts(d, KM[0], KM[1] - 70, ((u - 1.2) / 1.0) % 1, 10, 5 + int((u - 1.2) / 1.0), 70)); front.append(lambda d: burst_hearts(d, KM[0], KM[1] - 70, ((u - 1.7) / 1.0) % 1, 8, 9, 50) if u > 1.7 else None)
+    if kiss:
+        front.append(lambda d: [d.ellipse([x_ - 8, FL - 140, x_ + 8, FL - 130], fill=(255, 70, 110, int(110 * ease((u - 1.2) / .4)))) for x_ in (352, 420)])  # rubor
+        front.append(lambda d: [d.rectangle([KM[0] - 1 + o * 9, KM[1] - 22 - 3 * math.sin(u * 8 + o), KM[0] + 1 + o * 9, KM[1] - 18 - 3 * math.sin(u * 8 + o)], fill="#fff6c0") for o in (-1, 1)])
     if bt(u, 1.2, 1.55): front.append(lambda d: heart(d, KM[0], KM[1] - 14 - 30 * (u - 1.2), int(4 + 8 * eo((u - 1.2) / .2))))
     if u > 1.9:  # Withered Bonnie espia ao fundo, com ciúme
         act.append(A("WB", lerp(520, 478, ease((u - 1.9) / .4)), -1, 0, z=.5, tilt=-6, arm=4, crouch=2)); front.append(lambda d: [d.line([(470 + i * 8, FL - 214), (474 + i * 8, FL - 206)], fill="#ff3040", width=3) for i in range(3)] if u > 2.3 else None)
@@ -327,7 +358,7 @@ def view(im, cam):
     cx, cy, z = cam; cw, ch = W / 3 / z, HH / z
     if cy is None: cy = FL + 50 - ch * .5
     x0 = cl(cx - cw / 2, 0, W - cw); y0 = cl(cy - ch / 2, 0, HH - ch); return im.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((270, 480), Image.NEAREST)
-CUTS = [0, 2.91, 3.31, 3.96, 5, 7.21, 8.91, 9.36, 10, 12, 14, 16, 18, 20, 22.61, 23.01, 24.81, 25.21, 28, 29.41, 31.01, 32.41, 33.81, 34.81, 36]
+CUTS = [0, 2.91, 3.31, 3.96, 5, 6.06, 7.01, 8.16, 8.91, 9.36, 10, 12, 14, 16, 18, 20, 22.61, 23.01, 24.81, 25.21, 28, 29.41, 31.01, 32.41, 33.81, 34.81, 36]
 def story(s): im, cam = world(s); return view(im, cam)
 def rewind_fx(sm, t):
     a = np.asarray(sm.convert("RGB"), dtype=np.float32); r = np.random.default_rng(int(t * 100)); g = a.mean(axis=2, keepdims=True); a = a * .35 + g * .65; a[..., 2] += 30
