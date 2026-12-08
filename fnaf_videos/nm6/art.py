@@ -52,11 +52,16 @@ class Canvas:
         1 px de linha interna escura para separar dos vizinhos."""
         if not m.any(): return
         col = np.zeros((self.h, self.w), np.int8) + base
-        ys = np.where(m.any(1))[0]; y0, y1 = ys[0], ys[-1]
-        tt = (np.arange(self.h)[:, None] - y0) / max(1, y1 - y0)
+        ys = np.where(m.any(1))[0]; xs = np.where(m.any(0))[0]
+        cy_, cx_ = (ys[0] + ys[-1]) / 2, (xs[0] + xs[-1]) / 2; hh_, ww_ = max(1, (ys[-1] - ys[0]) / 2), max(1, (xs[-1] - xs[0]) / 2)
+        yy_, xx_ = np.mgrid[0:self.h, 0:self.w]; u = (xx_ - cx_) / ww_; v = (yy_ - cy_) / hh_
         top = min(base + 1, len(ramp) - 1)
-        if hl: col[m & (tt < 0.32)] = top                                   # volume: parte de cima mais clara
-        if sh: col[m & (tt > 0.70)] = max(base - 1, 1)                      # parte de baixo na sombra
+        if hl:   # volume redondo: luz em cima/esquerda (forma deslocada), sombra em baixo/direita
+            col[m & (np.hypot(u + .35, v + .45) < .62)] = top
+        if sh:
+            sv = u * .45 + v * .85
+            col[m & (sv > .55)] = max(base - 1, 1)
+            col[m & (sv > .42) & (sv <= .55) & ((xx_ + yy_) % 2 == 0)] = max(base - 1, 1)   # transição pontilhada
         if sh:
             s_ = np.zeros_like(m); s_[:-1, :-1] = m[1:, 1:]
             col[m & ~s_] = max(base - 1, 1)                                 # borda de baixo/direita

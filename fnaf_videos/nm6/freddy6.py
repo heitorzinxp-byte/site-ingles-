@@ -26,8 +26,9 @@ def pelvis(): c = cv(48, 28); rr(c, (2, 2, 45, 25), BR, 3); return done(c)
 def torso():
     c = cv(62, 70); el(c, (2, 2, 59, 67), BR, 4)
     el(c, (28, 12, 58, 62), TAN, 3, wear=0.02)                              # barriga
-    c.paint(c.mask('poly', ((44, 4), (56, 1), (56, 11))), BLK[2])           # gravata (de lado)
-    c.paint(c.mask('poly', ((44, 4), (34, 0), (34, 9))), BLK[1])
+    c.part(c.mask('poly', ((46, 6), (60, 0), (60, 13))), ramp=BLK, base=2, wear=0)   # gravata borboleta
+    c.part(c.mask('poly', ((46, 6), (34, 0), (34, 12))), ramp=BLK, base=1, wear=0)
+    c.paint(c.mask('ell', (43, 3, 49, 9)), BLK[0])
     return done(c)
 @functools.lru_cache(None)
 def head(eye='open', brow=0, look=0, dmg=0):
@@ -35,23 +36,22 @@ def head(eye='open', brow=0, look=0, dmg=0):
     el(c, (2, 4, 18, 22), dark(BR), 3)                                      # orelha do fundo
     el(c, (8, 14, 52, 58), BR, 4)                                           # crânio
     el(c, (14, 2, 32, 22), BR, 3); el(c, (19, 7, 27, 17), TAN, 2, edge=False)   # orelha da frente
-    rr(c, (38, 33, 68, 48), TAN, 3, r=5)                                    # focinho
-    el(c, (61, 31, 71, 40), BLK, 2)                                         # nariz
-    rr(c, (22, 0, 40, 13), BLK, 2, r=1); rr(c, (17, 11, 45, 16), BLK, 1, r=1)   # cartola
-    c.paint(c.mask('rect', (23, 9, 39, 10)), BLK[0])
+    el(c, (30, 30, 52, 52), TAN, 3, wear=0)                                 # bochecha
+    el(c, (38, 31, 70, 50), TAN, 3, wear=0)                                 # focinho arredondado
+    el(c, (60, 30, 71, 39), BLK, 3)                                         # nariz
     a = c.a
-    for x in range(41, 66, 4): a[47:50, x:x + 2] = WH; a[49, x:x + 2] = TAN[1]   # dentes de cima
+    for x in range(44, 66, 4): a[47:50, x:x + 2] = WH; a[49, x:x + 2] = TAN[1]   # dentes de cima
     # olho
     if eye == 'off':
         a[26:33, 41:51] = BLK[0]
     else:
-        h = {'open': (25, 33), 'narrow': (28, 32), 'wide': (23, 34), 'glow': (26, 32)}[eye]
-        a[h[0]:h[1], 41:51] = BLK[1]
+        h = {'open': (23, 34), 'narrow': (27, 33), 'wide': (21, 35), 'glow': (25, 33)}[eye]
+        a[h[0]:h[1], 40:52] = BLK[1]
         if eye == 'glow':
             a[27:31, 44:49] = WH; a[28:30, 45:48] = hx('#ffffff')
         else:
-            a[h[0] + 1:h[1] - 1, 42:50] = WH
-            ix = 45 + look; a[h[0] + 1:h[1] - 1, ix:ix + 3] = BLUE[1]; a[h[0] + 1, ix] = BLUE[2]; a[h[1] - 2, ix + 1:ix + 3] = BLUE[0]
+            a[h[0] + 1:h[1] - 1, 41:51] = WH; a[h[0] + 1, 41:51] = BLK[2]
+            ix = 45 + look; a[h[0] + 2:h[1] - 1, ix:ix + 4] = BLUE[1]; a[h[0] + 4:h[1] - 3, ix + 1:ix + 3] = BLK[0]; a[h[0] + 2, ix] = BLUE[2]
             if eye == 'narrow': a[h[0]:h[0] + 2, 41:51] = BR[1]
     # sobrancelha: 1 = raiva (desce para o focinho), -1 = preocupação (sobe para o focinho)
     y0, y1 = (21, 25) if brow > 0 else ((25, 21) if brow < 0 else (22, 22))
@@ -61,17 +61,23 @@ def head(eye='open', brow=0, look=0, dmg=0):
     return done(c)
 @functools.lru_cache(None)
 def jaw(): c = cv(36, 16); rr(c, (0, 0, 33, 12), TAN, 2, r=4); a = c.a; [a.__setitem__((slice(1, 3), slice(x, x + 2)), WH) for x in range(6, 30, 4)]; return done(c)
+def hat():
+    c = cv(30, 32); rr(c, (6, 0, 23, 26), BLK, 2, r=2); c.paint(c.mask('rect', (7, 20, 22, 22)), BLK[0])
+    rr(c, (0, 25, 29, 30), BLK, 1, r=1); return done(c)
+def pin(im, xy):
+    a = np.array(im); x, y = xy; a[y:y + 3, x:x + 3] = MET[1]; a[y, x] = MET[3]; return Image.fromarray(a)
 def uarm(f): c = cv(22, 40); rr(c, (2, 2, 19, 37), dark(BR) if f else BR, 3); return done(c)
-def farm(f): c = cv(20, 38); rr(c, (2, 2, 17, 35), dark(BR) if f else BR, 3); return done(c)
+def farm(f): c = cv(20, 38); rr(c, (2, 2, 17, 35), dark(BR) if f else BR, 3); return pin(done(c), (8, 3))
 def hand(f):
     c = cv(22, 20); R = dark(BR) if f else BR; el(c, (1, 1, 20, 18), R, 4)
     for x in (5, 10, 15): c.paint(c.mask('rect', (x, 13, x, 16)), R[1])
     return done(c)
 def mic():
-    c = cv(10, 28); rr(c, (3, 10, 6, 27), BLK, 2, r=1); el(c, (0, 0, 9, 11), MET, 1)
-    c.paint(c.mask('rect', (2, 4, 7, 4)), MET[0]); return done(c)
+    c = cv(16, 34); rr(c, (5, 13, 10, 33), BLK, 3, r=1); el(c, (0, 0, 15, 15), MET, 2)
+    for y in (4, 7, 10): c.paint(c.mask('rect', (3, y, 12, y)), MET[0])
+    c.paint(c.mask('rect', (4, 13, 11, 15)), BLK[0]); return done(c)
 def thigh(f): c = cv(26, 42); rr(c, (2, 2, 23, 39), dark(BR) if f else BR, 3); return done(c)
-def shin(f): c = cv(24, 40); rr(c, (2, 2, 21, 37), dark(BR) if f else BR, 3); return done(c)
+def shin(f): c = cv(24, 40); rr(c, (2, 2, 21, 37), dark(BR) if f else BR, 3); return pin(done(c), (10, 3))
 def foot(f):
     c = cv(42, 20); R = dark(BR) if f else BR; rr(c, (2, 2, 39, 17), R, 4, r=6)
     for x in (24, 31): c.paint(c.mask('rect', (x, 6, x, 16)), R[1])
@@ -84,6 +90,7 @@ def build():
     add('torso', torso(), (30, 64), 'pelvis', (24, 8), 10)
     add('head', head(), (30, 58), 'torso', (36, 7), 12)
     add('jaw', jaw(), (3, 4), 'head', (40, 46), 11)
+    add('hat', hat(), (15, 28), 'head', (31, 12), 13)
     for s, f, z in (('n', 0, 13), ('f', 1, 0)):
         add('ua_' + s, uarm(f), (11, 7), 'torso', (30 if s == 'n' else 26, 18), z)
         add('fa_' + s, farm(f), (10, 5), 'ua_' + s, (11, 34), z + 1)
@@ -92,7 +99,7 @@ def build():
         add('th_' + s, thigh(f), (13, 7), 'pelvis', (24 if s == 'n' else 20, 16), zl)
         add('sh_' + s, shin(f), (12, 5), 'th_' + s, (13, 36), zl + 1)
         add('ft_' + s, foot(f), (12, 5), 'sh_' + s, (12, 34), zl + 2)
-    add('mic', mic(), (5, 18), 'hd_n', (13, 9), 16)
+    add('mic', mic(), (8, 22), 'hd_n', (14, 8), 16)
     return Rig(P, 'pelvis', size=(220, 250))
 
 RIG = build()
