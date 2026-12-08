@@ -153,6 +153,7 @@ for i in range(int(O * 24), int(E * 24)):
             ph = kw.get("ph", kw.get("guitar", 0) - 1) if (kw.get("pose") == "gtr" or kw.get("guitar")) else None
             pass
             lph = ph
+M0 = M; M = lambda t, x, v=1.: M0(t, x, v * .55)  # trilha 55%: mais baixa por baixo dos efeitos
 # ===== TRILHA 4 — CHIPTUNE CRUSH (escolhida pelo canal), adaptada a cada cena =====
 sys.path.insert(0, os.path.join(H, "..", "musica")); import trilhas as TR
 from scipy.signal import lfilter
@@ -198,6 +199,7 @@ chip_sec(s(36), s(37.2), 70, ["G", "Em"], kp=None, sp=None, hp_=None, bass=False
 chip_sec(s(37.2) + .5, E, 70, ["C", "G", "Em", "D"], CSAD, kp=None, sp=None, hp_=None, v=.6, lead=.18, duty=.5)
 chip_sec(E, E + 4.4, mel=CB, v=1., **FULL); M(E + 4.4, TR.chip(TR.NT(67), .5, .5), .2)  # CTA
 
+M = M0
 # MIX
 def verb(x, sec, seed):
     r = np.random.default_rng(seed); n = int(sec * SR); ir = r.standard_normal(n) * np.exp(-np.arange(n) / SR / (sec / 5)); ir /= np.sqrt((ir ** 2).sum()); return fftconvolve(x, ir)[:N]
