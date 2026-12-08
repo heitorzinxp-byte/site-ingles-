@@ -48,3 +48,4 @@ playwright-report/
 .impeccable/questions/
 .impeccable/config.local.json
 __pycache__/
+backup/
