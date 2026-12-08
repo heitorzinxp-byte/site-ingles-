@@ -18,7 +18,7 @@ from regras import HOOK_DUR
 import v5_sml as V5
 from v9_sml import tw, ease, eo, ei, lerp, cl, bt, q, path, gold_btn, sparks, burst, dust, FNT, shade
 FPS = 24; W, HH = 810, 480; HOOK = HOOK_DUR; RW = .5; T0 = HOOK + RW  # história começa em T0
-KN = [(0, 0), (7.0, 5), (15.0, 10), (27.0, 20), (36.5, 28), (45.5, 36), (50.0, 39)]  # vídeo->história: mais respiro na rejeição e na surpresa
+KN = [(0, 0), (7.0, 5), (17.0, 10), (28.0, 20), (37.0, 28), (45.5, 36), (50.0, 39)]  # vídeo->história: mais respiro na rejeição e na surpresa
 def smap(v): return float(np.interp(v, [a for a, b in KN], [b for a, b in KN]))
 def vt(x): return float(np.interp(x, [b for a, b in KN], [a for a, b in KN]))
 END = T0 + 50.0; DUR = END + 5.0  # 39 s de história + CTA
@@ -107,23 +107,39 @@ def big_cup(d, x, s=1., opn=0., part="all", eyes=True):  # cupcake gigante cenog
         lid = lid.rotate(-35 * opn, resample=Image.NEAREST, expand=True)
         if a < 255: g = np.array(lid); g[..., 3] = (g[..., 3] * a / 255).astype(np.uint8); lid = Image.fromarray(g, "RGBA")
         return lid, (int(x - lid.width / 2 + ox), int(FL - 70 * s - lid.height * .78 + oy))
-def board(d, x, items, u):  # o PLANO em 3 quadrinhos: (1) a Chica ama cupcake (2) Bonnie escondido no cupcake gigante (3) ele surge tocando -> coração
-    d.line([(x - 50, FL), (x - 40, FL - 104)], fill="#5a3a1a", width=4); d.line([(x + 50, FL), (x + 40, FL - 104)], fill="#5a3a1a", width=4)
-    d.rectangle([x - 72, FL - 214, x + 72, FL - 104], fill="#f4f4ee", outline="#3a3a40", width=3); d.rectangle([x - 70, FL - 104, x + 70, FL - 100], fill="#8a8a90")
-    for o in (-24, 24): d.line([(x + o, FL - 206), (x + o, FL - 112)], fill="#c8c8d0", width=1)
-    k = lambda t0: cl((u - t0) / .45, 0, 1); y = FL - 160
-    p = x - 48  # 1: Chica + cupcake + coração
-    if k(.2): d.ellipse([p - 15, y - 26, p + 7, y - 4], outline="#e0a000", width=2); d.polygon([(p - 8, y - 12), (p, y - 12), (p - 4, y - 6)], fill="#ff8a1a"); [d.point((p - 9 + o, y - 18), fill="#000") for o in (0, 8)]; [d.line([(p - 6 + o, y - 34), (p - 4 + o, y - 26)], fill="#e0a000", width=2) for o in (-3, 3)]
-    if k(.6): d.polygon([(p + 4, y + 30), (p + 18, y + 30), (p + 21, y + 16), (p + 1, y + 16)], outline="#2aa0a8"); d.ellipse([p, y + 4, p + 22, y + 19], outline="#e0508a", width=2)
-    if k(1.0): heart(d, p + 4, y + 2, 6)
-    if k(1.2): d.line([(x - 26, y), (x - 20, y)], fill="#3a3a40", width=2); d.polygon([(x - 20, y - 3), (x - 20, y + 3), (x - 17, y)], fill="#3a3a40")
-    p = x  # 2: cupcake gigante com orelhas de Bonnie saindo
-    if k(1.6): d.polygon([(p - 14, y + 34), (p + 14, y + 34), (p + 18, y + 6), (p - 18, y + 6)], outline="#2aa0a8", width=2); d.ellipse([p - 20, y - 12, p + 20, y + 10], outline="#e0508a", width=2)
-    if k(2.0): [d.rectangle([p + o - 3, y - 32, p + o + 3, y - 12], outline="#2a8ad0", width=2) for o in (-6, 6)]
-    if k(2.3): d.line([(x + 22, y), (x + 28, y)], fill="#3a3a40", width=2); d.polygon([(x + 28, y - 3), (x + 28, y + 3), (x + 31, y)], fill="#3a3a40")
-    p = x + 48  # 3: Bonnie surge com a guitarra, a Chica com coração
-    if k(2.6): d.ellipse([p - 10, y - 18, p + 6, y - 2], outline="#2a8ad0", width=2); [d.line([(p - 5 + o, y - 18), (p - 5 + o, y - 34)], fill="#2a8ad0", width=2) for o in (-3, 4)]; d.ellipse([p - 12, y + 2, p + 2, y + 14], outline="#d0202a", width=2); d.line([(p - 2, y + 6), (p + 10, y - 6)], fill="#8a5a2a", width=2)
-    if k(3.0): heart(d, p + 10, y + 22, int(9 * eo(k(3.0) * 2)))
+@functools.lru_cache(maxsize=64)
+def mini(w, sc, kw):
+    sp = spr(w, **dict(kw)); bb_ = sp.getbbox(); sp = sp.crop(bb_); return sp.resize((max(1, int(sp.width * sc)), max(1, int(sp.height * sc))), Image.NEAREST)
+def cupmini(d, x, yb, s):  # cupcake desenhado no quadro
+    d.polygon([(x - 12 * s, yb), (x + 12 * s, yb), (x + 15 * s, yb - 16 * s), (x - 15 * s, yb - 16 * s)], fill="#3ac0c8", outline="#0a3a40")
+    for i in (-8, 0, 8): d.line([(x + i * s, yb), (x + i * 1.2 * s, yb - 16 * s)], fill="#ff8ac0", width=max(1, int(2 * s)))
+    d.ellipse([x - 17 * s, yb - 30 * s, x + 17 * s, yb - 12 * s], fill="#ff8ac0", outline="#7a1a50"); d.rectangle([x - 1, yb - 36 * s, x + 1, yb - 29 * s], fill="#fff"); d.ellipse([x - 2, yb - 39 * s, x + 2, yb - 35 * s], fill="#ffd040")
+def arrow(d, x0, x1, y, k):
+    if k <= 0: return
+    xe = lerp(x0, x1, k); d.line([(x0, y), (xe, y)], fill="#2a2a30", width=3)
+    if k >= 1: d.polygon([(x1, y - 6), (x1, y + 6), (x1 + 7, y)], fill="#2a2a30")
+def board(d, x, items, u, cover=0.):  # o PLANO em 3 quadrinhos com os próprios personagens
+    im = d._image; d.line([(x - 52, FL), (x - 42, FL - 104)], fill="#5a3a1a", width=5); d.line([(x + 52, FL), (x + 42, FL - 104)], fill="#5a3a1a", width=5)
+    d.rectangle([x - 76, FL - 222, x + 76, FL - 104], fill="#f6f6f0", outline="#2a2a30", width=4); d.rectangle([x - 74, FL - 104, x + 74, FL - 99], fill="#8a8a90")
+    k = lambda t0: cl((u - t0) / .5, 0, 1); yb = FL - 114
+    for o in (-26, 26): d.line([(x + o, FL - 214), (x + o, FL - 112)], fill="#c0c0c8", width=2)
+    def paste(m, cx_, yb_, a=1.):
+        if a <= 0: return
+        if a < 1: g = np.array(m); g[..., 3] = (g[..., 3] * a).astype(np.uint8); m = Image.fromarray(g, "RGBA")
+        im.alpha_composite(m, (int(cx_ - m.width / 2), int(yb_ - m.height)))
+    p = x - 51  # 1) a Chica AMA cupcake
+    paste(mini("TC", .3, (("arm", 0), ("love", 1))), p, yb, k(.2))
+    if k(.45): cupmini(d, p + 15, yb - 2, .5)
+    if k(.7): heart(d, p, FL - 204, int(8 * eo(k(.7) * 2)))
+    p = x  # 2) Bonnie escondido no cupcake gigante
+    if k(1.2): paste(mini("TB", .27, ()).crop((0, 0, 38, 30)), p, yb - 34, k(1.2))
+    if k(1.0): cupmini(d, p, yb, .95 * k(1.0) + .05)
+    p = x + 51  # 3) ele surge tocando e ela se apaixona
+    paste(mini("TB", .22, (("guitar", 1),)), p + 8, yb, k(2.0)); paste(mini("TC", .22, (("love", 1),)), p - 12, yb, k(2.3))
+    if k(2.6): heart(d, p - 2, FL - 200, int(9 * eo(k(2.6) * 2))); [d.rectangle([p + o, FL - 210 + (o * 7) % 20, p + o + 2, FL - 208 + (o * 7) % 20], fill=c) for o, c in ((-16, "#ff4a8a"), (14, "#40c0ff"), (-8, "#ffd040"), (10, "#80e060"))]
+    arrow(d, x - 32, x - 21, FL - 160, k(.9)); arrow(d, x + 20, x + 31, FL - 160, k(1.8))
+    if cover > 0:  # pano cobrindo o quadro (revelado pelo Toy Bonnie)
+        cy0 = FL - 226 - int(160 * ei(1 - cover)); d.rectangle([x - 80, cy0, x + 80, cy0 + 126], fill="#7a2a9a", outline="#3a0a4a", width=3); [d.line([(x - 70 + i * 20, cy0 + 4), (x - 74 + i * 20, cy0 + 122)], fill="#5a1a7a", width=2) for i in range(8)]
 def hballoon(d, x, y, s=11, col="#ff3a7a", sx=None, sy=None):
     if sx is not None: d.line([(x, y + s), (sx, sy)], fill=(230, 230, 230), width=1)
     heart(d, x, y, s, col)
@@ -209,19 +225,21 @@ def notes_(d, x, y, t, n=4):
         ph = (t * .8 + i / n) % 1; px = x + math.sin(ph * 6 + i * 2) * 18; py = y - ph * 100; a = int(255 * math.sin(math.pi * ph))
         d.ellipse([px - 4, py - 3, px + 2, py + 3], fill=(255, 120, 170, a)); d.line([(px + 2, py), (px + 2, py - 12)], fill=(255, 120, 170, a), width=2); d.line([(px + 2, py - 12), (px + 7, py - 8)], fill=(255, 120, 170, a), width=2)
 def S3(s):  # REUNIÃO SECRETA
-    u = s - 5; act, back, front = [], [], []
+    u = s - 5
+    if u < 1.3: return S3g(u)
+    u = (u - 1.3) * 5 / 3.7; act, back, front = [], [], []
     items = [("chica", .2), ("cup", .8), ("gui", 1.3), ("heart", 1.8), ("bonnie", 4.0)]
     back.append(lambda d: board(d, 735, items, u))
     draw = bt(u, 0, 1.4) or bt(u, 1.55, 3.4)
     act.append(A("TB", 640, 1, 0, arm=1 if draw and (u * 3) % 1 < .6 else 0, lean=3 if draw else 0, mood="smile", crouch=bob(u), tilt=2))
     cheer = bt(u, 3.2, 3.9); jy = -int(14 * abs(math.sin((u - 3.2) * 9))) if cheer else 0
-    for i, (w, x) in enumerate((("WX", 400), ("WC", 452), ("WF", 504), ("TF", 568))):
+    for i, (w, x) in enumerate(SEAT):
         kw = dict(crouch=bob(u, i))
         if w == "TF": kw.update(mood="shock" if bt(u, 1.4, 1.6) else "smile", arm=1 if bt(u, 1.5, 3.4) else (2 if cheer else 0))
         elif w == "WX": kw = dict(crouch=bob(u, i), lean=4 if cheer else 0)
         else: kw.update(arm=2 if cheer else (0 if w == "WF" else 5))
         act.append(A(w, x, 1, jy * (1 if cheer else 0), z=1, **kw))
-    act.append(A("BB", 540, 1, 0, z=2, arms="up" if cheer else "hold", jump=-jy if cheer else 0, balloon=False))
+    act.append(A("BB", 345, 1, 0, z=2, arms="up" if cheer else "hold", jump=-jy if cheer else 0, balloon=False))
     if bt(u, 1.1, 1.5): front.append(lambda d: [icon(d, "?", x, FL - 212, "#ffe040", u - 1.1) for x in (452, 504)])
     if bt(u, 1.35, 2.0): front.append(lambda d: bulb(d, 568, FL - 222, u - 1.35))
     if cheer: front.append(lambda d: burst_hearts(d, 500, FL - 200, (u - 3.2) / .7, 10, 4, 80))
@@ -232,6 +250,18 @@ def S3(s):  # REUNIÃO SECRETA
     if u > 4.6: front.append(lambda d: icon(d, "#", 300, FL - 218, "#ff4060", u - 4.6) if False else [d.line([(285 + i * 8, FL - 214), (289 + i * 8, FL - 206)], fill="#ff3040", width=3) for i in range(4)])  # veias de raiva
     cam = ckeys(u, [(0, 712, 1.75, FL - 150), (1.05, 712, 1.75, FL - 150), (1.06, 520, 1.2, None), (2.0, 540, 1.2, None), (2.01, 722, 1.75, FL - 150), (3.15, 722, 1.75, FL - 150), (3.16, 500, 1.2, None), (3.9, 500, 1.2, None), (3.91, 735, 1.9, FL - 155), (4.35, 735, 1.9, FL - 155), (4.36, 300, 2.0, FL - 140), (5, 300, 2.3, FL - 145)])
     return dict(bg=(0., True, 0.), act=act, back=back, front=front, cam=cam)
+SEAT = (("WX", 400), ("WC", 452), ("WF", 504), ("TF", 568))
+def S3g(u):  # transição: o Toy Bonnie chama os amigos até o quadro coberto e puxa o pano
+    act, back, front = [], [], []
+    back.append(lambda d: board(d, 735, [], -9, cover=1 - ease((u - 1.05) / .25) if u > 1.05 else 1.))
+    act.append(A("TB", 640, -1 if u < 1.0 else 1, 0, arm=1 if (u * 3) % 1 < .5 and u < 1.0 else (2 if u > 1.05 else 0), mood="smile", crouch=bob(u)))
+    for i, (w, x) in enumerate(SEAT):
+        xx, st_, bb2, vx = walk(u, [(0, x - 230 - i * 20), (.15 + i * .08, x - 230 - i * 20), (1.0 + i * .05, x)]); kw = dict(step=st_) if w == "WX" else dict(step=st_, arm=0 if w != "WC" else 5)
+        if w == "TF": kw["mood"] = "smile"
+        act.append(A(w, xx, 1, bb2, z=1, **kw))
+    xx, st_, bb2, vx = walk(u, [(0, 300), (.2, 300), (1.05, 345)]); act.append(A("BB", xx, 1, bb2, z=2, step=st_, arms="up", balloon=False))
+    if bt(u, .05, .7): front.append(lambda d: icon(d, "!", 640, FL - 222, "#ff4060", u - .05))
+    return dict(bg=(0., True, 0.), act=act, back=back, front=front, cam=ckeys(u, [(0, 560, 1.15, None), (1.3, 600, 1.2, None)]))
 def S4(s):  # PREPARANDO O PLANO — montagem
     u = s - 10; act, back, front = [], [], []; i = min(4, int(u / 2)); v = u - i * 2; cur, light, dk = 0., True, 0.; extra = {}
     if i == 0:  # cupcake sendo montado
@@ -359,7 +389,7 @@ def view(im, cam, zf=ZF):
     cx, cy, z = cam; z = max(1., z * zf); cw, ch = W / 3 / z, HH / z
     if cy is None: cy = FL + 50 - ch * .5
     x0 = cl(cx - cw / 2, 0, W - cw); y0 = cl(cy - ch / 2, 0, HH - ch); return im.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((270, 480), Image.NEAREST)
-CUTS = [0, 2.91, 3.31, 3.96, 5, 6.06, 7.01, 8.16, 8.91, 9.36, 10, 12, 14, 16, 18, 20, 22.61, 23.01, 24.81, 25.21, 28, 29.41, 31.01, 32.41, 33.81, 34.81, 36]
+CUTS = [0, 2.91, 3.31, 3.96, 5, 6.3, 7.08, 7.79, 8.64, 9.19, 9.53, 10, 12, 14, 16, 18, 20, 22.61, 23.01, 24.81, 25.21, 28, 29.41, 31.01, 32.41, 33.81, 34.81, 36]
 def story(s): im, cam = world(s); return view(im, cam)
 def rewind_fx(sm, t):
     a = np.asarray(sm.convert("RGB"), dtype=np.float32); r = np.random.default_rng(int(t * 100)); g = a.mean(axis=2, keepdims=True); a = a * .35 + g * .65; a[..., 2] += 30

@@ -13,11 +13,20 @@ def M(t, s, v=1.): AL.add(mus, t, s, v)
 O = V.T0; rv = np.random.default_rng(5)
 def pluck(f, d=.8):  # violão/guitarra (Karplus-Strong)
     n = int(SR * d); p = max(2, int(SR / f)); buf = rv.uniform(-1, 1, p); out = np.zeros(n)
-    for i in range(n): out[i] = buf[i % p]; buf[i % p] = .5 * (buf[i % p] + buf[(i + 1) % p]) * .996
-    return out * .6
+    for i in range(n): out[i] = buf[i % p]; buf[i % p] = .5 * (buf[i % p] + buf[(i + 1) % p]) * .997
+    body = F(out, "bandpass", [90, 4500]); return (body + .35 * F(out, "bandpass", [180, 260])) * .6 * np.minimum(1, T(d) / .002)
+def gmel(a, b, prog, mel, bpm=96, v=.32, seed=0):  # violão dedilhado: arpejo nos graves + melodia aguda cantada
+    st = 60 / bpm / 2; pat = (0, 2, 1, 3, 2, 1, 3, 2)
+    for i, x in enumerate(np.arange(a, b, st)):
+        ch = prog[(i // 8) % len(prog)]; M(x, pluck(NT(ch[pat[i % 8] % len(ch)] - 12), 1.2), v * .55)
+        m = mel[i % len(mel)]
+        if m: M(x + .004, pluck(NT(m), 1.4), v)
 def strum(t, notes, v=.25, d=.9):
     for i, n in enumerate(notes): M(t + i * .012, pluck(NT(n), d), v)
-def smooch(): t = T(.35); return S(F(nz(.35), "bandpass", [400, 2500]) * env(.35, .002, .06), np.sin(2 * np.pi * np.cumsum(900 - 700 * t / .35) / SR) * env(.35, .001, .05) * .6, pop(1400))
+_ks = wavfile.read(os.path.join(H, "sons", "beijo.mp3.wav"))[1].astype(float) / 32768 if os.path.exists(os.path.join(H, "sons", "beijo.mp3.wav")) else None
+def ksamp(a, b):  # trechos do som de beijo enviado pelo canal (sons/beijo.mp3)
+    x = _ks[int(a * SR):int(b * SR)].mean(axis=1); i0 = int(np.argmax(np.abs(x) > .05)); x = x[i0:]; x[-int(.01 * SR):] *= np.linspace(1, 0, int(.01 * SR)); return x / np.abs(x).max()
+def smooch0(): t = T(.35); return S(F(nz(.35), "bandpass", [400, 2500]) * env(.35, .002, .06), np.sin(2 * np.pi * np.cumsum(900 - 700 * t / .35) / SR) * env(.35, .001, .05) * .6, pop(1400))
 def wah(t0, v=.4):  # trombone triste
     for i, n in enumerate((55, 54, 53)): M(t0 + i * .4, F(brass(NT(n), .45), "lowpass", 1200), v)
     t = T(1.0); M(t0 + 1.2, F(brass(NT(52), 1.0), "lowpass", 1200) * (1 + .3 * np.sin(2 * np.pi * 6 * t)), v)
@@ -38,23 +47,27 @@ def mel(a, notes, st, v=.2):
     for i, n in enumerate(notes):
         if n: M(a + i * st, chime(NT(n), .5), v)
 CMAJ = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]]
-# GANCHO: beijo no 1º milésimo
-A(0, S(smooch() * 1.4, pop(1800)), 1.2); M(0, S(chime(NT(76), 1.0), chime(NT(79), 1.0), chime(NT(84), 1.0), hit(.6, 50)), .7); [A(.1 + i * .08, chime(NT(88 + i * 2), .3), .25) for i in range(5)]
+KISS1, KISS2, KISSL = ksamp(.55, .9), ksamp(2.0, 2.4), ksamp(3.2, 4.1)
+smooch = lambda: KISS1
+# GANCHO: beijo no 1º milésimo (som de beijo do canal)
+A(0, KISS1 * 1.0, 1.4); A(0, pop(1800), .5); M(0, S(chime(NT(76), 1.0), chime(NT(79), 1.0), chime(NT(84), 1.0), hit(.6, 50)), .7); [A(.1 + i * .08, chime(NT(88 + i * 2), .3), .25) for i in range(5)]
 M(1.0, S(F(brass(NT(37), .5), "lowpass", 900), F(brass(NT(38), .5), "lowpass", 900), static(.2) * .4), .7)  # ciúme
 A(V.HOOK, S(tape(.5)[::-1], static(.5) * .4), .8)  # fita rebobinando
 # CENA 2 — rejeição
 s = lambda x: O + V.vt(x)  # tempo da história -> vídeo
-chords(s(0), s(2.9), 96, CMAJ, .16); mel(s(1.1), [72, 74, 76, 79, 76, 74, 72, 76, 79, 84], .12, .22)
-for x in (1.1, 1.4, 1.7, 2.0): strum(s(x), [64, 67, 72, 76], .28, .6)
+s3 = lambda x: s(5 + 1.3 + (x - 5) * 3.7 / 5)  # batidas da reunião depois da transição
+PROG = [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]]
+MEL = [76, 0, 79, 0, 81, 79, 76, 0, 74, 0, 76, 79, 74, 0, 71, 0, 72, 0, 76, 0, 79, 81, 84, 0, 81, 0, 79, 77, 76, 0, 0, 0]
+pad(s(0), s(1.1), [60, 64, 67], .1); gmel(s(1.1), s(2.35), PROG, MEL, 96, .34)  # serenata (com a rosa na boca)
 A(s(.75), S(chime(NT(96), .3), chime(NT(100), .3)), .2)  # brilho do sorriso
 A(s(2.9), S(chime(NT(88), .6), chime(NT(93), .6), chime(NT(96), .6)), .4)  # o cupcake brilha
 A(s(3.7), pop(900), .5); wah(s(3.9), .45); A(s(4.2), F(nz(.8), "bandpass", [2000, 6000]) * .2, .5)
 # CENA 3 — reunião secreta (pizzicato de espião)
 bassl(s(5), s(10), 120, [45, 48, 50, 51, 52, 51, 50, 48], .3); [M(s(5) + i * .5, chime(NT(69 + (i % 4) * 3), .2), .12) for i in range(10)]
-for x in (5.2, 5.8, 6.3, 6.8, 9.0): A(s(x), F(nz(.35), "bandpass", [2500, 5000]) * env(.35, .01, .1) * (1 + np.sin(2 * np.pi * 30 * T(.35))), .25)  # caneta
-A(s(7.55), S(chime(NT(96), .8), chime(NT(91), .8)), .45)  # ideia!
-A(s(8.2), S(F(nz(.7), "bandpass", [500, 3000]) * env(.7, .02, .3), chime(NT(84), .6), chime(NT(88), .6)), .5); [A(s(8.2) + i * .07, chime(NT(72 + i * 4), .3), .2) for i in range(5)]
-M(s(9.6), S(F(brass(NT(36), .9), "lowpass", 600), F(brass(NT(37), .9), "lowpass", 600)), .5)  # resmungo do Withered Bonnie
+for x in (5.2, 5.8, 6.3, 6.8, 9.0): A(s3(x), F(nz(.35), "bandpass", [2500, 5000]) * env(.35, .01, .1) * (1 + np.sin(2 * np.pi * 30 * T(.35))), .25)  # caneta
+A(s3(7.55), S(chime(NT(96), .8), chime(NT(91), .8)), .45)  # ideia!
+A(s3(8.2), S(F(nz(.7), "bandpass", [500, 3000]) * env(.7, .02, .3), chime(NT(84), .6), chime(NT(88), .6)), .5); [A(s3(8.2) + i * .07, chime(NT(72 + i * 4), .3), .2) for i in range(5)]
+M(s3(9.6), S(F(brass(NT(36), .9), "lowpass", 600), F(brass(NT(37), .9), "lowpass", 600)), .5)  # resmungo do Withered Bonnie
 # CENA 4 — montagem
 drums(s(10), s(20), 140, .32); chords(s(10), s(20), 140, CMAJ, .14); bassl(s(10), s(20), 140 * 2, [48, 48, 55, 55, 45, 45, 52, 52, 41, 41, 48, 48, 43, 43, 50, 50], .22)
 for x in (10.3, 10.8, 11.3, 11.7): A(s(x), S(hit(.3, 120), metal(.3, 700)), .55)
@@ -62,7 +75,7 @@ for x in np.arange(12.0, 13.2, 1 / 7): A(s(x), S(pop(2500), hit(.05, 300)) * .4,
 for x in np.arange(14.0, 16.0, .63): A(s(x), whoosh(.5), .35)  # cortina
 for x in (16.0, 16.25, 16.5): A(s(x), F(slide(.22, 300, 900), "lowpass", 2000), .3)  # enchendo balões
 A(s(16.6), slide(.8, 500, 1800), .4); A(s(17.4), slide(.5, 1600, 400), .4); A(s(17.9), thud(), .5)
-for x in (18.0, 18.2, 18.4): strum(s(x), [52, 59, 64, 67], .3, .5)
+gmel(s(18.0), s(18.5), PROG, MEL[8:], 110, .3); gmel(s(19.4), s(20.0), PROG, MEL[16:], 110, .3)
 A(s(19.0), boing(), .6); A(s(19.5), whoosh(.3), .3)
 # CENA 5 — surpresa
 pad(s(20), s(25.2), [57, 60, 64], .16); [A(s(20) + i * .45, F(nz(.05), "lowpass", 1200) * env(.05, .001, .02), .3) for i in range(5)]  # passinhos
@@ -71,13 +84,13 @@ A(s(24.85), S(clank(), creak(.3) * .5), .55); A(s(25.2), S(pop(1200), pop(1600),
 for i, m in enumerate((60, 64, 67, 72)): M(s(25.25) + i * .1, brass(NT(m), .9), .35)
 A(s(25.4), S(chime(NT(84), 1), chime(NT(88), 1)), .3)
 # CENA 6 — conquista (canção romântica animada)
-drums(s(28), s(36), 120, .3, "x.....x.x.......", "....x.......x..."); chords(s(28), s(36), 120, CMAJ, .2); bassl(s(28), s(36), 240, [48, 55, 45, 52, 41, 48, 43, 50], .2)
-mel(s(28.5), [76, 79, 81, 79, 76, 0, 74, 76, 72, 0, 76, 79, 84, 83, 81, 79, 77, 76, 74, 0, 72, 74, 76, 79, 76, 74, 72, 0, 79, 81, 84, 86], .25, .2)
+drums(s(28), s(36), 120, .26, "x.....x.x.......", "....x.......x..."); gmel(s(28.9), s(34.8), PROG, MEL, 120, .36); bassl(s(28), s(36), 240, [48, 55, 45, 52, 41, 48, 43, 50], .2)
+
 A(s(28.3), S(whoosh(1.0), creak(1.0) * .3), .4)  # cortina abre
 A(s(34.0), F(slide(.8, 700, 300), "lowpass", 1500), .3); A(s(34.85), boing(), .5)
 # CENAS 7-8 — beijo
 M(s(36.0), S(chime(NT(72), 1.2), chime(NT(76), 1.2)), .2); [A(s(36.2) + i * .5, S(hit(.2, 50), hit(.2, 45)), .4) for i in range(2)]  # coração batendo
-A(s(37.2), smooch() * 1.3, 1.); [A(s(37.25) + i * .09, chime(NT(84 + i * 3), .5), .25) for i in range(6)]; M(s(37.2), S(*(slide(1.5, NT(n), NT(n) * 1.01) for n in (60, 64, 67))) * .5, .4)
+A(s(37.2), KISSL, 1.1); [A(s(37.25) + i * .09, chime(NT(84 + i * 3), .5), .25) for i in range(6)]; M(s(37.2), S(*(slide(1.5, NT(n), NT(n) * 1.01) for n in (60, 64, 67))) * .5, .4)
 M(s(37.9), S(F(brass(NT(37), .6), "lowpass", 900), F(brass(NT(38), .6), "lowpass", 900)), .55)
 # CTA
 E = V.END
@@ -90,16 +103,36 @@ def tap(f=1200, v=1.): return F(nz(.05), "bandpass", [f * .6, f * 1.6]) * env(.0
 def hmm(): t = T(.6); return F(sq(140 + 30 * np.sin(np.pi * t / .6), .6, .3), "lowpass", 900) * np.sin(np.pi * t / .6)  # pensamento "hmm?"
 def ding(): return S(chime(NT(96), .7), chime(NT(91), .7), pop(2600) * .5)
 for x in V.CUTS[1:]: A(s(x), F(whoosh(.22), "highpass", 1500), .22)  # cada corte com um "swish"
-for x in (6.1, 21.6): A(s(x), hmm(), .5); A(s(x) + .05, chime(NT(79), .3), .15)  # "?"
+for x in (s3(6.1), s(21.6)): A(x, hmm(), .5); A(x + .05, chime(NT(79), .3), .15)  # "?"
 for x in (2.9, 25.5): A(s(x), S(slide(.25, 600, 1400), chime(NT(88), .3)), .4)  # "!"
-A(s(6.35), ding(), .5); A(s(6.4), S(*(chime(NT(n), .9) for n in (84, 88, 91))), .25)  # ideia
-for x in np.arange(5.0, 8.4, .23): A(s(x) + rv.uniform(0, .05), F(nz(.18), "bandpass", [2500, 5500]) * env(.18, .01, .06) * (1 + np.sin(2 * np.pi * 35 * T(.18))), .16)  # caneta rabiscando o plano
-for x in (5.3, 6.6, 7.6): A(s(x), S(pop(1200), chime(NT(84), .3)), .25)  # cada quadrinho "pronto"
+A(s3(6.35), ding(), .5); A(s3(6.4), S(*(chime(NT(n), .9) for n in (84, 88, 91))), .25)  # ideia
+for x in np.arange(5.0, 8.4, .23): A(s3(x) + rv.uniform(0, .05), F(nz(.18), "bandpass", [2500, 5500]) * env(.18, .01, .06) * (1 + np.sin(2 * np.pi * 35 * T(.18))), .16)  # caneta rabiscando o plano
+for x in (5.3, 6.6, 7.6): A(s3(x), S(pop(1200), chime(NT(84), .3)), .25)  # cada quadrinho "pronto"
 for x in np.arange(25.2, 27.0, .07): A(s(x), F(nz(.03), "highpass", 4000) * env(.03, .001, .01), .2 * rv.uniform(.3, 1))  # confete caindo
 for x in np.arange(36.3, 39.0, .35): A(s(x), chime(NT(int(rv.choice([84, 88, 91, 96]))), .4), .12)  # brilhos do beijo
-A(s(37.22), smooch() * .7, .6); A(s(37.6), smooch() * .5, .4)  # selinho bem audível
+A(s(37.95), KISS2, .7)
 for x in (36.0, 36.45, 36.9): A(s(x), S(hit(.18, 52), hit(.15, 46)), .35)  # coração acelerado
-# passos e guitarra amostrados da cena
+# mais efeitos: vozes de multidão (sem palavras), risadinhas, palmas, assobio, pano
+def vox(f0, d, f1, f2, n=4):
+    out = 0
+    for j in range(n):
+        t = T(d); f = f0 * (1 + .04 * j) * (1 + .02 * np.sin(2 * np.pi * (5 + j) * t)); ph = np.cumsum(f) / SR; x = 2 * (ph % 1) - 1
+        out = out + F(x, "bandpass", [f1 * .8, f1 * 1.2]) + .6 * F(x, "bandpass", [f2 * .85, f2 * 1.15])
+    return out * np.sin(np.pi * T(d) / d) ** .5 * .5
+def giggle(t0, v=.4):
+    for i in range(5): A(t0 + i * .09, F(sq(700 + 90 * (i % 2) + 40 * i, .07, .03), "bandpass", [600, 2600]), v)
+def clap(): return F(nz(.08), "bandpass", [900, 3500]) * env(.08, .0008, .02)
+A(s(5.0), S(slide(.22, 1600, 2300), slide(.25, 2300, 1500)), .35)  # assobio chamando os amigos
+A(s(6.05), S(whoosh(.5), F(nz(.4), "bandpass", [300, 1500]) * env(.4, .005, .15)), .55); A(s(6.15), S(chime(NT(84), .6), chime(NT(91), .6)), .3)  # puxa o pano: tcharam
+A(s(6.2), vox(220, .7, 300, 870), .25)  # "óóó"
+A(s(25.35), vox(240, 1.0, 300, 870), .35); A(s(35.6), vox(200, 1.1, 700, 1100), .3); A(s(37.5), vox(210, 1.3, 700, 1100), .3)  # "óóó" / "ówww"
+for x in (29.6, 30.8, 32.0, 33.2, 34.0): giggle(s(x) + rv.uniform(0, .2), .3)  # risadinhas da Chica
+for x in np.arange(s(31.0), s(33.8), 60 / 120): A(x + rv.uniform(-.01, .01), S(clap(), clap() * .6), .35)  # palmas da dança
+for x in np.arange(32.4, 34.0, .2): A(s(x), F(slide(.15, 900, 1300), "lowpass", 2500), .12)  # balões subindo
+A(s(34.05), S(chime(NT(64), .9), metal(.2, 2400) * .3), .3)  # a rosa cai: "tink" triste
+A(s(2.5), S(slide(.3, 500, 1500), chime(NT(91), .4)), .35)  # olhos de coração (interesse)
+A(s(3.9), slide(.8, 900, 250), .35)  # orelhas murchando
+# passos amostrados da cena
 last, lph = {}, None
 for i in range(int(O * 24), int(E * 24)):
     t = i / 24
@@ -113,7 +146,7 @@ for i in range(int(O * 24), int(E * 24)):
         if sg: last[w] = sg
         if w == "TB":
             ph = kw.get("ph", kw.get("guitar", 0) - 1) if (kw.get("pose") == "gtr" or kw.get("guitar")) else None
-            if ph is not None and ph != lph and ph % 2 == 0: strum(t, [[52, 59, 64, 67], [57, 64, 69, 72], [53, 60, 65, 69], [55, 62, 67, 71]][int(t * .9) % 4], .16, .5)
+            pass
             lph = ph
 # MIX
 def verb(x, sec, seed):
