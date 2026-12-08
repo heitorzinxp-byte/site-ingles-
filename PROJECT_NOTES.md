@@ -23,3 +23,10 @@ Python3 + Pillow + NumPy + SciPy 1.18 + ffmpeg; fonte Inter em /usr/share/fonts;
 
 ## Status
 Completos (universal entregue): fvf, sbj, gfg, tvw, gf_vs_puppet, mg, ff, rf, rox. Inacabado: sml.
+
+## REGRA PERMANENTE — GANCHO (vale para todas as criações a partir de 2026-12-08)
+- Todo vídeo abre com um GANCHO de exatamente 1.5 s (constante `HOOK_DUR` em `animacao_modelo/regras.py`).
+- Precisa ser MUITO apelativo, para segurar todo mundo: o clímax mais forte do episódio, sem tela "parada".
+  - Imagem forte já no quadro 0, com flash, quadro de impacto, tremida, zoom e cortes secos (cerca de 0.3–0.5 s cada).
+  - Golpe sonoro no 1º milésimo: sem fade-in. Mux com `alimiter ... latency=1`; nunca um limitador sem compensação de atraso.
+  - Universal: nada de texto ou fala. Deixa a pergunta "como chegou nisso?" e corta para a história ou para o VS.
