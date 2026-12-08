@@ -43,7 +43,7 @@ A(0, S(smooch() * 1.4, pop(1800)), 1.2); M(0, S(chime(NT(76), 1.0), chime(NT(79)
 M(1.0, S(F(brass(NT(37), .5), "lowpass", 900), F(brass(NT(38), .5), "lowpass", 900), static(.2) * .4), .7)  # ciúme
 A(V.HOOK, S(tape(.5)[::-1], static(.5) * .4), .8)  # fita rebobinando
 # CENA 2 — rejeição
-s = lambda x: O + x
+s = lambda x: O + V.vt(x)  # tempo da história -> vídeo
 chords(s(0), s(2.9), 96, CMAJ, .16); mel(s(1.1), [72, 74, 76, 79, 76, 74, 72, 76, 79, 84], .12, .22)
 for x in (1.1, 1.4, 1.7, 2.0): strum(s(x), [64, 67, 72, 76], .28, .6)
 A(s(.75), S(chime(NT(96), .3), chime(NT(100), .3)), .2)  # brilho do sorriso

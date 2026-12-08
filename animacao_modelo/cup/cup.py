@@ -6,12 +6,16 @@ from PIL import Image, ImageDraw
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(H, ".."); sys.path[:0] = [os.path.join(R, p) for p in ("tvw", "fvf", "sbj", "sml", "")]
 from chars5 import toy, w_freddy, w_bonnie, w_chica, w_foxy, bb
 from cen5 import salao, palco, FL
-from chars import flip
+from chars import flip, SR as SRECT
+from chars5 import TP
 from regras import HOOK_DUR
 import v5_sml as V5
 from v9_sml import tw, ease, eo, ei, lerp, cl, bt, q, path, gold_btn, sparks, burst, dust, FNT, shade
 FPS = 24; W, HH = 810, 480; HOOK = HOOK_DUR; RW = .5; T0 = HOOK + RW  # história começa em T0
-END = T0 + 39.0; DUR = END + 5.0  # 39 s de história + CTA
+KN = [(0, 0), (5.6, 5), (20.6, 20), (29.0, 28), (40.0, 39)]  # vídeo->história: mais respiro na rejeição e na surpresa
+def smap(v): return float(np.interp(v, [a for a, b in KN], [b for a, b in KN]))
+def vt(x): return float(np.interp(x, [b for a, b in KN], [a for a, b in KN]))
+END = T0 + 40.0; DUR = END + 5.0  # 39 s de história + CTA
 def rr(s): return random.Random(s)
 # ---------------- sprites ----------------
 FN = {"TB": lambda **k: toy("bonnie", **k), "TC": lambda **k: toy("chica", **k), "TF": lambda **k: toy("freddy", **k), "BB": bb, "WF": w_freddy, "WC": w_chica, "WX": w_foxy, "WB": w_bonnie}
@@ -23,7 +27,7 @@ def guitar(d, strum=0):  # guitarra vermelha do Toy Bonnie
     if strum: d.line([(46, 128 - strum), (54, 116 - strum)], fill="#fff6a0", width=2)
 @functools.lru_cache(maxsize=3000)
 def _spr(w, kw):
-    k = dict(kw); g = k.pop("guitar", 0); ears = k.pop("ears", 0); cl_ = k.pop("closed", 0); love = k.pop("love", 0)
+    k = dict(kw); g = k.pop("guitar", 0); ears = k.pop("ears", 0); cl_ = k.pop("closed", 0); love = k.pop("love", 0); trn = k.pop("turn", 0)
     if cl_ or love: k["eyes"] = "off"
     im = FN[w](**k); d = ImageDraw.Draw(im)
     if w in EYES and (cl_ or love):
@@ -32,9 +36,18 @@ def _spr(w, kw):
             ex += lx; ey += y0; d.ellipse([ex - 10, ey - 10, ex + 10, ey + 9], fill=fc)
             if love: d.polygon([(ex, ey + 7), (ex - 8, ey - 1), (ex - 5, ey - 6), (ex, ey - 3), (ex + 5, ey - 6), (ex + 8, ey - 1)], fill="#ff3a7a", outline="#6a0020")
             else: d.arc([ex - 7, ey - 6, ex + 7, ey + 4], 20, 160, fill="#1a1020", width=2)
-    if ears:  # orelhas murchas
-        band = im.crop((0, 0, 140, 34)); d.rectangle([0, 0, 140, 33], fill=(0, 0, 0, 0)); band = band.resize((140, 14), Image.NEAREST); im.alpha_composite(band.rotate(0), (0, 20))
     if g: guitar(d, g if g > 1 else 0)
+    pad = 0
+    if w == "TB":  # a ponta das orelhas sai do quadro 140x200: tela mais alta e orelha redesenhada inteira
+        pad = 24; big = Image.new("RGBA", (140, 200 + pad)); big.alpha_composite(im, (0, pad)); im = big; d = ImageDraw.Draw(im)
+        hx, hy = 70 + k.get("lean", 0) + k.get("tilt", 0), 44 + k.get("crouch", 0) + pad; B = TP["bonnie"]["b"]
+        for s_ in (-1, 1): SRECT(d, [hx + s_ * 15 - 9, hy - 60, hx + s_ * 15 + 9, hy - 38], B, 4); SRECT(d, [hx + s_ * 15 - 5, hy - 57, hx + s_ * 15 + 5, hy - 41], ("#c8b8c8", "#e8dce8", "#ffffff"), 3)
+        if ears:  # orelhas murchas
+            band = im.crop((0, 0, 140, 50)); d.rectangle([0, 0, 140, 49], fill=(0, 0, 0, 0)); im.alpha_composite(band.resize((140, 24), Image.NEAREST), (0, 26))
+    if trn:  # vira o rosto (3/4) na direção do par: o focinho vai para a borda
+        a = np.array(im); c = 70 + k.get("lean", 0) + k.get("tilt", 0); nc = c + trn; L_, R_ = c - 29, c + 29; xs = np.arange(140, dtype=np.float32)  # rosto fica no lugar; os traços vão para a borda da frente
+        src = np.where(xs < nc, L_ + (xs - L_) * (c - L_) / (nc - L_), c + (xs - nc) * (R_ - c) / max(1, R_ - nc)); src = np.where((xs < L_) | (xs > R_), xs, src).clip(0, 139).astype(int)
+        hb = 70 + k.get("crouch", 0) + pad; a[:hb] = a[:hb][:, src]; im = Image.fromarray(a, "RGBA")
     return im
 def spr(w, **kw): return _spr(w, tuple(sorted(kw.items())))
 HAND = {1: (114, 84), 0: (116, 120), 4: (100, 110)}
@@ -129,9 +142,9 @@ def bg(cur=0., light=True, dark=0.):
 def A(w, x, f=1, y=0, z=1., ang=0, clip=None, **kw): return dict(w=w, x=x, f=f, y=y, z=z, ang=ang, clip=clip, kw=kw)
 def put(im, a):
     sp = spr(a["w"], **a["kw"]); sp = flip(sp) if a["f"] < 0 else sp
-    if a["clip"] is not None: sp = sp.copy(); top = a["clip"] - (FL + a["y"] - 188); ImageDraw.Draw(sp).rectangle([0, max(0, int(top)), 140, 200], fill=(0, 0, 0, 0))
-    ox, oy = 70, 188
-    if a["ang"]: big = Image.new("RGBA", (220, 260)); big.alpha_composite(sp, (40, 30)); sp = big.rotate(a["ang"], center=(110, 218), resample=Image.NEAREST); ox, oy = 110, 218
+    if a["clip"] is not None: sp = sp.copy(); top = a["clip"] - (FL + a["y"] - 188 - (sp.height - 200)); ImageDraw.Draw(sp).rectangle([0, max(0, int(top)), 140, 200], fill=(0, 0, 0, 0))
+    ox, oy = 70, 188 + sp.height - 200
+    if a["ang"]: big = Image.new("RGBA", (220, 260)); big.alpha_composite(sp, (40, 30 - (sp.height - 200))); sp = big.rotate(a["ang"], center=(110, 218), resample=Image.NEAREST); ox, oy = 110, 218
     im.alpha_composite(sp, (int(a["x"] - ox), int(FL + a["y"] - oy)))
 def walk(t, keys, stride=26):
     x, vx, ph = path(t, keys, stride); mv = abs(vx) > 8; return x, (q(math.sin(ph * 2 * math.pi)) if mv else 0.), (-int(abs(math.sin(ph * 2 * math.pi)) * 2) if mv else 0), vx
@@ -277,13 +290,15 @@ def S6(s):  # A CONQUISTA
     cam = ckeys(u, [(0, 405, 1.0, None), (1.4, 405, 1.0, None), (1.41, 380, 1.5, None), (3.0, 380, 1.6, None), (3.01, 220, 1.4, None), (4.4, 230, 1.4, None), (4.41, 480, 1.05, 240), (5.8, 480, 1.05, 220),
                     (5.81, 745, 1.9, FL - 120), (6.8, 745, 2.0, FL - 110), (6.81, 395, 1.6, None), (8, 395, 1.7, None)])
     return dict(bg=(cur, True, 0.), act=act, back=back, front=front, cam=cam, spots=(1., ((255, 120, 170), (255, 240, 160), (120, 200, 255))))
+KX, KY, KM = 373, 0, (402, FL - 130)  # posição do selinho (ajustada no quadro)
 def S78(s):  # FINAL + BEIJO
     u = s - 36; act, back, front = [], [], []
     back.append(lambda d: big_cup(d, 470, 1., 1., part="wrap"))
-    tcx = lerp(362, 374, ease(u / .6)); kiss = u > 1.2
-    act.append(A("TB", 430, -1, 0, z=1.5, lean=5 if kiss else 0, mood="shock" if u < .9 else "smile", closed=1 if u > .9 else 0, crouch=0))
-    act.append(A("TC", tcx, 1, 0, z=1.4, lean=5 if kiss else 0, arm=1, closed=1 if u > .6 else 0, mood="smile"))
-    if kiss: front.append(lambda d: burst_hearts(d, 402, FL - 165, ((u - 1.2) / 1.0) % 1, 10, 5 + int((u - 1.2) / 1.0), 70)); front.append(lambda d: burst_hearts(d, 402, FL - 165, ((u - 1.7) / 1.0) % 1, 8, 9, 50) if u > 1.7 else None)
+    tcx = lerp(362, 374, ease(u / .6)) if u < 1.0 else lerp(374, KX, ease((u - 1.0) / .25)); kiss = u > 1.2; tn = int(2 * round(12 * ease((u - .95) / .3))) if u > .95 else 0
+    act.append(A("TB", 430, -1, 0, z=1.5, turn=tn, mood="shock" if u < .9 else "smile", closed=1 if u > .9 else 0, crouch=0))
+    act.append(A("TC", tcx, 1, -KY if u > 1.0 else 0, z=1.6, turn=tn, arm=1, closed=1 if u > .6 else 0, mood="smile"))
+    if kiss: front.append(lambda d: burst_hearts(d, KM[0], KM[1] - 70, ((u - 1.2) / 1.0) % 1, 10, 5 + int((u - 1.2) / 1.0), 70)); front.append(lambda d: burst_hearts(d, KM[0], KM[1] - 70, ((u - 1.7) / 1.0) % 1, 8, 9, 50) if u > 1.7 else None)
+    if bt(u, 1.2, 1.55): front.append(lambda d: heart(d, KM[0], KM[1] - 14 - 30 * (u - 1.2), int(4 + 8 * eo((u - 1.2) / .2))))
     if u > 1.9:  # Withered Bonnie espia ao fundo, com ciúme
         act.append(A("WB", lerp(520, 478, ease((u - 1.9) / .4)), -1, 0, z=.5, tilt=-6, arm=4, crouch=2)); front.append(lambda d: [d.line([(470 + i * 8, FL - 214), (474 + i * 8, FL - 206)], fill="#ff3040", width=3) for i in range(3)] if u > 2.3 else None)
     cam = ckeys(u, [(0, 400, 2.4, FL - 150), (1.2, 402, 2.8, FL - 155), (1.9, 420, 2.5, FL - 155), (3, 425, 2.4, FL - 150)])
@@ -352,7 +367,7 @@ def small(t):
         if t < 1.0: im, _ = world(37.7 + t * .5); return view(im, (402, FL - 160, 3.4 - .5 * eo(t))), "hook"
         im, _ = world(38.6 + (t - 1) * .4); return view(im, (480, FL - 165, 3.2)), "hook"
     if t < T0: return story(lerp(38.5, 0., ease((t - HOOK) / RW))), "rewind"
-    if t < END: return story(t - T0), "story"
+    if t < END: return story(smap(t - T0)), "story"
     return cta(t - END), "cta"
 def frame(t, out=(1080, 1920)):
     sm, mode = small(t); sm = sm.convert("RGBA"); sh = 0
@@ -363,7 +378,7 @@ def frame(t, out=(1080, 1920)):
         if k < .12: sm.alpha_composite(Image.new("RGBA", sm.size, (255, 255, 255, int(230 * (1 - k / .12)))))
         sh = 5 * max(0, 1 - k / .3)
     if mode == "story":
-        s = t - T0; k = min([s - c for c in CUTS if s >= c] + [9])
+        s = smap(t - T0); k = min([s - c for c in CUTS if s >= c] + [9])
         if k < .08: sm.alpha_composite(Image.new("RGBA", sm.size, (255, 255, 255, int(150 * (1 - k / .08)))))
         if 25.2 <= s < 25.5: sh = 6 * (1 - (s - 25.2) / .3)
         if 7.95 <= s < 8.3 or bt(s, 10.3, 10.4) or bt(s, 10.8, 10.9) or bt(s, 11.3, 11.4) or bt(s, 11.7, 11.8): sh = max(sh, 3)
