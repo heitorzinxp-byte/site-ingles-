@@ -9,7 +9,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 import tl_sml as T
 from cen_sml import hall, gate, WW, WH, FLOOR, DUCTS
-from chars_sml import lefty, ennard, mimic_suit, spring
+from chars_sml import lefty, ennard, mimic_suit
+from spring_dark import spring_dark as spring  # Springtrap sombrio (pedido do criador)
 from chars import flip
 from PIL import ImageFont
 class V3:  # mesma marca d'água de sbj/video3.py (aquele módulo exige PNGs de sbj/cen/ não versionados)
