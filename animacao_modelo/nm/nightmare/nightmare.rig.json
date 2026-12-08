@@ -1,0 +1,541 @@
+{
+ "canvas": [
+  192,
+  256
+ ],
+ "feet": [
+  98,
+  248
+ ],
+ "order": [
+  "speaker_mount_L",
+  "speaker_mount_R",
+  "pelvis",
+  "thigh_L",
+  "thigh_R",
+  "shin_L",
+  "shin_R",
+  "foot_L",
+  "foot_R",
+  "torso",
+  "abdomen_mechanics",
+  "shoulder_L",
+  "shoulder_R",
+  "upper_arm_L",
+  "upper_arm_R",
+  "forearm_L",
+  "forearm_R",
+  "hand_L",
+  "hand_R",
+  "mouth_interior",
+  "jaw_lower",
+  "lower_teeth",
+  "head_shell",
+  "jaw_upper",
+  "upper_teeth",
+  "eye_L",
+  "eye_R",
+  "speaker_L",
+  "speaker_R",
+  "hat",
+  "bowtie"
+ ],
+ "parts": {
+  "thigh_L": {
+   "file": "parts/thigh_L.png",
+   "origin_global": [
+    58,
+    152
+   ],
+   "pivot_global": [
+    80,
+    166
+   ],
+   "pivot_local": [
+    22,
+    14
+   ],
+   "parent": "pelvis"
+  },
+  "shin_L": {
+   "file": "parts/shin_L.png",
+   "origin_global": [
+    57,
+    187
+   ],
+   "pivot_global": [
+    72,
+    198
+   ],
+   "pivot_local": [
+    15,
+    11
+   ],
+   "parent": "thigh_L"
+  },
+  "foot_L": {
+   "file": "parts/foot_L.png",
+   "origin_global": [
+    41,
+    220
+   ],
+   "pivot_global": [
+    68,
+    230
+   ],
+   "pivot_local": [
+    27,
+    10
+   ],
+   "parent": "shin_L"
+  },
+  "thigh_R": {
+   "file": "parts/thigh_R.png",
+   "origin_global": [
+    101,
+    152
+   ],
+   "pivot_global": [
+    116,
+    166
+   ],
+   "pivot_local": [
+    15,
+    14
+   ],
+   "parent": "pelvis"
+  },
+  "shin_R": {
+   "file": "parts/shin_R.png",
+   "origin_global": [
+    111,
+    187
+   ],
+   "pivot_global": [
+    124,
+    198
+   ],
+   "pivot_local": [
+    13,
+    11
+   ],
+   "parent": "thigh_R"
+  },
+  "foot_R": {
+   "file": "parts/foot_R.png",
+   "origin_global": [
+    105,
+    220
+   ],
+   "pivot_global": [
+    128,
+    230
+   ],
+   "pivot_local": [
+    23,
+    10
+   ],
+   "parent": "shin_R"
+  },
+  "pelvis": {
+   "file": "parts/pelvis.png",
+   "origin_global": [
+    62,
+    148
+   ],
+   "pivot_global": [
+    98,
+    150
+   ],
+   "pivot_local": [
+    36,
+    2
+   ],
+   "parent": "root"
+  },
+  "torso": {
+   "file": "parts/torso.png",
+   "origin_global": [
+    50,
+    80
+   ],
+   "pivot_global": [
+    98,
+    150
+   ],
+   "pivot_local": [
+    48,
+    70
+   ],
+   "parent": "root"
+  },
+  "abdomen_mechanics": {
+   "file": "parts/abdomen_mechanics.png",
+   "origin_global": [
+    66,
+    138
+   ],
+   "pivot_global": [
+    98,
+    150
+   ],
+   "pivot_local": [
+    32,
+    12
+   ],
+   "parent": "torso"
+  },
+  "bowtie": {
+   "file": "parts/bowtie.png",
+   "origin_global": [
+    82,
+    104
+   ],
+   "pivot_global": [
+    98,
+    112
+   ],
+   "pivot_local": [
+    16,
+    8
+   ],
+   "parent": "torso"
+  },
+  "shoulder_L": {
+   "file": "parts/shoulder_L.png",
+   "origin_global": [
+    36,
+    83
+   ],
+   "pivot_global": [
+    54,
+    98
+   ],
+   "pivot_local": [
+    18,
+    15
+   ],
+   "parent": "torso"
+  },
+  "upper_arm_L": {
+   "file": "parts/upper_arm_L.png",
+   "origin_global": [
+    21,
+    87
+   ],
+   "pivot_global": [
+    54,
+    98
+   ],
+   "pivot_local": [
+    33,
+    11
+   ],
+   "parent": "shoulder_L"
+  },
+  "forearm_L": {
+   "file": "parts/forearm_L.png",
+   "origin_global": [
+    11,
+    116
+   ],
+   "pivot_global": [
+    32,
+    126
+   ],
+   "pivot_local": [
+    21,
+    10
+   ],
+   "parent": "upper_arm_L"
+  },
+  "hand_L": {
+   "file": "parts/hand_L.png",
+   "origin_global": [
+    7,
+    139
+   ],
+   "pivot_global": [
+    21,
+    147
+   ],
+   "pivot_local": [
+    14,
+    8
+   ],
+   "parent": "forearm_L"
+  },
+  "shoulder_R": {
+   "file": "parts/shoulder_R.png",
+   "origin_global": [
+    124,
+    83
+   ],
+   "pivot_global": [
+    142,
+    98
+   ],
+   "pivot_local": [
+    18,
+    15
+   ],
+   "parent": "torso"
+  },
+  "upper_arm_R": {
+   "file": "parts/upper_arm_R.png",
+   "origin_global": [
+    131,
+    87
+   ],
+   "pivot_global": [
+    142,
+    98
+   ],
+   "pivot_local": [
+    11,
+    11
+   ],
+   "parent": "shoulder_R"
+  },
+  "forearm_R": {
+   "file": "parts/forearm_R.png",
+   "origin_global": [
+    154,
+    116
+   ],
+   "pivot_global": [
+    164,
+    126
+   ],
+   "pivot_local": [
+    10,
+    10
+   ],
+   "parent": "upper_arm_R"
+  },
+  "hand_R": {
+   "file": "parts/hand_R.png",
+   "origin_global": [
+    153,
+    139
+   ],
+   "pivot_global": [
+    175,
+    147
+   ],
+   "pivot_local": [
+    22,
+    8
+   ],
+   "parent": "forearm_R"
+  },
+  "speaker_mount_L": {
+   "file": "parts/speaker_mount_L.png",
+   "origin_global": [
+    69,
+    8
+   ],
+   "pivot_global": [
+    84,
+    24
+   ],
+   "pivot_local": [
+    15,
+    16
+   ],
+   "parent": "head_shell"
+  },
+  "speaker_L": {
+   "file": "parts/speaker_L.png",
+   "origin_global": [
+    60,
+    0
+   ],
+   "pivot_global": [
+    71,
+    9
+   ],
+   "pivot_local": [
+    11,
+    9
+   ],
+   "parent": "head_shell"
+  },
+  "speaker_mount_R": {
+   "file": "parts/speaker_mount_R.png",
+   "origin_global": [
+    113,
+    8
+   ],
+   "pivot_global": [
+    114,
+    24
+   ],
+   "pivot_local": [
+    1,
+    16
+   ],
+   "parent": "head_shell"
+  },
+  "speaker_R": {
+   "file": "parts/speaker_R.png",
+   "origin_global": [
+    117,
+    0
+   ],
+   "pivot_global": [
+    128,
+    9
+   ],
+   "pivot_local": [
+    11,
+    9
+   ],
+   "parent": "head_shell"
+  },
+  "head_shell": {
+   "file": "parts/head_shell.png",
+   "origin_global": [
+    53,
+    14
+   ],
+   "pivot_global": [
+    98,
+    82
+   ],
+   "pivot_local": [
+    45,
+    68
+   ],
+   "parent": "torso"
+  },
+  "eye_L": {
+   "file": "parts/eye_L.png",
+   "origin_global": [
+    86,
+    40
+   ],
+   "pivot_global": [
+    89,
+    41
+   ],
+   "pivot_local": [
+    3,
+    1
+   ],
+   "parent": "head_shell"
+  },
+  "eye_R": {
+   "file": "parts/eye_R.png",
+   "origin_global": [
+    106,
+    42
+   ],
+   "pivot_global": [
+    109,
+    43
+   ],
+   "pivot_local": [
+    3,
+    1
+   ],
+   "parent": "head_shell"
+  },
+  "hat": {
+   "file": "parts/hat.png",
+   "origin_global": [
+    92,
+    0
+   ],
+   "pivot_global": [
+    106,
+    20
+   ],
+   "pivot_local": [
+    14,
+    20
+   ],
+   "parent": "head_shell"
+  },
+  "mouth_interior": {
+   "file": "parts/mouth_interior.png",
+   "origin_global": [
+    62,
+    62
+   ],
+   "pivot_global": [
+    99,
+    72
+   ],
+   "pivot_local": [
+    37,
+    10
+   ],
+   "parent": "head_shell"
+  },
+  "jaw_upper": {
+   "file": "parts/jaw_upper.png",
+   "origin_global": [
+    56,
+    52
+   ],
+   "pivot_global": [
+    99,
+    72
+   ],
+   "pivot_local": [
+    43,
+    20
+   ],
+   "parent": "head_shell"
+  },
+  "upper_teeth": {
+   "file": "parts/upper_teeth.png",
+   "origin_global": [
+    59,
+    65
+   ],
+   "pivot_global": [
+    99,
+    72
+   ],
+   "pivot_local": [
+    40,
+    7
+   ],
+   "parent": "jaw_upper"
+  },
+  "jaw_lower": {
+   "file": "parts/jaw_lower.png",
+   "origin_global": [
+    60,
+    92
+   ],
+   "pivot_global": [
+    99,
+    72
+   ],
+   "pivot_local": [
+    39,
+    -20
+   ],
+   "parent": "head_shell"
+  },
+  "lower_teeth": {
+   "file": "parts/lower_teeth.png",
+   "origin_global": [
+    62,
+    79
+   ],
+   "pivot_global": [
+    99,
+    72
+   ],
+   "pivot_local": [
+    37,
+    -7
+   ],
+   "parent": "jaw_lower"
+  }
+ }
+}
