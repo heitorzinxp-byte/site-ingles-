@@ -201,7 +201,7 @@ def scene(t):
     if bt(t, 32.0, 32.6): lkw.update(arm="push", lean=6)
     if bt(t, 35.6, 37.4): lkw["tilt"] = 4 * (1 if (t * 1.2) % 1 < .5 else -1)
     if t >= 37.8:  # de joelhos
-        lkw["crouch"] = 14; lkw["lean"] = -3 if t < 42.6 else 2
+        lkw["crouch"] = 14 + (int(math.sin(t * 13) > .7) if t < 47 else 0); lkw["lean"] = -3 if t < 42.6 else 2
     if t >= 42.8: lkw["hatch"] = q(ease((t - 43) / 2.5)); lkw["eyes"] = "glow" if t < 47.6 else "off"
     if t >= 50: lkw.update(hatch=1., eyes="off", crouch=18, tilt=-3)
     if t >= 83.0: k = ease((t - 83.6) / .8); lkw.update(hatch=q(1 - ease((t - 83.0) / .8)), eyes="glow" if t > 83.7 else "off", crouch=int(lerp(18, 0, k)), tilt=0)
@@ -219,7 +219,7 @@ def scene(t):
           (77.0, 712), (78.0, 700), (82, 700), (83.0, 494)]
     if bt(t, 52.2, 83.0):
         px, pvx, _, _, _ = walker("P", t, pk); jump = -int(140 * math.sin(math.pi * cl((t - 52.2) / .7, 0, 1))) if t < 52.9 else 0
-        hov = -10 - int(5 * math.sin(t * 3)) if t > 53.6 else 0; cr = int(20 * (1 - eo((t - 52.9) / .7))) if bt(t, 52.9, 53.6) else 0
+        hov = -10 - int(5 * math.sin(t * 3)) if t > 53.6 else 0; px += 8 * math.sin(t * 1.7) if bt(t, 58, 75) else 0; cr = int(20 * (1 - eo((t - 52.9) / .7))) if bt(t, 52.9, 53.6) else 0
         pf = 1 if (pvx >= -20 or t > 75.8) else -1
         if bt(t, 75.3, 76.6): pf = 1
         ra, la, ln = ((4, 34), (2, 80)), ((-4, 34), (-2, 80)), 0
@@ -237,7 +237,7 @@ def scene(t):
         if t < 13.45:  # cai do duto
             u = (t - 13.0) / .45; act.append(A_("A", 650 + 10 * u, -1, -int(300 * (1 - u * u)), dict(arm=1, crouch=-2, eyes="glow"), ang=0, z=2))
         elif t < 34.0 or t >= 37.0:
-            ak = [(13.45, 660), (13.7, 660), (14.1, 625), (14.4, 625), (17.4, 690), (30, 690), (31.0, 710), (31.2, 710), (31.6, 680), (32.0, 680), (32.4, 680), (32.8, 740), (33.4, 740), (34.0, 665),
+            ak = [(13.45, 660), (13.7, 660), (14.1, 625), (14.4, 625), (17.4, 690), (30, 690), (30.4, 730), (30.8, 700), (31.0, 710), (31.2, 710), (31.6, 680), (32.0, 680), (32.4, 680), (32.8, 740), (33.4, 740), (34.0, 665),
                   (37.0, 640), (37.4, 640), (37.8, 575), (38.6, 600), (46.6, 600), (47.6, 640), (53.6, 640), (54.0, 612), (54.4, 615), (54.85, 615), (55.1, 650), (55.6, 650), (55.95, 665), (56.3, 665),
                   (57.0, 745), (57.5, 750), (72.6, 750), (73.5, 800)]
             ax, avx, ast, aln, abob = walker("A", t, ak, 26); af = 1 if avx > 8 else -1
@@ -359,7 +359,7 @@ def cam(t):
     for e0, e1 in zip(CAM, CAM[1:]):
         if e0[0] <= t < e1[0]:
             u = 0. if e1[0] in HARD else ease((t - e0[0]) / (e1[0] - e0[0]))
-            z = lerp(e0[3], e1[3], u); cx = lerp(e0[1], e1[1], u)
+            z = lerp(e0[3], e1[3], u); cx = lerp(e0[1], e1[1], u); z = z * 1.15 if z < 2 else z
             cy = lerp(e0[2] if e0[2] is not None else cy_floor(e0[3]), e1[2] if e1[2] is not None else cy_floor(e1[3]), u); return cx, cy, z
     e = CAM[-1]; return e[1], cy_floor(e[3]), e[3]
 
@@ -521,10 +521,12 @@ def story_view(ts, camo=None):
     else:
         x0 = cl(cx - cw / 2, 0, W2 - cw); y0 = cl(cy - ch / 2, 0, H2 - ch); crop = im.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch)))
     return crop.resize((360, 640), Image.NEAREST)
+HOOK = [(26.5, 470, 400), (54.8, 610, 390), (67.6, 290, 420), (77.2, 820, 420)]
 def small(t):
     """quadro 360x640 do vídeo em t (antes de ampliar)."""
-    if t < 1.0: return story_view(51.4, (500, 405, 2.3 + .4 * t)), "hook"   # GANCHO 1: a Puppet saindo do Lefty
-    if t < 2.0: return story_view(80.3 + (t - 1.0) * .6, (800, 340, 2.3 + .3 * (t - 1))), "hook"  # GANCHO 2: Springtrap preso, olhos acesos
+    if t < 2.0:  # GANCHO: 4 golpes do clímax em cortes secos, cada um com zoom de soco
+        i = min(3, int(t / .5)); u = (t - i * .5) / .5; ts, cx, cy = HOOK[i]
+        return story_view(ts - .06 + u * .3, (cx, cy, 1.9 + .6 * eo(u * 2))), "hook"
     if t < 3.0: u = ease(t - 2.0); return story_view(lerp(81.0, 8.0, u)), "rewind"  # volta no tempo
     if t < 7.6: return vs_card(t)
     if t < 85.5: return story_view(t), "story"
@@ -549,7 +551,11 @@ def frame(t, out=(1080, 1920)):
         g = np.asarray(sm.convert("L"), dtype=np.float32); v = np.where(g > 70, 255, 0).astype(np.uint8); v = 255 - v if int(t * 24) % 2 else v
         sm = Image.merge("RGBA", (Image.fromarray(v),) * 3 + (Image.new("L", sm.size, 255),))
     if mode == "story": hud(sm, t)
-    if mode == "hook" and 1.85 < t < 2.0: sm.alpha_composite(Image.new("RGBA", sm.size, (255, 255, 255, 160)))
+    if mode == "hook":
+        u = (t % .5) / .5
+        if u < .12: sm.alpha_composite(Image.new("RGBA", sm.size, (255, 255, 255, int(220 * (1 - u / .12)))))
+        if .12 <= u < .2: g = np.asarray(sm.convert("L")); v = np.where(g > 70, 0, 255).astype(np.uint8); sm = Image.merge("RGBA", (Image.fromarray(v),) * 3 + (Image.new("L", sm.size, 255),))
+        sh = 8 * (1 - u)
     if sh: sm = sm.transform(sm.size, Image.AFFINE, (1, 0, int(math.sin(t * 70) * sh), 0, 1, 0), resample=Image.NEAREST)
     big = sm.convert("RGB").resize(out, Image.NEAREST)
     if out == (1080, 1920): big.paste(V5.V3.WM, (190, int(120 + 1580 * (.5 - .5 * math.cos(2 * math.pi * t / 15)))), V5.V3.WM)

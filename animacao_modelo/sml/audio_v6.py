@@ -27,8 +27,24 @@ def stab(t0, notes, v=.25): M(t0, F(sum(sq(NT(n), .35, .15) for n in notes), "lo
 def musicbox(a, notes, step=.42, v=.18):
     for i, n in enumerate(notes): A(a + i * step, chime(NT(n), 1.3), v)
 
+rv = np.random.default_rng(21)
+def claw(): return S(F(nz(.25), "bandpass", [2500, 7000]) * env(.25, .001, .06) * 1.2, slide(.18, 2600, 900) * .35)  # garra (Mimic)
+def whip(): return S(F(nz(.12), "highpass", 2500) * env(.12, .0005, .02) * 1.6, slide(.4, 1800, 300) * .3, chime(NT(73), .6) * .5, chime(NT(74), .6) * .5)  # braço-chicote + dissonância (Puppet)
+def wirezap(): return S(zap(.25), F(nz(.3), "bandpass", [1200, 4000]) * env(.3, .002, .08), servo(.2, 1500, 600))  # fio elétrico (Ennard)
+def heavy(): return S(bangd() * 1.2, metal(.9, 140), hit(.8, 38))  # metal pesado (Springtrap / Lefty)
+ATK = {14.0: claw, 14.1: heavy, 20.8: claw, 22.6: wirezap, 26.5: claw, 32.4: heavy, 37.8: heavy, 54.8: whip, 55.7: whip, 57.5: whip, 63.5: wirezap, 66.3: claw, 67.0: wirezap, 67.6: wirezap, 68.6: wirezap, 74.6: wirezap, 77.2: heavy}
+def arp(a, b, bpm, notes, v=.12):  # arpejo de sintetizador
+    st = 60 / bpm / 4
+    for i, x in enumerate(np.arange(a, b, st)): M(x, F(sq(NT(notes[i % len(notes)]), st * .8, .05), "lowpass", 3000), v)
+def puppet_theme(a, b, v=.22):  # tema original da Puppet: caixinha em menor sobre o ritmo
+    mel = [69, 72, 76, 75, 72, 69, 68, 71, 74, 72, 68, 64]
+    for i, x in enumerate(np.arange(a, b, .3)): A(x, chime(NT(mel[i % len(mel)] + 12), .7), v)
 # GANCHO e volta no tempo
-M(0, S(bangd(), subdrop(1.)), .9); heart(.1, 1.9, 130, .5); M(1.0, S(hit(1.0, 40), metal(1.0, 160)), .7); A(1.0, doorslam(), .5); A(1.85, F(nz(.15), "highpass", 2000) * env(.15, .001, .05), .6)
+# gancho: 4 golpes, cada um com timbre próprio, sobre um riser
+A(0, riser(2.0), .45)
+for i, snd in enumerate((lambda: claw(), lambda: whip(), lambda: wirezap(), lambda: S(doorslam() * 1.5, metal(1.5, 170), hit(1.2, 34)))):
+    A(i * .5, S(snd(), hit(.4, 50 + i * 12)), 1.); A(i * .5, F(nz(.08), "highpass", 3000) * env(.08, .001, .02), .5)
+M(0, sub := subdrop(2.0), .6)
 A(2.0, S(tape(1.0)[::-1], static(1.0) * .5, slide(1.0, 1800, 120) * .4), .8)
 # CARTÃO VS
 for i, x in enumerate((3.1, 3.25, 3.4, 3.55)): A(x, whoosh(.35), .5); A(x + .3, hit(.3, 70 + i * 10), .5)
@@ -42,8 +58,9 @@ A(12.4, servo(.6, 300, 500), .2); A(13.0, S(whoosh(.4), riser(.45)), .5)
 M(13.45, S(bangd(), subdrop(.8)), .8)
 drums(13.6, 29.6, 134, .42); bass(13.6, 29.6, 134, [33, 33, 34, 31]); pad(14, 29.6, [45, 46, 52], .25)
 for x in np.arange(13.6, 29.6, 60 / 134 * 8): stab(x, [57, 58, 64], .18)
+arp(17.4, 22.6, 134, [57, 60, 64, 67, 64, 60]); arp(23.0, 29.4, 134, [57, 61, 64, 68, 64, 61], .14)  # Chica -> Foxy: o arpejo muda junto
 # RODADA 2 (pesada)
-drums(29.8, 41.6, 104, .48, "x.....x...x.....", "........x......."); bass(29.8, 41.6, 104, [31, 31, 30, 34]); pad(30, 41.6, [43, 46, 49], .25)
+drums(29.8, 41.6, 104, .48, "x.....x...x.....", "........x......."); [A(x, metal(.4, 180 + 40 * (i % 3)), .25) for i, x in enumerate(np.arange(29.8, 41.6, 60 / 104 * 2))]; bass(29.8, 41.6, 104, [31, 31, 30, 34]); pad(30, 41.6, [43, 46, 49], .25)
 # RECONHECIMENTO: quase silêncio + caixinha de música da Puppet
 musicbox(43.0, [81, 84, 80, 77, 79, 76, 77, 72], .55, .2); heart(43.5, 49.8, 64, .45); pad(43, 50, [44, 45, 51], .28)
 A(45.6, subdrop(1.6), .6); A(46.6, S(slide(.5, 1600, 400) * .3, static(.3) * .4), .5); A(47.6, S(zap(.2), static(.4) * .6), .6)
@@ -52,9 +69,10 @@ A(50.0, S(creak(2.2), servo(2.2, 120, 400), riser(2.2)), .6); A(52.2, S(whoosh(.
 M(52.9, S(bangd() * 1.3, subdrop(1.2), brass(NT(38), 1.2), brass(NT(45), 1.2)), .9)
 drums(53.0, 61.0, 146, .46, "x.x...x.x.x...x.", "....x.......x..x"); bass(53.0, 61.0, 146, [38, 38, 37, 41]); pad(53, 61, [50, 53, 56, 57], .26)
 for x in np.arange(53.0, 61.0, 60 / 146 * 4): stab(x, [62, 65, 68], .16)
+puppet_theme(53.0, 61.0); puppet_theme(72.0, 76.3, .16)
 A(60.5, S(hit(.4, 120), slide(.3, 900, 1800) * .3), .5)
 # RESGATE DO MIMIC
-drums(61.8, 71.6, 140, .42); bass(61.8, 71.6, 140, [33, 36, 34, 31]); pad(62, 71.6, [45, 48, 51], .25)
+drums(61.8, 71.6, 140, .42); arp(61.8, 63.6, 140, [57, 57, 64, 57], .12); arp(64.0, 71.6, 140, [45, 52, 57, 58], .13); bass(61.8, 71.6, 140, [33, 36, 34, 31]); pad(62, 71.6, [45, 48, 51], .25)
 A(61.3, S(static(.6), zap(.3)), .5); A(63.45, S(static(.6), zap(.3)), .5); A(22.7, S(static(.6), zap(.3)), .5)  # transformações
 # JAULA
 pad(72, 77, [31, 37, 38], .32); heart(72.5, 76.4, 120, .45); A(73.5, creak(1.0), .4)
@@ -67,9 +85,10 @@ for i, n in enumerate([72, 76, 79, 84, 79, 76, 72, 74, 77, 81, 86, 81]): A(85.6 
 A(86.7, S(pop(1500), hit(.2, 120)), .9); A(87.9, S(pop(1700), hit(.2, 120)), .9); [A(x, chime(NT(96), .1), .2) for x in np.arange(88.0, 88.8, .09)]
 
 # GOLPES (HPEV) e FX
-for te, w, dmg in V.HPEV: A(te, S(bangd() * (.6 + dmg / 40), hit(.6, 46), F(nz(.15), "bandpass", [1500, 6000]) * env(.15, .001, .04)), .8); A(te - .22, whoosh(.25), .45)
+for te, w, dmg in V.HPEV:
+    A(te, S(ATK.get(te, heavy)(), hit(.5, 40 + dmg)), .75 + dmg / 80); A(te - .22, F(whoosh(.25 + rv.uniform(0, .15)), "bandpass", [400 + rv.uniform(0, 600), 4000]), .45)
 for te, k, x, y in V.FX:
-    if k == "land": A(te, S(thud(), metal(.5, 300) * .5), .8)
+    if k == "land": A(te, S(thud(), metal(.5, 200 + rv.uniform(0, 250)) * .5), .7 + rv.uniform(0, .2))
     if k == "slam": A(te, S(thud() * 1.3, hit(1.0, 40), metal(.8, 200)), 1.)
     if k == "block": A(te, S(clank(), metal(.6, 900)), .9)
     if k == "miss": A(te, S(zap(.2), crackle(.6)), .55)
