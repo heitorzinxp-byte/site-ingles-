@@ -55,3 +55,10 @@ Cabeças redesenhadas como peças próprias com **splines** (curvas suaves) e co
 - Cabeças 1→3 corrigiram erros de proporção: olhos da Foxy ~2× grandes demais; orelhas redondas (agora amêndoas altas e pontudas); máscara rosa invadindo a lateral; cabelo da Ballora cobrindo as sobrancelhas e coque como bola separada (agora cúpula alta com arco de contas); pálpebras e rosto largos demais.
 - Resultado: **a Foxy lê como raposa e a Ballora como bailarina**. Ainda falta: sobrancelha/pálpebra da Ballora mais suaves, costura central pontilhada, cílios, brilho nos olhos da Foxy, cacho de antena mais volumoso, cabos nas orelhas.
 - Corpos (rodada 9): ainda em formas simples. Pendentes: mãos articuladas, saia em pétalas pontudas, treliça das caneleiras, sapatilhas de ponta, painéis/juntas das pernas e do tronco.
+
+---
+## Etapa 2 — corpos (rodada 10) e novas referências
+Novas referências em `ballet/referencias/`: `funtime_foxy_ref2_tpose`, `funtime_foxy_ref3_frente`, `ballora_ref2_danca`, `ballora_ref3_tpose`. Elas confirmam: abdômen rosa na Foxy, cauda em foice rosa com faixa branca, mãos de dedos longos com unhas escuras, 4 dedos com garras no pé; Ballora com saia de bainha branca recortada, caneleiras de treliça, mãos pálidas com unha azul, costura preta na cintura.
+- Pedido do usuário: "o design deve ficar parecido com os do arquivo que ensinam". **Interpretação adotada (a confirmar):** acabamento limpo do elenco do canal (`elenco_v6`), sem granulado. O dither da rodada 8 foi removido do `pxlib.py` (versão em `etapa2_corpos/`).
+- Feito: pelve rosa, joelheiras, 4 dedos e garras, mãos com juntas, saia com bainha e dobras, treliça diagonal, faixas pretas de junta.
+- Ainda abaixo da referência: cauda da Foxy (bulbo simples), mãos (dedos finos), treliça da Ballora (lê como losangos), saia ainda estreita e "cortina", sapatilhas sem arco de ponta, discos escuros de ombro grandes demais.
