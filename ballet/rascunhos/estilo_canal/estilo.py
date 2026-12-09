@@ -1,0 +1,192 @@
+"""Funtime Foxy e Ballora no método do canal (ver animacao_modelo/ff/chars_ff.py): formas simples em 3 tons,
+tela 2x, LANCZOS + alfa binário + contorno. Helpers SE/SR/part/limb/finish seguem o idioma dos arquivos do canal."""
+import math
+from PIL import Image, ImageDraw, ImageFilter
+OL=(18,10,8,255); INK="#0e070e"
+def part(d,box,pal,r=None,ell=False,o=4):
+    x0,y0,x1,y1=box; f=(lambda bb,c:d.ellipse(bb,fill=c)) if ell else (lambda bb,c:d.rounded_rectangle(bb,r or 8,fill=c))
+    f([x0,y0,x1,y1],pal[0]); f([x0,y0,x1-o,y1-o],pal[1]); w,h=x1-x0,y1-y0
+    if w>16 and h>16: f([x0+w*.12,y0+h*.10,x0+w*.42,y0+h*.38],pal[2]) if ell or True else None
+def limb(d,a,b,w,pal):
+    d.line([a,b],fill=pal[0],width=w+4); d.line([(a[0]-2,a[1]-2),(b[0]-2,b[1]-2)],fill=pal[1],width=w)
+    for p in(a,b): d.ellipse([p[0]-w//2,p[1]-w//2,p[0]+w//2,p[1]+w//2],fill=pal[1])
+    d.line([(a[0]-w//4,a[1]-w//4),(b[0]-w//4,b[1]-w//4)],fill=pal[2],width=max(2,w//5))
+def poly(d,pts,pal,o=3):
+    d.polygon(pts,fill=pal[0]); d.polygon([(x-(o if x<sum(p[0] for p in pts)/len(pts) else o//2),y-o//2) for x,y in pts],fill=pal[1])
+def finish(L,scale=0.5):
+    L=L.resize((max(1,round(L.width*scale)),max(1,round(L.height*scale))),Image.LANCZOS)
+    a=L.getchannel("A").point(lambda v:255 if v>110 else 0); L.putalpha(a)
+    out=Image.new("RGBA",L.size); ol=Image.new("RGBA",L.size,OL); ol.putalpha(a.filter(ImageFilter.MaxFilter(3))); out.alpha_composite(ol); out.alpha_composite(L); return out
+# paletas (escuro, base, brilho)
+WH=("#8c8296","#eee6f0","#ffffff"); PK=("#7a1448","#e0508f","#ff9ac8"); PD=("#4a0a2c","#a02868","#d860a0"); MT=("#4a4a52","#8c8c98","#d0d0dc")
+BKP=("#060408","#1e1a24","#46404e"); RD=("#6a0c0c","#e03030","#ff8080"); AM=("#8a4a10","#eaa22e","#ffe090")
+NV=("#141c5a","#3f4f9c","#8aa0e8"); MG=("#5a0c6a","#b82fc4","#e888f0"); GD=("#9a5a10","#f0a63a","#ffe090"); LV=("#6a5a80","#b8a8c8","#e8e0f4")
+SK=("#8c7c98","#f0e4ec","#ffffff"); TEETH="#fff4f0"
+
+def foxy_head(d,hx,hy,eyes="on",mouth=6):
+    # orelhas altas de raposa (aro branco, interior rosa)
+    for s in(-1,1):
+        poly(d,[(hx+s*60,hy-26),(hx+s*84,hy-96),(hx+s*70,hy-124),(hx+s*28,hy-70)],WH,3)
+        d.polygon([(hx+s*58,hy-42),(hx+s*74,hy-92),(hx+s*66,hy-106),(hx+s*38,hy-66)],fill=PK[1]); d.line([(hx+s*54,hy-48),(hx+s*66,hy-92)],fill=PK[2],width=3)
+    # crânio e bochechas
+    part(d,[hx-66,hy-64,hx+66,hy+54],WH,ell=True,o=5); d.line([hx,hy-62,hx,hy-30],fill=WH[0],width=2)
+    for s in(-1,1): part(d,[hx+s*58-18,hy+4,hx+s*58+18,hy+40],("#5a0c38","#c02870","#f060a8"),ell=True,o=4)
+    # focinho rosa em escudo
+    MZ=[(hx-46,hy+4),(hx-26,hy-8),(hx+26,hy-8),(hx+46,hy+4),(hx+44,hy+42),(hx+22,hy+66),(hx-22,hy+66),(hx-44,hy+42)]
+    d.polygon(MZ,fill=PK[0]); d.polygon([(x-(2 if x<hx else 1),y-2) for x,y in MZ],fill=PK[1]); d.line([(hx-34,hy+8),(hx-14,hy-2)],fill=PK[2],width=4)
+    d.rounded_rectangle([hx-16,hy-2,hx+16,hy+18],8,fill=INK); d.ellipse([hx-10,hy+1,hx-2,hy+6],fill="#8a8a96")
+    for q in((-14,24),(-8,28),(14,24),(8,28)): d.ellipse([hx+q[0]-2,hy+q[1]-2,hx+q[0]+2,hy+q[1]+2],fill="#6a2a8a")
+    # boca aberta com dentes
+    mo=18+mouth
+    d.rounded_rectangle([hx-36,hy+32,hx+36,hy+32+mo],6,fill="#240812")
+    for i,x in enumerate(range(hx-34,hx+34,9)): d.polygon([(x,hy+32),(x+8,hy+32),(x+4,hy+44)],fill=TEETH,outline="#8a7c80")
+    for x in range(hx-30,hx+30,9): d.polygon([(x,hy+32+mo),(x+8,hy+32+mo),(x+4,hy+32+mo-10)],fill=TEETH,outline="#8a7c80")
+    # olhos: soquete rosa, esclera, íris âmbar
+    for s in(-1,1):
+        ex,ey=hx+s*28,hy-14
+        d.ellipse([ex-24,ey-22,ex+24,ey+22],fill=PK[0]); d.ellipse([ex-22,ey-20,ex+22,ey+20],fill=PK[1])
+        if eyes=="closed": d.arc([ex-16,ey-8,ex+16,ey+10],200,340,fill=INK,width=4)
+        else:
+            d.ellipse([ex-16,ey-16,ex+16,ey+16],fill="#f6eaf0",outline=INK,width=2)
+            d.ellipse([ex-11,ey-11,ex+11,ey+11],fill="#e8a020",outline="#7a3a08",width=2); d.ellipse([ex-5,ey-4,ex+5,ey+6],fill=INK); d.ellipse([ex-8,ey-9,ex-3,ey-4],fill="#fff")
+            d.chord([ex-17,ey-17,ex+17,ey+17],195,345,fill=WH[1]); d.arc([ex-17,ey-17,ex+17,ey+17],195,345,fill=PD[1],width=3)
+        d.polygon([(ex-24,ey-28+s*2),(ex+22,ey-30-s*2),(ex+22,ey-22-s*2),(ex-24,ey-21+s*2)],fill=PD[1])
+    # cacho de antena
+    d.line([(hx-4,hy-64),(hx-2,hy-84),(hx+12,hy-96),(hx+24,hy-90)],fill=WH[0],width=7); d.line([(hx-4,hy-64),(hx-2,hy-84),(hx+12,hy-96),(hx+24,hy-90)],fill=WH[1],width=4)
+
+def foxy(arm_l="wave",arm_r="hip",eyes="on",mouth=6,step=0):
+    W,H=480,600; L=Image.new("RGBA",(W,H)); d=ImageDraw.Draw(L); cx=250; hx,hy=cx,150
+    # cauda fofa atrás
+    pts=[(cx-96+(-110*t)+0*t, 400-190*t**1.5-40*t) for t in [i/30 for i in range(31)]]
+    for i,(x,y) in enumerate(pts):
+        r=int(58-40*(i/30)**0.8); d.ellipse([x-r-2,y-r-2,x+r+2,y+r+2],fill=PK[0])
+    for i,(x,y) in enumerate(pts):
+        r=int(58-40*(i/30)**0.8); d.ellipse([x-r-2,y-r-2,x+r-3,y+r-3],fill=PK[1])
+    for i,(x,y) in enumerate(pts):
+        if 14<=i<=19: r=int(58-40*(i/30)**0.8); d.ellipse([x-r,y-r,x+r-3,y+r-3],fill=WH[1])
+    x,y=pts[4]; d.ellipse([x-26,y-30,x-6,y-12],fill=PK[2])
+    x,y=pts[-1]; d.ellipse([x-17,y-17,x+15,y+15],fill=WH[1],outline=WH[0],width=2)
+    # pernas
+    for s in(-1,1):
+        fx=cx+s*38+step*s*8; ty=548
+        part(d,[cx+s*34-26,396,cx+s*34+26,456],WH,12); part(d,[cx+s*34-27,450,cx+s*34+27,472],MT,8,o=3)
+        part(d,[cx+s*34-30,468,cx+s*34+30,500],PK,14,o=4)                                  # joelheira rosa
+        part(d,[fx-23,494,fx+23,556],WH,10)
+        for i in range(3): d.ellipse([fx+s*21-4,508+i*16,fx+s*21+4,516+i*16],fill=BKP[0])  # rebites
+        part(d,[fx-34,540,fx+34,580],WH,14)
+        for t in(-20,-7,7,20): d.line([fx+t,566,fx+t,578],fill=WH[0],width=2); d.polygon([(fx+t-4,574),(fx+t+4,574),(fx+t,584)],fill=PD[1])
+    # pelve com painel rosa
+    part(d,[cx-68,350,cx+68,424],WH,ell=True,o=6); part(d,[cx-38,360,cx+38,414],PK,14,o=4)
+    # tronco
+    poly(d,[(cx-74,226),(cx+74,226),(cx+66,320),(cx+54,360),(cx-54,360),(cx-66,320)],WH,4)
+    poly(d,[(cx-34,234),(cx+34,234),(cx+28,320),(cx+22,358),(cx-22,358),(cx-28,320)],PK,3)
+    part(d,[cx-30,250,cx+30,310],WH,ell=True,o=4); d.ellipse([cx-22,258,cx+22,302],fill="#706a78"); d.ellipse([cx-16,264,cx+16,296],fill="#a8a2b0")
+    for x in range(cx-12,cx+14,6):
+        for y in range(268,296,6): d.point((x,y),fill="#5a5462")
+    # ombros e braços
+    def hand(p,kind):
+        x,y=p
+        if kind=="open":
+            part(d,[x-18,y-12,x+18,y+22],WH,ell=True,o=3); d.rounded_rectangle([x-14,y+12,x+14,y+26],5,fill=PK[1],outline=PK[0])
+            for t,(dx,dy) in zip((-12,-4,4,12),((-10,-34),(-3,-40),(5,-40),(12,-33))): limb(d,(x+t,y-4),(x+t+dx*0.6,y+dy),10,WH); d.ellipse([x+t+dx*0.6-4,y+dy-5,x+t+dx*0.6+4,y+dy+2],fill=PD[1])
+        else:
+            part(d,[x-20,y-14,x+20,y+22],WH,ell=True,o=3); d.rounded_rectangle([x-16,y-20,x+16,y-6],5,fill=PK[1],outline=PK[0])
+            for t in(-9,-2,5,12): d.line([x+t,y+8,x+t,y+22],fill=WH[0],width=3); d.ellipse([x+t-3,y+20,x+t+3,y+27],fill=PD[1])
+    for s,(arm) in((-1,arm_l),(1,arm_r)):
+        sh=(cx+s*80,246)
+        if arm=="wave": el=(cx+s*122,314); ha=(cx+s*128,236)
+        elif arm=="hip": el=(cx+s*124,322); ha=(cx+s*70,356)
+        else: el=(cx+s*100,330); ha=(cx+s*104,396)
+        limb(d,sh,el,34,WH); d.ellipse([el[0]-14,el[1]-14,el[0]+14,el[1]+14],fill=MT[1],outline=MT[0]); limb(d,el,ha,30,WH)
+        part(d,[sh[0]-30,sh[1]-30,sh[0]+30,sh[1]+30],WH,ell=True,o=4); d.ellipse([sh[0]-9,sh[1]-3,sh[0]+9,sh[1]+15],fill=MT[1])
+        hand(ha,"open" if arm=="wave" else "fist")
+    # pescoço e gravata vermelha
+    d.rectangle([cx-14,hy+50,cx+14,hy+88],fill=MT[1]); d.line([cx-14,hy+60,cx+14,hy+60],fill=MT[0],width=2)
+    foxy_head(d,hx,hy,eyes,mouth)
+    by=hy+84
+    for s in(-1,1): d.polygon([(cx,by),(cx+s*38,by-18),(cx+s*42,by+2),(cx+s*38,by+22)],fill=RD[1],outline=RD[0])
+    d.ellipse([cx-11,by-10,cx+11,by+12],fill=RD[0])
+    return finish(L)
+
+def ballora(eyes="closed",mouth=4):
+    W,H=480,780; L=Image.new("RGBA",(W,H)); d=ImageDraw.Draw(L); cx=240; hx,hy=cx,232
+    # pernas: coxas, joelho, caneleira de treliça, sapatilha de ponta
+    for s in(-1,1):
+        lx=cx+s*30
+        part(d,[lx-26,540,lx+26,618],SK,12); d.rounded_rectangle([lx-20,556,lx+20,602],6,fill=LV[1]); 
+        part(d,[lx-22,610,lx+22,636],LV,10,o=3)
+        # caneleira (treliça desenhada em camada própria e recortada)
+        bx0,bx1=lx-24,lx+24; d.rounded_rectangle([bx0,630,bx1,696],6,fill=NV[0]); d.rounded_rectangle([bx0+2,632,bx1-2,694],6,fill=SK[1])
+        lat=Image.new("RGBA",L.size); ld=ImageDraw.Draw(lat)
+        for k in range(-4,6):
+            ld.line([(bx0+k*18,632),(bx0+k*18+40,694)],fill=NV[1],width=4); ld.line([(bx1-k*18,632),(bx1-k*18-40,694)],fill=NV[1],width=4)
+        mk=Image.new("L",L.size,0); ImageDraw.Draw(mk).rounded_rectangle([bx0+2,632,bx1-2,694],6,fill=255); L.paste(lat,(0,0),Image.composite(lat.getchannel("A"),Image.new("L",L.size,0),mk))
+        d=ImageDraw.Draw(L)
+        d.rectangle([bx0-3,628,bx1+3,640],fill=NV[1],outline=NV[0]); d.rectangle([bx0-3,686,bx1+3,698],fill=NV[1],outline=NV[0])
+        poly(d,[(lx-26,696),(lx+26,696),(lx+22,734),(lx+12,756),(lx-10,758),(lx-22,742)],NV,3); d.polygon([(lx-18,742),(lx-10,758),(lx+4,757),(lx,742)],fill="#ece4f0")
+        d.ellipse([lx+s*14-5,702,lx+s*14+5,712],fill=GD[1],outline=GD[0])
+    # short azul e tronco
+    part(d,[cx-66,500,cx+66,572],NV,ell=True,o=6)
+    part(d,[cx-36,430,cx+36,500],SK,12); d.line([cx-34,448,cx+34,454],fill=BKP[0],width=3)
+    part(d,[cx-66,334,cx+66,442],SK,ell=True,o=6)
+    for s in(-1,1): part(d,[cx+s*34-32,340,cx+s*34+32,420],NV,ell=True,o=5); d.ellipse([cx+s*34-10,350,cx+s*34-2,364],fill=NV[2])
+    d.line([cx,344,cx,436],fill=SK[0],width=2)
+    # saia: camada de trás (escura) e da frente, pétalas pontudas com bainha branca e bolinhas
+    def petals(xs,y0,tip,col,w=0):
+        for i,x in enumerate(xs):
+            pw=(xs[1]-xs[0])//2 if len(xs)>1 else 30
+            d.polygon([(x-pw,y0),(x+pw,y0),(x+pw*0.9,y0+tip*0.55),(x,y0+tip),(x-pw*0.9,y0+tip*0.55)],fill=col[0])
+            d.polygon([(x-pw,y0),(x+pw-4,y0),(x+pw*0.9-4,y0+tip*0.55),(x-2,y0+tip-3),(x-pw*0.9,y0+tip*0.55)],fill=col[1])
+            d.line([(x-pw*0.9,y0+tip*0.55),(x,y0+tip),(x+pw*0.9,y0+tip*0.55)],fill="#f4e8f6",width=3)
+    d.polygon([(cx-60,444),(cx+60,444),(cx+132,500),(cx-132,500)],fill=MG[0])
+    petals([cx-108,cx-72,cx-36,cx,cx+36,cx+72,cx+108],480,52,MG)
+    d.polygon([(cx-52,444),(cx+52,444),(cx+110,486),(cx-110,486)],fill=MG[1]); d.line([(cx-40,450),(cx-92,484)],fill=MG[2],width=4)
+    petals([cx-90,cx-54,cx-18,cx+18,cx+54,cx+90],470,62,MG)
+    for tx,ty in((-90,520),(-54,530),(-18,534),(18,534),(54,530),(90,520)):
+        d.line([(cx+tx,ty),(cx+tx,ty+20)],fill="#d8d0d8",width=2); d.ellipse([cx+tx-8,ty+18,cx+tx+8,ty+34],fill=GD[1],outline=GD[0],width=2); d.ellipse([cx+tx-4,ty+21,cx+tx,ty+25],fill=GD[2])
+    for tx in(-126,126):
+        d.line([(cx+tx,508),(cx+tx,522)],fill="#d8d0d8",width=2); d.ellipse([cx+tx-8,520,cx+tx+8,536],fill=GD[1],outline=GD[0],width=2)
+    # braços em arco (quinta posição) com mãos se tocando acima do coque
+    def arc(p0,p1,p2,n=10):
+        return [((1-t)**2*p0[0]+2*(1-t)*t*p1[0]+t*t*p2[0],(1-t)**2*p0[1]+2*(1-t)*t*p1[1]+t*t*p2[1]) for t in [i/n for i in range(n+1)]]
+    for s_ in(-1,1):
+        sh=(cx+s_*74,352); pts=arc(sh,(cx+s_*172,250),(cx+s_*28,52),48)
+        for p in pts: d.ellipse([p[0]-19,p[1]-19,p[0]+19,p[1]+19],fill=SK[0])
+        for p in pts: d.ellipse([p[0]-18,p[1]-18,p[0]+14,p[1]+14],fill=SK[1])
+        for p in pts[::4]: d.ellipse([p[0]-13,p[1]-13,p[0]-6,p[1]-6],fill=SK[2])
+        em=pts[20]; d.rounded_rectangle([em[0]-22,em[1]-9,em[0]+22,em[1]+9],4,fill=BKP[1],outline=INK)
+        d.ellipse([sh[0]-22,sh[1]-20,sh[0]+22,sh[1]+16],fill=BKP[1],outline=INK)
+        wr=pts[-1]; d.ellipse([wr[0]-20,wr[1]-16,wr[0]+20,wr[1]+18],fill=SK[1],outline=SK[0],width=2)
+        for k in range(3): d.ellipse([wr[0]-s_*(2+k*3)-4,wr[1]-30-k*5,wr[0]-s_*(2+k*3)+4,wr[1]-20-k*5+4],fill="#4a7ae0",outline="#1a2a8a")
+    # pescoço, orelhas e brincos, rosto
+    d.rectangle([cx-14,hy+62,cx+14,hy+104],fill="#3a3340"); [d.line([cx-14,y,cx+14,y],fill="#6a6272",width=2) for y in(hy+72,hy+82,hy+92)]
+    for s in(-1,1):
+        part(d,[hx+s*58-12,hy-18,hx+s*58+12,hy+30],SK,ell=True,o=3); d.ellipse([hx+s*60-8,hy+34,hx+s*60+8,hy+50],fill=GD[1],outline=GD[0],width=2)
+    part(d,[hx-60,hy-82,hx+60,hy+70],SK,ell=True,o=6)
+    # cabelo azul em cúpula + coque + arco de contas
+    part(d,[hx-26,hy-142,hx+26,hy-96],NV,ell=True,o=5)
+    d.pieslice([hx-64,hy-112,hx+64,hy+22],180,360,fill=NV[0]); d.pieslice([hx-62,hy-112,hx+60,hy+18],180,360,fill=NV[1]); d.polygon([(hx-62,hy-45),(hx-52,hy-26),(hx+52,hy-26),(hx+62,hy-45)],fill=NV[1])
+    d.line([hx,hy-112,hx,hy-26],fill=NV[0],width=3)
+    for i in range(9):
+        t=i/8; x=hx-48+t*96; y=hy-70-26*(1-(2*t-1)**2); d.ellipse([x-4,y-4,x+4,y+4],fill="#f0e4f4")
+    for dx in(-8,0,8): d.ellipse([hx+dx-5,hy-34,hx+dx+5,hy-24],fill="#f4e8f8")
+    # sobrancelhas, olhos fechados com cílios, bochechas, boca
+    for s in(-1,1):
+        d.line([(hx+s*10,hy-16),(hx+s*28,hy-22),(hx+s*46,hy-14)],fill=NV[1],width=7)
+        ex=hx+s*28; d.ellipse([ex-22,hy-8,ex+22,hy+14],fill=NV[1],outline=NV[0],width=2); d.arc([ex-22,hy-2,ex+22,hy+22],10,170,fill=INK,width=3)
+        for k in(0,1,2): d.line([(ex+s*(18+k*3),hy+8+k*2),(ex+s*(26+k*4),hy+6+k*7)],fill=INK,width=2)
+        d.ellipse([hx+s*40-14,hy+26,hx+s*40+14,hy+54],fill="#d0409a")
+    d.ellipse([hx-3,hy+24,hx+3,hy+30],fill="#c9a0b0")
+    d.ellipse([hx-28,hy+44,hx+28,hy+68],fill="#c8307a",outline="#6a0c40",width=2); d.rounded_rectangle([hx-20,hy+51,hx+20,hy+62],4,fill="#2a1626")
+    for x in range(hx-17,hx+19,5): d.line([x,hy+52,x,hy+61],fill="#e8e0e8",width=2)
+    d.line([hx,hy+8,hx,hy+70],fill=SK[0],width=1)
+    return finish(L)
+
+def sheet(imgs,scale,out,bg=(26,20,40)):
+    pad=20; w=sum(i.width*scale for i in imgs)+pad*(len(imgs)+1); h=max(i.height for i in imgs)*scale+2*pad
+    s=Image.new("RGB",(w,h),bg); x=pad
+    for i in imgs: b=i.resize((i.width*scale,i.height*scale),Image.NEAREST); s.paste(b,(x,pad),b); x+=b.width+pad
+    s.save(out)
+if __name__=="__main__":
+    f=foxy(); b=ballora(); print(f.size,b.size)
+    sheet([f,b],3,'c3.png')

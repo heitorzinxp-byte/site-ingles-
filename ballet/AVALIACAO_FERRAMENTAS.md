@@ -62,3 +62,7 @@ Novas referências em `ballet/referencias/`: `funtime_foxy_ref2_tpose`, `funtime
 - Pedido do usuário: "o design deve ficar parecido com os do arquivo que ensinam". **Interpretação adotada (a confirmar):** acabamento limpo do elenco do canal (`elenco_v6`), sem granulado. O dither da rodada 8 foi removido do `pxlib.py` (versão em `etapa2_corpos/`).
 - Feito: pelve rosa, joelheiras, 4 dedos e garras, mãos com juntas, saia com bainha e dobras, treliça diagonal, faixas pretas de junta.
 - Ainda abaixo da referência: cauda da Foxy (bulbo simples), mãos (dedos finos), treliça da Ballora (lê como losangos), saia ainda estreita e "cortina", sapatilhas sem arco de ponta, discos escuros de ombro grandes demais.
+
+## Estilo do canal (rodadas 1–3, `rascunhos/estilo_canal/`)
+Após o envio de 6 vídeos do canal, os personagens foram redesenhados no método do canal (ImageDraw em tela 2x, 3 tons por material, LANCZOS + alfa binário + contorno), com formas grossas e legíveis. Resultado: ~240x300 e 240x390 px.
+Ainda fraco: cauda da Foxy (clava fina, sem foice), saia da Ballora ainda plana, mãos sem dedos, perfis/expressões inexistentes. Não é versão final.
