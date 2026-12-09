@@ -42,7 +42,7 @@ def judge_sprite(t):
     if 9<=t<11: l,r=0,None
     return mini(l,r)
 # ---- cena
-def cena(t,i):
+def cena0(t,i):
     if t<0.35:
         b=placa(0).resize((placa(0).width*4,placa(0).height*4),Image.NEAREST); f=Bg.copy(); f.alpha_composite(b,(W//2-b.width//2+(i%2)*3,200))
         return Image.blend(f.convert("RGB"),Image.new("RGB",f.size,(255,255,255)),.5).convert("RGBA") if t<0.07 else f
@@ -99,14 +99,38 @@ def cena(t,i):
     if t>=49.0:
         s=1+(t-49)*5; p=placa(0); p=p.resize((int(p.width*s),int(p.height*s)),Image.NEAREST); fr.alpha_composite(p,(W//2-p.width//2,int(300-(t-49)*120)))
     return fr
+WMF=ImageFont.truetype(FN.path,15)
+def wm(fr,t):
+    fr=fr.convert("RGBA"); lay=Image.new("RGBA",fr.size); d=ImageDraw.Draw(lay)
+    y=int(H*(0.80+0.07*math.sin(t*.55))); x=W//2+int(40*math.sin(t*.31))
+    d.text((x+1,y+1),"heitorzinxp",font=WMF,fill=(10,10,16,70),anchor="mm"); d.text((x,y),"heitorzinxp",font=WMF,fill=(190,190,205,95),anchor="mm")
+    fr.alpha_composite(lay); return fr
+def thumb(d,x,y,s,col):
+    d.rectangle([x+s*.14,y+s*.46,x+s*.30,y+s*.82],fill=col); d.polygon([(x+s*.36,y+s*.46),(x+s*.5,y+s*.16),(x+s*.62,y+s*.2),(x+s*.56,y+s*.42),(x+s*.84,y+s*.42),(x+s*.84,y+s*.8),(x+s*.36,y+s*.82)],fill=col)
 def cartao(t):
-    f=Image.new("RGBA",(W,H),(18,12,30,255)); d=ImageDraw.Draw(f); u=t-50
-    d.text((W//2,260),"Gostou? Curta e inscreva-se",font=FN,fill=(240,230,250),anchor="mm")
-    k=1.0 if not 2.4<=u<2.6 else .92
-    bw,bh=int(130*k),int(30*k); d.rounded_rectangle([W//2-bw,430-bh,W//2+bw,430+bh],14,fill=(224,168,40),outline=(120,80,10),width=3)
-    d.text((W//2,430),"heitorzinxp",font=ImageFont.truetype(FN.path,28),fill=(40,22,4),anchor="mm")
-    cx=W//2+160-min(u,2.2)*60+0; cy=520-min(u,2.2)*40; d.polygon([(cx,cy),(cx+14,cy+30),(cx+5,cy+27),(cx,cy+38)],fill=(255,255,255),outline=(0,0,0))
+    u=t-50; f=Bg.copy(); pedestal(f); f=Image.blend(f.convert("RGB"),Image.new("RGB",f.size,(10,8,18)),min(.62,.62*u/.3)).convert("RGBA"); d=ImageDraw.Draw(f)
+    for cxx in(W//2-44,W//2+44):
+        for yy in range(0,176,6): d.rectangle([cxx-2,yy,cxx+2,yy+5],fill=(230,190,40) if (yy//6)%2 else (30,26,20))
+    d.rounded_rectangle([W//2-76,172,W//2+76,206],8,fill=(224,168,40),outline=(20,14,4),width=2); d.text((W//2,189),"heitorzinxp",font=ImageFont.truetype(FN.path,20),fill=(255,255,255),anchor="mm")
+    Lx,Ly,Sx,Sy=60,590,92,92; Rx,Ry=390,600; hl=lambda a,b:a<=u<b
+    liked=u>=0.95; subd=u>=1.65; belld=u>=2.35
+    # curtir
+    d.rectangle([Lx,Ly,Lx+Sx,Ly+Sy],fill=(32,100,230) if liked else (16,16,24),outline=(255,255,255) if (hl(.3,.95) or liked) else (90,90,100),width=3); thumb(d,Lx,Ly,Sx,(255,255,255))
+    # inscrever-se -> sino
+    if not subd: d.rectangle([Rx,Ry,Rx+Ry*0+Sx+28,Ry+Sy-20],fill=(255,40,40),outline=(255,210,60) if hl(1.0,1.65) else (255,255,255),width=3); d.polygon([(Rx+40,Ry+16),(Rx+40,Ry+56),(Rx+82,Ry+36)],fill=(255,255,255))
+    else:
+        d.rectangle([Rx,Ry,Rx+120,Ry+72],fill=(80,80,92),outline=(255,210,60) if (u<2.35) else (255,255,255),width=3); k=int(3*math.sin(u*50)) if belld and u<2.9 else 0
+        d.ellipse([Rx+42+k,Ry+14,Rx+78+k,Ry+50],fill=(240,180,40)); d.rectangle([Rx+42+k,Ry+34,Rx+78+k,Ry+50],fill=(240,180,40)); d.ellipse([Rx+54+k,Ry+50,Rx+66+k,Ry+60],fill=(240,180,40))
+    # Foxy no centro, clicando com a mão separada
+    sp=FOX["happy"]; px=W//2; ty=708-sp.height; f.alpha_composite(sp,(px-sp.width//2,ty))
+    side=-1 if u<1.3 else 1; sh=(px+side*int(sp.width*.30),ty+int(75*E.FS/0.3))
+    tgt=(Lx+Sx//2,Ly+Sy//2) if u<1.3 else ((Rx+60,Ry+36) if u<2.0 else (Rx+60,Ry+36))
+    p=min(1,max(0,(u-.35)/.45)) if u<1.3 else (min(1,max(0,(u-1.1)/.45)) if u<2.0 else min(1,max(0,(u-1.9)/.4)))
+    rest=(px+side*int(sp.width*.35),ty+int(396*E.FS)); pos=(rest[0]+(tgt[0]-rest[0])*p,rest[1]+(tgt[1]-rest[1])*p)
+    if u>.3 and not (belld and u>2.9):
+        d.line([sh,pos],fill=(20,10,8),width=9); d.line([sh,pos],fill=(235,232,240),width=6); f.alpha_composite(hand,(int(pos[0]-piv[0]),int(pos[1]-piv[1])))
     return f
+def cena(t,i): return wm(cena0(t,i),t)
 # ---- áudio procedural
 SR=48000; N=SR*DUR; au=np.zeros(N,np.float32)
 def tone(t0,f,dur=.5,amp=.2,harm=(1,.35,.15),decay=6):
@@ -139,7 +163,7 @@ for t0 in(0,9.0,39,43.4,49.5): clack(t0)
 clack(2.6); clack(6.8); clack(20); clack(22); clack(25); clack(30.5); clack(17.6); clack(18.2)
 vrrr(.3,1.6); vrrr(9,1.3); vrrr(14.5,3,f=60); vrrr(37,2,f=90,amp=.3); vrrr(45.5,1)
 tone(3,880,.6,.15,(1,.2),4); tone(46.6,196,.5,.3,(1,.5),5)
-tone(51.2,523,.5,.2,(1,.3),5); clack(52.4)
+[tone(50+x,660,.12,.3,(1,.3),30) for x in(.95,1.65)]; [tone(52.35+k*.07,1568*(1+k%2*.5),.5,.12,(1,.3),6) for k in range(4)]
 au=np.tanh(au*1.4); au/=max(1e-6,np.abs(au).max())/.85
 with wave.open("filme_audio.wav","wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((au*32767).astype(np.int16).tobytes())
 # ---- vídeo
