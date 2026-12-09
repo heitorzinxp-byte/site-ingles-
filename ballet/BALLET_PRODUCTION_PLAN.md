@@ -24,9 +24,8 @@ PixelLab (API conectada) pode ser usado opcionalmente para referência de pose; 
 | +3 s | Card final like/inscrever com clique real e botão dourado "heitorzinxp" | exigido por REGRAS.md; total ~43 s (ou comprimir a montagem 17–25 para caber em 40 s) |
 Regra de ouro do roteiro: nada de PNG deslizando — todo deslocamento tem passos, peso (crouch antes/depois), antecipação e acomodação.
 
-## 2b. Personagens (decisão do usuário, 2026-12-09)
-Fan-art em pixel art da raposa animatrônica branca/rosa e da bailarina de coque azul da referência enviada (model sheet), seguindo fielmente essa referência: cores, rosto dividido, gravata-borboleta, alto-falante, cauda rosa de ponta branca; coque com pérolas, tutu roxo com guizos laranja, pernas azuis trançadas.
-Desenhado do zero em código (sem copiar arte oficial). Os personagens não são renomeados nem apresentados como originais. A paleta e as diferenças obrigatórias da versão anterior ficam canceladas.
+## 2b. Personagens
+Pendente: o assistente não recria Funtime Foxy/Ballora; proposta = personagens originais com os mesmos papéis (ver HANDOFF_02). Decisões fechadas: 43 s (40 + 3 de cartão final), 30 fps.
 
 ## 3. Animação técnica
 - Novo diretório `animacao_modelo/ballet/` (nenhum arquivo antigo é alterado).
