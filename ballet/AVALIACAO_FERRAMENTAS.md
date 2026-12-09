@@ -48,3 +48,10 @@ Decisão do usuário: subir a resolução. Canvas agora **260×355 (Foxy)** e **
 - Resultado: linhas mais limpas e peças com volume visível. **Subir a resolução sozinho não aproximou as formas das referências**; o limite é a modelagem das formas.
 - Ainda falta (fica para a Etapa 2, peça a peça, que também é a decomposição do rig): cabeça da Foxy mais fiel (hoje "de urso"), mãos articuladas, rosto da Ballora (olhos, sobrancelha, boca), saia em pétalas pontudas com cantos arredondados, caneleira em treliça (não losangos soltos), sapatilhas de ponta, juntas e painéis das pernas.
 - Sprites nativos (PNG transparente) em `rascunhos/sprites_nativos/`.
+
+---
+## Etapa 2 — cabeças (rodadas 9 e cabeças 1–3)
+Cabeças redesenhadas como peças próprias com **splines** (curvas suaves) e comparadas recortadas contra a referência (`rascunhos/etapa2_cabecas/*_vs_ref.png`). Código: `etapa2_cabecas/heads.py` (função `foxy_head` e `ballora_head`, cada uma já uma peça isolável para o rig).
+- Cabeças 1→3 corrigiram erros de proporção: olhos da Foxy ~2× grandes demais; orelhas redondas (agora amêndoas altas e pontudas); máscara rosa invadindo a lateral; cabelo da Ballora cobrindo as sobrancelhas e coque como bola separada (agora cúpula alta com arco de contas); pálpebras e rosto largos demais.
+- Resultado: **a Foxy lê como raposa e a Ballora como bailarina**. Ainda falta: sobrancelha/pálpebra da Ballora mais suaves, costura central pontilhada, cílios, brilho nos olhos da Foxy, cacho de antena mais volumoso, cabos nas orelhas.
+- Corpos (rodada 9): ainda em formas simples. Pendentes: mãos articuladas, saia em pétalas pontudas, treliça das caneleiras, sapatilhas de ponta, painéis/juntas das pernas e do tronco.
