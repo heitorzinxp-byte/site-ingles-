@@ -76,7 +76,7 @@ def foxy(arm_l="wave",arm_r="hip",eyes="on",mouth=6,step=0):
     # pernas
     for s in(-1,1):
         fx=cx+s*38+step*s*8; ty=548
-        part(d,[cx+s*34-26,396,cx+s*34+26,456],WH,12); part(d,[cx+s*34-27,450,cx+s*34+27,472],MT,8,o=3)
+        part(d,[cx+s*34-26,396,cx+s*34+26,456],WH,12); d.rounded_rectangle([cx+s*34-17,404,cx+s*34+13,444],6,fill=WH[2],outline=WH[0],width=2); d.line([cx+s*34-26,430,cx+s*34+26,430],fill=WH[0],width=2); part(d,[cx+s*34-27,450,cx+s*34+27,472],MT,8,o=3)
         part(d,[cx+s*34-30,468,cx+s*34+30,500],PK,14,o=4)                                  # joelheira rosa
         part(d,[fx-23,494,fx+23,556],WH,10)
         for i in range(3): d.ellipse([fx+s*21-4,508+i*16,fx+s*21+4,516+i*16],fill=BKP[0])  # rebites
@@ -141,24 +141,25 @@ def ballora(eyes="closed",mouth=4):
     part(d,[cx-66,334,cx+66,442],SK,ell=True,o=6)
     for s in(-1,1): part(d,[cx+s*34-32,340,cx+s*34+32,420],NV,ell=True,o=5); d.ellipse([cx+s*34-10,350,cx+s*34-2,364],fill=NV[2])
     d.line([cx,344,cx,436],fill=SK[0],width=2)
-    # saia: camada de trás (escura) e da frente, pétalas pontudas com bainha branca e bolinhas
-    def petals(xs,y0,tip,col,w=0):
-        for i,x in enumerate(xs):
-            pw=(xs[1]-xs[0])//2 if len(xs)>1 else 30
-            d.polygon([(x-pw,y0),(x+pw,y0),(x+pw*0.9,y0+tip*0.55),(x,y0+tip),(x-pw*0.9,y0+tip*0.55)],fill=col[0])
-            d.polygon([(x-pw,y0),(x+pw-4,y0),(x+pw*0.9-4,y0+tip*0.55),(x-2,y0+tip-3),(x-pw*0.9,y0+tip*0.55)],fill=col[1])
-            d.line([(x-pw*0.9,y0+tip*0.55),(x,y0+tip),(x+pw*0.9,y0+tip*0.55)],fill="#f4e8f6",width=3)
-    d.polygon([(cx-60,444),(cx+60,444),(cx+132,500),(cx-132,500)],fill=MG[0])
-    petals([cx-108,cx-72,cx-36,cx,cx+36,cx+72,cx+108],480,52,MG)
-    d.polygon([(cx-52,444),(cx+52,444),(cx+110,486),(cx-110,486)],fill=MG[1])
-    for k in range(-5,6):
-        d.line([(cx+k*5,446),(cx+k*20,486)],fill=MG[0],width=3)
-        if k%2==0: d.line([(cx+k*5-3,446),(cx+k*20-6,484)],fill=MG[2],width=3)
-    petals([cx-90,cx-54,cx-18,cx+18,cx+54,cx+90],470,62,MG)
-    for tx,ty in((-90,520),(-54,530),(-18,534),(18,534),(54,530),(90,520)):
-        d.line([(cx+tx,ty),(cx+tx,ty+20)],fill="#d8d0d8",width=2); d.ellipse([cx+tx-8,ty+18,cx+tx+8,ty+34],fill=GD[1],outline=GD[0],width=2); d.ellipse([cx+tx-4,ty+21,cx+tx,ty+25],fill=GD[2])
-    for tx in(-126,126):
-        d.line([(cx+tx,508),(cx+tx,522)],fill="#d8d0d8",width=2); d.ellipse([cx+tx-8,520,cx+tx+8,536],fill=GD[1],outline=GD[0],width=2)
+    # saia: borda ondulada com pontas, camada de trás escura, pregas, brilho e bolinhas pendentes
+    def hem(y0,amp,n,x0,x1,ph=0):
+        pts=[]
+        for i in range(n*8+1):
+            t=i/(n*8); x=x0+(x1-x0)*t; w=abs(((t*n+ph)%1)-0.5)*2     # onda triangular -> pontas
+            pts.append((x,y0+amp*(1-w)**0.7+4*math.sin(t*6.28)))
+        return pts
+    back=hem(496,26,7,cx-142,cx+142,0.5); d.polygon([(cx-64,444),(cx+64,444)]+back[::-1],fill=MG[0])
+    front=hem(486,30,6,cx-126,cx+126,0.0); body=[(cx-56,444),(cx+56,444)]
+    d.polygon(body+front[::-1],fill=MG[0]); d.polygon([(x-3,y-3) for x,y in body+front[::-1]],fill=MG[1])
+    for k in range(-6,7):
+        x1=cx+k*20; d.line([(cx+k*4,446),(x1,486)],fill=MG[0],width=3)
+        if k%2==0: d.line([(cx+k*4-3,448),(x1-5,484)],fill=MG[2],width=3)
+    d.line([(cx-54,448),(cx+54,448)],fill=MG[2],width=3)
+    d.line(front,fill="#f4e8f6",width=4)
+    tips=[front[i] for i in range(4,len(front),8)]
+    for i,(x,y) in enumerate(tips):
+        ox=(x-cx)*0.10; d.line([(x,y),(x+ox,y+18)],fill="#d8d0d8",width=2)
+        d.ellipse([x+ox-9,y+16,x+ox+9,y+34],fill=GD[1],outline=GD[0],width=2); d.ellipse([x+ox-5,y+19,x+ox-1,y+23],fill=GD[2])
     # braços em arco (quinta posição) com mãos se tocando acima do coque
     def arc(p0,p1,p2,n=10):
         return [((1-t)**2*p0[0]+2*(1-t)*t*p1[0]+t*t*p2[0],(1-t)**2*p0[1]+2*(1-t)*t*p1[1]+t*t*p2[1]) for t in [i/n for i in range(n+1)]]
@@ -169,10 +170,10 @@ def ballora(eyes="closed",mouth=4):
         for p in pts[::4]: d.ellipse([p[0]-13,p[1]-13,p[0]-6,p[1]-6],fill=SK[2])
         em=pts[20]; d.rounded_rectangle([em[0]-22,em[1]-9,em[0]+22,em[1]+9],4,fill=BKP[1],outline=INK)
         d.ellipse([sh[0]-22,sh[1]-20,sh[0]+22,sh[1]+16],fill=BKP[1],outline=INK)
-        wr=pts[-1]; d.ellipse([wr[0]-18,wr[1]-14,wr[0]+18,wr[1]+16],fill=SK[1],outline=SK[0],width=2)
+        wr=pts[-1]; d.ellipse([wr[0]-23,wr[1]-18,wr[0]+23,wr[1]+18],fill=SK[1],outline=SK[0],width=2)
         for k,ang in enumerate((-s_*8,-s_*22,-s_*36,-s_*50)):
-            ln=30-k*3; p0=(wr[0]-s_*(6-k*4),wr[1]-8); p1=(p0[0]+math.sin(math.radians(ang))*ln,p0[1]-math.cos(math.radians(ang))*ln)
-            limb(d,p0,p1,8,SK); d.ellipse([p1[0]-3,p1[1]-4,p1[0]+3,p1[1]+2],fill="#4a7ae0")
+            ln=40-k*4; p0=(wr[0]-s_*(6-k*4),wr[1]-8); p1=(p0[0]+math.sin(math.radians(ang))*ln,p0[1]-math.cos(math.radians(ang))*ln)
+            limb(d,p0,p1,10,SK); d.ellipse([p1[0]-4,p1[1]-4,p1[0]+3,p1[1]+2],fill="#4a7ae0")
     # pescoço, orelhas e brincos, rosto
     d.rectangle([cx-14,hy+62,cx+14,hy+104],fill="#3a3340"); [d.line([cx-14,y,cx+14,y],fill="#6a6272",width=2) for y in(hy+72,hy+82,hy+92)]
     for s in(-1,1):
@@ -206,4 +207,4 @@ def sheet(imgs,scale,out,bg=(26,20,40)):
     s.save(out)
 if __name__=="__main__":
     f=foxy(); b=ballora(); print(f.size,b.size)
-    sheet([f,b],3,'c8.png')
+    sheet([f,b],3,'c10.png')
