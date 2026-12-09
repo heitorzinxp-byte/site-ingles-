@@ -12,17 +12,23 @@ Processo por personagem:
 4. Teste de 5 s no padrão `test_5s.py` + folha de QA. Só então o design é declarado definitivo.
 PixelLab (API conectada) pode ser usado opcionalmente para referência de pose; o asset final é desenhado/ajustado à mão em código.
 
-## 2. Roteiro e timeline (40 s)
-| Tempo | Cena |
-|---|---|
-| 0.0–1.5 | **Gancho**: raposa em pirueta, tropeça, cauda gira, flash + estrelas de tontura; corte seco para o título ícone (sapatilha) |
-| 1.5–6 | Estúdio. Raposa chega, vê a professora fazer arabesque perfeito sob holofote. "!" nos olhos |
-| 6–14 | Tentativas: plié (joelhos rangem, cai sentada), relevé (balança, usa a cauda de apoio), braços trocados. SFX cômicos |
-| 14–20 | Professora demonstra em câmera lenta: 1ª posição → plié → relevé → port de bras; corrige o braço da raposa com toque suave |
-| 20–27 | Montagem de prática junto à barra; a raposa espelha a professora, erros diminuem; cortes cada vez mais fluidos |
-| 27–36 | **Apresentação**: luz muda (holofote quente, partículas), raposa faz sequência limpa + pirueta completa + pose final; professora aplaude, pétalas/confete |
-| 36–40 | Final like/inscrever: raposa clica de verdade nos botões, botão dourado "heitorzinxp" no meio |
-Marca d'água "heitorzinxp" percorrendo a tela; tudo dentro de y 360–1420.
+## 2. Roteiro v2 (40 s, enviado pelo usuário em 2026-12-09)
+| Tempo | Cena | Notas técnicas |
+|---|---|---|
+| 0–5 | Tentativa desastrosa: raposa no palco ergue a perna, perde o equilíbrio, gira os braços; bailarina imóvel, cara de "isso vai dar trabalho" | **Gancho 0–1,5 s**: quadro 0 já com a raposa em desequilíbrio máximo, braços girando, tremor + SFX de rangido no 1º ms; corte seco para o rosto da professora (pálpebra caindo) |
+| 5–10 | Primeira lição: professora demonstra braços, aponta os pés; raposa imita com braços duros e pés virados; correção delicada | contraste mola sub-amortecida (raposa) x smoothstep longo (professora); mão da professora move o braço da raposa (IK com alvo compartilhado) |
+| 10–17 | Giro lento da professora; raposa gira rápido demais e para de costas/virada; professora aponta; raposa olha os pés, "?" e tenta de novo | giro = troca de vistas frente→3/4→perfil→costas (8 sprites), motion smear de 1 quadro; parada com overshoot |
+| 17–25 | Montagem: braços juntos, passos laterais, giro mais controlado; professora marca o ritmo com gestos | 3–4 cortes no tempo da valsa; erro (tremor/amplitude) diminui a cada repetição por parâmetro `skill` 0→1 |
+| 25–32 | Professora faz sequência e pose; raposa respira fundo, repete e acerta; professora surpresa e aprova | mesma curva de keyframes da professora aplicada à raposa com `skill=0.9`; olhos arregalados + palmas |
+| 32–40 | Coreografia em dupla: giro, braços abertos, pose sincronizada; raposa exagera, quase cai, recupera com passinho elegante; reverência dos dois; preto | holofote quente, partículas, música no ápice; queda evitada = último gag; corte para preto |
+| +3 s | Card final like/inscrever com clique real e botão dourado "heitorzinxp" | exigido por REGRAS.md; total ~43 s (ou comprimir a montagem 17–25 para caber em 40 s) |
+Regra de ouro do roteiro: nada de PNG deslizando — todo deslocamento tem passos, peso (crouch antes/depois), antecipação e acomodação.
+
+## 2b. Referência visual enviada (model sheet)
+A imagem enviada mostra personagens de franquia protegida (raposa animatrônica branca/rosa e bailarina de coque azul). Uso permitido: só o **nível de acabamento** (model sheet com 4 vistas, folha de expressões, paleta, poses dinâmicas) e o conceito genérico "animatrônico com juntas aparentes".
+Diferenças obrigatórias no design original:
+- Raposa: cobre/laranja + creme + grafite (não branco/rosa); sem gravata-borboleta, sem alto-falante no peito, sem costura vertical no rosto, sem bochechas rosadas; olhos tipo lente âmbar com íris mecânica; cauda segmentada em placas; lenço de ensaio/faixa amarela.
+- Professora: marfim + rosa-pó + dourado + verde-água (não azul/roxo); rosto-máscara inteiro de porcelana (sem divisão), cílios pintados e pálpebras móveis; cabelo como coroa de pétalas metálicas (não coque com pérolas); tutu em pétalas rosa-pó com borda dourada (sem guizos); pernas com caneleiras lisas e fita na sapatilha (sem trançado cruzado).
 
 ## 3. Animação técnica
 - Novo diretório `animacao_modelo/ballet/` (nenhum arquivo antigo é alterado).
