@@ -16,11 +16,5 @@
 - Antecipação e acomodação (smoothstep, mola amortecida); braços com inércia (cup_v9).
 - Comédia por timing: pausa → ícone "?"/"!" → reação.
 
-## Paleta-base proposta para o balé (original)
-- Estúdio de balé: madeira quente (piso), parede lilás-azulada, barra de balé dourada, espelho com reflexo sutil, holofote quente.
-- Raposa: laranja-cobre + creme, metal grafite nas juntas, olhos âmbar.
-- Professora: porcelana/marfim + rosa-pó + dourado, olhos azul-gelo, tutu em camadas.
-- Contraste de silhueta: raposa compacta e angular; professora alta, esguia e curvilínea.
-
-## Proibido
-Copiar personagens, rostos, logos ou cenários de franquias existentes; o estúdio de balé e os dois animatrônicos são novos.
+## Personagens
+Seguir a referência enviada pelo usuário (ver PRODUCTION_PLAN §2b).
