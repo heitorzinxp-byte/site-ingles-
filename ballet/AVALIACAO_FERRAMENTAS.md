@@ -81,3 +81,10 @@ Pendente: mancha branca da cauda em diagonal, tronco/pelve segmentados da Foxy, 
 ### Folha de expressões v1 (`estilo_canal/folha_expressoes_v1.png`)
 Foxy: curiosa, esforço, tontura, frustração, orgulho. Ballora: serena, aprovação, correção, palmas. Parametrizadas em `estilo.py` (`EX` e `BE`; `python3 estilo.py saida.png`).
 Pendente: sobrancelhas da Ballora sutis demais; boca da frustração da Foxy pouco legível; perfis (ainda não feitos); decomposição em peças.
+
+### Etapa 3 (vistas) e refino
+- Refino: painéis lilás nos braços/coxas da Ballora, fitas no tornozelo, ombros menores; Foxy com cinto, costuras, anéis de junta; `polish()` (luz de borda, sombra, grão) aplicado nos dois.
+- Vistas: frente, 3/4, perfil e costas dos dois (`ballet/rascunhos/etapa3_vistas/`). O 3/4 é a frente comprimida (0,88) com o rosto virado: não é corpo realmente girado.
+- Minireena segura as placas (cabo passa atrás do punho).
+- Vídeos de teste e página para visualização em `ballet/entregas_visuais/`.
+Pendente: peças do rig, teste de 5 s, vistas de 3/4 reais, fita e manivela.
