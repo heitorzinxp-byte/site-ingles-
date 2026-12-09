@@ -1,0 +1,44 @@
+{
+  "output": {"size": [1080, 1920], "fps": 24, "duration": 4.0, "pixel_scale": 3, "background": [16, 16, 22]},
+  "markers": {"golpe": 2.0},
+  "assets": {
+    "base": "assets/base.png", "seg_a": "assets/seg_a.png", "seg_b": "assets/seg_b.png", "junta": "assets/junta.png",
+    "alvo": "assets/alvo.png", "alvo_hit": "assets/alvo_hit.png", "chao": "assets/chao.png", "faisca": "assets/faisca.png"
+  },
+  "nodes": {
+    "chao":    {"image": "chao", "pivot": [270, 0], "x": 540, "y": 1300, "z": -1},
+    "raiz":    {"image": "base", "pivot": [60, 30], "x": 380, "y": 1300},
+    "braco":   {"image": "seg_a", "pivot": [12, 100], "parent": "raiz", "x": 60, "y": 4, "z": 1},
+    "j1":      {"image": "junta", "pivot": [14, 14], "parent": "braco", "x": 12, "y": 10, "z": 3},
+    "antebraco": {"image": "seg_b", "pivot": [10, 80], "parent": "braco", "x": 12, "y": 10, "z": 2},
+    "alvo":    {"image": "alvo", "pivot": [22, 22], "x": 600, "y": 1150, "z": 1},
+    "faisca":  {"image": "faisca", "pivot": [16, 16], "x": 600, "y": 1150, "z": 5, "alpha": 0, "blend": "add"}
+  },
+  "clips": {
+    "respirar": {"duration": 1.6, "loop": true, "mode": "add",
+                 "tracks": {"braco.rot": [[0, 0], [0.8, -4], [1.6, 0]], "raiz.sy": [[0, 0], [0.8, 0.04], [1.6, 0]]}}
+  },
+  "timeline": [
+    {"clip": "respirar", "start": 0, "end": 1.4, "fade_out": 0.3},
+    {"clip": "respirar", "start": 2.8, "end": 4.0, "fade_in": 0.3}
+  ],
+  "tracks": {
+    "braco.rot":     [[0, 0], [1.4, 0, "inout"], [1.8, -35, "out3"], ["golpe", 70, "backout"], [2.6, 70, "inout"], [3.4, 0]],
+    "antebraco.rot": [[0, 0], [1.4, 0], [1.8, -60, "out"], ["golpe", 20, "out"], [2.6, 20], [3.4, 0]],
+    "raiz.x":        [[0, 380], [1.4, 380], ["golpe", 420, "out"], [3.4, 380]],
+    "alvo.image":    [[0, "alvo"], ["golpe", "alvo_hit", "step", {"sfx": "assets/impacto.wav", "gain": 1.0}], ["golpe+0.15", "alvo", "step"]],
+    "alvo.x":        [[0, 600], ["golpe", 600, "out"], ["golpe+0.3", 660, "elastic"], [3.6, 600]],
+    "faisca.alpha":  [[0, 0], ["golpe-0.01", 0, "step"], ["golpe", 1, "out"], ["golpe+0.25", 0]],
+    "faisca.scale":  [["golpe", 0.5, "out"], ["golpe+0.25", 2.2]],
+    "faisca.rot":    [["golpe", 0], ["golpe+0.25", 90]]
+  },
+  "oscillators": [{"target": "alvo.y", "amp": 6, "freq": 0.7, "noise": 2}],
+  "camera": {"zoom": [[0, 1.0], [1.6, 1.0], ["golpe", 1.25, "out"], [3.4, 1.0]], "x": [[0, 540], ["golpe", 520, "out"], [3.4, 540]], "y": [[0, 1200]]},
+  "shake": [{"t": "golpe", "amp": 10, "dur": 0.35}],
+  "sounds": [{"file": "assets/nota.wav", "t": 0.2, "gain": 0.4}, {"file": "assets/clique.wav", "t": 3.6}],
+  "overlays": [
+    {"type": "bar", "rect": [60, 380, 460, 30], "values": [[0, 1], ["golpe", 1], ["golpe+0.3", 0.82]], "color": [120, 40, 170], "reverse": true},
+    {"type": "text", "text": "{v:.0f}%", "values": [[0, 100], ["golpe", 100], ["golpe+0.3", 82]], "x": 540, "y": 380, "size": 40, "color": [255, 220, 120], "stroke": 4},
+    {"type": "text", "text": "@heitorzinxp", "x": 540, "y": 1770, "size": 48, "anchor": "mm", "opacity": 0.35, "font": "/usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf"}
+  ]
+}
