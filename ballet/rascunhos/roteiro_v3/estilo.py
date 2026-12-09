@@ -73,6 +73,23 @@ def foxy_head(d,hx,hy,eyes="on",mouth=6):
     # cacho de antena
     d.line([(hx-4,hy-64),(hx-2,hy-84),(hx+12,hy-96),(hx+24,hy-90)],fill=WH[0],width=7); d.line([(hx-4,hy-64),(hx-2,hy-84),(hx+12,hy-96),(hx+24,hy-90)],fill=WH[1],width=4)
 
+import math
+def hand_fn(d,p,kind):
+    x,y=p
+    if kind=="open":
+        part(d,[x-17,y-8,x+17,y+22],WH,ell=True,o=3); d.rounded_rectangle([x-15,y+12,x+15,y+26],5,fill=PK[1],outline=PK[0])
+        for t,(a1,a2,ln) in zip((-12,-4,4,12),((-24,-34,30),(-8,-14,38),(8,14,38),(24,34,30))):
+            p0=(x+t,y-2); p1=(p0[0]+math.sin(math.radians(a1))*ln*0.55,p0[1]-math.cos(math.radians(a1))*ln*0.55)
+            p2=(p1[0]+math.sin(math.radians(a2))*ln*0.5,p1[1]-math.cos(math.radians(a2))*ln*0.5)
+            limb(d,p0,p1,9,WH); limb(d,p1,p2,8,WH); d.ellipse([p2[0]-3,p2[1]-6,p2[0]+3,p2[1]],fill=PD[1])
+    else:
+        part(d,[x-20,y-14,x+20,y+22],WH,ell=True,o=3); d.rounded_rectangle([x-16,y-20,x+16,y-6],5,fill=PK[1],outline=PK[0])
+        for t in(-9,-2,5,12): d.line([x+t,y+8,x+t,y+22],fill=WH[0],width=3); d.ellipse([x+t-3,y+20,x+t+3,y+27],fill=PD[1])
+
+def hand_sprite(kind="open"):
+    L=Image.new("RGBA",(120,140)); d=ImageDraw.Draw(L); hand_fn(d,(60,92),kind)
+    img=finish(L); return img, (60*FS, 118*FS)      # imagem, pivô (punho)
+
 def foxy(arm_l="wave",arm_r="hip",eyes="on",mouth=6,step=0):
     W,H=480,600; L=Image.new("RGBA",(W,H)); d=ImageDraw.Draw(L); cx=250; hx,hy=cx,150
     # cauda fofa atrás
@@ -109,17 +126,7 @@ def foxy(arm_l="wave",arm_r="hip",eyes="on",mouth=6,step=0):
     for x in range(cx-12,cx+14,6):
         for y in range(268,296,6): d.point((x,y),fill="#5a5462")
     # ombros e braços
-    def hand(p,kind):
-        x,y=p
-        if kind=="open":
-            part(d,[x-17,y-8,x+17,y+22],WH,ell=True,o=3); d.rounded_rectangle([x-15,y+12,x+15,y+26],5,fill=PK[1],outline=PK[0])
-            for t,(a1,a2,ln) in zip((-12,-4,4,12),((-24,-34,30),(-8,-14,38),(8,14,38),(24,34,30))):
-                p0=(x+t,y-2); p1=(p0[0]+math.sin(math.radians(a1))*ln*0.55,p0[1]-math.cos(math.radians(a1))*ln*0.55)
-                p2=(p1[0]+math.sin(math.radians(a2))*ln*0.5,p1[1]-math.cos(math.radians(a2))*ln*0.5)
-                limb(d,p0,p1,9,WH); limb(d,p1,p2,8,WH); d.ellipse([p2[0]-3,p2[1]-6,p2[0]+3,p2[1]],fill=PD[1])
-        else:
-            part(d,[x-20,y-14,x+20,y+22],WH,ell=True,o=3); d.rounded_rectangle([x-16,y-20,x+16,y-6],5,fill=PK[1],outline=PK[0])
-            for t in(-9,-2,5,12): d.line([x+t,y+8,x+t,y+22],fill=WH[0],width=3); d.ellipse([x+t-3,y+20,x+t+3,y+27],fill=PD[1])
+    hand=lambda p,kind: hand_fn(d,p,kind)
     for s,(arm) in((-1,arm_l),(1,arm_r)):
         sh=(cx+s*80,246)
         if arm=="wave": el=(cx+s*122,314); ha=(cx+s*128,236)
@@ -127,15 +134,7 @@ def foxy(arm_l="wave",arm_r="hip",eyes="on",mouth=6,step=0):
         else: el=(cx+s*100,330); ha=(cx+s*104,396)
         limb(d,sh,el,34,WH); d.ellipse([el[0]-14,el[1]-14,el[0]+14,el[1]+14],fill=MT[1],outline=MT[0]); limb(d,el,ha,30,WH)
         part(d,[sh[0]-30,sh[1]-30,sh[0]+30,sh[1]+30],WH,ell=True,o=4); d.ellipse([sh[0]-9,sh[1]-3,sh[0]+9,sh[1]+15],fill=MT[1])
-        if EX.get('hook') and s==1:
-            x,y=ha; up=(arm=="wave"); k=-1 if up else 1
-            d.rounded_rectangle([x-20,y-14,x+20,y+16],6,fill=MT[0]); d.rounded_rectangle([x-20,y-14,x+16,y+12],6,fill=MT[1]); d.line([x-14,y-8,x-14,y+8],fill=MT[2],width=3)
-            pts=[(x,y+k*14),(x,y+k*46),(x+6,y+k*74),(x+24,y+k*92),(x+40,y+k*84),(x+42,y+k*62),(x+36,y+k*54)]
-            for w,c in((17,MT[0]),(12,MT[1])):
-                d.line(pts,fill=c,width=w)
-                for p in pts: d.ellipse([p[0]-w//2,p[1]-w//2,p[0]+w//2,p[1]+w//2],fill=c)
-            d.line([(x-2,y+k*20),(x-2,y+k*46),(x+3,y+k*70)],fill=MT[2],width=3)
-            d.polygon([(x+32,y+k*58),(x+46,y+k*62),(x+40,y+k*38)],fill=MT[2],outline=MT[0])
+        if EX.get('nohand') and (s==1 or EX.get('nohand')==2): pass
         else: hand(ha,"open" if arm=="wave" else "fist")
     # pescoço e gravata vermelha
     d.rectangle([cx-14,hy+50,cx+14,hy+88],fill=MT[1]); d.line([cx-14,hy+60,cx+14,hy+60],fill=MT[0],width=2)
