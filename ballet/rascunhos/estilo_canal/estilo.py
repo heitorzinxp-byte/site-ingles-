@@ -23,7 +23,10 @@ BKP=("#060408","#1e1a24","#46404e"); RD=("#6a0c0c","#e03030","#ff8080"); AM=("#8
 NV=("#1e2a7a","#4c5cb8","#9aacf0"); MG=("#601a7c","#a42cb4","#d472e0"); GD=("#9a5a10","#f0a63a","#ffe090"); LV=("#7a7092","#c4bad0","#e8e2f0")
 SK=("#a8909c","#f2e2e0","#fff6f2"); TEETH="#fff4f0"
 
+BE={}
+EX={}
 def foxy_head(d,hx,hy,eyes="on",mouth=6):
+    eyes=EX.get('eye',eyes); mouth=EX.get('mouth',mouth)
     # orelhas altas de raposa (aro branco, interior rosa)
     for s in(-1,1):
         poly(d,[(hx+s*60,hy-26),(hx+s*84,hy-96),(hx+s*70,hy-124),(hx+s*28,hy-70)],WH,3)
@@ -42,16 +45,29 @@ def foxy_head(d,hx,hy,eyes="on",mouth=6):
     d.rounded_rectangle([hx-36,hy+32,hx+36,hy+32+mo],6,fill="#240812")
     for i,x in enumerate(range(hx-34,hx+34,9)): d.polygon([(x,hy+32),(x+8,hy+32),(x+4,hy+44)],fill=TEETH,outline="#8a7c80")
     for x in range(hx-30,hx+30,9): d.polygon([(x,hy+32+mo),(x+8,hy+32+mo),(x+4,hy+32+mo-10)],fill=TEETH,outline="#8a7c80")
+    if EX.get('frown'): d.arc([hx-30,hy+36,hx+30,hy+70],200,340,fill=INK,width=4)
     # olhos: soquete rosa, esclera, íris âmbar
     for s in(-1,1):
         ex,ey=hx+s*28,hy-14
         d.ellipse([ex-21,ey-19,ex+21,ey+19],fill=PK[0]); d.ellipse([ex-19,ey-17,ex+19,ey+17],fill=PK[1])
-        if eyes=="closed": d.arc([ex-16,ey-8,ex+16,ey+10],200,340,fill=INK,width=4)
+        et=eyes
+        if et=="happy": d.arc([ex-16,ey-8,ex+16,ey+10],200,340,fill=INK,width=4)
+        elif et=="closed": d.arc([ex-16,ey-8,ex+16,ey+10],20,160,fill=INK,width=4)
         else:
-            d.ellipse([ex-16,ey-16,ex+16,ey+16],fill="#f6eaf0",outline=INK,width=2)
-            d.ellipse([ex-11,ey-11,ex+11,ey+11],fill="#e8a020",outline="#7a3a08",width=2); d.ellipse([ex-5,ey-4,ex+5,ey+6],fill=INK); d.ellipse([ex-9,ey-10,ex-2,ey-3],fill="#fff")
+            big=3 if et=="wide" else 0
+            d.ellipse([ex-16-big,ey-16-big,ex+16+big,ey+16+big],fill="#f6eaf0",outline=INK,width=2)
+            if et=="spiral":
+                pts=[(ex+ (0.8+i*0.62)*math.cos(i*0.55)*(1 if s>0 else -1), ey+(0.8+i*0.62)*math.sin(i*0.55)) for i in range(26)]
+                d.line(pts,fill=INK,width=2)
+            else:
+                lx,ly=EX.get('look',(0,0)); px,py=ex+lx,ey+ly
+                d.ellipse([px-11-big//2,py-11-big//2,px+11+big//2,py+11+big//2],fill="#e8a020",outline="#7a3a08",width=2); d.ellipse([px-5,py-4,px+5,py+6],fill=INK); d.ellipse([px-9,py-10,px-2,py-3],fill="#fff")
             d.chord([ex-17,ey-17,ex+17,ey+17],195,345,fill=WH[1]); d.arc([ex-17,ey-17,ex+17,ey+17],195,345,fill=PD[1],width=3)
-        d.polygon([(ex-24,ey-28+s*2),(ex+22,ey-30-s*2),(ex+22,ey-22-s*2),(ex-24,ey-21+s*2)],fill=PD[1])
+            if et in("squint","narrow"):
+                d.polygon([(ex-22,ey-20),(ex+22,ey-20),(ex+22,ey-3),(ex-22,ey+(-3 if et=="squint" else -8))],fill=PK[1]); d.line([(ex-20,ey-4),(ex+20,ey-4)],fill=INK,width=3)
+        bo,bi=EX.get('bl' if s<0 else 'br',EX.get('brow',(0,0)))
+        d.polygon([(ex+s*24,ey-28+bo),(ex-s*22,ey-30+bi),(ex-s*22,ey-22+bi),(ex+s*24,ey-21+bo)],fill=PD[1])
+        if EX.get('sweat') and s>0: d.polygon([(ex+30,ey-30),(ex+36,ey-18),(ex+30,ey-12),(ex+24,ey-18)],fill="#8ad0f0",outline="#2a6a9a")
     # cacho de antena
     d.line([(hx-4,hy-64),(hx-2,hy-84),(hx+12,hy-96),(hx+24,hy-90)],fill=WH[0],width=7); d.line([(hx-4,hy-64),(hx-2,hy-84),(hx+12,hy-96),(hx+24,hy-90)],fill=WH[1],width=4)
 
@@ -186,15 +202,30 @@ def ballora(eyes="closed",mouth=4):
     for i in range(9):
         t=i/8; x=hx-48+t*96; y=hy-70-26*(1-(2*t-1)**2); d.ellipse([x-4,y-4,x+4,y+4],fill="#f0e4f4")
     for dx in(-8,0,8): d.ellipse([hx+dx-5,hy-34,hx+dx+5,hy-24],fill="#f4e8f8")
-    # sobrancelhas, olhos fechados com cílios, bochechas, boca
-    for s in(-1,1):
-        d.line([(hx+s*10,hy-16),(hx+s*28,hy-22),(hx+s*46,hy-14)],fill=NV[1],width=7)
-        ex=hx+s*28; d.ellipse([ex-22,hy-8,ex+22,hy+14],fill=NV[1],outline=NV[0],width=2); d.arc([ex-22,hy-2,ex+22,hy+22],10,170,fill=INK,width=3)
-        for k in(0,1,2): d.line([(ex+s*(18+k*3),hy+8+k*2),(ex+s*(26+k*4),hy+6+k*7)],fill=INK,width=2)
-        d.ellipse([hx+s*40-14,hy+26,hx+s*40+14,hy+54],fill="#d0409a")
+    BX=BE
+    for s_ in(-1,1):
+        bo,bi=BX.get('brow',(0,0)); d.line([(hx+s_*10,hy-16+bi),(hx+s_*28,hy-22+(bo+bi)//2),(hx+s_*46,hy-14+bo)],fill=NV[1],width=7)
+        ex=hx+s_*28
+        if BX.get('eye')=="open":
+            d.ellipse([ex-20,hy-10,ex+20,hy+14],fill="#f6eaf0",outline=INK,width=2); d.ellipse([ex-9,hy-7,ex+9,hy+11],fill="#3a5ac8",outline=INK,width=2); d.ellipse([ex-3,hy-3,ex+3,hy+3],fill=INK)
+            d.chord([ex-22,hy-12,ex+22,hy+14],180,360,fill=NV[1],outline=NV[0])
+        else:
+            d.ellipse([ex-22,hy-8,ex+22,hy+14],fill=NV[1],outline=NV[0],width=2); d.arc([ex-22,hy-2,ex+22,hy+22],10,170,fill=INK,width=3)
+        for k in(0,1,2): d.line([(ex+s_*(18+k*3),hy+8+k*2),(ex+s_*(26+k*4),hy+6+k*7)],fill=INK,width=2)
+        d.ellipse([hx+s_*40-14,hy+26,hx+s_*40+14,hy+54],fill="#d0409a")
     d.ellipse([hx-3,hy+24,hx+3,hy+30],fill="#c9a0b0")
-    d.ellipse([hx-28,hy+44,hx+28,hy+68],fill="#c8307a",outline="#6a0c40",width=2); d.rounded_rectangle([hx-20,hy+51,hx+20,hy+62],4,fill="#2a1626")
-    for x in range(hx-17,hx+19,5): d.line([x,hy+52,x,hy+61],fill="#e8e0e8",width=2)
+    m=BX.get('mouth','serene')
+    if m=="smile":
+        d.chord([hx-30,hy+40,hx+30,hy+78],0,180,fill="#c8307a",outline="#6a0c40",width=2); d.chord([hx-22,hy+46,hx+22,hy+72],0,180,fill="#2a1626")
+        for x in range(hx-19,hx+21,5): d.line([x,hy+52,x,hy+58],fill="#e8e0e8",width=2)
+    elif m=="flat":
+        d.rounded_rectangle([hx-24,hy+54,hx+24,hy+62],4,fill="#c8307a",outline="#6a0c40",width=2); d.line([hx-20,hy+58,hx+20,hy+58],fill="#2a1626",width=2)
+    elif m=="open":
+        d.ellipse([hx-28,hy+42,hx+28,hy+76],fill="#c8307a",outline="#6a0c40",width=2); d.ellipse([hx-20,hy+48,hx+20,hy+70],fill="#2a1626")
+        for x in range(hx-17,hx+19,5): d.line([x,hy+49,x,hy+55],fill="#e8e0e8",width=2)
+    else:
+        d.ellipse([hx-28,hy+44,hx+28,hy+68],fill="#c8307a",outline="#6a0c40",width=2); d.rounded_rectangle([hx-20,hy+51,hx+20,hy+62],4,fill="#2a1626")
+        for x in range(hx-17,hx+19,5): d.line([x,hy+52,x,hy+61],fill="#e8e0e8",width=2)
     for y in range(hy-60,hy+72,6): d.line([hx,y,hx,y+3],fill=BKP[1],width=2)
     for sg in(-1,1):
         for k in range(5): d.line([(hx+sg*(10+k*8),hy+10),(hx+sg*(8+k*8),hy+17)],fill=INK,width=2)
@@ -205,6 +236,29 @@ def sheet(imgs,scale,out,bg=(26,20,40)):
     s=Image.new("RGB",(w,h),bg); x=pad
     for i in imgs: b=i.resize((i.width*scale,i.height*scale),Image.NEAREST); s.paste(b,(x,pad),b); x+=b.width+pad
     s.save(out)
+def headcrop(img,cx,cy,w,h): return img.crop((cx-w//2,cy-h//2,cx+w//2,cy+h//2))
+def expressoes(out):
+    F=[('curiosa',dict(eye='wide',mouth=0,bl=(-6,-2),br=(4,0),look=(3,-2))),
+       ('esforço',dict(eye='closed',mouth=16,brow=(-2,8),sweat=1)),
+       ('tontura',dict(eye='spiral',mouth=4,brow=(2,2),sweat=1)),
+       ('frustração',dict(eye='narrow',mouth=0,brow=(-6,8),frown=1)),
+       ('orgulho',dict(eye='happy',mouth=10,brow=(-3,-5)))]
+    B=[('serena',dict()),('aprovação',dict(mouth='smile',brow=(-4,-4))),('correção',dict(eye='open',mouth='flat',brow=(-4,6))),('palmas',dict(eye='open',mouth='open',brow=(-5,-6)))]
+    ims=[]
+    for n,k in F:
+        EX.clear(); EX.update(k); ims.append(headcrop(foxy(),125,78,110,120))
+    EX.clear()
+    for n,k in B:
+        BE.clear(); BE.update(k); ims.append(headcrop(ballora(),120,98,100,140))
+    BE.clear()
+    sheet(ims,4,out) if False else None
+    sc=4; pad=14; cols=5; w=cols*(110*sc)+pad*(cols+1); h=(120*sc)+(140*sc)+pad*3
+    S=Image.new("RGB",(w,h),(26,20,40))
+    for i,im in enumerate(ims):
+        r,c=divmod(i,cols); b=im.resize((im.width*sc,im.height*sc),Image.NEAREST); S.paste(b,(pad+c*(110*sc+pad),pad+r*(120*sc+pad)),b)
+    S.save(out)
 if __name__=="__main__":
+    import sys
+    if len(sys.argv)>1: expressoes(sys.argv[1]); sys.exit()
     f=foxy(); b=ballora(); print(f.size,b.size)
     sheet([f,b],3,'c10.png')

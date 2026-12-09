@@ -77,3 +77,7 @@ Pendente: a faixa branca da cauda ainda não segue a referência; saia da Ballor
 ### Estilo do canal, rodadas 9–10
 Saia da Ballora com borda ondulada, camada de trás, pregas, brilho e bolinhas pendentes; mãos da Ballora maiores; painéis segmentados nas coxas da Foxy.
 Pendente: mancha branca da cauda em diagonal, tronco/pelve segmentados da Foxy, mãos da Ballora ainda simples, perfis, expressões, peças do rig.
+
+### Folha de expressões v1 (`estilo_canal/folha_expressoes_v1.png`)
+Foxy: curiosa, esforço, tontura, frustração, orgulho. Ballora: serena, aprovação, correção, palmas. Parametrizadas em `estilo.py` (`EX` e `BE`; `python3 estilo.py saida.png`).
+Pendente: sobrancelhas da Ballora sutis demais; boca da frustração da Foxy pouco legível; perfis (ainda não feitos); decomposição em peças.
