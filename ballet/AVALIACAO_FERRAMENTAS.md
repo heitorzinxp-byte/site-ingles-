@@ -26,3 +26,17 @@ Nenhuma imagem de referência dos personagens foi recebida. Cores, chapéu pirat
 
 ## Recomendação provisória
 Pillow como ferramenta de produção definitiva (único caminho que entrega peças separadas, no padrão do canal). PixelLab só como apoio de referência de pose, **se** o token passar a funcionar, e só depois de um teste real.
+
+---
+## Atualização — referências recebidas (rodadas 5–7)
+Imagens recebidas: `ballet/referencias/funtime_foxy_ref.jpg` e `ballora_ref.jpg`.
+
+**Correções que as referências impuseram (rodadas 1–4 ficaram em `rascunhos/obsoletas_sem_referencia/`):**
+- Foxy: **sem chapéu pirata e sem gancho** (eram invenção minha). Corpo creme com painéis rosa, alto-falante circular no peito, olhos âmbar, focinho rosa com nariz preto e pintinhas roxas, boca cheia de dentes, gravata vermelha, orelhas de interior rosa, cacho de antena, joelheiras rosa, 3 rebites pretos por canela, pés de 5 dedos, mãos com unhas rosa, cauda rosa com listras brancas.
+- Ballora: paleta correta é **azul-marinho** (cabelo, peitoral, short, caneleiras de losango, sapatilhas), pele branca, saia **magenta de pétalas com bolinhas douradas**, brincos dourados, bochechas magenta, boca costurada com dentes, braços erguidos com mãos juntas, em ponta.
+
+**Estado honesto (rodada 7):** paleta, peças e pose estão certas; **a qualidade ainda não alcança as referências**.
+- Foxy: cabeça ainda larga e "de urso", braços grossos, mãos pouco articuladas, pouco volume nos creme.
+- Ballora: rosto largo e pouco refinado (cílios, sobrancelha azul), saia lê como faixa em vez de pétalas, falta o recorte/brilho das caneleiras e sapatilhas.
+- Causa: as referências são renders 3D densos; ao traçar em código a ~260 px de altura com contorno de 1 px, o detalhe fino (mãos, rosto) se perde. Precisa de mais rodadas manuais ou de resolução lógica maior (ex. 320–400 px) para o rosto/mãos.
+- Perfis e demais vistas ainda não foram refeitos com as referências (só existe frente).
