@@ -18,10 +18,10 @@ def finish(L,scale=0.5):
     a=L.getchannel("A").point(lambda v:255 if v>110 else 0); L.putalpha(a)
     out=Image.new("RGBA",L.size); ol=Image.new("RGBA",L.size,OL); ol.putalpha(a.filter(ImageFilter.MaxFilter(3))); out.alpha_composite(ol); out.alpha_composite(L); return out
 # paletas (escuro, base, brilho)
-WH=("#8c8296","#eee6f0","#ffffff"); PK=("#7a1448","#e0508f","#ff9ac8"); PD=("#4a0a2c","#a02868","#d860a0"); MT=("#4a4a52","#8c8c98","#d0d0dc")
+WH=("#8e8a9a","#e6e4ea","#fbfbfd"); PK=("#a43a64","#ea7aa0","#ffb4cc"); PD=("#5a0828","#b01c58","#e0508c"); MT=("#4a4a52","#8c8c98","#d0d0dc")
 BKP=("#060408","#1e1a24","#46404e"); RD=("#6a0c0c","#e03030","#ff8080"); AM=("#8a4a10","#eaa22e","#ffe090")
-NV=("#141c5a","#3f4f9c","#8aa0e8"); MG=("#5a0c6a","#b82fc4","#e888f0"); GD=("#9a5a10","#f0a63a","#ffe090"); LV=("#6a5a80","#b8a8c8","#e8e0f4")
-SK=("#8c7c98","#f0e4ec","#ffffff"); TEETH="#fff4f0"
+NV=("#1e2a7a","#4c5cb8","#9aacf0"); MG=("#601a7c","#a42cb4","#d472e0"); GD=("#9a5a10","#f0a63a","#ffe090"); LV=("#7a7092","#c4bad0","#e8e2f0")
+SK=("#a8909c","#f2e2e0","#fff6f2"); TEETH="#fff4f0"
 
 def foxy_head(d,hx,hy,eyes="on",mouth=6):
     # orelhas altas de raposa (aro branco, interior rosa)
@@ -44,7 +44,7 @@ def foxy_head(d,hx,hy,eyes="on",mouth=6):
     # olhos: soquete rosa, esclera, íris âmbar
     for s in(-1,1):
         ex,ey=hx+s*28,hy-14
-        d.ellipse([ex-24,ey-22,ex+24,ey+22],fill=PK[0]); d.ellipse([ex-22,ey-20,ex+22,ey+20],fill=PK[1])
+        d.ellipse([ex-21,ey-19,ex+21,ey+19],fill=PK[0]); d.ellipse([ex-19,ey-17,ex+19,ey+17],fill=PK[1])
         if eyes=="closed": d.arc([ex-16,ey-8,ex+16,ey+10],200,340,fill=INK,width=4)
         else:
             d.ellipse([ex-16,ey-16,ex+16,ey+16],fill="#f6eaf0",outline=INK,width=2)
@@ -57,15 +57,17 @@ def foxy_head(d,hx,hy,eyes="on",mouth=6):
 def foxy(arm_l="wave",arm_r="hip",eyes="on",mouth=6,step=0):
     W,H=480,600; L=Image.new("RGBA",(W,H)); d=ImageDraw.Draw(L); cx=250; hx,hy=cx,150
     # cauda fofa atrás
-    pts=[(cx-96+(-110*t)+0*t, 400-190*t**1.5-40*t) for t in [i/30 for i in range(31)]]
+    import math
+    pts=[]
+    for i in range(41):
+        t=i/40; pts.append((cx-56-170*math.sin(t*1.15), 398-150*(t**1.3)-8*t))
+    R=lambda i:int(30*math.sin(math.pi*min(1,(i+5)/34))**0.6+8)
+    for col,off in((PD[0],3),(PD[1],0)):
+        for i,(x,y) in enumerate(pts):
+            r=R(i); d.ellipse([x-r-off,y-r-off,x+r-off,y+r-off],fill=col)
     for i,(x,y) in enumerate(pts):
-        r=int(58-40*(i/30)**0.8); d.ellipse([x-r-2,y-r-2,x+r+2,y+r+2],fill=PK[0])
-    for i,(x,y) in enumerate(pts):
-        r=int(58-40*(i/30)**0.8); d.ellipse([x-r-2,y-r-2,x+r-3,y+r-3],fill=PK[1])
-    for i,(x,y) in enumerate(pts):
-        if 14<=i<=19: r=int(58-40*(i/30)**0.8); d.ellipse([x-r,y-r,x+r-3,y+r-3],fill=WH[1])
-    x,y=pts[4]; d.ellipse([x-26,y-30,x-6,y-12],fill=PK[2])
-    x,y=pts[-1]; d.ellipse([x-17,y-17,x+15,y+15],fill=WH[1],outline=WH[0],width=2)
+        if 26<=i<=34: r=R(i)-2; d.ellipse([x-r,y-r,x+r,y+r],fill=WH[1])
+    for i in (6,10): x,y=pts[i]; d.ellipse([x-12,y-14,x-2,y-6],fill=PD[2])
     # pernas
     for s in(-1,1):
         fx=cx+s*38+step*s*8; ty=548
@@ -189,4 +191,4 @@ def sheet(imgs,scale,out,bg=(26,20,40)):
     s.save(out)
 if __name__=="__main__":
     f=foxy(); b=ballora(); print(f.size,b.size)
-    sheet([f,b],3,'c3.png')
+    sheet([f,b],3,'c6.png')

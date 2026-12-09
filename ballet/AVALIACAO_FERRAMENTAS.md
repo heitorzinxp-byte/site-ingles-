@@ -66,3 +66,6 @@ Novas referências em `ballet/referencias/`: `funtime_foxy_ref2_tpose`, `funtime
 ## Estilo do canal (rodadas 1–3, `rascunhos/estilo_canal/`)
 Após o envio de 6 vídeos do canal, os personagens foram redesenhados no método do canal (ImageDraw em tela 2x, 3 tons por material, LANCZOS + alfa binário + contorno), com formas grossas e legíveis. Resultado: ~240x300 e 240x390 px.
 Ainda fraco: cauda da Foxy (clava fina, sem foice), saia da Ballora ainda plana, mãos sem dedos, perfis/expressões inexistentes. Não é versão final.
+
+### Estilo do canal, rodadas 4–6
+Cauda da Foxy reduzida e recolorida (carmim com faixa branca); paletas ajustadas às referências (cinza-claro, rosa salmão, pele creme da Ballora, azul periwinkle). Pendente: cauda ainda é uma massa com pescoço fino, não uma foice limpa; refinar saia, mãos, rosto da Ballora.
