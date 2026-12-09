@@ -40,3 +40,11 @@ Imagens recebidas: `ballet/referencias/funtime_foxy_ref.jpg` e `ballora_ref.jpg`
 - Ballora: rosto largo e pouco refinado (cílios, sobrancelha azul), saia lê como faixa em vez de pétalas, falta o recorte/brilho das caneleiras e sapatilhas.
 - Causa: as referências são renders 3D densos; ao traçar em código a ~260 px de altura com contorno de 1 px, o detalhe fino (mãos, rosto) se perde. Precisa de mais rodadas manuais ou de resolução lógica maior (ex. 320–400 px) para o rosto/mãos.
 - Perfis e demais vistas ainda não foram refeitos com as referências (só existe frente).
+
+---
+## Atualização — resolução maior (rodada 8)
+Decisão do usuário: subir a resolução. Canvas agora **260×355 (Foxy)** e **260×414 (Ballora)** px lógicos (antes ~190×265). Espessura de linhas e faixas escaladas junto.
+- `pxlib.py` (versão nova em `codigo_v2/`) ganhou **volume automático**: faixas de sombra/luz proporcionais ao tamanho da peça + transição pontilhada (dither). O `pxlib.py` antigo em `codigo/` foi mantido intacto.
+- Resultado: linhas mais limpas e peças com volume visível. **Subir a resolução sozinho não aproximou as formas das referências**; o limite é a modelagem das formas.
+- Ainda falta (fica para a Etapa 2, peça a peça, que também é a decomposição do rig): cabeça da Foxy mais fiel (hoje "de urso"), mãos articuladas, rosto da Ballora (olhos, sobrancelha, boca), saia em pétalas pontudas com cantos arredondados, caneleira em treliça (não losangos soltos), sapatilhas de ponta, juntas e painéis das pernas.
+- Sprites nativos (PNG transparente) em `rascunhos/sprites_nativos/`.
