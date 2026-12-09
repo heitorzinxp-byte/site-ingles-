@@ -164,6 +164,7 @@ def foxy(arm_l="wave",arm_r="hip",eyes="on",mouth=6,step=0):
     hand=lambda p,kind: hand_fn(d,p,kind)
     for s,(arm) in((-1,arm_l),(1,arm_r)):
         sh=(cx+s*80,246)
+        if EX.get('noarms'): part(d,[sh[0]-30,sh[1]-30,sh[0]+30,sh[1]+30],WH,ell=True,o=4); continue
         if arm=="wave": el=(cx+s*122,314); ha=(cx+s*128,236)
         elif arm=="hip": el=(cx+s*124,322); ha=(cx+s*70,356)
         else: el=(cx+s*100,330); ha=(cx+s*104,396)
