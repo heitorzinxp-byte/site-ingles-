@@ -115,7 +115,7 @@ def card(fr,t,txt,a,b):
         for rx in(-34,34): d.rectangle([W//2+rx-3,168,W//2+rx+3,184],fill=(40,40,50))
         d.text((W//2,230),n,font=F(40),fill=(30,24,40),anchor="mm")
 def wm(fr,t):
-    lay=Image.new("RGBA",fr.size); d=ImageDraw.Draw(lay); y=int(H*(0.80+0.07*math.sin(t*.55))); x=W//2+int(40*math.sin(t*.31))
+    lay=Image.new("RGBA",fr.size); d=ImageDraw.Draw(lay); ph=(t%30)/15; f=ph if ph<1 else 2-ph; y=int(130+f*(940-130)); x=W//2
     d.text((x+1,y+1),"heitorzinxp",font=F(15),fill=(10,10,16,70),anchor="mm"); d.text((x,y),"heitorzinxp",font=F(15),fill=(190,190,205,95),anchor="mm"); fr.alpha_composite(lay); return fr
 # ---------- cena
 BXP=(8,708-BOX.height*1)   # caixa grande à esquerda (esconderijo)
