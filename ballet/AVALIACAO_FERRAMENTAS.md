@@ -69,3 +69,7 @@ Ainda fraco: cauda da Foxy (clava fina, sem foice), saia da Ballora ainda plana,
 
 ### Estilo do canal, rodadas 4–6
 Cauda da Foxy reduzida e recolorida (carmim com faixa branca); paletas ajustadas às referências (cinza-claro, rosa salmão, pele creme da Ballora, azul periwinkle). Pendente: cauda ainda é uma massa com pescoço fino, não uma foice limpa; refinar saia, mãos, rosto da Ballora.
+
+### Estilo do canal, rodadas 7–8
+Cauda refeita como foice por polígono (centro curvo + largura variável), mancha branca de um lado; dedos longos articulados na mão da Foxy; mãos com dedos na Ballora; pregas e brilho na saia; costura central e cílios no rosto da Ballora; cabos nas orelhas da Foxy.
+Pendente: a faixa branca da cauda ainda não segue a referência; saia da Ballora ainda sem ondulação 3D; mãos da Ballora pequenas; perfis, expressões e peças do rig.
