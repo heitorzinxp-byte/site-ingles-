@@ -1,0 +1,232 @@
+{
+ "name": "ballora",
+ "fs": 0.4,
+ "parts": {
+  "shinL": {
+   "files": {
+    "base": "partes/ballora/shinL.png"
+   },
+   "pivot": [
+    15.6,
+    2.4
+   ],
+   "parent": "thighL",
+   "offset": [
+    0.0,
+    25.6
+   ],
+   "z": 1,
+   "rest": 0,
+   "pivots": {}
+  },
+  "shinR": {
+   "files": {
+    "base": "partes/ballora/shinR.png"
+   },
+   "pivot": [
+    15.6,
+    2.4
+   ],
+   "parent": "thighR",
+   "offset": [
+    0.0,
+    25.6
+   ],
+   "z": 1,
+   "rest": 0,
+   "pivots": {}
+  },
+  "thighL": {
+   "files": {
+    "base": "partes/ballora/thighL.png"
+   },
+   "pivot": [
+    14.8,
+    1.6
+   ],
+   "parent": "torso",
+   "offset": [
+    -12.0,
+    48.0
+   ],
+   "z": 2,
+   "rest": 0,
+   "pivots": {}
+  },
+  "thighR": {
+   "files": {
+    "base": "partes/ballora/thighR.png"
+   },
+   "pivot": [
+    16.0,
+    1.6
+   ],
+   "parent": "torso",
+   "offset": [
+    12.0,
+    48.0
+   ],
+   "z": 2,
+   "rest": 0,
+   "pivots": {}
+  },
+  "torso": {
+   "files": {
+    "base": "partes/ballora/torso.png"
+   },
+   "pivot": [
+    30.8,
+    61.6
+   ],
+   "parent": null,
+   "offset": [
+    0,
+    0
+   ],
+   "z": 3,
+   "rest": 0,
+   "pivots": {}
+  },
+  "skirt": {
+   "files": {
+    "base": "partes/ballora/skirt.png"
+   },
+   "pivot": [
+    60.8,
+    5.6
+   ],
+   "parent": "torso",
+   "offset": [
+    0.0,
+    1.6
+   ],
+   "z": 4,
+   "rest": 0,
+   "pivots": {}
+  },
+  "uarmL": {
+   "files": {
+    "base": "partes/ballora/uarmL.png"
+   },
+   "pivot": [
+    10.4,
+    9.6
+   ],
+   "parent": "torso",
+   "offset": [
+    -30.4,
+    -35.2
+   ],
+   "z": 5,
+   "rest": 0,
+   "pivots": {}
+  },
+  "uarmR": {
+   "files": {
+    "base": "partes/ballora/uarmR.png"
+   },
+   "pivot": [
+    10.4,
+    9.6
+   ],
+   "parent": "torso",
+   "offset": [
+    30.4,
+    -35.2
+   ],
+   "z": 5,
+   "rest": 0,
+   "pivots": {}
+  },
+  "farmL": {
+   "files": {
+    "base": "partes/ballora/farmL.png"
+   },
+   "pivot": [
+    9.6,
+    8.4
+   ],
+   "parent": "uarmL",
+   "offset": [
+    0.0,
+    35.2
+   ],
+   "z": 6,
+   "rest": 0,
+   "pivots": {}
+  },
+  "farmR": {
+   "files": {
+    "base": "partes/ballora/farmR.png"
+   },
+   "pivot": [
+    9.6,
+    8.4
+   ],
+   "parent": "uarmR",
+   "offset": [
+    0.0,
+    35.2
+   ],
+   "z": 6,
+   "rest": 0,
+   "pivots": {}
+  },
+  "handL": {
+   "files": {
+    "base": "partes/ballora/handL.png"
+   },
+   "pivot": [
+    14.4,
+    4.8
+   ],
+   "parent": "farmL",
+   "offset": [
+    0.0,
+    32.0
+   ],
+   "z": 7,
+   "rest": 0,
+   "pivots": {}
+  },
+  "handR": {
+   "files": {
+    "base": "partes/ballora/handR.png"
+   },
+   "pivot": [
+    14.4,
+    4.8
+   ],
+   "parent": "farmR",
+   "offset": [
+    0.0,
+    32.0
+   ],
+   "z": 7,
+   "rest": 0,
+   "pivots": {}
+  },
+  "head": {
+   "files": {
+    "serene": "partes/ballora/head__serene.png",
+    "smile": "partes/ballora/head__smile.png",
+    "open": "partes/ballora/head__open.png",
+    "flat": "partes/ballora/head__flat.png",
+    "gasp": "partes/ballora/head__gasp.png",
+    "dizzy": "partes/ballora/head__dizzy.png"
+   },
+   "pivot": [
+    32.0,
+    88.0
+   ],
+   "parent": "torso",
+   "offset": [
+    0.0,
+    -56.0
+   ],
+   "z": 8,
+   "rest": 0,
+   "pivots": {}
+  }
+ }
+}

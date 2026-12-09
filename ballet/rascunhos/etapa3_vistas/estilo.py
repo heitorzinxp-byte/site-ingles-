@@ -131,7 +131,8 @@ def foxy(arm_l="wave",arm_r="hip",eyes="on",mouth=6,step=0):
         r_=range(22,38); e1=edge(-1,2,r_); cl=[C[i] for i in r_]
         d.polygon(e1+cl[::-1],fill=WH[1]); d.line(e1,fill=WH[0],width=2)   # mancha branca só de um lado
 
-    if not EX.get('back'): tail(False)
+    if not EX.get('back') and not EX.get('notail'): tail(False)
+    if EX.get('onlytail'): return L
     # pernas
     for s in(-1,1):
         fx=cx+s*38+step*s*8; ty=548
@@ -180,6 +181,7 @@ def foxy(arm_l="wave",arm_r="hip",eyes="on",mouth=6,step=0):
     if not EX.get('back'):
         for s in(-1,1): d.polygon([(cx,by),(cx+s*38,by-18),(cx+s*42,by+2),(cx+s*38,by+22)],fill=RD[1],outline=RD[0])
         d.ellipse([cx-11,by-10,cx+11,by+12],fill=RD[0])
+    if EX.get('raw'): return L
     return finish(L)
 
 def ballora(eyes="closed",mouth=4):
@@ -235,7 +237,7 @@ def ballora(eyes="closed",mouth=4):
     # braços em arco (quinta posição) com mãos se tocando acima do coque
     def arc(p0,p1,p2,n=10):
         return [((1-t)**2*p0[0]+2*(1-t)*t*p1[0]+t*t*p2[0],(1-t)**2*p0[1]+2*(1-t)*t*p1[1]+t*t*p2[1]) for t in [i/n for i in range(n+1)]]
-    for s_ in(-1,1):
+    for s_ in(() if BE.get('noarcs') else (-1,1)):
         sh=(cx+s_*74,352); pts=arc(sh,(cx+s_*172,250),(cx+s_*28,52),48)
         for p in pts: d.ellipse([p[0]-19,p[1]-19,p[0]+19,p[1]+19],fill=SK[0])
         for p in pts: d.ellipse([p[0]-18,p[1]-18,p[0]+14,p[1]+14],fill=SK[1])
@@ -295,6 +297,7 @@ def ballora(eyes="closed",mouth=4):
     for y in range(hy-60,hy+72,6): d.line([fxx,y,fxx,y+3],fill=BKP[1],width=2)
     for sg in(-1,1):
         for k in range(5): d.line([(fxx+sg*(10+k*8),hy+10),(fxx+sg*(8+k*8),hy+17)],fill=INK,width=2)
+    if BE.get("raw"): return L
     return finish(L)
 
 def sheet(imgs,scale,out,bg=(26,20,40)):
