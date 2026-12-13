@@ -51,11 +51,10 @@ def frame(n):
         k=nn-210; dig=5-k//30; txt(im,str(dig),127,54,30,(255,255,255),(150,20,80))
         frac=1-k/150; d.rectangle([47,80,207,84],fill=(20,16,40)); d.rectangle([47,80,47+int(160*frac),84],fill=CY if frac>.4 else PINK)
     if zoom: txt(im,"ESTAVA AQUI!",135,66,14,(255,230,70),(80,20,10))
-    if nn>=576:
-        k=min(1,(nn-576)/15); sc=0.2+0.8*(1-(1-k)**3)+(0.08*math.sin(k*math.pi) if k<1 else 0.03*math.sin((nn-591)*.18))
+    if nn>=576:    # retângulos e textos entram juntos no quadro 576
+        sc=1+(0.04*math.sin((nn-576)*.18) if nn>=591 else 0.0)
         for cxb,lab,col in((75,"ANTES",PINK),(195,"DEPOIS",CY)):
-            w,h=int(100*sc/2),int(22*sc); d.rounded_rectangle([cxb-w,337-h,cxb+w,337+h],6,fill=col,outline=(255,255,255))
-            if k>.85: txt(im,f"[ {lab} ]",cxb,337,12,(10,6,24),col)
+            w,h=int(50*sc),int(22*sc); d.rounded_rectangle([cxb-w,337-h,cxb+w,337+h],6,fill=col,outline=(255,255,255)); txt(im,f"[ {lab} ]",cxb,337,12,(10,6,24),col)
     if nn in(369,370): im=Image.blend(im,Image.new("RGB",im.size,(255,255,255)),.9 if nn==375 else .55)
     im=wmark(im,n); im=im.resize((1080,1920),NE); return im
 def wmark(im,n):
@@ -101,7 +100,7 @@ def fast(a,b,k=1.25):
     sp.run(["ffmpeg","-y","-loglevel","error","-i","narr.wav","-af",f"atrim=start={a}:end={b},asetpts=PTS-STARTPTS,atempo={k}","-ar","44100","seg_tmp.wav"],check=True)
     w2=wave.open('seg_tmp.wav'); return np.frombuffer(w2.readframes(w2.getnframes()),dtype=np.int16).astype(float)/32768/np.abs(V).max()
 PLACE=[((0.00,2.40),0.13),((2.77,3.95),2.50),((4.49,5.13),3.95),((5.56,7.46),4.85),((7.77,9.48),7.00),((9.82,13.24),12.30),((13.58,15.57),17.00)]
-P7B=(fast(15.73,17.68),19.00); P8=(fast(17.91,20.16),20.65)
+P7B=(fast(15.73,17.68,1.32),576/FPS); P8=(fast(17.91,20.16,1.32),20.72)
 VO=np.zeros(N)
 for sg,tv in(P7B,P8):
     sg=sg.copy(); f=int(.02*SR); sg[:f]*=np.linspace(0,1,f); sg[-f:]*=np.linspace(1,0,f); add(VO,tv,sg,.9)
