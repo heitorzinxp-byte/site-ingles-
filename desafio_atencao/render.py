@@ -92,7 +92,7 @@ import subprocess as sp
 def fast(a,b,k=1.25):
     sp.run(["ffmpeg","-y","-loglevel","error","-i","narr.wav","-af",f"atrim=start={a}:end={b},asetpts=PTS-STARTPTS,atempo={k}","-ar","44100","seg_tmp.wav"],check=True)
     w2=wave.open('seg_tmp.wav'); return np.frombuffer(w2.readframes(w2.getnframes()),dtype=np.int16).astype(float)/32768/np.abs(V).max()
-PLACE=[((0.00,2.40),0.13),((2.77,3.95),2.50),((4.49,5.13),3.95),((5.56,7.46),4.85),((7.77,9.48),7.00),((9.82,13.24),12.30),((13.58,15.57),17.00)]
+PLACE=[((0.00,2.40),0.13),((2.77,3.95),2.50),((4.49,5.13),3.95),((5.56,7.46),4.85),((7.77,9.48),7.00),((9.82,11.67),12.30),((13.58,15.57),17.00)]
 P8=None   # a 2ª fala antiga ("Comenta: antes ou depois?" repetida) foi removida   # P7B ('Comenta: antes ou depois?') removida a pedido
 VO=np.zeros(N)
 w3=wave.open('heitor_cta.wav'); OU=np.frombuffer(w3.readframes(w3.getnframes()),dtype=np.int16).astype(float)/32768
