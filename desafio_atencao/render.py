@@ -23,13 +23,12 @@ def base(n):
     for k in range(3):
         x=cx+math.cos(a+k*2.094)*26; y=cy+math.sin(a+k*2.094)*5; d.line([cx,cy,int(x),int(y)],fill=(34,30,60),width=2)
     # neon que pisca e tela do arcade
-    if (n//3)*7919%11>1: d.ellipse([33,94,45,106],outline=PINK); d.point((39,100),fill=PINK)
-    d.rectangle([20,178,50,214],fill=(6,18,28) if (n//5)%3 else (8,34,48),outline=CY)
-    d.line([24,196+int(8*math.sin(n*.2)),46,196+int(8*math.sin(n*.2))],fill=(30,120,150))
+    d.rectangle([224,178,254,214],fill=(6,18,28) if (n//5)%3 else (8,34,48),outline=CY)
+    d.line([228,196+int(8*math.sin(n*.2)),250,196+int(8*math.sin(n*.2))],fill=(30,120,150))
     im.paste(T,(OX,OY),T)
     if n in PULSES:
         for e in EYES: im.putpixel(e,(255,236,200))
-    im.paste(FRONT,(0,0),FRONT); fd=front_dyn(n); im.paste(fd,(0,0),fd)
+    im.paste(FRONT,(0,0),FRONT); fd=front_dyn(n); im.paste(fd,(0,0),fd); ex_=extras_dyn(n); im.paste(ex_,(0,0),ex_)
     if 369<=n<576:    # contorno amarelo #FFD700 pulsante de 1 px + seta indicativa
         c=(255,215,0) if (n//4)%2 else (255,244,150); px=im.load()
         for y,x in zip(*np.nonzero(RING)): px[int(x),int(y)]=c
@@ -37,24 +36,36 @@ def base(n):
     for x0,y0,sx,sy in DUST: im.putpixel((int((x0+n*sx)%NW),int((y0+n*sy*.5)%340+50)),(70,68,120))
     # sombra cruzando a porta (frames 625–630)
     if 630<=n<=674:    # teaser: fresta na porta e dois olhos brilhando
-        d.rectangle([239,164,243,290],fill=(34,24,60)); d.line([241,164,241,290],fill=(4,3,10))
+        d.rectangle([27,164,31,290],fill=(34,24,60)); d.line([29,164,29,290],fill=(4,3,10))
         if (n-630)%22<15:
-            for ex in(238,243): d.rectangle([ex,198,ex+1,199],fill=(255,70,40)); d.point((ex,197),fill=(120,20,20))
+            for ex in(26,31): d.rectangle([ex,198,ex+1,199],fill=(255,70,40)); d.point((ex,197),fill=(120,20,20))
     return im
 def frame(n):
     nn=359 if 360<=n<=368 else n; im=base(nn); zoom=369<=nn<480
     if zoom:
-        im=im.crop((FX-67,142,FX+68,382)).resize((NW,NH),NE)
+        cx0=max(0,min(FX-67,135)); cy0=FY-175; im=im.crop((cx0,cy0,cx0+135,cy0+240)).resize((NW,NH),NE)
     d=ImageDraw.Draw(im)
     if nn<135: txt(im,"ENCONTRE O ANIMATRÔNICO",135,52,11,(255,255,255),(150,20,80))
     if 210<=nn<=359:
         k=nn-210; dig=5-k//30; txt(im,str(dig),127,54,30+max(0,8-(k%30)),(255,255,255),(150,20,80))
         frac=1-k/150; d.rectangle([47,80,207,84],fill=(20,16,40)); d.rectangle([47,80,47+int(160*frac),84],fill=CY if frac>.4 else PINK)
     if zoom: txt(im,"ESTAVA AQUI!",135,66,14,(255,230,70),(80,20,10))
-    if nn>=576:    # retângulos e textos entram juntos no quadro 576
+    if nn>=576:    # retângulos e textos entram juntos no quadro 576; botões em pixel art com chanfro, sombra, brilho e faíscas
         sc=(1+0.14*math.exp(-(nn-576)/3.0)*math.cos((nn-576)*.9)) if nn<591 else 1+0.04*math.sin((nn-576)*.18)
-        for cxb,lab,col in((75,"ANTES",PINK),(195,"DEPOIS",CY)):
-            w,h=int(50*sc),int(22*sc); d.rounded_rectangle([cxb-w,337-h,cxb+w,337+h],6,fill=col,outline=(255,255,255)); txt(im,f"[ {lab} ]",cxb,337,12,(10,6,24),col)
+        for cxb,lab,col,hi,lo in((75,"ANTES",PINK,(255,150,200),(160,20,80)),(195,"DEPOIS",CY,(170,245,255),(20,120,160))):
+            w,h=int(52*sc),int(23*sc); x0,y0,x1,y1=cxb-w,337-h,cxb+w,337+h
+            ch=lambda a,b,c,e,r=4:[(a+r,b),(c-r,b),(c,b+r),(c,e-r),(c-r,e),(a+r,e),(a,e-r),(a,b+r)]
+            d.polygon([(px+2,py+3) for px,py in ch(x0,y0,x1,y1)],fill=(5,3,14))                       # sombra
+            d.polygon(ch(x0,y0,x1,y1),fill=(255,255,255))                                            # contorno branco
+            d.polygon(ch(x0+1,y0+1,x1-1,y1-1,3),fill=lo)                                              # base escura
+            d.polygon(ch(x0+2,y0+2,x1-2,y1-4,3),fill=col)                                            # corpo
+            d.polygon(ch(x0+3,y0+3,x1-3,y0+h//2,2),fill=hi)                                          # brilho superior
+            d.polygon(ch(x0+3,y0+h//2-1,x1-3,y1-5,2),fill=col)
+            for k in range(x0+8,x1-8,6): d.point((k,y1-6),fill=lo)                                  # textura inferior
+            txt(im,f"[ {lab} ]",cxb,337-1,12,(12,6,28),hi)
+            if nn>=591:
+                tw=(nn//5)%2; d.point((x0+4,y0+4+tw),fill=(255,255,255)); d.point((x1-5,y1-6-tw),fill=(255,255,255))
+                gl=(255,255,255) if (nn//6)%2 else hi; d.line([x0+4,y0-2,x1-4,y0-2],fill=gl); d.line([x0+4,y1+2,x1-4,y1+2],fill=gl)
     if nn in(369,370): im=Image.blend(im,Image.new("RGB",im.size,(255,255,255)),.9 if nn==375 else .55)
     return wmark(im,n)
 WMF=ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf",44)

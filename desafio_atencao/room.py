@@ -9,7 +9,7 @@ hx=lambda h:tuple(int(h[i:i+2],16) for i in(1,3,5))
 INK=hx('#07060e'); PINK=hx('#ff3d8b'); CY=hx('#38e0ff'); GOLD=hx('#e0a838'); PUR=hx('#4a2a78'); RED=hx('#8a1c34')
 B0,B1,B2,B3=hx('#0d0b1e'),hx('#17142f'),hx('#211d44'),hx('#2c2760')           # rampa de tijolo (sombra→luz)
 CB=(hx('#2a1c34'),hx('#47304c'),hx('#6a4a70'))                                  # papelão na rampa roxa (sombra, base, luz)
-FX,FY=186,292
+FX,FY=84,340; DY=48
 R=random.Random(11)
 def rect(d,b,c,o=None): d.rectangle(b,fill=c,outline=o)
 def box(d,x,y,w,h,flaps=False,tape=True,tilt=0):
@@ -31,7 +31,7 @@ def gift(d,x,y,w,h,c):
     d.rectangle([x+w//2-1,y,x+w//2+1,y+h],fill=hx('#d8c070')); d.rectangle([x,y+h//2-1,x+w,y+h//2+1],fill=hx('#d8c070')); d.polygon([(x+w//2,y),(x+w//2-6,y-5),(x+w//2-1,y)],fill=hx('#d8c070')); d.polygon([(x+w//2,y),(x+w//2+6,y-5),(x+w//2+1,y)],fill=hx('#d8c070'))
 def mask(d,x,y):
     d.ellipse([x,y,x+12,y+14],fill=hx('#c8c0d0'),outline=INK); d.rectangle([x+3,y+4,x+4,y+6],fill=INK); d.rectangle([x+8,y+4,x+9,y+6],fill=INK); d.line([x+4,y+10,x+8,y+10],fill=INK)
-def build():
+def build0():
     im=Image.new("RGB",(NW,NH),INK); d=ImageDraw.Draw(im); rect(d,[0,0,NW,64],hx('#0a0912'))
     for r_,y in enumerate(range(64,252,9)):                                     # parede de tijolos
         for x in range(-8*(r_%2),NW,18):
@@ -96,17 +96,6 @@ def build():
     # porta
     rect(d,[220,150,262,292],hx('#0b0916'),B3); rect(d,[228,162,254,214],hx('#05040a'),PUR); d.line([241,162,241,214],fill=PUR); d.line([228,188,254,188],fill=PUR); d.ellipse([250,240,254,244],fill=GOLD)
     for x in range(222,260,4): d.line([x,220,x,290],fill=hx('#120e24'))
-    # ===== primeiro plano (piso): mesa redonda, cadeiras, pizzas, presentes, lixeira, carrinho
-    d.ellipse([22,332,102,352],fill=hx('#5a3a74'),outline=INK); d.ellipse([26,334,98,348],fill=hx('#7a5a94')); rect(d,[58,350,66,380],hx('#2a1c40')); d.ellipse([46,378,78,386],fill=hx('#1c1230'))
-    d.ellipse([34,336,52,344],fill=hx('#e0d4c0'),outline=INK); d.ellipse([38,337,48,342],fill=hx('#c0482a')); [d.point(p,fill=hx('#802010')) for p in((41,339),(44,340),(45,338))]   # pizza
-    d.ellipse([58,336,76,344],fill=hx('#e8e0ea'),outline=INK); d.polygon([(82,338),(88,338),(85,328)],fill=PINK,outline=INK); d.polygon([(70,334),(76,334),(73,324)],fill=CY,outline=INK)
-    for cx_,cy_ in((12,344),(100,344)): d.polygon([(cx_,cy_),(cx_+6,cy_),(cx_+5,cy_-14),(cx_+1,cy_-14)],fill=RED if cx_<50 else hx('#2a4a8a'),outline=INK)
-    chair(d,-4,316); chair(d,108,320)
-    for k,(bx,by,bw,bh) in enumerate(((120,352,30,8),(122,360,26,8),(121,368,28,8))): rect(d,[bx,by,bx+bw,by+bh],CB[1],CB[0]); d.line([bx+1,by+1,bx+bw-1,by+1],fill=CB[2]); d.ellipse([bx+bw//2-6,by+2,bx+bw//2+6,by+6],fill=hx('#b8482a') if k==0 else CB[0])   # caixas de pizza
-    gift(d,196,352,26,22,hx('#8a2a5a')); gift(d,224,358,22,16,hx('#2a6a8a')); gift(d,206,334,20,16,hx('#6a5a2a')); gift(d,232,340,16,16,hx('#2a8a5a')); plush(d,248,342,hx('#2c2a5a'))
-    rect(d,[156,330,176,368],hx('#44445a'),INK); rect(d,[154,326,178,331],hx('#5a5a72'),INK); d.line([160,332,160,366],fill=hx('#2a2a40')); d.line([166,332,166,366],fill=hx('#2a2a40')); [d.line([x,326,x+4,316],fill=hx('#2a2640')) for x in(160,168,172)]   # lixeira com fios
-    rect(d,[84,396,122,410],hx('#8a2a3a'),INK); d.ellipse([88,408,98,418],fill=hx('#14101c'),outline=INK); d.ellipse([108,408,118,418],fill=hx('#14101c'),outline=INK); rect(d,[92,390,110,397],hx('#a0485a'),INK)   # carrinho de brinquedo
-    d.ellipse([20,404,44,414],fill=hx('#0a0814')); d.ellipse([160,420,200,432],fill=hx('#0a0814'))   # manchas escuras no chão
     # lâmpadas pendentes (cone de luz fraco)
     for lx in(70,196):
         d.line([lx,64,lx,96],fill=hx('#2c2a42')); d.polygon([(lx-9,96),(lx+9,96),(lx+5,88),(lx-5,88)],fill=hx('#3a3050'),outline=INK); d.ellipse([lx-4,95,lx+4,100],fill=hx('#ffd890'))
@@ -132,7 +121,7 @@ def tint(s,amt=.93):
     a=np.array(s).astype(float); sh=np.array([20,17,42.]); al=a[...,3]>0; lum=a[...,:3].mean(axis=2,keepdims=True)/255
     base=sh+np.array([40,34,84.])*lum*0.55
     a[...,:3]=np.where(al[...,None],a[...,:3]*(1-amt)+base*amt,a[...,:3]); return Image.fromarray(np.clip(a,0,255).astype(np.uint8),"RGBA")
-def front():
+def front0():
     """pilha irregular de caixas abertas, trapo pendurado, cabos e balões (mesma rampa roxa) na frente do esconderijo"""
     L=Image.new("RGBA",(NW,NH)); d=ImageDraw.Draw(L)
     box(d,146,264,30,28,flaps=True,tilt=2); box(d,200,262,24,30,flaps=False); box(d,172,252,36,40,flaps=True,tilt=-3); box(d,158,238,24,26,flaps=True,tilt=4); box(d,194,240,22,24,flaps=True,tilt=-2,tape=False)
@@ -144,7 +133,7 @@ def front():
     d.rectangle([158,206,216,209],fill=hx('#1a1634')); d.line([158,210,216,210],fill=hx('#0c0a1a'))   # tábua baixa cruzando a testa
     d.rectangle([164,202,167,226],fill=hx('#17132c')); d.rectangle([206,200,209,226],fill=hx('#17132c'))   # montantes escuros nas laterais
     return L
-def front_dyn(n):
+def front_dyn0(n):
     """cabos, cordões e balões em movimento suave na frente do esconderijo"""
     L=Image.new("RGBA",(NW,NH)); d=ImageDraw.Draw(L)
     for x,sag in((178,26),(190,18),(204,22)):
@@ -153,3 +142,79 @@ def front_dyn(n):
         o=int(round(1.2*math.sin(n*.06+ph))); d.ellipse([bx+o,by,bx+9+o,by+12],fill=hx('#1a1634'),outline=hx('#2c2650')); d.line([bx+4+o,by+12,bx+3,by+34],fill=hx('#2c2650'))
     d.line([172,150,172,258],fill=hx('#1a1634'),width=1); d.line([199,150,199,244],fill=hx('#1a1634'),width=1)
     return L
+
+# ================= versão 8: sala espelhada (esconderijo à esquerda e mais baixo), recepção e muito mais coisas =================
+DW=(hx('#241632'),hx('#3e2652'),hx('#5c3c78')); GR=(hx('#10261a'),hx('#1a3e2a'),hx('#285c3c')); BRASS=(hx('#6a5018'),hx('#a07a2c'),hx('#d8b048'))
+def fl(L): return L.transpose(Image.FLIP_LEFT_RIGHT)
+def hhead(d,cx,cy,c=hx('#2e2a5e'),hc=hx('#9a9ad8')):
+    """cabeça de coelho de fantasia (isca de orelhas)"""
+    d.rectangle([cx-8,cy-22,cx-4,cy-4],fill=c,outline=INK); d.rectangle([cx+4,cy-22,cx+8,cy-4],fill=c,outline=INK); d.ellipse([cx-11,cy-8,cx+11,cy+12],fill=c,outline=INK)
+    d.rectangle([cx-6,cy-1,cx-4,cy+1],fill=hc); d.rectangle([cx+4,cy-1,cx+6,cy+1],fill=hc); d.rectangle([cx-3,cy+5,cx+3,cy+8],fill=tuple(int(v*.7) for v in c),outline=INK)
+def extras(im):
+    d=ImageDraw.Draw(im)
+    # --- parte de cima: grades de ventilação, caixa de fusíveis, prateleira alta, fantasias penduradas
+    for vx in(150,64):
+        rect(d,[vx,66,vx+26,76],hx('#0a0914'),hx('#3a3658'))
+        for k in range(vx+3,vx+25,4): d.line([k,67,k,75],fill=hx('#2a2640'))
+    rect(d,[56,96,82,124],hx('#2c2640'),hx('#0a0914')); rect(d,[60,100,78,120],hx('#14101e'),hx('#4a4668')); d.polygon([(78,100),(88,98),(88,122),(78,120)],fill=hx('#1c1830'),outline=hx('#0a0914')); d.line([62,110,76,110],fill=hx('#0a0614'))   # caixa de fusíveis entreaberta
+    box(d,10,124,24,22,True); plush(d,36,126,hx('#2c2a5c')); box(d,226,138,24,22,True); plush(d,252,140,hx('#2a2858'))   # coisas em cima da porta e do arcade
+    rect(d,[2,66,14,200],hx('#13102a')); [d.line([2,y,14,y],fill=hx('#241f44')) for y in range(80,200,12)]
+    for hx_,hy_,ph in((34,84,0),(94,90,1),(196,74,2),(244,76,3)):
+        d.line([hx_,66,hx_,hy_-18],fill=hx('#4a4668')); hhead(d,hx_,hy_)
+    for bx,by,c in((236,150,hx('#2a1c58')),(246,144,hx('#4a1c48')),(256,152,hx('#1c2a58'))):   # balões no teto da direita
+        d.ellipse([bx-7,by-9,bx+7,by+9],fill=c,outline=INK); d.line([bx,by+9,bx-2,by+30],fill=hx('#4a4668'))
+    # --- recepção (frente, centro-direita): balcão em 3 tons, placa de sino, vão escuro com cabos
+    rect(d,[126,328,266,336],DW[2],INK); d.line([126,329,266,329],fill=hx('#8a64a8'))                       # tampo
+    rect(d,[128,336,264,392],DW[1],INK); rect(d,[128,336,136,392],DW[2]); rect(d,[256,336,264,392],DW[0])
+    for x in range(140,256,16): rect(d,[x,342,x+11,386],DW[0],DW[2]); d.line([x+1,343,x+10,343],fill=DW[1])   # painéis
+    rect(d,[168,346,222,388],hx('#080612'),BRASS[0]); [d.line([x,347,x+rng_,380],fill=hx('#1e1a36')) for x,rng_ in((176,3),(188,-2),(204,4))]   # vão escuro
+    d.ellipse([186,358,204,384],fill=hx('#0c0a1a'))                                                         # sombra no vão
+    rect(d,[128,336,264,339],BRASS[1]); rect(d,[190,328,200,336],BRASS[2],BRASS[0]); d.ellipse([192,331,198,335],fill=BRASS[2])                  # filete e placa de sino
+    # --- coisas em cima do balcão
+    rect(d,[134,296,160,322],hx('#241f3c'),INK); rect(d,[137,299,157,318],hx('#16241c'),hx('#06100a')); [d.line([137,y,157,y],fill=hx('#1e3a2a')) for y in range(301,318,4)]; rect(d,[142,322,152,328],hx('#241f3c'),INK)   # monitor de tubo
+    d.polygon([(140,296),(150,296),(145,282)],fill=PINK,outline=INK); d.point((145,281),fill=(255,255,255))    # chapéu de festa no monitor
+    d.ellipse([166,320,180,328],fill=BRASS[1],outline=BRASS[0]); rect(d,[163,326,183,329],BRASS[0],INK); d.point((173,319),fill=BRASS[2])     # sineta
+    rect(d,[188,318,210,328],hx('#241c32'),INK); d.polygon([(190,318),(208,318),(204,310),(194,310)],fill=hx('#2c2440'),outline=INK); d.line([192,314,206,314],fill=hx('#4a4668'))   # telefone
+    rect(d,[218,314,236,328],hx('#cfc4b4'),hx('#6a5a50')); [d.line([221,y,233,y],fill=hx('#8a7e70')) for y in(318,321,324)]; rect(d,[216,312,238,315],hx('#6a4a28'),INK)       # livro de visitas / prancheta
+    d.line([246,328,248,306],fill=hx('#3a3658'),width=2); d.line([248,306,258,300],fill=hx('#3a3658'),width=2); d.polygon([(254,296),(266,302),(258,308)],fill=hx('#2c2440'),outline=INK)  # luminária
+    rect(d,[238,320,246,328],hx('#4a2a62'),INK); [d.line([241+i,320,242+i,310],fill=c_) for i,c_ in((0,PINK),(2,CY),(4,GOLD))]     # copo com canetas
+    plush(d,208,288,hx('#2c2a5c')); d.rectangle([212,310,218,318],fill=hx('#2c2a5c'))                         # coelho sentado
+    box(d,236,288,24,24,True)
+    # --- planta alta à esquerda (esconderijo clássico), cadeiras empilhadas e caixas
+    d.polygon([(8,392),(36,392),(32,360),(12,360)],fill=hx('#4a2a62'),outline=INK); rect(d,[10,360,34,364],hx('#6a4a84'),INK)
+    for ang,ln,c_ in((-70,40,GR[1]),(-40,52,GR[2]),(-90,56,GR[1]),(-120,46,GR[2]),(-145,38,GR[1]),(-20,30,GR[0]),(-160,26,GR[0])):
+        ex,ey=22+ln*math.cos(math.radians(ang)),360+ln*math.sin(math.radians(ang)); mx,my=22+ln*.5*math.cos(math.radians(ang)+.5),360+ln*.5*math.sin(math.radians(ang)+.5)
+        d.polygon([(22,360),(mx,my),(ex,ey),(mx+4,my+6)],fill=c_,outline=GR[0])
+    for k in range(3): chair(d,98+k*3,330+k*5,hx('#1c1838'))
+    box(d,2,300,26,22,False); box(d,4,282,22,20,True,False,3); box(d,30,306,18,16,False)
+    gift(d,262,380,0,0,hx('#000000')) if False else None
+    # --- chão de baixo (fora da área segura): mesa redonda, carrinho, tapete e manchas
+    d.ellipse([150,420,236,444],fill=hx('#5a3a74'),outline=INK); d.ellipse([154,422,232,440],fill=hx('#7a5a94')); rect(d,[188,442,198,470],hx('#2a1c40')); d.ellipse([176,468,210,476],fill=hx('#1c1230'))
+    d.ellipse([168,424,188,432],fill=hx('#e0d4c0'),outline=INK); d.ellipse([172,425,184,430],fill=hx('#c0482a'))
+    rect(d,[38,420,80,432],hx('#8a2a3a'),INK); d.ellipse([42,430,52,440],fill=hx('#14101c'),outline=INK); d.ellipse([66,430,76,440],fill=hx('#14101c'),outline=INK); rect(d,[46,414,66,421],hx('#a0485a'),INK)
+    gift(d,92,416,22,18,hx('#8a2a5a')); gift(d,118,422,18,14,hx('#2a6a8a')); gift(d,100,400,16,14,hx('#6a5a2a'))
+    return im
+def extras_dyn(n):
+    """tela do monitor com estática, luminária tremendo, cabeças penduradas balançando e balões"""
+    L=Image.new("RGBA",(NW,NH),(0,0,0,0)); d=ImageDraw.Draw(L); r=random.Random(n//2)
+    for _ in range(22): x=r.randint(137,156); y=r.randint(299,317); v=r.choice([hx('#2c5a40'),hx('#1c3a2a'),hx('#3a7a54')]); d.point((x,y),fill=v)
+    if (n//7)%9!=0: d.polygon([(254,300),(266,306),(290,330),(230,330)],fill=(60,52,20,26))
+    for hx_,hy_,ph in((34,84,0),(94,90,1),(196,74,2),(244,76,3)):
+        o=int(round(2*math.sin(n*.045+ph*2))); d.line([hx_,66,hx_+o,hy_-18],fill=hx('#4a4668'))
+        d.rectangle([hx_-9+o,hy_-23,hx_+9+o,hy_+13],fill=(0,0,0,0))
+        hhead(d,hx_+o,hy_)
+    for bx,by,c in((100,214,hx('#2a1c58')),(110,208,hx('#4a1c48')),(120,216,hx('#1c2a58'))):
+        o=int(round(1.5*math.sin(n*.05+bx))); d.ellipse([bx-7+o,by-9,bx+7+o,by+9],fill=c,outline=INK)
+    # olhos pálidos de pelúcias piscando fora de sincronia com o animatrônico (iscas)
+    for ex,ey,pp in((40,133,5),(256,147,19),(212,295,31),(108,347,11)):    # brilhos de iscas, fora de ritmo com os do Bonnie
+        if (n+pp)%53<2: d.point((ex,ey),fill=(205,215,255)); d.point((ex+4,ey),fill=(205,215,255))
+    return L
+def build():
+    im=build0().transpose(Image.FLIP_LEFT_RIGHT); o=build0()
+    for (x0,y0,x1,y1) in((52,82,113,154),):
+        im.paste(o.crop((x0,y0,x1,y1)),(NW-x1,y0))
+    return extras(im)
+def front():
+    L=fl(front0()); out=Image.new("RGBA",L.size,(0,0,0,0)); out.paste(L,(0,DY)); return out
+def front_dyn(n):
+    L=fl(front_dyn0(n)); out=Image.new("RGBA",L.size,(0,0,0,0)); out.paste(L,(0,DY)); return out
