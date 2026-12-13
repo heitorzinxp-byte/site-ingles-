@@ -26,7 +26,7 @@ def whoosh(d=.5,up=True):
 def riser(d,f0,f1,g=1.0):
     n=int(d*SR); ff=np.linspace(f0,f1,n); s=np.sin(2*np.pi*np.cumsum(ff)/SR); nz=hp(rng.randn(n),4)*.25; a=np.linspace(0,1,n)**2
     return (s*.5+nz)*a*g
-def build(N,NF,T0,lamp_frames,V_trig=None):
+def build(N,NF,T0,lamp_frames,V_trig=None,CTA0=576,MB=510,ZE=480):
     M=np.zeros(N); T=lambda f:f/FPS
     def add(t,x,g=1.0):
         i=int(t*SR); j=min(N,i+len(x))
@@ -46,13 +46,13 @@ def build(N,NF,T0,lamp_frames,V_trig=None):
     add(t0-.02,whoosh(.4,False),.35)
     pad=np.sin(2*np.pi*82*t_)*.5; add(t0,pad[:int(3.6*SR)]*np.linspace(1,0,int(3.6*SR)),.07)
     for k,f in enumerate((392,494,587,784,988)): add(t0+.5+k*.1,pluck(f,.5,.5),.16)     # arpejo de descoberta
-    add(T(480),np.sin(2*np.pi*55*t_[:int(1.0*SR)])*.5,.05)
+    add(T(ZE),np.sin(2*np.pi*55*t_[:int(1.0*SR)])*.5,.05)
     # --- prova: acorde brilhante em "Mandou bem" (510) e subida até a batida
-    for k,f in enumerate((440,554.4,659.3,880)): add(T(510)+k*.07,pluck(f,.5,.7),.2)
-    add(T(530),riser(1.2,300,2400),.2)
-    for k in range(10): add(T(540)+k*(1.0/10)*(1-.35*k/10),snare(),.12+.05*k)           # rufar de caixa acelerando
+    for k,f in enumerate((440,554.4,659.3,880)): add(T(MB)+k*.07,pluck(f,.5,.7),.2)
+    add(T(CTA0-40),riser(1.2,300,2400),.2)
+    for k in range(10): add(T(CTA0-28)+k*(1.0/10)*(1-.35*k/10),snare(),.12+.05*k)           # rufar de caixa acelerando
     # --- CTA (576): groove 120 bpm, 15 quadros por tempo
-    G0=T(576); beat=.5; END=T(T0)-.02
+    G0=T(CTA0); beat=.5; END=T(T0)-.02
     add(G0,crash(),.45); add(G0,sine(40,1.2,.003,.6,fe=30),.6)
     chords=[(110,(220,261.6,329.6,440)),(87.3,(174.6,220,261.6,349.2)),(130.8,(261.6,329.6,392,523.3)),(98,(196,246.9,293.7,392))]
     pat=[0,1,2,3,2,1,2,3,0,1,2,3,3,2,1,2]
@@ -71,7 +71,7 @@ def build(N,NF,T0,lamp_frames,V_trig=None):
     # corte da groove: queda de fita antes do teaser
     add(END-.02,sine(520,.55,.003,.4,fe=40),.35); add(END-.02,whoosh(.5,False),.25)
     # --- efeitos amarrados às animações do CTA (quadros desde 576)
-    ev=lambda k:T(576+k)
+    ev=lambda k:T(CTA0+k)
     add(ev(3),pop(520),.55); add(ev(3),boing(420,.2),.2)
     for k in range(5): add(ev(20+k*9),pop(700+k*40,.05),.18)                    # digitando...
     add(ev(53),bell(1318,.6),.5); add(ev(53),pop(900),.4)                      # ✓ em "achou"

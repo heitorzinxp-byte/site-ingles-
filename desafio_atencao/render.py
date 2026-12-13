@@ -6,7 +6,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from room import *
 from pxfont import pxtext
 import sound, cta, fx
-FPS=30; NF=930; DURV=NF/FPS; T0=858   # 945 quadros (31,5 s): o fim ganha espaço para a nova fala de CTA; teaser de olhos a partir do quadro 858
+FPS=30; ZE=440; MB=445; CTA0=511; T0=793; NF=865; DURV=NF/FPS; cta.CTA0=CTA0   # run16: 'Mandou bem' emendado logo após a revelação (quadro 445) e todo o resto adiantado 65 quadros (28,8 s)
+D0=0   # 945 quadros (31,5 s): o fim ganha espaço para a nova fala de CTA; teaser de olhos a partir do quadro 858
 NE=Image.NEAREST; FP="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 BG=build(); SPR=foxy_sprite(); T=tint(SPR); FRONT=front(); SW,SH=SPR.size; OX,OY=FX-SW//2,FY-SH+4
 VIG=vignette()
@@ -22,7 +23,7 @@ for (ex,ey) in eye_pixels(SPR):                      # olhos apagados: só o bri
 amask=Image.new("L",(NW,NH),0); amask.paste(SPR.getchannel("A"),(OX,OY)); fa=FRONT.getchannel("A")
 VIS=(np.array(amask)>0); RING=np.array(Image.fromarray((VIS*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)))>0; RING&=~VIS
 rnd=random.Random(7); PULSES=set(); p=240
-while p<576: PULSES.add(p); p+=rnd.choice([14,15,16])
+while p<CTA0: PULSES.add(p); p+=rnd.choice([14,15,16])
 DUST=[(rnd.random()*NW,rnd.random()*340+50,rnd.random()*.3+.1,rnd.random()*.2+.05) for _ in range(16)]
 def txt(im,s,cx,cy,size,col,out=INK):
     m=Image.new("L",(NW,NH),0); ImageDraw.Draw(m).text((cx,cy),s,font=ImageFont.truetype(FP,size),fill=255,anchor="mm"); m=m.point(lambda v:255 if v>110 else 0)
@@ -40,7 +41,7 @@ def base(n):
     im.paste(FRONT,(0,0),FRONT); fd=front_dyn(n); im.paste(fd,(0,0),fd); ex_=extras_dyn(n); im.paste(ex_,(0,0),ex_); d2=dyn2(n); im.paste(d2,(0,0),d2)
     if lamp_on(n): im.paste(fx.GLOW,(0,0),fx.GLOW)
     fx.draw(im,d,n,lamp_on(n))
-    if 369<=n<576:    # contorno amarelo #FFD700 pulsante de 1 px + seta indicativa
+    if 369<=n<CTA0:    # contorno amarelo #FFD700 pulsante de 1 px + seta indicativa
         c=(255,215,0) if (n//4)%2 else (255,244,150); px=im.load()
         for y,x in zip(*np.nonzero(RING)): px[int(x),int(y)]=c
         ay=OY-9-int(2*math.sin(n*.5)); d.polygon([(FX-4,ay),(FX+4,ay),(FX,ay+6)],fill=(255,215,0),outline=(70,40,0))
@@ -50,10 +51,10 @@ def base(n):
         d.rectangle([27,164,31,290],fill=(34,24,60)); d.line([29,164,29,290],fill=(4,3,10))
         if (n-T0)%22<15:
             for ex in(26,31): d.rectangle([ex,198,ex+1,199],fill=(255,70,40)); d.point((ex,197),fill=(120,20,20))
-    pulse=0.10*math.exp(-((n-576)%15)/4.0) if 576<=n<T0-6 else 0.0    # luzes pulsam na batida do CTA
+    pulse=0.10*math.exp(-((n-CTA0)%15)/4.0) if CTA0<=n<T0-6 else 0.0    # luzes pulsam na batida do CTA
     arr=fx.grade(np.asarray(im.convert('RGB'),dtype=np.float32),lamp_on(n),pulse); return Image.fromarray(arr.astype(np.uint8))
 def frame(n):
-    nn=359 if 360<=n<=368 else n; im=base(nn); zoom=369<=nn<480
+    nn=359 if 360<=n<=368 else n; im=base(nn); zoom=369<=nn<ZE
     if zoom:
         cx0=max(0,min(FX-67,135)); cy0=FY-175; im=im.crop((cx0,cy0,cx0+135,cy0+240)).resize((NW,NH),NE)
     d=ImageDraw.Draw(im)
@@ -63,7 +64,7 @@ def frame(n):
         k=nn-210; dig=5-k//30; pxtext(im,str(dig),135,44,5+(1 if (k%30)<4 else 0),(255,255,255),(150,20,80),(5,3,14))
         frac=1-k/150; d.rectangle([47,67,207,71],fill=(20,16,40),outline=(5,3,14)); d.rectangle([48,68,48+int(158*frac),70],fill=CY if frac>.4 else PINK)
     if zoom: pxtext(im,"ESTAVA AQUI!",135,34,2,(255,230,70),(120,40,10),(5,3,14))
-    if nn>=576 and nn<T0-6: cta.draw(im,d,nn)
+    if nn>=CTA0 and nn<T0-6: cta.draw(im,d,nn)
     if nn in(369,370): im=Image.blend(im,Image.new("RGB",im.size,(255,255,255)),.9 if nn==375 else .55)
     return wmark(im,n)
 WMF=ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf",44)
@@ -85,18 +86,18 @@ def tone(f,d,sh="sin",a=.005,r=.1,fe=None):
     w=np.sin(ph) if sh=="sin" else np.sign(np.sin(ph))*.6; return w*env(n,a,r)
 def noise(d,a=.002,r=.05): n=int(d*SR); return rng.randn(n)*env(n,a,r)*.5
 # música e efeitos: módulo sound.py (groove de 120 bpm no CTA, riser, estalos e efeitos amarrados às animações)
-M=sound.build(N,NF,T0,lamp_frames()); M[int(19.2*SR):int(28.5*SR)]*=.78   # groove um pouco abaixo da voz
+M=sound.build(N,NF,T0,lamp_frames(),CTA0=CTA0,MB=MB,ZE=ZE); M[int(CTA0/FPS*SR):int((CTA0/FPS+9.3)*SR)]*=.78   # groove um pouco abaixo da voz
 # narração
 w=wave.open('narr.wav'); V=np.frombuffer(w.readframes(w.getnframes()),dtype=np.int16).astype(float)/32768; V/=np.abs(V).max()
 import subprocess as sp
 def fast(a,b,k=1.25):
     sp.run(["ffmpeg","-y","-loglevel","error","-i","narr.wav","-af",f"atrim=start={a}:end={b},asetpts=PTS-STARTPTS,atempo={k}","-ar","44100","seg_tmp.wav"],check=True)
     w2=wave.open('seg_tmp.wav'); return np.frombuffer(w2.readframes(w2.getnframes()),dtype=np.int16).astype(float)/32768/np.abs(V).max()
-PLACE=[((0.00,2.40),0.13),((2.77,3.95),2.50),((4.49,5.13),3.95),((5.56,7.46),4.85),((7.77,9.48),7.00),((9.82,11.67),12.30),((11.99,13.24),17.00)]   # 11,99–13,24 = 'Mandou bem se achou.' no quadro 510; o trecho 13,58–15,57 era 'Comenta: antes ou depois?' e saiu
+PLACE=[((0.00,2.40),0.13),((2.77,3.95),2.50),((4.49,5.13),3.95),((5.56,7.46),4.85),((7.77,9.48),7.00),((9.82,11.67),12.30),((11.99,13.24),MB/FPS)]   # 11,99–13,24 = 'Mandou bem se achou.' no quadro 510; o trecho 13,58–15,57 era 'Comenta: antes ou depois?' e saiu
 P8=None   # a 2ª fala antiga ("Comenta: antes ou depois?" repetida) foi removida   # P7B ('Comenta: antes ou depois?') removida a pedido
 VO=np.zeros(N)
 w3=wave.open('heitor_cta.wav'); OU=np.frombuffer(w3.readframes(w3.getnframes()),dtype=np.int16).astype(float)/32768
-act=lambda x:np.sqrt(np.mean(x[np.abs(x)>0.02]**2)); OU=OU*(act(V)/act(OU))*0.95; OU=OU.copy(); f=int(.02*SR); OU[:f]*=np.linspace(0,1,f); OU[-f:]*=np.linspace(1,0,f); add(VO,576/FPS,OU,.9)   # CTA nova (voz do Heitor, ElevenLabs enviada pelo usuário)
+act=lambda x:np.sqrt(np.mean(x[np.abs(x)>0.02]**2)); OU=OU*(act(V)/act(OU))*0.95; OU=OU.copy(); f=int(.02*SR); OU[:f]*=np.linspace(0,1,f); OU[-f:]*=np.linspace(1,0,f); add(VO,CTA0/FPS,OU,.9)   # CTA nova (voz do Heitor, ElevenLabs enviada pelo usuário)
 for (a,b),tv in PLACE:
     seg=V[int(a*SR):int(b*SR)].copy(); f=int(.02*SR); seg[:f]*=np.linspace(0,1,f); seg[-f:]*=np.linspace(1,0,f); add(VO,tv,seg,.9)
 ve=np.convolve(np.abs(VO),np.ones(int(.06*SR))/int(.06*SR),'same'); ve=np.clip(ve/(ve.max()*.5),0,1)

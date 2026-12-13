@@ -18,8 +18,9 @@ def spark(d,x,y,c): d.point((x,y),fill=c); d.line([x-2,y,x+2,y],fill=c); d.line(
 def cursor(d,x,y,sq=1.0):
     pts=[(0,0),(0,11),(3,8),(5,13),(7,12),(5,7),(9,7)]; P=[(x+int(px*sq),y+int(py*sq)) for px,py in pts]
     d.polygon([(a+1,b+1) for a,b in P],fill=(5,3,14)); d.polygon(P,fill=WHITE,outline=INK)
+CTA0=576
 def draw(im,d,nn):
-    k=nn-576; t=k/30.0; v=vf(nn); beat=math.exp(-(k%15)/4.0)
+    k=nn-CTA0; t=k/30.0; v=vf(nn); beat=math.exp(-(k%15)/4.0)
     # equalizador pixelado que dança com a voz real
     cols=[PINK,CY,GOLD]
     for i in range(11):
