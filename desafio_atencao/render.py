@@ -123,9 +123,9 @@ def fast(a,b,k=1.25):
     sp.run(["ffmpeg","-y","-loglevel","error","-i","narr.wav","-af",f"atrim=start={a}:end={b},asetpts=PTS-STARTPTS,atempo={k}","-ar","44100","seg_tmp.wav"],check=True)
     w2=wave.open('seg_tmp.wav'); return np.frombuffer(w2.readframes(w2.getnframes()),dtype=np.int16).astype(float)/32768/np.abs(V).max()
 PLACE=[((0.00,2.40),0.13),((2.77,3.95),2.50),((4.49,5.13),3.95),((5.56,7.46),4.85),((7.77,9.48),7.00),((9.82,13.24),12.30),((13.58,15.57),17.00)]
-P7B=(fast(15.73,17.68,1.32),576/FPS); P8=(fast(17.91,20.16,1.32),20.72)
+P8=(fast(17.91,20.16,1.32),20.72)   # P7B ('Comenta: antes ou depois?') removida a pedido
 VO=np.zeros(N)
-for sg,tv in(P7B,P8):
+for sg,tv in(P8,):
     sg=sg.copy(); f=int(.02*SR); sg[:f]*=np.linspace(0,1,f); sg[-f:]*=np.linspace(1,0,f); add(VO,tv,sg,.9)
 for (a,b),tv in PLACE:
     seg=V[int(a*SR):int(b*SR)].copy(); f=int(.02*SR); seg[:f]*=np.linspace(0,1,f); seg[-f:]*=np.linspace(1,0,f); add(VO,tv,seg,.9)
