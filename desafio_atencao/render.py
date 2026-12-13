@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from room import *
 from pxfont import pxtext
 import sound, cta, fx
-FPS=30; NF=945; DURV=NF/FPS; T0=858   # 945 quadros (31,5 s): o fim ganha espaço para a nova fala de CTA; teaser de olhos a partir do quadro 858
+FPS=30; NF=930; DURV=NF/FPS; T0=858   # 945 quadros (31,5 s): o fim ganha espaço para a nova fala de CTA; teaser de olhos a partir do quadro 858
 NE=Image.NEAREST; FP="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 BG=build(); SPR=foxy_sprite(); T=tint(SPR); FRONT=front(); SW,SH=SPR.size; OX,OY=FX-SW//2,FY-SH+4
 VIG=vignette()
@@ -93,10 +93,8 @@ def fast(a,b,k=1.25):
     sp.run(["ffmpeg","-y","-loglevel","error","-i","narr.wav","-af",f"atrim=start={a}:end={b},asetpts=PTS-STARTPTS,atempo={k}","-ar","44100","seg_tmp.wav"],check=True)
     w2=wave.open('seg_tmp.wav'); return np.frombuffer(w2.readframes(w2.getnframes()),dtype=np.int16).astype(float)/32768/np.abs(V).max()
 PLACE=[((0.00,2.40),0.13),((2.77,3.95),2.50),((4.49,5.13),3.95),((5.56,7.46),4.85),((7.77,9.48),7.00),((9.82,13.24),12.30),((13.58,15.57),17.00)]
-P8=(fast(17.91,20.16,1.0),T0/FPS+.3)   # P7B ('Comenta: antes ou depois?') removida a pedido
+P8=None   # a 2ª fala antiga ("Comenta: antes ou depois?" repetida) foi removida   # P7B ('Comenta: antes ou depois?') removida a pedido
 VO=np.zeros(N)
-for sg,tv in(P8,):
-    sg=sg.copy(); f=int(.02*SR); sg[:f]*=np.linspace(0,1,f); sg[-f:]*=np.linspace(1,0,f); add(VO,tv,sg,.9)
 w3=wave.open('heitor_cta.wav'); OU=np.frombuffer(w3.readframes(w3.getnframes()),dtype=np.int16).astype(float)/32768
 act=lambda x:np.sqrt(np.mean(x[np.abs(x)>0.02]**2)); OU=OU*(act(V)/act(OU))*0.95; OU=OU.copy(); f=int(.02*SR); OU[:f]*=np.linspace(0,1,f); OU[-f:]*=np.linspace(1,0,f); add(VO,576/FPS,OU,.9)   # CTA nova (voz do Heitor, ElevenLabs enviada pelo usuário)
 for (a,b),tv in PLACE:
