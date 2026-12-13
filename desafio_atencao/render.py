@@ -7,7 +7,16 @@ from room import *
 FPS=30; NF=675; DURV=NF/FPS
 NE=Image.NEAREST; FP="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 BG=build(); SPR=foxy_sprite(); T=tint(SPR); FRONT=front(); SW,SH=SPR.size; OX,OY=FX-SW//2,FY-SH+4
+VIG=vignette()
 EYES=[(OX+int(p[0]),OY+int(p[1])) for p in eye_pixels(SPR)]
+_tp=T.load()
+for (ex,ey) in eye_pixels(SPR):                      # olhos apagados: só o brilho de 1 px os revela
+    for dx in range(-2,3):
+        for dy in range(-2,3):
+            x,y=int(ex)+dx,int(ey)+dy
+            if 0<=x<T.width and 0<=y<T.height:
+                p=_tp[x,y]
+                if p[3]>0 and p[0]>p[2]-8: _tp[x,y]=(26,20,48,p[3])
 amask=Image.new("L",(NW,NH),0); amask.paste(SPR.getchannel("A"),(OX,OY)); fa=FRONT.getchannel("A")
 VIS=(np.array(amask)>0); RING=np.array(Image.fromarray((VIS*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)))>0; RING&=~VIS
 rnd=random.Random(7); PULSES=set(); p=240
@@ -23,12 +32,11 @@ def base(n):
     for k in range(3):
         x=cx+math.cos(a+k*2.094)*26; y=cy+math.sin(a+k*2.094)*5; d.line([cx,cy,int(x),int(y)],fill=(34,30,60),width=2)
     # neon que pisca e tela do arcade
-    d.rectangle([224,178,254,214],fill=(6,18,28) if (n//5)%3 else (8,34,48),outline=CY)
-    d.line([228,196+int(8*math.sin(n*.2)),250,196+int(8*math.sin(n*.2))],fill=(30,120,150))
     im.paste(T,(OX,OY),T)
     if n in PULSES:
         for e in EYES: im.putpixel(e,(255,236,200))
-    im.paste(FRONT,(0,0),FRONT); fd=front_dyn(n); im.paste(fd,(0,0),fd); ex_=extras_dyn(n); im.paste(ex_,(0,0),ex_)
+    im.paste(FRONT,(0,0),FRONT); fd=front_dyn(n); im.paste(fd,(0,0),fd); ex_=extras_dyn(n); im.paste(ex_,(0,0),ex_); d2=dyn2(n); im.paste(d2,(0,0),d2)
+    if lamp_on(n): im.paste(glow(),(0,0),glow())
     if 369<=n<576:    # contorno amarelo #FFD700 pulsante de 1 px + seta indicativa
         c=(255,215,0) if (n//4)%2 else (255,244,150); px=im.load()
         for y,x in zip(*np.nonzero(RING)): px[int(x),int(y)]=c
@@ -39,7 +47,7 @@ def base(n):
         d.rectangle([27,164,31,290],fill=(34,24,60)); d.line([29,164,29,290],fill=(4,3,10))
         if (n-630)%22<15:
             for ex in(26,31): d.rectangle([ex,198,ex+1,199],fill=(255,70,40)); d.point((ex,197),fill=(120,20,20))
-    return im
+    arr=np.asarray(im.convert('RGB'),dtype=np.float32)*VIG*(1.0 if lamp_on(n) else 0.5); return Image.fromarray(np.clip(arr,0,255).astype(np.uint8))
 def frame(n):
     nn=359 if 360<=n<=368 else n; im=base(nn); zoom=369<=nn<480
     if zoom:
@@ -89,6 +97,8 @@ def noise(d,a=.002,r=.05): n=int(d*SR); return rng.randn(n)*env(n,a,r)*.5
 # música/ambiente
 drone=(np.sin(2*np.pi*55*t_)+np.sin(2*np.pi*55.8*t_)*.8+np.sin(2*np.pi*110.3*t_)*.3)*.6; drone*=np.clip(.35+t_/12.0*.55,0,1)*np.where(t_<12.0,1,0)
 M+=drone*.11
+for f_ in lamp_frames():    # lâmpada do teto pisca a cada 3,25 s: zumbido elétrico curto
+    if f_<NF: add(M,f_/FPS,tone(118,.16,'sin',.001,.06)*.6+noise(.16,.0005,.05)*.5,.22); add(M,(f_+2)/FPS,tone(1900,.03,'sin',.0005,.01),.12)
 add(M,0.0,noise(.35,.001,.12)*np.sin(2*np.pi*(np.arange(int(.35*SR))/SR)*40),.8)         # estalo elétrico
 for f in (210,240,270,300,330): add(M,f/FPS,tone(2100,.1,"sin",.001,.02)+tone(1400,.1,"sin",.001,.03)*.6,.35)
 t0=369/FPS; add(M,t0,tone(48,1.4,"sin",.002,.5,fe=36),.9); add(M,t0,sum(tone(f,.9,"sin",.001,.18)*a for f,a in((523,1),(1180,.7),(1710,.5),(2310,.3))),.35); add(M,t0,noise(.12,.0005,.03),.7)

@@ -213,8 +213,102 @@ def build():
     im=build0().transpose(Image.FLIP_LEFT_RIGHT); o=build0()
     for (x0,y0,x1,y1) in((52,82,113,154),):
         im.paste(o.crop((x0,y0,x1,y1)),(NW-x1,y0))
-    return extras(im)
+    return extras2(extras(im))
 def front():
     L=fl(front0()); out=Image.new("RGBA",L.size,(0,0,0,0)); out.paste(L,(0,DY)); return out
 def front_dyn(n):
     L=fl(front_dyn0(n)); out=Image.new("RGBA",L.size,(0,0,0,0)); out.paste(L,(0,DY)); return out
+
+# ================= versão 9: acabamento, luz, movimento =================
+LAMPX,LAMPY=142,94
+def lamp_frames(): return [int(97.5*k+.5) for k in range(1,7)]
+def lamp_on(n):
+    for f in lamp_frames():
+        p=n-f
+        if p in(0,1,3,4,5): return False
+    return True
+def extras2(im):
+    d=ImageDraw.Draw(im)
+    for side in(0,1):                                                        # cortinas de veludo nas bordas
+        x0=0 if side==0 else NW-12
+        for x in range(12):
+            v=0.55+0.45*math.sin((x+side*3)*1.05); c=(int(54*v+16),int(14*v+4),int(46*v+22))
+            d.line([x0+x,64,x0+x,300],fill=c)
+        d.rectangle([x0,64,x0+11,72],fill=hx('#3a1230')); d.line([x0,72,x0+11,72],fill=hx('#6a2250'))
+        for y in range(76,300,24): d.point((x0+(3 if side==0 else 8),y),fill=hx('#7a2a5a'))
+    # luminária de teto central (a lâmpada que pisca) e bola de discoteca
+    d.line([LAMPX,64,LAMPX,80],fill=hx('#4a4668'),width=1); d.polygon([(LAMPX-12,92),(LAMPX+12,92),(LAMPX+7,79),(LAMPX-7,79)],fill=hx('#3a3258'),outline=INK); d.line([LAMPX-10,90,LAMPX+10,90],fill=hx('#6a5a98')); d.rectangle([LAMPX-2,76,LAMPX+2,80],fill=hx('#2a2440'))
+    d.line([176,64,176,76],fill=hx('#4a4668'))
+    # sombras de contato e poças de luz no chão
+    L=Image.new("RGBA",im.size,(0,0,0,0)); ld=ImageDraw.Draw(L)
+    for (x0,y0,x1,y1) in((124,386,268,402),(40,336,126,352),(0,386,44,400),(130,293,206,300)): ld.ellipse([x0,y0,x1,y1],fill=(0,0,0,90))
+    for (cx,cy,rx,ry,a) in((74,318,46,14,22),(200,322,50,15,22),(142,336,60,16,28)): ld.ellipse([cx-rx,cy-ry,cx+rx,cy+ry],fill=(255,206,120,a))
+    im.paste(Image.alpha_composite(im.convert("RGBA"),L).convert("RGB"))
+    d=ImageDraw.Draw(im)
+    for x in range(124,268,6): d.point((x,330),fill=hx('#8a64a8'))                      # brilho no tampo do balcão
+    d.line([132,232,132,246],fill=hx('#5a4a78'),width=1)                               # haste do cata-vento
+    return im
+def dyn2(n):
+    L=Image.new("RGBA",(NW,NH),(0,0,0,0)); d=ImageDraw.Draw(L); on=lamp_on(n)
+    # lâmpada
+    if on:
+        d.ellipse([LAMPX-6,89,LAMPX+6,99],fill=(255,244,190,255)); d.ellipse([LAMPX-3,91,LAMPX+3,97],fill=(255,255,255,255))
+    else: d.ellipse([LAMPX-6,89,LAMPX+6,99],fill=(70,60,80,255)); d.ellipse([LAMPX-3,91,LAMPX+3,97],fill=(100,90,110,255))
+    # bola de discoteca girando + manchas de luz
+    rot=n*.07; cx,cy=176,86; d.ellipse([cx-9,cy-9,cx+9,cy+9],fill=(120,118,150,255),outline=(30,26,56,255))
+    for i in range(7):
+        a=rot+i*0.9; c=math.cos(a)
+        if c>0.1:
+            x=cx+int(8*math.sin(a)); 
+            for j,yy in enumerate(range(cy-7,cy+8,4)): d.rectangle([x-1,yy,x,yy+1],fill=(230,230,255,255) if (i+j+n//4)%3==0 else (170,170,210,255))
+    cols=[(255,80,150),(80,230,255),(255,220,90),(160,110,255)]
+    for i in range(14):
+        a=rot*1.3+i*2*math.pi/14; r=40+22*((i*7)%5); x=int(cx+r*math.cos(a)*1.1); y=int(150+ r*math.sin(a)*.7)
+        if 70<y<290 and 8<x<262: d.rectangle([x,y,x+1,y+1],fill=cols[i%4]+(120,))
+    # relógio: ponteiro dos segundos
+    a=n/30*2*math.pi/1.0*0.5; d.line([246,108,246+int(7*math.sin(a)),108-int(7*math.cos(a))],fill=(60,20,30,255)); d.point((246,108),fill=(20,10,20,255))
+    # TV de tubo: carinha piscando
+    d.rectangle([16,102,38,124],fill=(10,26,22,255)); 
+    for y in range(103,124,3): d.line([16,y,38,y],fill=(16,40,32,255))
+    by=102+(n//2)%22; d.line([16,by,38,by],fill=(30,90,64,255))
+    bl=(n%80)<4
+    for ex in(22,32): d.rectangle([ex,109,ex+2,111 if not bl else 109],fill=(110,255,190,255))
+    d.line([23,117,31,117],fill=(110,255,190,255)); 
+    if (n//40)%2: d.point((22,116),fill=(110,255,190,255)); d.point((32,116),fill=(110,255,190,255))
+    # fliperama: mini-jogo de invasores
+    d.rectangle([225,179,253,213],fill=(6,18,28,255))
+    ox=int(3*math.sin(n*.09)); 
+    for r_ in range(3):
+        for c_ in range(5):
+            if not((n//50+r_+c_)%7==0 and r_==2): d.rectangle([228+c_*5+ox,184+r_*5,230+c_*5+ox,185+r_*5],fill=[(255,90,150,255),(90,230,255,255),(255,220,90,255)][r_])
+    px_=232+int(10*math.sin(n*.05)); d.rectangle([px_,208,px_+3,209],fill=(120,255,160,255)); d.point((px_+1,207),fill=(120,255,160,255))
+    if (n//6)%3==0: d.line([px_+1,206,px_+1,198],fill=(255,255,255,255))
+    # fios de luzes pisca-pisca na porta e letreiro do fliperama correndo
+    pts=[(8+i*5,150) for i in range(9)]+[(50,150+i*5) for i in range(1,28)]+[(8,150+i*5) for i in range(1,28)]
+    for k,(x,y) in enumerate(pts):
+        c=cols[(k+n//10)%4]; on_=((k*5+n//5)%7)<5; d.rectangle([x,y,x+1,y+1],fill=c+(255 if on_ else 70,))
+    for k,x in enumerate(range(220,260,5)): d.rectangle([x,157,x+1,158],fill=(255,230,120,255) if (k+n//4)%3==0 else (90,60,30,255))
+    # cata-vento girando na mesa da festa
+    for k in range(4):
+        a=n*.25+k*math.pi/2; d.polygon([(132,232),(132+int(6*math.cos(a)),232+int(6*math.sin(a))),(132+int(6*math.cos(a+.7)),232+int(6*math.sin(a+.7)))],fill=[(255,90,150,255),(90,230,255,255)][k%2])
+    # robô de corda andando e bolinha quicando no chão da frente
+    t=(n*0.7)%240; rx=8+int(t if t<120 else 240-t); step=(n//5)%2
+    d.rectangle([rx,364,rx+9,376],fill=(150,60,70,255),outline=(20,8,16,255)); d.rectangle([rx+2,358,rx+7,364],fill=(190,110,100,255),outline=(20,8,16,255)); d.point((rx+3,361),fill=(255,230,120,255)); d.point((rx+6,361),fill=(255,230,120,255))
+    d.line([rx+2,376,rx+2,380+step],fill=(30,20,40,255)); d.line([rx+7,376,rx+7,381-step],fill=(30,20,40,255)); d.line([rx+5,356,rx+5,353],fill=(200,200,210,255))
+    bx=int(24+60*abs(math.sin(n*.012))); by=382-int(16*abs(math.sin(n*.2))); d.ellipse([bx,by-6,bx+6,by],fill=(220,60,100,255),outline=(20,8,16,255)); d.point((bx+2,by-4),fill=(255,200,220,255))
+    # serpentinas penduradas na frente da cabeça do esconderijo (quebram a silhueta)
+    d.rectangle([56,246,112,248],fill=(30,24,60,255))
+    for k,x in enumerate(range(58,112,2)):
+        sw=int(round(1.4*math.sin(n*.05+x*.35))); c=[(42,34,86),(66,26,70),(26,24,56),(52,44,96)][k%4]; ln=22+(k*7)%14
+        d.line([x+sw,248,x+sw,248+ln],fill=c+(255,))
+    return L
+GLOW=None
+def glow():
+    global GLOW
+    if GLOW is None:
+        g=Image.new("RGBA",(NW,NH),(0,0,0,0)); gd=ImageDraw.Draw(g)
+        for r,a in((70,7),(54,8),(40,9),(28,10),(18,14)): gd.ellipse([LAMPX-r,LAMPY-r,LAMPX+r,LAMPY+r],fill=(255,214,140,a))
+        GLOW=g
+    return GLOW
+def vignette():
+    y,x=np.mgrid[0:NH,0:NW]; r=np.sqrt(((x-135)/150.0)**2+((y-250)/260.0)**2); return np.clip(1.08-0.38*r**1.6,0.62,1.0)[...,None]
