@@ -60,7 +60,7 @@ def frame(n):
     im=wmark(im,n); im=im.resize((1080,1920),NE); return im
 def wmark(im,n):
     """marca d'água 'heitorzinxp' pixelada, flutuante suave na zona central segura (nunca embaixo dos botões), opacidade 0,40"""
-    t=n/FPS; cx=135+int(48*math.sin(t*.43)); cy=int(210+70*math.sin(t*.29+1.0))
+    t=n/FPS; ph=(t%30)/15; f=ph if ph<1 else 2-ph; cx=135; cy=int(100+f*190)   # eixo vertical central, 15 s de ponta a ponta da zona livre (y 100–290)
     m=Image.new("L",(NW,NH),0); ImageDraw.Draw(m).text((cx,cy),"heitorzinxp",font=ImageFont.truetype(FP,9),fill=255,anchor="mm"); m=m.point(lambda v:102 if v>110 else 0)
     im.paste((8,8,14),(1,1),m); im.paste((228,228,240),(0,0),m); return im
 wm=lambda im,n: im
