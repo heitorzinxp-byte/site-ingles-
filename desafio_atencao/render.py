@@ -7,9 +7,9 @@ from room import *
 FPS=30; NF=675; DURV=NF/FPS
 NE=Image.NEAREST; FP="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 BG=build(); SPR=foxy_sprite(); T=tint(SPR); FRONT=front(); SW,SH=SPR.size; OX,OY=FX-SW//2,FY-SH+4
-EYES=[(OX+19,OY+12),(OX+25,OY+12)]
+EYES=[(OX+int(p[0]),OY+int(p[1])) for p in eye_pixels(SPR)]
 amask=Image.new("L",(NW,NH),0); amask.paste(SPR.getchannel("A"),(OX,OY)); fa=FRONT.getchannel("A")
-RING=np.array(amask.filter(ImageFilter.MaxFilter(3)))>0; RING&=~(np.array(amask)>0); RING&=~(np.array(fa)>0)
+VIS=(np.array(amask)>0)&~(np.array(fa)>0); RING=np.array(Image.fromarray((VIS*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)))>0; RING&=~VIS; RING&=~(np.array(fa)>0); RING[288:,:]=False
 rnd=random.Random(7); PULSES=set(); p=240
 while p<576: PULSES.add(p); p+=rnd.choice([14,15,16])
 DUST=[(rnd.random()*NW,rnd.random()*340+50,rnd.random()*.3+.1,rnd.random()*.2+.05) for _ in range(16)]
@@ -28,7 +28,7 @@ def base(n):
     d.line([24,196+int(8*math.sin(n*.2)),46,196+int(8*math.sin(n*.2))],fill=(30,120,150))
     im.paste(T,(OX,OY),T)
     if n in PULSES:
-        for e in EYES: im.putpixel(e,(255,214,72))
+        for e in EYES: im.putpixel(e,(255,236,200))
     im.paste(FRONT,(0,0),FRONT)
     if 369<=n<576:    # contorno amarelo #FFD700 pulsante de 1 px + seta indicativa
         c=(255,215,0) if (n//4)%2 else (255,244,150); px=im.load()
@@ -37,9 +37,9 @@ def base(n):
     for x0,y0,sx,sy in DUST: im.putpixel((int((x0+n*sx)%NW),int((y0+n*sy*.5)%340+50)),(70,68,120))
     # sombra cruzando a porta (frames 625–630)
     if 630<=n<=674:    # teaser: fresta na porta e dois olhos brilhando
-        d.rectangle([229,164,233,290],fill=(34,24,60)); d.line([231,164,231,290],fill=(4,3,10))
+        d.rectangle([239,164,243,290],fill=(34,24,60)); d.line([241,164,241,290],fill=(4,3,10))
         if (n-630)%22<15:
-            for ex in(228,234): d.rectangle([ex,198,ex+1,199],fill=(255,70,40)); d.point((ex,197),fill=(120,20,20))
+            for ex in(238,243): d.rectangle([ex,198,ex+1,199],fill=(255,70,40)); d.point((ex,197),fill=(120,20,20))
     return im
 def frame(n):
     nn=359 if 360<=n<=368 else n; im=base(nn); zoom=369<=nn<480
@@ -57,11 +57,13 @@ def frame(n):
             w,h=int(100*sc/2),int(22*sc); d.rounded_rectangle([cxb-w,337-h,cxb+w,337+h],6,fill=col,outline=(255,255,255))
             if k>.85: txt(im,f"[ {lab} ]",cxb,337,12,(10,6,24),col)
     if nn in(369,370): im=Image.blend(im,Image.new("RGB",im.size,(255,255,255)),.9 if nn==375 else .55)
-    im=im.resize((1080,1920),NE); return im
-def wm(im,n):
-    L=Image.new("RGBA",im.size); dd=ImageDraw.Draw(L); ft=ImageFont.truetype(FP,28)   # estática, canto seguro, opacidade 0,40
-    dd.text((951,1501),"@heitorzinxp",font=ft,fill=(10,10,16,70),anchor="rm"); dd.text((950,1500),"@heitorzinxp",font=ft,fill=(230,230,240,102),anchor="rm")
-    return Image.alpha_composite(im.convert("RGBA"),L).convert("RGB")
+    im=wmark(im,n); im=im.resize((1080,1920),NE); return im
+def wmark(im,n):
+    """marca d'água 'heitorzinxp' pixelada, flutuante suave na zona central segura (nunca embaixo dos botões), opacidade 0,40"""
+    t=n/FPS; cx=135+int(48*math.sin(t*.43)); cy=int(210+70*math.sin(t*.29+1.0))
+    m=Image.new("L",(NW,NH),0); ImageDraw.Draw(m).text((cx,cy),"heitorzinxp",font=ImageFont.truetype(FP,9),fill=255,anchor="mm"); m=m.point(lambda v:102 if v>110 else 0)
+    im.paste((8,8,14),(1,1),m); im.paste((228,228,240),(0,0),m); return im
+wm=lambda im,n: im
 # ---------------- áudio
 SR=44100; N=int(DURV*SR); t_=np.arange(N)/SR; M=np.zeros(N); rng=np.random.RandomState(3)
 def add(buf,t0,x,g=1.0):
