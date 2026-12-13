@@ -221,7 +221,7 @@ def front_dyn(n):
 
 # ================= versão 9: acabamento, luz, movimento =================
 LAMPX,LAMPY=142,94
-def lamp_frames(): return [int(97.5*k+.5) for k in range(1,7)]
+def lamp_frames(): return [int(97.5*k+.5) for k in range(1,10)]
 def lamp_on(n):
     for f in lamp_frames():
         p=n-f

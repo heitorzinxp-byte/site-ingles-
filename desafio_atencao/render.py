@@ -4,7 +4,7 @@ sys.path.insert(0,'.')
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from room import *
-FPS=30; NF=675; DURV=NF/FPS
+FPS=30; NF=945; DURV=NF/FPS; T0=858   # 945 quadros (31,5 s): o fim ganha espaço para a nova fala de CTA; teaser de olhos a partir do quadro 858
 NE=Image.NEAREST; FP="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 BG=build(); SPR=foxy_sprite(); T=tint(SPR); FRONT=front(); SW,SH=SPR.size; OX,OY=FX-SW//2,FY-SH+4
 VIG=vignette()
@@ -43,9 +43,9 @@ def base(n):
         ay=OY-9-int(2*math.sin(n*.5)); d.polygon([(FX-4,ay),(FX+4,ay),(FX,ay+6)],fill=(255,215,0),outline=(70,40,0))
     for x0,y0,sx,sy in DUST: im.putpixel((int((x0+n*sx)%NW),int((y0+n*sy*.5)%340+50)),(70,68,120))
     # sombra cruzando a porta (frames 625–630)
-    if 630<=n<=674:    # teaser: fresta na porta e dois olhos brilhando
+    if T0<=n<NF:    # teaser: fresta na porta e dois olhos brilhando
         d.rectangle([27,164,31,290],fill=(34,24,60)); d.line([29,164,29,290],fill=(4,3,10))
-        if (n-630)%22<15:
+        if (n-T0)%22<15:
             for ex in(26,31): d.rectangle([ex,198,ex+1,199],fill=(255,70,40)); d.point((ex,197),fill=(120,20,20))
     arr=np.asarray(im.convert('RGB'),dtype=np.float32)*VIG*(1.0 if lamp_on(n) else 0.5); return Image.fromarray(np.clip(arr,0,255).astype(np.uint8))
 def frame(n):
@@ -58,20 +58,27 @@ def frame(n):
         k=nn-210; dig=5-k//30; txt(im,str(dig),127,54,30+max(0,8-(k%30)),(255,255,255),(150,20,80))
         frac=1-k/150; d.rectangle([47,80,207,84],fill=(20,16,40)); d.rectangle([47,80,47+int(160*frac),84],fill=CY if frac>.4 else PINK)
     if zoom: txt(im,"ESTAVA AQUI!",135,66,14,(255,230,70),(80,20,10))
-    if nn>=576:    # retângulos e textos entram juntos no quadro 576; botões em pixel art com chanfro, sombra, brilho e faíscas
-        sc=(1+0.14*math.exp(-(nn-576)/3.0)*math.cos((nn-576)*.9)) if nn<591 else 1+0.04*math.sin((nn-576)*.18)
-        for cxb,lab,col,hi,lo in((75,"ANTES",PINK,(255,150,200),(160,20,80)),(195,"DEPOIS",CY,(170,245,255),(20,120,160))):
+    if 576<=nn<767:    # pergunta dos comentários: balão com cronômetro e interrogação
+        k=nn-576; sc=1+0.12*math.exp(-k/4.0)*math.cos(k*.9)+0.03*math.sin(k*.15); bw,bh=int(46*sc),int(26*sc); cx0,cy0=135,322
+        ch=lambda a,b,c,e,r_=5:[(a+r_,b),(c-r_,b),(c,b+r_),(c,e-r_),(c-r_,e),(a+r_,e),(a,e-r_),(a,b+r_)]
+        d.polygon([(px+2,py+3) for px,py in ch(cx0-bw,cy0-bh,cx0+bw,cy0+bh)],fill=(5,3,14)); d.polygon(ch(cx0-bw,cy0-bh,cx0+bw,cy0+bh),fill=(255,255,255)); d.polygon(ch(cx0-bw+2,cy0-bh+2,cx0+bw-2,cy0+bh-2,4),fill=(255,236,120)); d.polygon(ch(cx0-bw+2,cy0-bh+2,cx0+bw-2,cy0-2,3),fill=(255,248,180))
+        d.polygon([(cx0-18,cy0+bh-1),(cx0-8,cy0+bh-1),(cx0-20,cy0+bh+10)],fill=(255,255,255)); d.polygon([(cx0-17,cy0+bh-3),(cx0-10,cy0+bh-3),(cx0-18,cy0+bh+6)],fill=(255,236,120))
+        sx,sy=cx0-16,cy0+1; d.ellipse([sx-13,sy-13,sx+13,sy+13],fill=(30,22,60),outline=(12,6,28)); d.ellipse([sx-10,sy-10,sx+10,sy+10],fill=(240,240,250)); d.rectangle([sx-2,sy-17,sx+2,sy-13],fill=(30,22,60))
+        for tk in range(12): a_=tk*math.pi/6; d.point((sx+int(8.5*math.sin(a_)),sy-int(8.5*math.cos(a_))),fill=(40,30,70))
+        ha=k*.22; d.line([sx,sy,sx+int(8*math.sin(ha)),sy-int(8*math.cos(ha))],fill=(220,30,70),width=1); d.point((sx,sy),fill=(12,6,28))
+        txt(im,"?",cx0+22,cy0,26,(12,6,28),(255,236,120))
+    if nn>=767:    # curtir e inscrever-se: botões em pixel art com ícone, chanfro, sombra, brilho e faíscas
+        k0=nn-767; sc=(1+0.14*math.exp(-k0/3.0)*math.cos(k0*.9)) if k0<15 else 1+0.04*math.sin(k0*.18)
+        def thumb(ix,iy,c): d.rectangle([ix,iy+5,ix+3,iy+12],fill=c); d.polygon([(ix+5,iy+5),(ix+8,iy),(ix+10,iy+1),(ix+9,iy+5),(ix+13,iy+5),(ix+13,iy+12),(ix+5,iy+12)],fill=c)
+        def bell(ix,iy,c): d.polygon([(ix+6,iy),(ix+9,iy+3),(ix+10,iy+8),(ix+12,iy+10),(ix,iy+10),(ix+2,iy+8),(ix+3,iy+3)],fill=c); d.rectangle([ix+5,iy+11,ix+7,iy+12],fill=c)
+        for cxb,lab,col,hi,lo,icon,fs in((75,"LIKE",CY,(170,245,255),(20,120,160),thumb,12),(195,"INSCREVA-SE",(255,60,70),(255,150,150),(130,10,30),bell,10)):
             w,h=int(52*sc),int(23*sc); x0,y0,x1,y1=cxb-w,337-h,cxb+w,337+h
             ch=lambda a,b,c,e,r=4:[(a+r,b),(c-r,b),(c,b+r),(c,e-r),(c-r,e),(a+r,e),(a,e-r),(a,b+r)]
-            d.polygon([(px+2,py+3) for px,py in ch(x0,y0,x1,y1)],fill=(5,3,14))                       # sombra
-            d.polygon(ch(x0,y0,x1,y1),fill=(255,255,255))                                            # contorno branco
-            d.polygon(ch(x0+1,y0+1,x1-1,y1-1,3),fill=lo)                                              # base escura
-            d.polygon(ch(x0+2,y0+2,x1-2,y1-4,3),fill=col)                                            # corpo
-            d.polygon(ch(x0+3,y0+3,x1-3,y0+h//2,2),fill=hi)                                          # brilho superior
-            d.polygon(ch(x0+3,y0+h//2-1,x1-3,y1-5,2),fill=col)
-            for k in range(x0+8,x1-8,6): d.point((k,y1-6),fill=lo)                                  # textura inferior
-            txt(im,f"[ {lab} ]",cxb,337-1,12,(12,6,28),hi)
-            if nn>=591:
+            d.polygon([(px+2,py+3) for px,py in ch(x0,y0,x1,y1)],fill=(5,3,14))
+            d.polygon(ch(x0,y0,x1,y1),fill=(255,255,255)); d.polygon(ch(x0+1,y0+1,x1-1,y1-1,3),fill=lo); d.polygon(ch(x0+2,y0+2,x1-2,y1-4,3),fill=col); d.polygon(ch(x0+3,y0+3,x1-3,y0+h//2,2),fill=hi); d.polygon(ch(x0+3,y0+h//2-1,x1-3,y1-5,2),fill=col)
+            for kk in range(x0+8,x1-8,6): d.point((kk,y1-6),fill=lo)
+            icon(x0+8,337-7,(12,6,28)); txt(im,lab,cxb+8,337-1,fs,(12,6,28),hi)
+            if k0>=15:
                 tw=(nn//5)%2; d.point((x0+4,y0+4+tw),fill=(255,255,255)); d.point((x1-5,y1-6-tw),fill=(255,255,255))
                 gl=(255,255,255) if (nn//6)%2 else hi; d.line([x0+4,y0-2,x1-4,y0-2],fill=gl); d.line([x0+4,y1+2,x1-4,y1+2],fill=gl)
     if nn in(369,370): im=Image.blend(im,Image.new("RGB",im.size,(255,255,255)),.9 if nn==375 else .55)
@@ -112,10 +119,10 @@ while tb<DURV-.6:
     if k%2: add(M,tb,noise(.05,.0005,.015),.25)
     for q,f in enumerate((220,261.6,329.6,261.6)): add(M,tb+q*bt/4,tone(f*(2 if k%4>1 else 1),bt/4*.9,"sq",.002,.08),.07)
     tb+=bt; k+=1
-add(M,576/FPS,tone(880,.07,"sq",.001,.04),.25); add(M,576/FPS+.07,tone(1320,.1,"sq",.001,.05),.25)
-for q in range(4): add(M,630/FPS+q*.42,tone(58,.3,"sin",.004,.1,fe=38),.8)         # passos graves
-bre=noise(1.4,.3,.5)*np.sin(2*np.pi*3*np.arange(int(1.4*SR))/SR)**2; bre=np.convolve(bre,np.ones(40)/40,'same'); add(M,632/FPS,bre,.5)   # respiração metálica
-add(M,630/FPS,tone(44,1.2,"sin",.3,.5,fe=70),.45)
+for c0 in(576,767): add(M,c0/FPS,tone(880,.07,"sq",.001,.04),.25); add(M,c0/FPS+.07,tone(1320,.1,"sq",.001,.05),.25)
+for q in range(4): add(M,T0/FPS+q*.42,tone(58,.3,"sin",.004,.1,fe=38),.8)         # passos graves
+bre=noise(1.4,.3,.5)*np.sin(2*np.pi*3*np.arange(int(1.4*SR))/SR)**2; bre=np.convolve(bre,np.ones(40)/40,'same'); add(M,(T0+2)/FPS,bre,.5)   # respiração metálica
+add(M,T0/FPS,tone(44,1.2,"sin",.3,.5,fe=70),.45)
 # narração
 w=wave.open('narr.wav'); V=np.frombuffer(w.readframes(w.getnframes()),dtype=np.int16).astype(float)/32768; V/=np.abs(V).max()
 import subprocess as sp
@@ -123,10 +130,12 @@ def fast(a,b,k=1.25):
     sp.run(["ffmpeg","-y","-loglevel","error","-i","narr.wav","-af",f"atrim=start={a}:end={b},asetpts=PTS-STARTPTS,atempo={k}","-ar","44100","seg_tmp.wav"],check=True)
     w2=wave.open('seg_tmp.wav'); return np.frombuffer(w2.readframes(w2.getnframes()),dtype=np.int16).astype(float)/32768/np.abs(V).max()
 PLACE=[((0.00,2.40),0.13),((2.77,3.95),2.50),((4.49,5.13),3.95),((5.56,7.46),4.85),((7.77,9.48),7.00),((9.82,13.24),12.30),((13.58,15.57),17.00)]
-P8=(fast(17.91,20.16,1.32),20.72)   # P7B ('Comenta: antes ou depois?') removida a pedido
+P8=(fast(17.91,20.16,1.0),T0/FPS+.3)   # P7B ('Comenta: antes ou depois?') removida a pedido
 VO=np.zeros(N)
 for sg,tv in(P8,):
     sg=sg.copy(); f=int(.02*SR); sg[:f]*=np.linspace(0,1,f); sg[-f:]*=np.linspace(1,0,f); add(VO,tv,sg,.9)
+w3=wave.open('heitor_cta.wav'); OU=np.frombuffer(w3.readframes(w3.getnframes()),dtype=np.int16).astype(float)/32768
+act=lambda x:np.sqrt(np.mean(x[np.abs(x)>0.02]**2)); OU=OU*(act(V)/act(OU))*0.95; OU=OU.copy(); f=int(.02*SR); OU[:f]*=np.linspace(0,1,f); OU[-f:]*=np.linspace(1,0,f); add(VO,576/FPS,OU,.9)   # CTA nova (voz do Heitor, ElevenLabs enviada pelo usuário)
 for (a,b),tv in PLACE:
     seg=V[int(a*SR):int(b*SR)].copy(); f=int(.02*SR); seg[:f]*=np.linspace(0,1,f); seg[-f:]*=np.linspace(1,0,f); add(VO,tv,seg,.9)
 ve=np.convolve(np.abs(VO),np.ones(int(.06*SR))/int(.06*SR),'same'); ve=np.clip(ve/(ve.max()*.5),0,1)
