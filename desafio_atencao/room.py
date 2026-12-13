@@ -27,6 +27,7 @@ def build():
         for x in range(-20,NW,22+(y-292)//12*0):
             c=FL1 if ((x//22)+r)%2 else FL0; d.rectangle([x,y,x+21,y+h-1],fill=c)
         y+=h; r+=1
+    rect(d,[156,196,210,292],(16,13,34)); [d.line([x,198,x,292],fill=(23,19,50)) for x in range(160,210,7)]   # cortina escura atrás das caixas
     # porta (direita)
     rect(d,[210,150,252,292],hx('#0b0916'),W2); rect(d,[218,162,244,214],hx('#05040a'),PUR); d.line([231,162,231,214],fill=PUR); d.line([218,188,244,188],fill=PUR)
     d.ellipse([240,240,244,244],fill=GOLD)
@@ -55,10 +56,10 @@ def foxy_sprite():
 def eye_pixels(s):
     a=np.array(s); m=(a[...,3]>0)&(a[...,0]>190)&(a[...,1]>120)&(a[...,1]<200)&(a[...,2]<110)
     ys,xs=np.nonzero(m); return list(zip(xs,ys))
-def tint(s,amt=.80):
+def tint(s,amt=.92):
     a=np.array(s).astype(float); sh=np.array([16,14,34.]); al=a[...,3]>0
     lum=a[...,:3].mean(axis=2,keepdims=True)/255
-    a[...,:3]=np.where(al[...,None],sh*(1-amt)+(sh*0.6+np.array([60,54,110.])*lum)*amt*0.62+sh*0.38*amt,a[...,:3]); return Image.fromarray(np.clip(a,0,255).astype(np.uint8),"RGBA")
+    a[...,:3]=np.where(al[...,None],sh*(1-amt)+(sh*0.6+np.array([60,54,110.])*lum)*amt*0.5+sh*0.5*amt,a[...,:3]); return Image.fromarray(np.clip(a,0,255).astype(np.uint8),"RGBA")
 def front():
     L=Image.new("RGBA",(NW,NH)); d=ImageDraw.Draw(L)
     for (x,y,w,h,c) in((148,268,30,26,'#1a1236'),(176,262,28,32,'#161030')):
