@@ -4,6 +4,8 @@ sys.path.insert(0,'.')
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from room import *
+from pxfont import pxtext
+import sound, cta, fx
 FPS=30; NF=945; DURV=NF/FPS; T0=858   # 945 quadros (31,5 s): o fim ganha espaço para a nova fala de CTA; teaser de olhos a partir do quadro 858
 NE=Image.NEAREST; FP="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 BG=build(); SPR=foxy_sprite(); T=tint(SPR); FRONT=front(); SW,SH=SPR.size; OX,OY=FX-SW//2,FY-SH+4
@@ -36,7 +38,8 @@ def base(n):
     if n in PULSES:
         for e in EYES: im.putpixel(e,(255,236,200))
     im.paste(FRONT,(0,0),FRONT); fd=front_dyn(n); im.paste(fd,(0,0),fd); ex_=extras_dyn(n); im.paste(ex_,(0,0),ex_); d2=dyn2(n); im.paste(d2,(0,0),d2)
-    if lamp_on(n): im.paste(glow(),(0,0),glow())
+    if lamp_on(n): im.paste(fx.GLOW,(0,0),fx.GLOW)
+    fx.draw(im,d,n,lamp_on(n))
     if 369<=n<576:    # contorno amarelo #FFD700 pulsante de 1 px + seta indicativa
         c=(255,215,0) if (n//4)%2 else (255,244,150); px=im.load()
         for y,x in zip(*np.nonzero(RING)): px[int(x),int(y)]=c
@@ -47,40 +50,20 @@ def base(n):
         d.rectangle([27,164,31,290],fill=(34,24,60)); d.line([29,164,29,290],fill=(4,3,10))
         if (n-T0)%22<15:
             for ex in(26,31): d.rectangle([ex,198,ex+1,199],fill=(255,70,40)); d.point((ex,197),fill=(120,20,20))
-    arr=np.asarray(im.convert('RGB'),dtype=np.float32)*VIG*(1.0 if lamp_on(n) else 0.5); return Image.fromarray(np.clip(arr,0,255).astype(np.uint8))
+    pulse=0.10*math.exp(-((n-576)%15)/4.0) if 576<=n<T0-6 else 0.0    # luzes pulsam na batida do CTA
+    arr=fx.grade(np.asarray(im.convert('RGB'),dtype=np.float32),lamp_on(n),pulse); return Image.fromarray(arr.astype(np.uint8))
 def frame(n):
     nn=359 if 360<=n<=368 else n; im=base(nn); zoom=369<=nn<480
     if zoom:
         cx0=max(0,min(FX-67,135)); cy0=FY-175; im=im.crop((cx0,cy0,cx0+135,cy0+240)).resize((NW,NH),NE)
     d=ImageDraw.Draw(im)
-    if nn<135: txt(im,"ENCONTRE O ANIMATRÔNICO",135,52,11,(255,255,255),(150,20,80))
+    if nn<135:
+        pxtext(im,"ENCONTRE O",135,30,2,(255,255,255),(150,20,80),(5,3,14)); pxtext(im,"ANIMATRÔNICO",135,50,2,(255,255,255),(150,20,80),(5,3,14))
     if 210<=nn<=359:
-        k=nn-210; dig=5-k//30; txt(im,str(dig),127,54,30+max(0,8-(k%30)),(255,255,255),(150,20,80))
-        frac=1-k/150; d.rectangle([47,80,207,84],fill=(20,16,40)); d.rectangle([47,80,47+int(160*frac),84],fill=CY if frac>.4 else PINK)
-    if zoom: txt(im,"ESTAVA AQUI!",135,66,14,(255,230,70),(80,20,10))
-    if 576<=nn<767:    # pergunta dos comentários: balão com cronômetro e interrogação
-        k=nn-576; sc=1+0.12*math.exp(-k/4.0)*math.cos(k*.9)+0.03*math.sin(k*.15); bw,bh=int(46*sc),int(26*sc); cx0,cy0=135,322
-        ch=lambda a,b,c,e,r_=5:[(a+r_,b),(c-r_,b),(c,b+r_),(c,e-r_),(c-r_,e),(a+r_,e),(a,e-r_),(a,b+r_)]
-        d.polygon([(px+2,py+3) for px,py in ch(cx0-bw,cy0-bh,cx0+bw,cy0+bh)],fill=(5,3,14)); d.polygon(ch(cx0-bw,cy0-bh,cx0+bw,cy0+bh),fill=(255,255,255)); d.polygon(ch(cx0-bw+2,cy0-bh+2,cx0+bw-2,cy0+bh-2,4),fill=(255,236,120)); d.polygon(ch(cx0-bw+2,cy0-bh+2,cx0+bw-2,cy0-2,3),fill=(255,248,180))
-        d.polygon([(cx0-18,cy0+bh-1),(cx0-8,cy0+bh-1),(cx0-20,cy0+bh+10)],fill=(255,255,255)); d.polygon([(cx0-17,cy0+bh-3),(cx0-10,cy0+bh-3),(cx0-18,cy0+bh+6)],fill=(255,236,120))
-        sx,sy=cx0-16,cy0+1; d.ellipse([sx-13,sy-13,sx+13,sy+13],fill=(30,22,60),outline=(12,6,28)); d.ellipse([sx-10,sy-10,sx+10,sy+10],fill=(240,240,250)); d.rectangle([sx-2,sy-17,sx+2,sy-13],fill=(30,22,60))
-        for tk in range(12): a_=tk*math.pi/6; d.point((sx+int(8.5*math.sin(a_)),sy-int(8.5*math.cos(a_))),fill=(40,30,70))
-        ha=k*.22; d.line([sx,sy,sx+int(8*math.sin(ha)),sy-int(8*math.cos(ha))],fill=(220,30,70),width=1); d.point((sx,sy),fill=(12,6,28))
-        txt(im,"?",cx0+22,cy0,26,(12,6,28),(255,236,120))
-    if nn>=767:    # curtir e inscrever-se: botões em pixel art com ícone, chanfro, sombra, brilho e faíscas
-        k0=nn-767; sc=(1+0.14*math.exp(-k0/3.0)*math.cos(k0*.9)) if k0<15 else 1+0.04*math.sin(k0*.18)
-        def thumb(ix,iy,c): d.rectangle([ix,iy+5,ix+3,iy+12],fill=c); d.polygon([(ix+5,iy+5),(ix+8,iy),(ix+10,iy+1),(ix+9,iy+5),(ix+13,iy+5),(ix+13,iy+12),(ix+5,iy+12)],fill=c)
-        def bell(ix,iy,c): d.polygon([(ix+6,iy),(ix+9,iy+3),(ix+10,iy+8),(ix+12,iy+10),(ix,iy+10),(ix+2,iy+8),(ix+3,iy+3)],fill=c); d.rectangle([ix+5,iy+11,ix+7,iy+12],fill=c)
-        for cxb,lab,col,hi,lo,icon,fs in((75,"LIKE",CY,(170,245,255),(20,120,160),thumb,12),(195,"INSCREVA-SE",(255,60,70),(255,150,150),(130,10,30),bell,10)):
-            w,h=int(52*sc),int(23*sc); x0,y0,x1,y1=cxb-w,337-h,cxb+w,337+h
-            ch=lambda a,b,c,e,r=4:[(a+r,b),(c-r,b),(c,b+r),(c,e-r),(c-r,e),(a+r,e),(a,e-r),(a,b+r)]
-            d.polygon([(px+2,py+3) for px,py in ch(x0,y0,x1,y1)],fill=(5,3,14))
-            d.polygon(ch(x0,y0,x1,y1),fill=(255,255,255)); d.polygon(ch(x0+1,y0+1,x1-1,y1-1,3),fill=lo); d.polygon(ch(x0+2,y0+2,x1-2,y1-4,3),fill=col); d.polygon(ch(x0+3,y0+3,x1-3,y0+h//2,2),fill=hi); d.polygon(ch(x0+3,y0+h//2-1,x1-3,y1-5,2),fill=col)
-            for kk in range(x0+8,x1-8,6): d.point((kk,y1-6),fill=lo)
-            icon(x0+8,337-7,(12,6,28)); txt(im,lab,cxb+8,337-1,fs,(12,6,28),hi)
-            if k0>=15:
-                tw=(nn//5)%2; d.point((x0+4,y0+4+tw),fill=(255,255,255)); d.point((x1-5,y1-6-tw),fill=(255,255,255))
-                gl=(255,255,255) if (nn//6)%2 else hi; d.line([x0+4,y0-2,x1-4,y0-2],fill=gl); d.line([x0+4,y1+2,x1-4,y1+2],fill=gl)
+        k=nn-210; dig=5-k//30; pxtext(im,str(dig),135,44,5+(1 if (k%30)<4 else 0),(255,255,255),(150,20,80),(5,3,14))
+        frac=1-k/150; d.rectangle([47,67,207,71],fill=(20,16,40),outline=(5,3,14)); d.rectangle([48,68,48+int(158*frac),70],fill=CY if frac>.4 else PINK)
+    if zoom: pxtext(im,"ESTAVA AQUI!",135,34,2,(255,230,70),(120,40,10),(5,3,14))
+    if nn>=576 and nn<T0-6: cta.draw(im,d,nn)
     if nn in(369,370): im=Image.blend(im,Image.new("RGB",im.size,(255,255,255)),.9 if nn==375 else .55)
     return wmark(im,n)
 WMF=ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf",44)
@@ -101,28 +84,8 @@ def tone(f,d,sh="sin",a=.005,r=.1,fe=None):
     n=int(d*SR); tt=np.arange(n)/SR; ff=f if fe is None else f+(fe-f)*tt/d; ph=2*np.pi*np.cumsum(ff)/SR
     w=np.sin(ph) if sh=="sin" else np.sign(np.sin(ph))*.6; return w*env(n,a,r)
 def noise(d,a=.002,r=.05): n=int(d*SR); return rng.randn(n)*env(n,a,r)*.5
-# música/ambiente
-drone=(np.sin(2*np.pi*55*t_)+np.sin(2*np.pi*55.8*t_)*.8+np.sin(2*np.pi*110.3*t_)*.3)*.6; drone*=np.clip(.35+t_/12.0*.55,0,1)*np.where(t_<12.0,1,0)
-M+=drone*.11
-for f_ in lamp_frames():    # lâmpada do teto pisca a cada 3,25 s: zumbido elétrico curto
-    if f_<NF: add(M,f_/FPS,tone(118,.16,'sin',.001,.06)*.6+noise(.16,.0005,.05)*.5,.22); add(M,(f_+2)/FPS,tone(1900,.03,'sin',.0005,.01),.12)
-add(M,0.0,noise(.35,.001,.12)*np.sin(2*np.pi*(np.arange(int(.35*SR))/SR)*40),.8)         # estalo elétrico
-for f in (210,240,270,300,330): add(M,f/FPS,tone(2100,.1,"sin",.001,.02)+tone(1400,.1,"sin",.001,.03)*.6,.35)
-t0=369/FPS; add(M,t0,tone(48,1.4,"sin",.002,.5,fe=36),.9); add(M,t0,sum(tone(f,.9,"sin",.001,.18)*a for f,a in((523,1),(1180,.7),(1710,.5),(2310,.3))),.35); add(M,t0,noise(.12,.0005,.03),.7)
-for k,f in enumerate((659,988,1318)): add(M,t0+.08+k*.14,tone(f,.9,"sin",.003,.3),.22)
-pad=np.sin(2*np.pi*82*t_)*.5; add(M,369/FPS,pad[:int(3.6*SR)]*np.linspace(1,0,int(3.6*SR)),.07)
-add(M,480/FPS,np.sin(2*np.pi*55*t_[:int(1.0*SR)])*.5,.05)
-bt=60/124
-tb=510/FPS; k=0
-while tb<DURV-.6:
-    add(M,tb,tone(120,.18,"sin",.001,.06,fe=45),.55)
-    if k%2: add(M,tb,noise(.05,.0005,.015),.25)
-    for q,f in enumerate((220,261.6,329.6,261.6)): add(M,tb+q*bt/4,tone(f*(2 if k%4>1 else 1),bt/4*.9,"sq",.002,.08),.07)
-    tb+=bt; k+=1
-for c0 in(576,767): add(M,c0/FPS,tone(880,.07,"sq",.001,.04),.25); add(M,c0/FPS+.07,tone(1320,.1,"sq",.001,.05),.25)
-for q in range(4): add(M,T0/FPS+q*.42,tone(58,.3,"sin",.004,.1,fe=38),.8)         # passos graves
-bre=noise(1.4,.3,.5)*np.sin(2*np.pi*3*np.arange(int(1.4*SR))/SR)**2; bre=np.convolve(bre,np.ones(40)/40,'same'); add(M,(T0+2)/FPS,bre,.5)   # respiração metálica
-add(M,T0/FPS,tone(44,1.2,"sin",.3,.5,fe=70),.45)
+# música e efeitos: módulo sound.py (groove de 120 bpm no CTA, riser, estalos e efeitos amarrados às animações)
+M=sound.build(N,NF,T0,lamp_frames()); M[int(19.2*SR):int(28.5*SR)]*=.78   # groove um pouco abaixo da voz
 # narração
 w=wave.open('narr.wav'); V=np.frombuffer(w.readframes(w.getnframes()),dtype=np.int16).astype(float)/32768; V/=np.abs(V).max()
 import subprocess as sp
@@ -139,7 +102,8 @@ act=lambda x:np.sqrt(np.mean(x[np.abs(x)>0.02]**2)); OU=OU*(act(V)/act(OU))*0.95
 for (a,b),tv in PLACE:
     seg=V[int(a*SR):int(b*SR)].copy(); f=int(.02*SR); seg[:f]*=np.linspace(0,1,f); seg[-f:]*=np.linspace(1,0,f); add(VO,tv,seg,.9)
 ve=np.convolve(np.abs(VO),np.ones(int(.06*SR))/int(.06*SR),'same'); ve=np.clip(ve/(ve.max()*.5),0,1)
-mix=M*(1-.55*ve)+VO
+mix=M*(1-.62*ve)+VO
+VF=np.array([np.clip(np.sqrt(np.mean(VO[int(n/FPS*SR):int((n+1)/FPS*SR)]**2))/ (np.sqrt(np.mean(VO**2))*2.2),0,1) for n in range(NF)]); cta.VF=VF
 mask=np.ones(N); mask[int(360/FPS*SR):int(369/FPS*SR)]=0; mix*=mask           # pausa seca (silêncio absoluto)
 mix*=np.clip((DURV-t_)/.5,0,1); mix=np.clip(mix/ max(1,np.abs(mix).max()/.95),-1,1)
 wv=wave.open('audio.wav','wb'); wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(SR); wv.writeframes((mix*32767).astype(np.int16).tobytes()); wv.close()
