@@ -9,7 +9,7 @@ NE=Image.NEAREST; FP="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 BG=build(); SPR=foxy_sprite(); T=tint(SPR); FRONT=front(); SW,SH=SPR.size; OX,OY=FX-SW//2,FY-SH+4
 EYES=[(OX+int(p[0]),OY+int(p[1])) for p in eye_pixels(SPR)]
 amask=Image.new("L",(NW,NH),0); amask.paste(SPR.getchannel("A"),(OX,OY)); fa=FRONT.getchannel("A")
-VIS=(np.array(amask)>0)&~(np.array(fa)>0); RING=np.array(Image.fromarray((VIS*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)))>0; RING&=~VIS; RING&=~(np.array(fa)>0); RING[288:,:]=False
+VIS=(np.array(amask)>0); RING=np.array(Image.fromarray((VIS*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)))>0; RING&=~VIS
 rnd=random.Random(7); PULSES=set(); p=240
 while p<576: PULSES.add(p); p+=rnd.choice([14,15,16])
 DUST=[(rnd.random()*NW,rnd.random()*340+50,rnd.random()*.3+.1,rnd.random()*.2+.05) for _ in range(16)]
@@ -29,7 +29,7 @@ def base(n):
     im.paste(T,(OX,OY),T)
     if n in PULSES:
         for e in EYES: im.putpixel(e,(255,236,200))
-    im.paste(FRONT,(0,0),FRONT)
+    im.paste(FRONT,(0,0),FRONT); fd=front_dyn(n); im.paste(fd,(0,0),fd)
     if 369<=n<576:    # contorno amarelo #FFD700 pulsante de 1 px + seta indicativa
         c=(255,215,0) if (n//4)%2 else (255,244,150); px=im.load()
         for y,x in zip(*np.nonzero(RING)): px[int(x),int(y)]=c
@@ -48,20 +48,22 @@ def frame(n):
     d=ImageDraw.Draw(im)
     if nn<135: txt(im,"ENCONTRE O ANIMATRÔNICO",135,52,11,(255,255,255),(150,20,80))
     if 210<=nn<=359:
-        k=nn-210; dig=5-k//30; txt(im,str(dig),127,54,30,(255,255,255),(150,20,80))
+        k=nn-210; dig=5-k//30; txt(im,str(dig),127,54,30+max(0,8-(k%30)),(255,255,255),(150,20,80))
         frac=1-k/150; d.rectangle([47,80,207,84],fill=(20,16,40)); d.rectangle([47,80,47+int(160*frac),84],fill=CY if frac>.4 else PINK)
     if zoom: txt(im,"ESTAVA AQUI!",135,66,14,(255,230,70),(80,20,10))
     if nn>=576:    # retângulos e textos entram juntos no quadro 576
-        sc=1+(0.04*math.sin((nn-576)*.18) if nn>=591 else 0.0)
+        sc=(1+0.14*math.exp(-(nn-576)/3.0)*math.cos((nn-576)*.9)) if nn<591 else 1+0.04*math.sin((nn-576)*.18)
         for cxb,lab,col in((75,"ANTES",PINK),(195,"DEPOIS",CY)):
             w,h=int(50*sc),int(22*sc); d.rounded_rectangle([cxb-w,337-h,cxb+w,337+h],6,fill=col,outline=(255,255,255)); txt(im,f"[ {lab} ]",cxb,337,12,(10,6,24),col)
     if nn in(369,370): im=Image.blend(im,Image.new("RGB",im.size,(255,255,255)),.9 if nn==375 else .55)
-    im=wmark(im,n); im=im.resize((1080,1920),NE); return im
+    return wmark(im,n)
+WMF=ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf",44)
 def wmark(im,n):
-    """marca d'água 'heitorzinxp' pixelada, flutuante suave na zona central segura (nunca embaixo dos botões), opacidade 0,40"""
-    t=n/FPS; ph=(t%30)/15; f=ph if ph<1 else 2-ph; cx=135; cy=int(100+f*190)   # eixo vertical central, 15 s de ponta a ponta da zona livre (y 100–290)
-    m=Image.new("L",(NW,NH),0); ImageDraw.Draw(m).text((cx,cy),"heitorzinxp",font=ImageFont.truetype(FP,9),fill=255,anchor="mm"); m=m.point(lambda v:102 if v>110 else 0)
-    im.paste((8,8,14),(1,1),m); im.paste((228,228,240),(0,0),m); return im
+    """marca 'heitorzinxp' no estilo do vídeo de referência: sans suave, cinza claro translúcido (~0,40), centrada, deslizando na vertical (15 s de ponta a ponta da zona livre)"""
+    t=n/FPS; ph=(t%30)/15; f=ph if ph<1 else 2-ph; f=f*f*(3-2*f)*0.0+f
+    cy=int((100+f*190)*4)
+    big=im.resize((1080,1920),NE).convert("RGBA"); L=Image.new("RGBA",big.size,(0,0,0,0)); ImageDraw.Draw(L).text((540,cy),"heitorzinxp",font=WMF,fill=(214,212,222,104),anchor="mm")
+    return Image.alpha_composite(big,L).convert("RGB")
 wm=lambda im,n: im
 # ---------------- áudio
 SR=44100; N=int(DURV*SR); t_=np.arange(N)/SR; M=np.zeros(N); rng=np.random.RandomState(3)
@@ -116,7 +118,7 @@ if len(sys.argv)>1 and sys.argv[1]=="t":
     for n in map(int,sys.argv[2:]): wm(frame(n),n).resize((540,960),NE).save(f"t_{n}.png")
     sys.exit()
 import os; RUN=os.environ.get('RUN','run2'); os.makedirs(f'runs/{RUN}',exist_ok=False) if not os.path.isdir(f'runs/{RUN}') else None; OUT=f'runs/{RUN}/desafio_atencao.mp4'
-p=subprocess.Popen(["ffmpeg","-n","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","1080x1920","-r",str(FPS),"-i","-","-i","audio.wav","-filter_complex","[1:a]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.8[a]","-map","0:v","-map","[a]","-c:v","libx264","-pix_fmt","yuv420p","-crf","18","-c:a","aac","-b:a","192k","-shortest",OUT],stdin=subprocess.PIPE)
+p=subprocess.Popen(["ffmpeg","-n","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","1080x1920","-r",str(FPS),"-i","-","-i","audio.wav","-filter_complex","[1:a]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.8:level=0[a]","-map","0:v","-map","[a]","-c:v","libx264","-pix_fmt","yuv420p","-crf","18","-c:a","aac","-b:a","192k","-shortest",OUT],stdin=subprocess.PIPE)
 cache=None
 for n in range(NF): p.stdin.write(wm(frame(n),n).tobytes())
 p.stdin.close(); p.wait(); print("ok")
