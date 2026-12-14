@@ -8,9 +8,9 @@ import scenes5
 from scenes5 import KE,wpts
 WK_=0.965
 def sh(x,fy,rot,side,flip=False): return rotpt(shoulder('wchica',x,fy,K,flip,side),(x,fy),rot)
-def rest(x,fy,rot,side,sw=0.,drop=48,out=7):   # mão relaxada ao lado do corpo
+def rest(x,fy,rot,side,sw=0.,drop=62,out=7):   # mão relaxada ao lado do corpo
     S=sh(x,fy,rot,side); return (S[0]+(-out if side==0 else out)+sw,S[1]+drop)
-def swing(x,fy,rot,ph,amp=16,drop=46):          # braços alternados na caminhada
+def swing(x,fy,rot,ph,amp=16,drop=60):          # braços alternados na caminhada
     return {0:(sh(x,fy,rot,0)[0]-6+amp*math.sin(ph)*.35,sh(x,fy,rot,0)[1]+drop-amp*.5*abs(math.sin(ph))),
             1:(sh(x,fy,rot,1)[0]+6-amp*math.sin(ph)*.35,sh(x,fy,rot,1)[1]+drop-amp*.5*abs(math.sin(ph+1.57)))}
 def wc(im,x,fy,rot=0,tg=None,between=None,**kw): return ch2(im,'wchica',x,fy,K,tg=tg,rot=rot,between=between,**kw)
@@ -26,7 +26,7 @@ def sc14(t,lt):   # 73.4–83.1
     bob=abs(math.sin(ph))*1.6 if walking else 0
     rot=seg(t,[(73.4,0),(76.3,0),(76.8,-8),(77.1,-8),(77.5,-2),(83.1,-2)])+(.8*math.sin(t*20) if 79.6<t<82.6 else 0)
     beak,tooth=wc_head(wx,FY,rot,0,0); mouth=(beak[0]+5,beak[1]+9)
-    tg=swing(wx,FY,rot,ph) if walking else {0:rest(wx,FY,rot,0,drop=50),1:rest(wx,FY,rot,1,drop=50)}
+    tg=swing(wx,FY,rot,ph) if walking else {0:rest(wx,FY,rot,0,drop=62),1:rest(wx,FY,rot,1,drop=62)}
     S1=sh(wx,FY,rot,1)
     if 76.4<=t<77.0:    u=ease((t-76.4)/.6); tg[1]=(lerp(S1[0]+7,cp[0]-6,u),lerp(S1[1]+48,cp[1]-6,u))              # estica a mão até a bandeja
     elif 77.0<=t<77.5:  u=ease((t-77.0)/.5); tg[1]=(lerp(cp[0]-6,mouth[0]+4,u),lerp(cp[1]-6,mouth[1]+6,u))          # leva o cupcake ao bico
@@ -71,8 +71,8 @@ def sc16(t,lt):   # 88.0–97.1
     walking=(90.0<t<92.2) or t>95.0; ph=x/8*math.pi
     if x>-85:
         flinch=1 if (0<t-92.9<.4 or 0<t-94.4<.35) else 0
-        tg=swing(x,FYW,rot,ph,amp=18) if walking else {0:rest(x,FYW,rot,0,sw=-3,drop=52,out=12),1:rest(x,FYW,rot,1,sw=3,drop=52,out=12)}
-        if flinch: tg={0:rest(x,FYW,rot,0,drop=34,out=16),1:rest(x,FYW,rot,1,drop=34,out=16)}
+        tg=swing(x,FYW,rot,ph,amp=18) if walking else {0:rest(x,FYW,rot,0,sw=-3,drop=62,out=12),1:rest(x,FYW,rot,1,sw=3,drop=62,out=12)}
+        if flinch: tg={0:rest(x,FYW,rot,0,drop=44,out=16),1:rest(x,FYW,rot,1,drop=44,out=16)}
         beak,tooth=wc_head(x,FYW,rot)
         jaw=int(seg(t,[(92.2,2),(93.0,6),(94.0,7),(94.14,0),(95,0)])) if t<95 else 0
         between=None
@@ -94,7 +94,7 @@ def sc17(t,lt):   # 97.1–102.4
     beak,tooth=wc_head(wx,FY,rot)
     S0=sh(wx,FY,rot,0); S1=sh(wx,FY,rot,1)
     P=None; ang=0; hold=0; between=None
-    tg=swing(wx,FY,rot,ph,amp=18) if walking else {0:rest(wx,FY,rot,0,drop=50),1:rest(wx,FY,rot,1,drop=50)}
+    tg=swing(wx,FY,rot,ph,amp=18) if walking else {0:rest(wx,FY,rot,0,drop=62),1:rest(wx,FY,rot,1,drop=62)}
     SA,SB=30,46
     if t<99.1:        # hook deitado no bico, anda assim
         P=hook_from_hand((beak[0]+1,beak[1]+7),-90,26); ang=-90
@@ -110,7 +110,7 @@ def sc17(t,lt):   # 97.1–102.4
         if hold>0:
             tg[0]=(lerp(tg[0][0],a_[0],hold),lerp(tg[0][1],a_[1],hold)); tg[1]=(lerp(tg[1][0],b_[0],hold),lerp(tg[1][1],b_[1],hold))
             if t>=101.74:   # só a direita segura; a esquerda cai
-                tg[0]=rest(wx,FY,rot,0,drop=50)
+                tg[0]=rest(wx,FY,rot,0,drop=62)
             H0=tipH('wchica',wx,FY,K,False,0,tg[0],S=S0); H1=tipH('wchica',wx,FY,K,False,1,tg[1],S=S1)
             Hg=H1 if t>=101.74 else H0
             P=hook_from_hand(Hg,ang,SB if t>=101.74 else SA)      # o gancho acompanha as mãos reais
@@ -132,7 +132,7 @@ def sc18(t,lt):   # 102.4–108
     draw_cab(im,ease((t-103.6)/.4) if t>=103.6 else 0,hook_in=(t<104.4))
     wx=72; rot=-2.*(t>104.7); ru=math.sin(t*6.5) if t>103.4 else 0
     S0=sh(wx,FY,rot,0); S1=sh(wx,FY,rot,1)
-    tg={0:(wx+7-2.5*ru,S0[1]+32),1:(wx-7+2.5*ru,S1[1]+34)} if t>103.4 else {0:rest(wx,FY,rot,0,drop=50),1:rest(wx,FY,rot,1,drop=50)}
+    tg={0:(wx+7-2.5*ru,S0[1]+32),1:(wx-7+2.5*ru,S1[1]+34)} if t>103.4 else {0:rest(wx,FY,rot,0,drop=62),1:rest(wx,FY,rot,1,drop=62)}
     wc(im,wx,FY,rot,tg,stain=False,jaw=int(3+3*(1 if 104.7<t<106.4 else 0)),tilt=int(seg(t,[(102.4,0),(104.7,0),(105.2,-6),(106.6,-6),(107.6,-3)])))
     if t>=106.6: y=130-int(6*math.sin(t*5)); cupcake(d,72,y,2)
     if 102.64<t<104.7: title('A CULPADA',80,130,(255,255,255),12,ease((t-102.64)/.2)); title('ERA WITHERED',150,100,(255,214,64),12,ease((t-102.9)/.2)); title('CHICA!',225,160,(255,80,120),12,ease((t-103.4)/.2))

@@ -246,10 +246,10 @@ def armless(kind,**kw):
             b[m]=L[m]
         bi=Image.fromarray(b); _KIND[id(bi)]=kind
     _AL[k_]=(bi,layers); return _AL[k_]
-def tipH(kind,x,fy,k,flip,side,target,S=None):
-    ke=k*NORM.get(kind,1.0)*CAM; up,lo_,S0,E0,a0,ln,ecol=_split(kind,side)
-    S=S or shoulder(kind,x,fy,k,flip,side); L=ln*ke; dx,dy=target[0]-S[0],target[1]-S[1]; d=max(1e-3,math.hypot(dx,dy)); d=min(d,L-.5)
-    return (S[0]+dx/math.hypot(dx,dy)*d,S[1]+dy/math.hypot(dx,dy)*d) if math.hypot(dx,dy)>1e-3 else S
+def tipH(kind,x,fy,k,flip,side,target,S=None,fmin=.5):
+    ke=k*NORM.get(kind,1.0)*CAM; bi,layers=armless(kind); pk=[q for q in layers if q[0] in (0,'none') and q[1]==side][0]; ln=layers[pk][2]
+    S=S or shoulder(kind,x,fy,k,flip,side); L=ln*ke; dx,dy=target[0]-S[0],target[1]-S[1]; d=max(1e-3,math.hypot(dx,dy)); f=max(fmin,min(1.0,d/L))
+    return (S[0]+dx/d*f*L,S[1]+dy/d*f*L)
 
 def rotpt(P,piv,deg):
     a=math.radians(deg); dx,dy=P[0]-piv[0],P[1]-piv[1]
@@ -264,7 +264,7 @@ def ch2(im,kind,x,fy,k=1.4,flip=False,tg=None,rot=0,between=None,hi=1.0,**kw):
         S=rotpt(shoulder(kind,x,fy,k,flip,side),(x,fy),rot); t=tg.get(side)
         if t is None:
             t=(S[0]+(-6 if side==0 else 6)*(-1 if flip else 1)*k/1.4,S[1]+64*k/1.4)
-        tips[side]=draw_arm2(im,kind,x,fy,k,flip,side,t,S_over=S,**kw)
+        tips[side]=(draw_arm3 if kind=='wchica' else draw_arm2)(im,kind,x,fy,k,flip,side,t,S_over=S,**kw)
     return tips
 def wc_head(x,fy,rot=0,crouch=0,lean=0,k=1.4):
     """bico e dente da Withered Chica no canvas, com o corpo inclinado 'rot'"""
@@ -278,3 +278,20 @@ def hook_from_hand(H,ang,s,scale=None):
     """ponta do gancho tal que o ponto s do cabo caia em H"""
     sc=scale or HKS; a=math.radians(ang); dx,dy=13*sc,s
     return (H[0]-(dx*math.cos(a)+dy*math.sin(a)),H[1]-(-dx*math.sin(a)+dy*math.cos(a)))
+
+# ================= braço RÍGIDO (uma peça só do sprite): gira até a mão e encurta (foreshortening) =================
+def draw_arm3(im,kind,x,fy,k,flip,side,target,S_over=None,fmin=.5,**kw):
+    kw={a_:b_ for a_,b_ in kw.items() if a_ not in ('arm','arms')}
+    bi,layers=armless(kind,**kw); pk=[q for q in layers if q[0] in (0,'none') and q[1]==side][0]; L,tip,ln=layers[pk]
+    ke=k*NORM.get(kind,1.0)*CAM; S0=SHO[kind][side]; a0=math.atan2(tip[1]-S0[1],tip[0]-S0[0])
+    Ls=L.transpose(Image.FLIP_LEFT_RIGHT) if flip else L
+    Ls=Ls.resize((int(Ls.width*ke),int(Ls.height*ke)),NE)
+    S0f=(140-S0[0],S0[1]) if flip else S0; a0f=math.pi-a0 if flip else a0
+    S=S_over or shoulder(kind,x,fy,k,flip,side); dx,dy=target[0]-S[0],target[1]-S[1]; d=max(1e-3,math.hypot(dx,dy)); Lt=ln*ke
+    f=max(fmin,min(1.0,d/Lt)); dr=(dx/d,dy/d); pr=(-dr[1],dr[0]); ax=(math.cos(a0f),math.sin(a0f)); pa=(-ax[1],ax[0])
+    A=np.array([[ax[0]/f*dr[0]+pa[0]*pr[0],ax[0]/f*dr[1]+pa[0]*pr[1]],[ax[1]/f*dr[0]+pa[1]*pr[0],ax[1]/f*dr[1]+pa[1]*pr[1]]])
+    sx0,sy0=S0f[0]*ke,S0f[1]*ke
+    c=sx0-(A[0,0]*S[0]+A[0,1]*S[1]); f_=sy0-(A[1,0]*S[0]+A[1,1]*S[1])
+    out=Ls.transform(im.size,Image.AFFINE,(A[0,0],A[0,1],c,A[1,0],A[1,1],f_),resample=Image.NEAREST)
+    im.alpha_composite(out)
+    return (S[0]+dr[0]*f*Lt,S[1]+dr[1]*f*Lt)
