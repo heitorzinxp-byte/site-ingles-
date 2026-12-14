@@ -240,6 +240,19 @@ def wc_pts(crouch=0,lean=0):
 
 # ================= v7: correções de sprite =================
 _AL={}
+
+_TRIM={'tchica':(48,92),'tbonnie':(43,98),'wchica':(47,95),'bb':(48,92)}
+def _trim_arms(a,kind):
+    """remove do corpo os restos do braço antigo (ombro/'asa') fora do tronco e tapa buracos na faixa dos ombros"""
+    a=a.copy(); l,r=_TRIM[kind]; sy=SHO[kind][0][1]; y0,y1=max(0,sy-10),min(a.shape[0],sy+46)
+    a[y0:y1,:l]=0; a[y0:y1,r+1:]=0
+    for y in range(y0,y1):
+        row=a[y,l:r+1]; op=np.nonzero(row[:,3]>0)[0]
+        if len(op)<4: continue
+        for x in range(l,r+1):
+            if a[y,x,3]==0 and op[0]<=x-l<=op[-1]:
+                j=op[np.abs(op-(x-l)).argmin()]; a[y,x]=row[j]
+    return a
 def armless(kind,**kw):
     k_=(kind,tuple(sorted(kw.items())))
     if k_ in _AL: return _AL[k_]
@@ -255,7 +268,10 @@ def armless(kind,**kw):
         out=np.zeros((H_,W_,4),np.uint8); best=np.zeros((H_,W_),int)
         for i in range(6):
             agree=(np.abs(ims-ims[i][None]).sum(3)<12).sum(0); better=agree>best; out[better]=ims[i][better]; best[better]=agree[better]
+        out=_trim_arms(out,kind)
         bi=Image.fromarray(out); _KIND[id(bi)]=kind
+    if kind=='bb':
+        bi=Image.fromarray(_trim_arms(np.array(bi),kind)); _KIND[id(bi)]=kind
     _AL[k_]=(bi,layers); return _AL[k_]
 def tipH(kind,x,fy,k,flip,side,target,S=None,fmin=.5):
     ke=k*NORM.get(kind,1.0)*CAM; bi,layers=armless(kind); pk=[q for q in layers if q[0] in (0,'none') and q[1]==side][0]; ln=layers[pk][2]
