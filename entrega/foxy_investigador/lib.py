@@ -83,7 +83,7 @@ POSES={'tchica':('arm',(0,2,5)),'wchica':('arm',(0,2,5)),'tbonnie':('arm',(0,2,5
 _ARM={}
 def _pose(kind,p,**kw):
     key,vals=POSES[kind]; kw={a:b for a,b in kw.items() if a!=key}; return spr(kind,**{key:p},**kw)
-def armless(kind,**kw):
+def armless_raw(kind,**kw):
     k_=(kind,tuple(sorted(kw.items())))
     if k_ not in _ARM:
         key,vals=POSES[kind]; kw2=dict(kw); kw2.setdefault('balloon',False) if kind=='bb' else None; ims=[np.array(_pose(kind,p,**kw2)) for p in vals]
@@ -148,6 +148,7 @@ def step_of(x,stride=11): return [-1,0,1,0][int(abs(x)//stride)%4]
 
 # ---------- braço com COTOVELO: o braço do sprite é partido ao meio (braço/antebraço) e cada metade gira ----------
 _A2={}
+OVL=4; BALL=False
 def _split(kind,side,**kw):
     key=(kind,side,tuple(sorted(kw.items())))
     if key in _A2: return _A2[key]
@@ -155,7 +156,7 @@ def _split(kind,side,**kw):
     p=[q for q in c if q[0] in (0,'none')][0] if any(q[0] in (0,'none') for q in c) else c[0]   # braço pendurado = eixo reto
     L,tip,ln=layers[p]; S0=SHO[kind][side]; a0=math.atan2(tip[1]-S0[1],tip[0]-S0[0]); ux,uy=math.cos(a0),math.sin(a0)
     arr=np.array(L); yy,xx=np.nonzero(arr[...,3]); pr=(xx-S0[0])*ux+(yy-S0[1])*uy
-    up=arr.copy(); lo_=arr.copy(); m=np.zeros(arr.shape[:2],bool); m[yy[pr<ln/2],xx[pr<ln/2]]=True; up[~m]=0; lo_[m]=0
+    up=arr.copy(); lo_=arr.copy();  ov=OVL; m=np.zeros(arr.shape[:2],bool); m[yy[pr<ln/2+ov],xx[pr<ln/2+ov]]=True; m2=np.zeros(arr.shape[:2],bool); m2[yy[pr>=ln/2-ov],xx[pr>=ln/2-ov]]=True; up[~m]=0; lo_[~m2]=0
     E0=(S0[0]+ux*ln/2,S0[1]+uy*ln/2); j=np.argmin(np.abs(pr-ln/2)); ecol=tuple(int(v) for v in arr[yy[j],xx[j]][:3])
     _A2[key]=(Image.fromarray(up),Image.fromarray(lo_),S0,E0,a0,ln,ecol); return _A2[key]
 def _rot(layer,k,P0,Pc,dphi,flip,size):
@@ -163,13 +164,13 @@ def _rot(layer,k,P0,Pc,dphi,flip,size):
     Ls=Ls.resize((int(Ls.width*k),int(Ls.height*k)),NE); c,sn=math.cos(-dphi),math.sin(-dphi)
     a,b,d_,e=c,-sn,sn,c; cx_=P0[0]-(a*Pc[0]+b*Pc[1]); cy_=P0[1]-(d_*Pc[0]+e*Pc[1])
     return Ls.transform(size,Image.AFFINE,(a,b,cx_,d_,e,cy_),resample=NE)
-def draw_arm2(im,kind,x,fy,k,flip,side,target,**kw):
+def draw_arm2(im,kind,x,fy,k,flip,side,target,S_over=None,**kw):
     kw={a_:b_ for a_,b_ in kw.items() if a_ not in ('arm','arms')}
     up,lo_,S0,E0,a0,ln,ecol=_split(kind,side,**kw); ke=k*NORM.get(kind,1.0)*CAM
     # espelha coordenadas do sprite se flip
     if flip: S0f=(140-S0[0],S0[1]); E0f=(140-E0[0],E0[1]); a0f=math.pi-a0
     else: S0f,E0f,a0f=S0,E0,a0
-    S=shoulder(kind,x,fy,k,flip,side); L1=ln/2*ke; L2=ln/2*ke
+    S=S_over or shoulder(kind,x,fy,k,flip,side); L1=ln/2*ke; L2=ln/2*ke
     d=math.hypot(target[0]-S[0],target[1]-S[1]); T=target
     cands=[ik(S,T,L1,L2,1),ik(S,T,L1,L2,-1)]
     E,H=max(cands,key=lambda eh:abs(eh[0][0]-x)+.6*eh[0][1])
@@ -179,8 +180,9 @@ def draw_arm2(im,kind,x,fy,k,flip,side,target,**kw):
     low=_rot(lo_,ke,P_e,E,math.atan2(H[1]-E[1],H[0]-E[0])-a0f,flip,(W_,H_))
     upl=_rot(up,ke,P_s,S,math.atan2(E[1]-S[1],E[0]-S[0])-a0f,flip,(W_,H_))
     im.alpha_composite(low); im.alpha_composite(upl)
-    d_=ImageDraw.Draw(im); r=3.2*ke/1.0+1.5; dk=tuple(int(c_*.5) for c_ in ecol)
-    d_.ellipse([E[0]-r-1,E[1]-r-1,E[0]+r+1,E[1]+r+1],fill=dk); d_.ellipse([E[0]-r,E[1]-r,E[0]+r,E[1]+r],fill=ecol)
+    if BALL:
+        d_=ImageDraw.Draw(im); r=3.2*ke/1.0+1.5; dk=tuple(int(c_*.5) for c_ in ecol)
+        d_.ellipse([E[0]-r-1,E[1]-r-1,E[0]+r+1,E[1]+r+1],fill=dk); d_.ellipse([E[0]-r,E[1]-r,E[0]+r,E[1]+r],fill=ecol)
     return H
 def ik(S,T,L1,L2,bend=1):
     dx,dy=T[0]-S[0],T[1]-S[1]; d=max(1e-3,math.hypot(dx,dy)); d=min(d,L1+L2-.5); a=math.atan2(dy,dx)
@@ -222,3 +224,57 @@ def wc_pts(crouch=0,lean=0):
             im0=np.array(C5.w_chica()); r0,g0,b0=im0[...,0].astype(int),im0[...,1].astype(int),im0[...,2].astype(int); m0=(r0>200)&(g0>90)&(g0<160)&(b0<70); m0[110:]=False; y0,x0=np.nonzero(m0); _WP['w0']=(x0.mean(),y0.mean())
         _WP[k]=(bx,by,(71+bx-_WP['w0'][0]),(50+by-_WP['w0'][1]))
     return _WP[k]
+
+# ================= v7: correções de sprite =================
+_AL={}
+def armless(kind,**kw):
+    k_=(kind,tuple(sorted(kw.items())))
+    if k_ in _AL: return _AL[k_]
+    bi,layers=armless_raw(kind,**kw)
+    if kind=='tchica':       # remove o cupcake do braço (pose 0): fica só o braço/mão
+        for key in list(layers):
+            if key[0]==0 and key[1]==1:
+                L,tip,ln=layers[key]; a=np.array(L)
+                reg=np.zeros(a.shape[:2],bool); reg[88:130,99:130]=True
+                yellow=(a[...,0]>170)&(a[...,1]>130)&(a[...,2]<140)&(a[...,0]-a[...,2]>60)
+                a[reg&~yellow]=0; layers[key]=(Image.fromarray(a),tip,ln)
+    if kind=='wchica':       # ombros fixos no corpo: o braço sai do ombro, nao do ar
+        b=np.array(bi)
+        for side in (0,1):
+            L=np.array(layers[(0,side)][0]); sx,sy=SHO['wchica'][side]
+            yy,xx=np.mgrid[0:L.shape[0],0:L.shape[1]]; m=((xx-sx)**2+(yy-sy)**2<=15**2)&(L[...,3]>0)
+            b[m]=L[m]
+        bi=Image.fromarray(b); _KIND[id(bi)]=kind
+    _AL[k_]=(bi,layers); return _AL[k_]
+def tipH(kind,x,fy,k,flip,side,target,S=None):
+    ke=k*NORM.get(kind,1.0)*CAM; up,lo_,S0,E0,a0,ln,ecol=_split(kind,side)
+    S=S or shoulder(kind,x,fy,k,flip,side); L=ln*ke; dx,dy=target[0]-S[0],target[1]-S[1]; d=max(1e-3,math.hypot(dx,dy)); d=min(d,L-.5)
+    return (S[0]+dx/math.hypot(dx,dy)*d,S[1]+dy/math.hypot(dx,dy)*d) if math.hypot(dx,dy)>1e-3 else S
+
+def rotpt(P,piv,deg):
+    a=math.radians(deg); dx,dy=P[0]-piv[0],P[1]-piv[1]
+    return (piv[0]+dx*math.cos(a)+dy*math.sin(a),piv[1]-dx*math.sin(a)+dy*math.cos(a))
+def ch2(im,kind,x,fy,k=1.4,flip=False,tg=None,rot=0,between=None,hi=1.0,**kw):
+    """como ch(), mas o corpo inteiro pode se inclinar ('rot', graus, anti-horário) em torno dos pés; ombros acompanham"""
+    kw.setdefault('mic',False) if kind in ('tchica','tfreddy','tbonnie','freddy') else None
+    bi,_=armless(kind,**kw); put(im,bi,x,fy,k,rot=rot,flip=flip)
+    if between: between(im)
+    tips={}; tg=tg or {}
+    for side in (0,1):
+        S=rotpt(shoulder(kind,x,fy,k,flip,side),(x,fy),rot); t=tg.get(side)
+        if t is None:
+            t=(S[0]+(-6 if side==0 else 6)*(-1 if flip else 1)*k/1.4,S[1]+64*k/1.4)
+        tips[side]=draw_arm2(im,kind,x,fy,k,flip,side,t,S_over=S,**kw)
+    return tips
+def wc_head(x,fy,rot=0,crouch=0,lean=0,k=1.4):
+    """bico e dente da Withered Chica no canvas, com o corpo inclinado 'rot'"""
+    bx,by,tx,ty=wc_pts(crouch,lean); ke=k*NORM['wchica']*CAM
+    f=lambda px,py:rotpt((x+(px-70)*ke,fy+(py-188)*ke),(x,fy),rot)
+    return f(bx,by),f(tx,ty)
+def hook_hold(P,ang,sa,sb,scale=None):
+    """pontos do cabo (sa e sb px abaixo da ponta) para o gancho com ponta em P"""
+    return hook_rod(P,ang,sa,scale),hook_rod(P,ang,sb,scale)
+def hook_from_hand(H,ang,s,scale=None):
+    """ponta do gancho tal que o ponto s do cabo caia em H"""
+    sc=scale or HKS; a=math.radians(ang); dx,dy=13*sc,s
+    return (H[0]-(dx*math.cos(a)+dy*math.sin(a)),H[1]-(-dx*math.sin(a)+dy*math.cos(a)))

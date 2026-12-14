@@ -112,6 +112,28 @@ steps(97.2,98.8,.28,.22)
 S_(99.9,101.75,.24,lambda:scrape(.18,.5),.3,.5)
 S_(100.0,101.7,.48,lambda:ding(2600,.3,.3),.1,.5)
 E(101.9,servo(.6,120,200,.4),.3,.4); put(metalclank(.4),102.2,.35,.3)
+
+# ---------------- v7: mais efeitos / fluidez ----------------
+for t in (74.4,74.7): E(t,thud(.15,200,.5),.25,.5)
+steps(75.0,76.3,.3,.3,.5)                       # Withered entra na cozinha
+E(76.5,servo(.4,150,300,.5),.3,.5); E(77.0,servo(.4,200,350,.5),.3,.5); E(77.55,bite(.5),.55,.4)
+for i in range(5): E(77.7+i*.2,chew(.4),.35,.5)
+E(78.2,pop(.15,500,.6),.3,.5); E(79.7,servo(.5,260,380,.5),.25,.5)
+for i in range(6): E(79.7+i*.45,scrape(.25,.3),.15,.5)           # esfrega o dente desesperada
+steps(83.1,85.6,.26,.32,.4); steps(85.6,88.0,.22,.34,.4)           # corre
+for t in (90.2,90.75,91.3,91.85): E(t,step(.5),.22,.5)              # anda de mansinho
+E(92.4,servo(.7,120,260,.4),.3,.5); E(93.45,rattle(.4,.4),.3,.5); E(94.14,metalclank(.5),.7,.2); E(94.18,bite(.5),.5,.3)
+steps(95.0,97.0,.5,.22,.5); steps(97.1,98.9,.34,.3,.5)
+E(99.15,servo(.5,200,330,.5),.3,.5); E(99.3,metalclank(.3),.3,.5)
+for i in range(7): E(99.98+i*.25,scrape(.2,.5),.3,.5)
+E(101.74,servo(.5,300,200,.5),.3,.5); E(102.0,squeak(.5,180,.5),.4,.3); E(102.22,metalclank(.4),.5,.3)
+# batimento de tensão na investigação e no close
+t=57.5
+while t<66.5: E(t,thud(.22,60,.8),.22,.5); E(t+.28,thud(.18,55,.6),.14,.5); t+=1.05
+t=69.7
+while t<72.8: E(t,thud(.22,55,.9),.3,.5); E(t+.25,thud(.18,50,.7),.2,.5); t+=.75
+# ambiente: madeira / vento curto entre cenas
+for t in (12.6,41.0,56.0,64.0,75.4,89.0,100.4): E(t,squeak(.6,140,.5),.12,.5)
 # ---- final
 put(servo(.4,150,300,.5),102.15,.3,.3)
 steps(102.5,103.2,.28,.22)
