@@ -15,7 +15,7 @@ def finish(lay, seed, dirt):
     out = Image.new("RGBA", lay.size); ol = Image.new("RGBA", lay.size, OL); ol.putalpha(a.filter(ImageFilter.MaxFilter(3))); out.alpha_composite(ol); out.alpha_composite(lay); return out
 # ---------------- FREDDY ----------------
 FB = ("#5a3216", "#8a5226", "#b0763e"); FT = ("#b07a4c", "#d8a676", "#f0c898"); MET = ("#4a4a52", "#8c8c98", "#d0d0dc"); BLK = ("#0c0a0c", "#1e1c22", "#3a3840")
-def freddy(lean=0, crouch=0, jaw=0, step=0, arm=0, eyes="on", mic=True, hurt=False, tilt=0, hat=0):
+def freddy(lean=0, crouch=0, jaw=0, step=0, arm=0, eyes="on", mic=True, hurt=False, tilt=0, hat=0, hand=None):
     """arm: 0 normal, 1 braços abertos (ameaça), 2 empurrão para frente. eyes: on/off/glow"""
     L = Image.new("RGBA", (140, 200)); d = ImageDraw.Draw(L); cx = 70 + lean; y0 = crouch
     for s, sx in ((-1, 58), (1, 82)):  # pernas segmentadas + juntas metálicas + pés com dedos
@@ -31,7 +31,14 @@ def freddy(lean=0, crouch=0, jaw=0, step=0, arm=0, eyes="on", mic=True, hurt=Fal
         d.line([sh, el], fill=FB[1], width=14); d.line([el, ha], fill=FB[1], width=12); d.line([(sh[0] - side * 4, sh[1]), (el[0] - side * 4, el[1])], fill=FB[0], width=4)
         d.ellipse([el[0] - 3, el[1] - 3, el[0] + 3, el[1] + 3], fill=MET[1]); SE(d, [ha[0] - 8, ha[1] - 7, ha[0] + 8, ha[1] + 9], FB, 2)
     shL, shR = (cx - 27, 86 + y0), (cx + 27, 86 + y0)
-    if arm == 1: armseg(shL, (cx - 44, 84 + y0), (cx - 52, 70 + y0), -1); armseg(shR, (cx + 44, 84 + y0), (cx + 52, 70 + y0), 1)
+    if arm == 3 and hand is not None:   # braço esquerdo alcança 'hand' (cotovelo para fora/baixo); direito relaxado
+        import math as _m
+        L1, L2 = 24, 22; dx, dy = hand[0] - shL[0], hand[1] - shL[1]; dd = max(1e-3, _m.hypot(dx, dy)); dd = min(dd, L1 + L2 - .5)
+        a0 = _m.atan2(dy, dx); cs = max(-1, min(1, (L1 * L1 + dd * dd - L2 * L2) / (2 * L1 * dd))); an = _m.acos(cs)
+        e1 = (shL[0] + L1 * _m.cos(a0 - an), shL[1] + L1 * _m.sin(a0 - an)); e2 = (shL[0] + L1 * _m.cos(a0 + an), shL[1] + L1 * _m.sin(a0 + an))
+        el = e1 if e1[0] < e2[0] else e2; ha = (shL[0] + dd * _m.cos(a0), shL[1] + dd * _m.sin(a0))
+        armseg(shL, (int(el[0]), int(el[1])), (int(ha[0]), int(ha[1])), -1); armseg(shR, (cx + 36, 108 + y0), (cx + 36, 126 + y0), 1)
+    elif arm == 1: armseg(shL, (cx - 44, 84 + y0), (cx - 52, 70 + y0), -1); armseg(shR, (cx + 44, 84 + y0), (cx + 52, 70 + y0), 1)
     elif arm == 2: armseg(shL, (cx - 20, 98 + y0), (cx + 2, 96 + y0), -1); armseg(shR, (cx + 40, 96 + y0), (cx + 56, 94 + y0), 1)
     else:
         armseg(shL, (cx - 36, 108 + y0), (cx - 18 if mic else cx - 36, 104 + y0 if mic else 126 + y0), -1); armseg(shR, (cx + 36, 108 + y0), (cx + 36, 126 + y0), 1)

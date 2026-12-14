@@ -169,4 +169,76 @@ def sc15(t,lt):   # 83.1–88.0
     im=corr_view(int(seg(t,[(85.6,0),(88.0,540)])),dim=.7); fl=lightning(t,[86.7]); x=seg(t,[(85.6,40),(88.0,210)]); ph=x/8*math.pi; rot=-5
     wc(im,x,FY-int(abs(math.sin(ph))*2),rot,swing(x,FY,rot,ph,amp=26),stain=True,step=step_of(x,8),jaw=2)
     return flash(vig(im,.55),fl*.4)
-for n in ('sc5','sc14','sc15','sc16','sc17','sc18'): setattr(SCN_,n,globals()[n])
+
+# ================= v9b =================
+from scenes4 import sc3 as _sc3_old
+def sc3(t,lt):   # 14.6–19.6: bandeja apoiada no balcão / segurada pelas duas mãos
+    im=kitchen_bg(t); cx=172; fy=366
+    tx=cx; ty=seg(t,[(14.6,300),(15.5,300),(16.3,262),(17.6,258),(17.78,300),(19.6,300)])
+    L=(tx-27,ty+4); R=(tx+27,ty+4)
+    if t>=17.74: R=(seg(t,[(17.74,tx+27),(18.1,246)]),seg(t,[(17.74,ty),(18.1,236)]))
+    if t>=18.2: R=(tx+27,ty+4)
+    if t>=18.42: L=(seg(t,[(18.42,tx-27),(18.8,82)]),seg(t,[(18.42,ty),(18.8,238)]))
+    if t>=19.1: L=(tx-27,ty+4)
+    gesture=(17.74<=t<18.2) or (18.42<=t<19.1)
+    # a bandeja só sobe se as duas mãos estão nela; nos gestos ela fica apoiada no balcão
+    tyy=ty if not gesture else 300
+    ch(im,'tchica',cx,fy,K,tg={0:L,1:R},tilt=int(seg(t,[(14.6,0),(16.3,3),(17.7,-5),(18.4,5),(19.6,0)])),mood='smile',between=lambda im_:tray(im_,int(tx),int(tyy+2),2,t))
+    counter2(im,70,270,306)
+    foxy_at(im,50,404,K,flip=True,eye='on',tilt=int(seg(t,[(14.6,0),(17.0,-3),(18.2,3),(19.6,0)])),lean=2)
+    return vig(im,.6)
+def sc5(t,lt):   # 23.1–26.4: Freddy empurra a peça e leva o cupcake à boca com o braço
+    im=salao_view(270,dim=.9); d=ImageDraw.Draw(im); FYF=398; fxx=170; ke=K*NORM['freddy']*CAM
+    px=int(seg(t,[(23.1,150),(23.5,150),(24.6,170),(26.4,170)])); d.rectangle([px,225,px+26,258],fill=(150,110,60),outline=(60,40,20)); d.rectangle([px+8,212,px+18,225],fill=(190,60,60),outline=(60,20,20))
+    d.rectangle([84,334,146,344],fill=(120,80,44),outline=(60,40,20)); d.rectangle([90,344,96,372],fill=(90,60,34)); d.rectangle([134,344,140,372],fill=(90,60,34))
+    cup=(126,334); sp=lambda cx,cy:(70+(cx-fxx)/ke,188+(cy-FYF)/ke)         # canvas -> sprite
+    tab=sp(cup[0],cup[1]-4); mouth=(60,70); rest=(34,118)
+    if t<24.7: arm=2; hand=None
+    else:
+        arm=3
+        if t<25.0:  u=ease((t-24.7)/.3); hand=(lerp(rest[0],tab[0],u),lerp(rest[1],tab[1],u))
+        elif t<25.25: hand=tab
+        elif t<25.8: u=ease((t-25.25)/.55); hand=(lerp(tab[0],mouth[0],u),lerp(tab[1],mouth[1],u))
+        elif t<26.1: hand=mouth
+        else: u=ease((t-26.1)/.3); hand=(lerp(mouth[0],rest[0],u),lerp(mouth[1],rest[1],u))
+    jaw=int(4*abs(math.sin((t-25.8)*11))) if 25.85<t<26.2 else (3 if 25.5<t<25.85 else 0)
+    s=spr('freddy',arm=arm,jaw=jaw,tilt=int(2*math.sin(t*2)),mic=False,**({'hand':(round(hand[0]),round(hand[1]))} if hand else {}))
+    put(im,s,fxx,FYF+int(1.2*abs(math.sin(t*2))),K)
+    hc=(fxx+(hand[0]-70)*ke,FYF+(hand[1]-188)*ke) if hand else None
+    if t<24.7: cupcake(d,cup[0],cup[1],1)
+    elif t<25.25: cupcake(d,cup[0],cup[1],1) if t<25.0 or True else None
+    elif t<26.1: cupcake(d,int(hc[0]),int(hc[1]-3),1,bitten=1 if t>25.85 else 0)
+    foxy_at(im,50,404,K,flip=True,eye='on',lean=2,tilt=-2)
+    return vig(im,.6)
+# ---- roubo: o bico fecha de verdade sobre o gancho (bico de cima e de baixo por cima dele)
+def _hook_mouth(im_,P,ang,x,FY,rot,bkw):
+    hook_prop(im_,P,ang); put(im_,wc_overlay(x,FY,rot,**bkw),x,FY,K,rot=rot,sh=False)
+def sc16(t,lt):   # 88.0–97.1
+    fl=lightning(t,[89.4,92.9,94.4]); im=cove2(t,curt=seg(t,[(88,.12),(97,.18)]),fl=fl*.8); rain(im,t,(0,0,270,330),30,5)
+    FX=205; FYF=392; kf=K*NORM['foxy']*CAM; sep=t>=94.14
+    foxy_at(im,FX,FYF,K,rot=-2+1.2*math.sin(t*1.2),eye='off',crouch=6,lean=-3,hook=0,hv=not sep,tilt=int(2*math.sin(t*1.1)))
+    shadow(im,FX,FYF,80)
+    hp0=(FX+(21-70)*kf+4*HKS,FYF+(92-188)*kf+16*HKS)
+    cuff0=hook_rod(hp0,0,10)                      # bico pega o gancho logo abaixo da mão
+    FYW=399; RB=-7; CR=38; LN=16
+    m0=wc_head(0,FYW,RB,CR,LN)[1]; XS=cuff0[0]-m0[0]-3
+    if t<92.2: x=seg(t,[(90.0,-70),(92.2,XS-30)]); rot=-1.5*math.sin(t*8); crouch=0
+    elif t<93.6: u=ease((t-92.2)/1.4); x=lerp(XS-30,XS,u); rot=lerp(0,RB,u); crouch=int(lerp(0,CR,u))
+    elif t<94.14: x=XS; rot=RB; crouch=CR
+    elif t<95.0: u=ease((t-94.14)/.86); x=lerp(XS,XS-20,u); rot=lerp(RB,-2,u); crouch=int(lerp(CR,0,u))
+    else: x=seg(t,[(95.0,XS-20),(97.0,-90)]); rot=-2; crouch=0
+    walking=(90.0<t<92.2) or t>95.0; ph=x/8*math.pi
+    if x>-85:
+        flinch=1 if (0<t-92.9<.4 or 0<t-94.4<.35) else 0
+        tg=swing(x,FYW,rot,ph,amp=18) if walking else {0:rest(x,FYW,rot,0,sw=-3,out=12),1:rest(x,FYW,rot,1,sw=3,out=12)}
+        if flinch: tg={0:rest(x,FYW,rot,0,drop=44,out=16),1:rest(x,FYW,rot,1,drop=44,out=16)}
+        jaw=int(seg(t,[(92.2,2),(93.2,6),(93.9,9),(94.14,0),(95,0)])) if t<95 else 0
+        bkw=dict(stain=True,jaw=jaw,lean=int(LN*(crouch/CR)),tilt=int(3*math.sin(t*40)*flinch),step=step_of(x,8) if walking else 0,crouch=crouch)
+        mc=wc_head(x,FYW,rot,crouch,int(LN*(crouch/CR)))[1]
+        between=None
+        if sep:
+            u=ease((t-94.14)/.4); ang=lerp(0,-90,u); Pm=hook_from_hand(mc,ang,34)
+            between=lambda im_,P=Pm,a=ang:_hook_mouth(im_,P,a,x,FYW-(int(abs(math.sin(ph))*1.5) if walking else 0),rot,bkw)
+        wc(im,x,FYW-int(abs(math.sin(ph))*1.5) if walking else FYW,rot,tg,between=between,**bkw)
+    return vig(im,.55)
+for n in ('sc3','sc5','sc14','sc15','sc16','sc17','sc18'): setattr(SCN_,n,globals()[n])

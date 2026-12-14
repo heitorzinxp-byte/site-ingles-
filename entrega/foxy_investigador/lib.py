@@ -22,10 +22,21 @@ def spr(kind,**kw):
         f={'foxy':CL.foxy,'freddy':CL.freddy,'wchica':C5.w_chica,'tchica':lambda **k:C5.toy('chica',**k),'tbonnie':lambda **k:C5.toy('bonnie',**k),'tfreddy':lambda **k:C5.toy('freddy',**k),'mangle':C5.mangle,'bb':C5.bb}[kind]
         im=f(**kw).copy()
         if stain:
-            px=im.load()
-            for x,y in ((70,49),(71,49),(70,50),(71,50),(72,50),(71,51),(72,51),(70,51)): px[x,y]=(255,120,170,255)
-            for x,y in ((70,52),(71,52),(73,50)): px[x,y]=(214,70,120,255)
-            px[70,49]=(255,200,225,255)
+            arr=np.array(im); sub=arr[44:62,56:88]
+            cream=(sub[...,0]>205)&(sub[...,1]>195)&(sub[...,2]>150)&(sub[...,3]>0)
+            ys,xs=np.nonzero(cream)
+            if len(ys):
+                y0=ys.min(); row=np.nonzero(cream[y0:y0+3].any(0))[0]
+                xs_=sorted(set(row)); groups=[]; 
+                for xx in xs_:
+                    if groups and xx-groups[-1][-1]<=1: groups[-1].append(xx)
+                    else: groups.append([xx])
+                tgt=min(groups,key=lambda g:abs(np.mean(g)+56-67)); px=im.load()
+                for xx in tgt:
+                    for yy in range(y0,y0+3):
+                        if cream[yy,xx]: px[xx+56,yy+44]=(255,120,170,255)
+                px[tgt[0]+56,y0+44]=(255,205,228,255); px[tgt[-1]+56,y0+46]=(214,70,120,255)
+                for xx in tgt[:2]: px[xx+56,y0+47]=(255,120,170,255)    # pinga um pouco no escuro
         _C[key]=im; _KIND[id(im)]=kind
     return _C[key]
 def put(im,s,x,fy,k=1.5,rot=0,flip=False,sx=1,sy=1,alpha=255,dark=None,sh=True):
@@ -142,7 +153,7 @@ def ch(im,kind,x,fy,k=1.4,flip=False,tg=None,lo=.55,hi=1.1,rest=True,gy=None,bet
         if t is None and rest:
             S=shoulder(kind,x,fy,k,flip,side); t=(S[0]+(-6 if side==0 else 6)*(-1 if flip else 1)*k/1.4,S[1]+64*k/1.4)
         if t is None: continue
-        tips[side]=(draw_arm3 if kind in ('tchica',) else draw_arm2)(im,kind,x,fy,k,flip,side,t,**kw)
+        tips[side]=(draw_arm3 if kind in ('tchica','tbonnie','bb') else draw_arm2)(im,kind,x,fy,k,flip,side,t,**kw)
     return tips
 def step_of(x,stride=11): return [-1,0,1,0][int(abs(x)//stride)%4]
 
@@ -238,13 +249,13 @@ def armless(kind,**kw):
         m[:,3:140]=a[:,2::-1][:,:137] if False else a[:,::-1][:,2:139][:, :137]
         m2=np.zeros_like(a); xs=np.arange(140); src=142-xs; ok=(src>=0)&(src<140); m2[:,xs[ok]]=a[:,src[ok]]
         layers[(0,1)]=(Image.fromarray(m2),(142-tip0[0],tip0[1]),ln0)
-    if kind=='wchica':       # ombros fixos no corpo: o braço sai do ombro, nao do ar
-        b=np.array(bi)
-        for side in (0,1):
-            L=np.array(layers[(0,side)][0]); sx,sy=SHO['wchica'][side]
-            yy,xx=np.mgrid[0:L.shape[0],0:L.shape[1]]; m=((xx-sx)**2+(yy-sy)**2<=15**2)&(L[...,3]>0)
-            b[m]=L[m]
-        bi=Image.fromarray(b); _KIND[id(bi)]=kind
+    if kind in ('tchica','wchica','tbonnie'):   # corpo = voto da maioria entre as 6 poses: ombros completos, sem buracos
+        kw3={a_:b_ for a_,b_ in kw.items() if a_ not in ('arm','arms')}
+        ims=np.stack([np.array(spr(kind,arm=p,**kw3)) for p in (0,1,2,3,4,5)]).astype(int); H_,W_=ims.shape[1:3]
+        out=np.zeros((H_,W_,4),np.uint8); best=np.zeros((H_,W_),int)
+        for i in range(6):
+            agree=(np.abs(ims-ims[i][None]).sum(3)<12).sum(0); better=agree>best; out[better]=ims[i][better]; best[better]=agree[better]
+        bi=Image.fromarray(out); _KIND[id(bi)]=kind
     _AL[k_]=(bi,layers); return _AL[k_]
 def tipH(kind,x,fy,k,flip,side,target,S=None,fmin=.5):
     ke=k*NORM.get(kind,1.0)*CAM; bi,layers=armless(kind); pk=[q for q in layers if q[0] in (0,'none') and q[1]==side][0]; ln=layers[pk][2]
@@ -264,7 +275,7 @@ def ch2(im,kind,x,fy,k=1.4,flip=False,tg=None,rot=0,between=None,hi=1.0,**kw):
         S=rotpt(shoulder(kind,x,fy,k,flip,side),(x,fy),rot); t=tg.get(side)
         if t is None:
             t=(S[0]+(-6 if side==0 else 6)*(-1 if flip else 1)*k/1.4,S[1]+64*k/1.4)
-        tips[side]=(draw_arm3 if kind in ('wchica','tchica') else draw_arm2)(im,kind,x,fy,k,flip,side,t,S_over=S,**kw)
+        tips[side]=(draw_arm3 if kind in ('wchica','tchica','tbonnie','bb') else draw_arm2)(im,kind,x,fy,k,flip,side,t,S_over=S,**kw)
     return tips
 def wc_head(x,fy,rot=0,crouch=0,lean=0,k=1.4):
     """bico e dente da Withered Chica no canvas, com o corpo inclinado 'rot'"""
@@ -295,3 +306,20 @@ def draw_arm3(im,kind,x,fy,k,flip,side,target,S_over=None,fmin=.5,**kw):
     out=Ls.transform(im.size,Image.AFFINE,(A[0,0],A[0,1],c,A[1,0],A[1,1],f_),resample=Image.NEAREST)
     im.alpha_composite(out)
     return (S[0]+dr[0]*f*Lt,S[1]+dr[1]*f*Lt)
+
+def wc_mouth(x,fy,rot=0,jaw=2,crouch=0,lean=0,k=1.4):
+    ke=k*NORM['wchica']*CAM; return rotpt((x+(71-70)*ke,fy+(56-188)*ke),(x,fy),rot)
+_OV={}
+def wc_overlay(x,fy,rot,k=1.4,**kw):
+    """bico de cima + dentes + bico de baixo por cima do gancho: ele fica preso ENTRE os bicos"""
+    bi,_=armless('wchica',**kw); key=id(bi)
+    if key not in _OV:
+        a=np.array(bi); H_,W_=a.shape[:2]; o=np.zeros_like(a); yy,xx=np.mgrid[0:H_,0:W_]
+        reg=(yy>=44)&(yy<=70)&(xx>=52)&(xx<=90)&(a[...,3]>0)
+        orange=(a[...,0]>170)&(a[...,1]>70)&(a[...,1]<175)&(a[...,2]<95)
+        cream=(a[...,0]>200)&(a[...,1]>190)&(a[...,2]>140)
+        gray=(abs(a[...,0].astype(int)-a[...,2].astype(int))<30)&(a[...,0]>90)&(a[...,0]<190)
+        m=reg&(orange|cream|gray)
+        o[m]=a[m]; ov=Image.fromarray(o); _KIND[id(ov)]='wchica'; _OV[key]=ov
+    put(im_,_OV[key],x,fy,k,rot=rot,sh=False) if False else None
+    return _OV[key]

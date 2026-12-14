@@ -6,7 +6,7 @@ import scenes2,scenes4,scenes5
 from scenes4 import sc3,sc6,sc7
 from scenes5 import sc9
 import scenes6
-from scenes6 import sc5,sc14,sc15,sc16,sc17,sc18
+from scenes6 import sc3,sc5,sc14,sc15,sc16,sc17,sc18
 from tmap import to_cont,to_out
 from pxfont import pxtext
 from lib import _C
