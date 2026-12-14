@@ -784,8 +784,8 @@ def s4(t):
     return vig_(im,.4)
 # ---- Toy Freddy nas 6 câmeras (cada quadradinho com cena ao vivo)
 def _tile(i,t):
-    if i==0: im=s3(11.3+((t*2.2)%5)); c=(0,150,270,420)
-    elif i==1: im=s4(17.0+((t*2)%5)); c=(0,200,270,470)
+    if i==0: im=s3(11.3+((t*1.1)%5)); c=(0,150,270,420)
+    elif i==1: im=s4(17.0+((t*1.0)%5)); c=(0,200,270,470)
     elif i==2: im=Image.open(E+'cenarios/sala_festas_baloes.png').convert('RGBA'); put(im,'personagens/toy_freddy.png',135,440,.5); c=(0,200,270,470)
     elif i==3: im=Image.open(E+'cenarios/corredor_camera_0600.png').convert('RGBA'); c=(0,150,270,420)
     elif i==4: im=Image.open(E+'cenarios/sala_festas_baloes.png').convert('RGBA'); c=(0,200,270,470)
@@ -799,7 +799,7 @@ def _cursor(im,x,y,click=0):
 def s5(t):  # 22.3–25.3
     lt=t-22.3; MON=[(12,60),(98,60),(184,60),(12,150),(98,150),(184,150)]
     # cronograma: (início,fim,tipo,índice)
-    TL=[(0,.4,'g',0),(.4,.95,'c',0),(.95,1.15,'g',1),(1.15,1.65,'c',1),(1.65,1.85,'g',5),(1.85,2.3,'c',5),(2.3,2.5,'g',4),(2.5,3.1,'c',4)]
+    TL=[(0,.45,'g',0),(.45,1.05,'c',0),(1.05,1.19,'g',1),(1.19,1.79,'c',1),(1.79,1.93,'g',5),(1.93,2.48,'c',5),(2.48,2.62,'g',4),(2.62,3.15,'c',4)]
     for a,b,k,i in TL:
         if a<=lt<b: break
     if k=='g':
@@ -815,8 +815,8 @@ def s5(t):  # 22.3–25.3
         q=ease((lt-a)/max(.01,(b-a)*.7)); cx_=lerp(px,x+40,q); cy_=lerp(py,y+42,q); _cursor(im,cx_,cy_,click=max(0,(lt-(a+(b-a)*.7))/((b-a)*.3)) if q>=1 else 0)
         put(im,'personagens/toy_freddy.png',135+2*math.sin(t*2),510,.62,rot=-1.5*math.sin(t*1.7)); pxtext(im,'05:50',135,40,2,(255,255,255),(0,0,0)); return camfx(vig_(im),t,.15)
     u=(lt-a)/(b-a); zin=ease(u*4) if u<.25 else 1
-    if i==0: fr=hudcam(s3(11.3+(lt-a)*3.4),t,'CAM 01  COZINHA')
-    elif i==1: fr=hudcam(s4(17.0+(lt-a)*2),t,'CAM 02  JOGOS')
+    if i==0: fr=hudcam(s3(11.3+(lt-a)*1.6),t,'CAM 01  COZINHA')
+    elif i==1: fr=hudcam(s4(17.0+(lt-a)*1.1),t,'CAM 02  JOGOS')
     elif i==5:
         im=Image.open(E+'cenarios/ventilacao.png').convert('RGBA'); put(im,'personagens/mangle_odio.png',135+4*math.sin(t*14),372,.62,rot=3*math.sin(t*17),sy=1+.015*math.sin(t*9))
         L=Image.new('RGBA',im.size,(0,0,0,0)); ImageDraw.Draw(L).ellipse([60,120,210,330],fill=(255,0,0,int(30+18*math.sin(t*12)))); im.alpha_composite(L.filter(ImageFilter.GaussianBlur(12))); fr=hudcam(im,t,'CAM 06  VENTILACAO')
@@ -828,7 +828,7 @@ def s5(t):  # 22.3–25.3
         cx_=lerp(x+37,135,zin); cy_=lerp(y+37,240,zin); bg.alpha_composite(sm,(int(cx_-w_/2),int(cy_-h_/2))); return bg
     return fr
 
-SCN=[(0,8.4,s1),(8.4,11.3,s2),(11.3,16.8,s3),(16.8,22.3,s4),(22.3,25.3,s5),(25.3,28.2,s6),(28.2,37.3,s7),(37.3,42.6,s8),(42.6,47.5,s9),(47.5,49.4,s10),(49.4,53.4,s11),(53.4,56.9,s12),(56.9,60.8,s13),(60.8,64.6,s14),(64.6,99,s15)]
+SCN=[(0,8.4,s1),(8.4,11.3,s2),(11.3,16.8,s3),(16.8,22.3,s4),(22.3,25.45,s5),(25.45,28.2,s6),(28.2,37.3,s7),(37.3,42.6,s8),(42.6,47.5,s9),(47.5,49.4,s10),(49.4,53.4,s11),(53.4,56.9,s12),(56.9,60.8,s13),(60.8,64.6,s14),(64.6,99,s15)]
 
 def frame(n):
     tn=n/FPS; t=OLDT(tn)

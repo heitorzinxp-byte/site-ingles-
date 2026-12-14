@@ -136,7 +136,7 @@ def build(NEWT,TEND,voice_wav):
     for k in range(10): at(57.0+k*.2,tinks(.2,.6),.30,.4)
     for t in (49.9,50.3,54.1,54.8,55.0): at(t,tinks(.25,.7),.35,.4)
     # mouse (clique duplo) nas câmeras do Toy Freddy
-    for tt in (22.58,23.4,24.1,24.75): at(tt,mouse(.8),.6,.1)
+    for tt in (22.62,23.45,24.19,24.88): at(tt,mouse(.8),.6,.1)
     for tt in (22.35,22.45,23.15,23.9,24.45): at(tt,tick(.04,.5),.2)
     for tt in (22.7,23.5,24.2,24.85): at(tt,static(.1,.5),.18)
     # movimentos do Toy Bonnie e da Toy Chica na cozinha / Withered e Bonnie no arcade
