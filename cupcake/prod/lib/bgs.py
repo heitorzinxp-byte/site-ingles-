@@ -15,6 +15,10 @@ def office():
     # mesa de investigação à direita com monitor CRT, prancheta e papéis
     box(d,146,232,266,246,[hx("#2a1608"),hx("#4e2e14"),hx("#6e4624")]); d.rectangle([152,246,162,330],fill=hx("#2a1608")); d.rectangle([250,246,260,330],fill=hx("#2a1608"))
     box(d,160,168,246,230,[hx("#16161a"),hx("#34343c"),hx("#5a5a66")]); d.rectangle([140,160,140,160],fill=hx("#000")); box(d,200,226,206,234,[hx("#16161a"),hx("#2a2a30"),hx("#44444c")])
+    d=ImageDraw.Draw(im); d.ellipse([20,350,250,420],fill=hx("#3a1a20")); d.ellipse([30,356,240,414],fill=hx("#4a2229")); d.ellipse([60,366,210,404],fill=hx("#5a2a30"),outline=hx("#8a5a50"))   # tapete
+    box(d,18,262,60,332,[hx("#14181e"),hx("#3a4450"),hx("#5a6878")]); [box(d,22,268+i*22,56,284+i*22,[hx("#14181e"),hx("#2e3844"),hx("#4a5866")]) for i in range(3)]; [d.rectangle([36,274+i*22,42,277+i*22],fill=hx("#c0c8d0")) for i in range(3)]   # arquivo
+    for (x,y) in ((172,340),(196,352),(150,356)): d.rectangle([x,y,x+22,y+3],fill=hx("#e8e0c8")); d.line([x+3,y+1,x+18,y+1],fill=hx("#8a8470"))
+    d.ellipse([230,320,256,334],fill=(3,2,6,120)); d.polygon([(232,300),(254,300),(250,330),(236,330)],fill=hx("#3a3e44")); d.line([232,300,254,300],fill=hx("#8a8e94"),width=2)   # lixeira
     vign(im,110); return im
 @functools.lru_cache(maxsize=None)
 def cove():
@@ -36,6 +40,8 @@ def cove():
     box(d,150,274,196,300,[hx("#3a1c08"),hx("#6a3c14"),hx("#8e5420")]); d.rectangle([150,274,196,280],fill=hx("#7a4818")); d.rectangle([170,278,176,286],fill=hx("#d8b020"))
     for y in range(300,H,12): d.rectangle([0,y,W,y+11],fill=hx("#3a2210") if (y//12)%2 else hx("#46280f")); d.line([0,y,W,y],fill=hx("#20120a"))
     d.ellipse([20,292,80,308],fill=(4,3,8,110)); d.ellipse([190,292,262,308],fill=(4,3,8,110)); d.ellipse([146,292,200,306],fill=(4,3,8,110))
+    for (x,y) in ((34,360),(214,372)): d.ellipse([x-24,y+14,x+30,y+26],fill=(3,2,6,130)); d.rectangle([x-18,y-26,x+18,y+18],fill=hx("#5a3418")); d.rectangle([x-18,y-26,x+18,y-20],fill=hx("#7e4e26")); [d.line([x-18,y+k,x+18,y+k],fill=hx("#2a1608"),width=2) for k in (-12,6)]   # barris
+    d.ellipse([90,340,180,374],fill=hx("#5a1424")); d.ellipse([96,344,174,370],fill=hx("#7a1c30")); d.line([60,330,100,350],fill=hx("#b0985a"),width=2); [d.ellipse([150+i*14,402-i*2,160+i*14,410-i*2],fill=hx("#d8b020"),outline=hx("#6a4a08")) for i in range(4)]   # tapete e moedas
     lamp(im,135,150,150,(220,40,50),55); vign(im,125); return im
 @functools.lru_cache(maxsize=None)
 def game():
@@ -48,7 +54,9 @@ def game():
     # mesa da direita com comida
     tabledraw(d,176,262,92,("#1c2a4a","#2e4a80","#4a70b0"),h=44); d.ellipse([172,300,270,312],fill=(4,3,8,110))
     for x,c in ((6,'#2a4a30'),(212,'#2a3a58')): d.ellipse([x-4,300,x+52,312],fill=(4,3,8,120))
-    lamp(im,140,180,110,(80,160,255),34); vign(im,120); return im
+    d=ImageDraw.Draw(im); d.rectangle([228,100,262,150],fill=hx("#0a0818")); [d.rectangle([232+(i%3)*10,106+(i//3)*14,238+(i%3)*10,114+(i//3)*14],fill=[hx("#e04870"),hx("#e8c040"),hx("#38a8e8"),hx("#40d880")][i%4]) for i in range(9)]   # prateleira de prêmios
+    for (x,y) in ((24,346),(60,396),(204,372)): d.ellipse([x-5,y-5,x+5,y+5],fill=hx("#e8c040"),outline=hx("#8a6a08")); d.point((x-2,y-2),fill=hx("#fff6a0"))   # fichas
+    d.ellipse([20,420,120,440],fill=(3,2,6,100)); lamp(im,140,180,110,(80,160,255),34); vign(im,120); return im
 @functools.lru_cache(maxsize=None)
 def kitchen():
     im=_base(); d=ImageDraw.Draw(im)

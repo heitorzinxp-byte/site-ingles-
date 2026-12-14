@@ -15,7 +15,10 @@ def bib(d,tl,tr,h=46,stain=1.0,sag=0,wet=0.0,txt=True):
     sh=[(x+1,y+2) for x,y in pts]; d.polygon(sh,fill=hx("#6a6a76")); d.polygon(pts,fill=hx("#f2f2ee")); d.line(pts+[pts[0]],fill=hx("#9a9aa6"),width=1)
     d.line([tl,(tl[0]+W_*.22,top+h*.55)],fill=hx("#c8c8c4")); d.line([tr,(tr[0]-W_*.22,top+h*.55)],fill=hx("#ffffff"))
     import random; r=random.Random(7)
-    if stain>.5: d.ellipse([mx-w2*.62,top+h*.62,mx-w2*.05,top+h*.84],fill=hx("#f070a8")); d.ellipse([mx-w2*.5,top+h*.66,mx-w2*.15,top+h*.78],fill=hx("#f58ab8"))
+    if stain>.5:
+        for (ax,ay,bx,by,col) in ((-.78,.6,-.1,.9,"#f070a8"),(.15,.7,.7,.92,"#e8408a"),(-.5,.64,-.2,.78,"#f58ab8"),(.3,.74,.55,.84,"#f58ab8")):
+            d.ellipse([mx+w2*ax,top+h*ay*stain**.3,mx+w2*bx,top+h*by],fill=hx(col)); 
+        d.ellipse([mx-w2*.2,top+h*.5,mx+w2*.05,top+h*.6],fill=hx("#38a8e8"))
     for i in range(int(18*stain)):   # cobertura e farelos (fora da faixa do texto)
         x=mx+(r.random()-.5)*W_*.86; y=top+h*(.52+r.random()*.38) if r.random()<.75 else top+h*(.06+r.random()*.1); col=r.choice(("#e8408a","#f070a8","#38a8e8","#e8c040","#a8642a","#a8642a")); sz=r.choice((1,1,2,3))
         d.rectangle([x,y,x+sz,y+(1 if sz<3 else 2)],fill=hx(col))
@@ -35,16 +38,21 @@ def seg7(d,x,y,ch,k=1,col="#ff3030",off="#2a0808"):
     S={'0':'abcdef','1':'bc','2':'abdeg','3':'abcdg','4':'bcfg','5':'acdfg','6':'acdefg','7':'abc','8':'abcdefg','9':'abcdfg'}
     seg={'a':(1,0,5,1),'b':(5,1,6,5),'c':(5,6,6,10),'d':(1,10,5,11),'e':(0,6,1,10),'f':(0,1,1,5),'g':(1,5,5,6)}
     for s,(x0,y0,x1,y1) in seg.items(): d.rectangle([x+x0*k,y+y0*k,x+x1*k-(1 if k==1 else 0),y+y1*k-(1 if k==1 else 0)],fill=hx(col) if s in S[ch] else hx(off))
+def seg7s(d,x,y,ch):
+    """dígito 7 segmentos minúsculo (4x7)"""
+    S={'0':'abcdef','1':'bc','2':'abdeg','3':'abcdg','4':'bcfg','5':'acdfg','6':'acdefg','7':'abc','8':'abcdefg','9':'abcdfg'}[ch]
+    P={'a':[(1,0),(2,0)],'b':[(3,1),(3,2)],'c':[(3,4),(3,5)],'d':[(1,6),(2,6)],'e':[(0,4),(0,5)],'f':[(0,1),(0,2)],'g':[(1,3),(2,3)]}
+    for k,pts in P.items():
+        for px,py in pts: d.point((x+px,y+py),fill=hx("#d0301e") if k in S else hx("#2a0a0a"))
 def arcade_main(clock="16:20",t=0,state="play",jx=0,press=0):
     """arcade grande (96x196): relógio digital no topo, marquee, tela com jogo, painel com manche e botões. Âncoras em ARC_A."""
     im=Image.new("RGBA",(96,196),(0,0,0,0)); d=ImageDraw.Draw(im); c=[hx("#14102c"),hx("#2e2260"),hx("#5a48a8")]
     d.polygon([(6,36),(90,36),(94,196),(2,196)],fill=c[1]); d.polygon([(2,36),(6,36),(2,196)],fill=c[2]); d.polygon([(90,36),(94,196),(88,196)],fill=c[0])   # corpo
-    d.rectangle([8,34,88,40],fill=c[2]); box(d,10,6,86,34,[hx("#06060a"),hx("#101018"),hx("#2a2a38")])   # topo + caixa do relógio
-    d.rectangle([14,10,82,30],fill=hx("#140404")); xs=(22,35,53,66)
-    for ch,x in zip(clock.replace(":",""),xs): seg7(d,x,13,ch,k=2 if False else 1,col="#ff3a2a") if False else None
-    # dígitos 7 segmentos em escala 2 (12x22 → cabe: 4 dígitos)
-    for ch,x in zip(clock.replace(":",""),(17,33,53,69)): seg7(d,x,10,ch,k=2)
-    d.rectangle([47,15,48,17],fill=hx("#ff3a2a")); d.rectangle([47,23,48,25],fill=hx("#ff3a2a"))      # dois-pontos
+    d.rectangle([8,34,88,40],fill=c[2]); d.polygon([(6,36),(12,10),(84,10),(90,36)],fill=c[1]); d.line([12,10,84,10],fill=c[2]); d.polygon([(12,10),(6,36),(10,36),(15,10)],fill=c[2])   # cabeçalho do gabinete
+    box(d,34,16,62,26,[hx("#06060a"),hx("#0c0a10"),hx("#1e1c28")]); d.rectangle([36,18,60,24],fill=hx("#0e0406"))   # relógio discreto, integrado ao cabeçalho
+    for ch,x in zip(clock.replace(":",""),(37,43,50,56)): seg7(d,x,18,ch,k=1,col="#c8281c",off="#220808") if False else None
+    for ch,x in zip(clock.replace(":",""),(37,42,50,55)): seg7s(d,x,18,ch)
+    d.point([(47,19),(47,22)],fill=hx("#c8281c"))
     # marquee luminosa
     box(d,12,42,84,54,[hx("#2a0a38"),hx("#7a1a8a"),hx("#c040d0")]); pxtext(im,"STAR RUN",48,48,1,(255,240,120),(60,10,70),False)
     [d.point((14+i*6,43),fill=hx("#fff6a0") if (i+t//6)%2 else hx("#a07830")) for i in range(12)]
@@ -74,3 +82,9 @@ def arcade_main(clock="16:20",t=0,state="play",jx=0,press=0):
     for y in range(66,184,12): d.line([4,y,4,y+5],fill=hx("#e04870")); d.line([92,y,92,y+5],fill=hx("#38a8e8"))
     return im
 ARC_A={"stick":(24,142),"btn":((48,148),(62,148),(76,148)),"screen":(14,60,82,121),"clock":(10,6,86,34)}
+
+def chica(stain=0.0,**k):
+    """Chica com o babador novo (design final): peito liso + babador 'LET'S EAT!!!' preso ao pescoço. k = pose (step, lean, arm, eyes, jaw...)"""
+    base=spr('chica',nobib=True,**k).copy(); d=ImageDraw.Draw(base); cx=70+k.get('lean',0); y0=k.get('crouch',0)
+    d.line([cx-9,74+y0,cx-20,76+y0],fill=hx("#c8c8c4"),width=1); d.line([cx+9,74+y0,cx+20,76+y0],fill=hx("#c8c8c4"),width=1)   # alças no pescoço
+    bib(d,(cx-21,76+y0),(cx+21,76+y0),h=44,stain=stain,sag=0); return base

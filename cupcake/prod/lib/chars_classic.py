@@ -163,12 +163,13 @@ def classic(who="bonnie", step=0, lean=0, crouch=0, arm=0, eyes="on", jaw=0, til
     else:
         SR(d, [hx - 9, hy + 12, hx + 9, 70 + y0], B, 2); d.line([hx - 8, 64 + y0, hx + 8, 64 + y0], fill=MT[1], width=2)  # pescoço
         for o in (-5, 0, 5): d.polygon([(hx + o - 3, hy - 18), (hx + o + o // 2, hy - 30), (hx + o + 3, hy - 18)], fill=CYW[1])
+    if back: SR(d, [hx - 11, hy + 8, hx + 11, 76 + y0], B, 2); d.line([hx - 10, 70 + y0, hx + 10, 70 + y0], fill=MT[1], width=2)
     SE(d, [hx - 24, hy - 22, hx + 24, hy + 18], B, 4)
     if not back: _eyes(d, hx, hy - 4, "#e02a2a" if bon else "#c04ae0", eyes, BK[0], 10, 6)
     for s in ((-1, 1) if not back else ()): d.line([hx + s * 4, hy - 13, hx + s * 15, hy - 14 + (2 if bon and s > 0 else 0)], fill=BK[1] if not bon else B[0], width=3)
     jy = jaw
     if back:
-        SR(d, [hx - 9, hy + 12, hx + 9, 70 + y0], B, 2); d.arc([hx - 20, hy - 18, hx + 20, hy + 14], 200, 340, fill=BP[2], width=2); d.line([hx, hy - 20, hx, hy + 4], fill=BP[0]); SE(d, [hx - 7, hy + 8, hx + 7, hy + 18], BP, 1)
+        d.arc([hx - 20, hy - 18, hx + 20, hy + 14], 200, 340, fill=BP[2], width=2); d.line([hx, hy - 20, hx, hy + 4], fill=BP[0]); SE(d, [hx - 7, hy + 8, hx + 7, hy + 18], BP, 1)
     elif bon:
         SE(d, [hx - 16, hy + 6 + jy, hx + 16, hy + 22 + jy], BL, 2); d.rectangle([hx - 12, hy + 8 + jy, hx + 12, hy + 12 + jy], fill="#3a0808")
         for t in range(-10, 11, 5): d.rectangle([hx + t - 1, hy + 9 + jy, hx + t + 2, hy + 12 + jy], fill="#f4efe6")
