@@ -1,5 +1,7 @@
 import sys; sys.path.insert(0,'/tmp/claude-0/s/519464560504/scratchpad/foxy/work')
 from scenes import *
+import scenes3
+from scenes3 import sc1,sc2,sc3,sc4,sc5,sc6,sc7
 import scenes2
 TEND=107.65+.35
 SCN=[(0,9.1,sc1),(9.1,14.6,sc2),(14.6,19.6,sc3),(19.6,23.1,sc4),(23.1,26.4,sc5),(26.4,32.5,sc6),(32.5,37.5,sc7),(37.5,42.4,sc8),(42.4,48.55,sc9),(48.55,52.0,sc10),(52.0,57.2,sc11),(57.2,66.9,sc12),(66.9,73.4,sc13),(73.4,83.1,sc14),(83.1,88.0,sc15),(88.0,97.1,sc16),(97.1,102.4,scenes2.sc17),(102.4,TEND+1,scenes2.sc18)]
@@ -46,10 +48,22 @@ def post(big,t):
         elif p[0]=='p':
             _,txt,(x,y),size=p; f=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Black.otf',size*4); d.text((x*4,y*4),txt,font=f,fill=(90,50,0),anchor='mm')
     return big
+GR=np.random.RandomState(7)
+def grade(im,t,a,b):
+    u=(t-a)/max(.1,b-a); z=1+.06*ease(u) if int(a*10)%2==0 else 1.06-.06*ease(u)
+    im=zoom(im.convert('RGBA'),z,135,240) if z>1.003 else im
+    arr=np.array(im.convert('RGB')).astype(float)
+    arr*=np.array([.86,.94,1.06]); fl=1-.07*(1 if (int(t*24)%97 in (3,4,40)) else 0)
+    arr=arr*.97*fl+GR.normal(0,5.5,arr.shape[:2])[...,None]
+    y,x=np.mgrid[0:480,0:270]; d=np.sqrt(((x-135)/135)**2+((y-240)/240)**2); arr*=np.clip(1.15-d*.42,.45,1)[...,None]
+    for i in range(14):   # poeira flutuando
+        rr=random.Random(i); px=(rr.random()*270+t*(3+i%4)*(1 if i%2 else -1))%270; py=(rr.random()*480-t*(5+i%3))%480
+        arr[int(py),int(px)]=arr[int(py),int(px)]*.4+np.array([200,210,230])*.6
+    return Image.fromarray(arr.clip(0,255).astype('uint8')).convert('RGBA')
 def frame(n):
     t=n/FPS; POST.clear()
     for a,b,f in SCN:
-        if a<=t<b: im=f(t,t-a); break
+        if a<=t<b: im=grade(f(t,t-a),t,a,b); break
     big=im.convert('RGBA').resize((1080,1920),NE)
     # fade-in/out e transições
     if t<.4: big=Image.blend(Image.new('RGBA',big.size,(0,0,0,255)),big,ease(t/.4))

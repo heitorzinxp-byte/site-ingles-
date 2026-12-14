@@ -47,7 +47,7 @@ def hook_img():
         _C['hk']=im
     return _C['hk']
 # ---- Foxy helpers
-def foxy_at(im,x,fy,k=1.5,flip=False,rot=0,hv=False,**kw):
+def foxy_at(im,x,fy,k=1.4,flip=False,rot=0,hv=False,**kw):
     s=spr('foxy',hook_visible=hv,**kw); put(im,s,x,fy,k,rot=rot,flip=flip,dark=None); return s
 def tex_zzz(im,t,x,y):
     d=ImageDraw.Draw(im)
@@ -113,7 +113,7 @@ def sc3(t,lt):   # Toy Chica: bandeja de dois cupcakes 14.6–19.6
     counter(im,100,270,310); tray(im,160,306-int(5*ease((t-14.8)/.4)) ,2,t)
     cu=ImageDraw.Draw(im)
     # foxy escutando, em primeiro plano na esquerda
-    foxy_at(im,38,402,1.3,flip=True,eye='on',tilt=int(2*math.sin(t*1.5)),lean=2)
+    foxy_at(im,34,404,1.4,flip=True,eye='on',tilt=int(2*math.sin(t*1.5)),lean=2)
     return vig(im,.5)
 def sc4(t,lt,rewind=False):  # corredor com janela, Withered Chica 19.6–23.1
     fl=lightning(t,[20.3,22.0]); im=corr_view(380,dim=.8)
@@ -121,7 +121,7 @@ def sc4(t,lt,rewind=False):  # corredor com janela, Withered Chica 19.6–23.1
     sh=int(2*math.sin(t*30)) if fl>0 or (t%1.5)<.3 else 0; look=int(seg(t,[(19.6,0),(20.8,-6),(21.4,0),(22.2,-6),(23.1,0)]))
     s=spr('wchica',arm=0,stain=True,tilt=look//2,lean=0,jaw=2); put(im,s,175+sh*0,392+int(1.2*math.sin(t*4)),1.5,rot=1.5*math.sin(t*28)*(1 if fl>0.2 else .2))
     shadow(im,175,392,70)
-    foxy_at(im,35,404,1.3,flip=True,eye='on',lean=2)
+    foxy_at(im,34,404,1.4,flip=True,eye='on',lean=2)
     return vig(im,.55)
 def sc5(t,lt):   # Freddy arruma o palco e come 23.1–26.4
     im=salao_view(270,dim=.9); d=ImageDraw.Draw(im)
@@ -134,7 +134,7 @@ def sc5(t,lt):   # Freddy arruma o palco e come 23.1–26.4
     s=spr('tfreddy',arm=arm,jaw=ch,tilt=int(2*math.sin(t*2))); put(im,s,170,398+int(1.5*abs(math.sin(t*2))),1.45)
     if 24.7<=t<25.9:
         hx=lerp(140,170,ease((t-24.7)/.6)); hy=lerp(330,300,ease((t-24.7)/.6)); cupcake(d,int(hx),int(hy-15*0),1,bitten=1 if t>25.3 else 0)
-    foxy_at(im,32,404,1.3,flip=True,eye='on',lean=2,tilt=-2)
+    foxy_at(im,34,404,1.4,flip=True,eye='on',lean=2,tilt=-2)
     return vig(im,.5)
 def beam(im,x,y,ang,length=190,spread=.26,col=(235,245,255),a=110):
     L=Image.new('RGBA',im.size,(0,0,0,0)); d=ImageDraw.Draw(L)
@@ -153,7 +153,7 @@ def sc6(t,lt):   # lanternas 26.4–32.5
     if 30.2<t<31.4:   # ambos se olham
         pass
     ImageDraw.Draw(im).ellipse([bx+22,333,bx+30,342],fill=(255,255,255)); ImageDraw.Draw(im).ellipse([tbx-30,317,tbx-22,326],fill=(255,255,255))
-    foxy_at(im,-10,420,1.3,flip=True,eye='on',lean=2)
+    foxy_at(im,-6,420,1.4,flip=True,eye='on',lean=2)
     return vig(im,.6)
 def sc7(t,lt):   # Mangle observa a cozinha 32.5–37.5
     im=kitchen_bg(t); d=ImageDraw.Draw(im)
@@ -171,7 +171,7 @@ def sc7(t,lt):   # Mangle observa a cozinha 32.5–37.5
 def sc8(t,lt):   # Foxy ouviu todos / precisa de pista 37.5–42.4
     im=corr_view(100,dim=.7); fl=lightning(t,[38.8])
     ph=t-37.5; tilt=int(seg(t,[(37.5,0),(39,-5),(40,3),(41,-4),(42.4,0)]))
-    foxy_at(im,135,420,1.7,eye='on',tilt=tilt,lean=int(2*math.sin(t*.9)),jaw=int(6+2*math.sin(t*2)))
+    foxy_at(im,135,424,1.4,eye='on',tilt=tilt,lean=int(2*math.sin(t*.9)),jaw=int(6+2*math.sin(t*2)))
     return flash(vig(im,.6),fl*.3)
 def icon_like(d,x,y,s=1):
     d.rounded_rectangle([x-22*s,y-22*s,x+22*s,y+22*s],6,fill=(40,60,160),outline=(255,255,255),width=2)
@@ -180,7 +180,7 @@ def icon_sub(d,x,y,s=1):
     d.rounded_rectangle([x-30*s,y-18*s,x+30*s,y+18*s],6,fill=(210,30,40),outline=(255,255,255),width=2); d.polygon([(x-6*s,y-8*s),(x-6*s,y+8*s),(x+9*s,y)],fill=(255,255,255))
 def sc9(t,lt):   # CTA 42.4–48.55
     im=salao_view(130,dim=.55); d=ImageDraw.Draw(im); lt=t-42.4
-    foxy_at(im,70,415,1.6,flip=False,eye='on',tilt=int(2*math.sin(t*2)),hook=int(seg(t,[(42.4,1),(43.8,1),(44.2,0),(45.4,0),(46.4,0),(48.5,0)])))
+    foxy_at(im,70,412,1.4,flip=False,eye='on',tilt=int(2*math.sin(t*2)),hook=int(seg(t,[(42.4,1),(43.8,1),(44.2,0),(45.4,0),(46.4,0),(48.5,0)])))
     # ícones
     a1=ease((t-43.9)/.3); a2=ease((t-46.0)/.3)
     lx,ly=205,170; sx_,sy_=205,255
@@ -197,7 +197,7 @@ def sc9(t,lt):   # CTA 42.4–48.55
         icon_sub(d,sx_,sy_,1.2*a2*pr)
     # braço livre aponta/clica: desenhado do ombro de Foxy até o ícone
     def arm_to(tx,ty,amt):
-        sx0,sy0=108,262; px=lerp(sx0,tx,amt); py=lerp(sy0,ty,amt); mid=((sx0+px)/2,(sy0+py)/2+10)
+        sx0,sy0=104,262; px=lerp(sx0,tx,amt); py=lerp(sy0,ty,amt); mid=((sx0+px)/2,(sy0+py)/2+10)
         for col,w in (((20,12,10),9),((150,70,60),6),((200,120,100),2)): d.line([(sx0,sy0),mid,(px,py)],fill=col,width=w)
         d.ellipse([px-5,py-5,px+5,py+5],fill=(190,190,205),outline=(30,30,40))
     if 44.9<=t<46.0: arm_to(lx-18,ly+14,ease((t-44.9)/.3)*(1-ease((t-45.6)/.3)))
@@ -228,7 +228,7 @@ def sc11(t,lt):   # Foxy volta a analisar 52.0–57.2
             f=[sc3,sc5,sc4][i](14.6+1.5 if i==0 else (24.2 if i==1 else 20.9),0).crop((20,120,250,420)).resize((62,72),NE); im.alpha_composite(f,(x+4,74)) if False else None
             fr=[sc3(15.5,0),sc5(24.2,0),sc4(21.0,0)][i].crop((0,120,270,420)).resize((62,72),NE); im.alpha_composite(fr,(x+4,74))
     eye_x=seg(t,[(52,0),(54.5,0),(55.1,-1),(56.3,1),(57.2,0)])
-    foxy_at(im,135,420,1.7,eye='on',tilt=int(seg(t,[(52,0),(53.6,-4),(55,4),(56.4,-3),(57.2,0)])),jaw=int(6+2*math.sin(t*3)))
+    foxy_at(im,135,424,1.4,eye='on',tilt=int(seg(t,[(52,0),(53.6,-4),(55,4),(56.4,-3),(57.2,0)])),jaw=int(6+2*math.sin(t*3)))
     if 55.64<t<56.1: d=ImageDraw.Draw(im); d.polygon([(130,40),(140,40),(137,64),(133,64)],fill=(255,230,70)); d.ellipse([132,68,138,74],fill=(255,230,70))
     return vig(im,.6)
 def rewind_fx(im,t,k):
@@ -248,8 +248,8 @@ def sc13(t,lt):   # Foxy nota a mancha 66.9–73.4
         wc=sc4(21.0,0)
         # painel com os suspeitos, Foxy observa
         fx=lerp(100,70,ease((t-66.9)/1.5))
-        foxy_at(im,70,420,1.55,flip=False,eye='on',tilt=int(seg(t,[(66.9,0),(68,-5),(69,3),(69.6,0)])),lean=2)
-        st=spr('wchica',arm=0,stain=True,jaw=2); put(im,st,200,410,1.25,rot=1.2*math.sin(t*3))
+        foxy_at(im,70,420,1.4,flip=False,eye='on',tilt=int(seg(t,[(66.9,0),(68,-5),(69,3),(69.6,0)])),lean=2)
+        st=spr('wchica',arm=0,stain=True,jaw=2); put(im,st,200,410,1.4,rot=1.2*math.sin(t*3))
         if 69.38<=t<69.6: im=ImageChops.offset(im,2,0)
         return vig(im,.55)
     # close do rosto da Withered Chica (mesmo enquadramento do depoimento, aproxima)
@@ -259,7 +259,7 @@ def sc13(t,lt):   # Foxy nota a mancha 66.9–73.4
 def sc14(t,lt):  # flashback na cozinha 73.4–83.1
     im=kitchen_bg(t); counter(im,100,270,300); d=ImageDraw.Draw(im); lt=t-73.4
     tc_x=seg(t,[(73.4,185),(75.0,185),(76.0,330)])   # Toy Chica sai
-    if tc_x<300: put(im,spr('tchica',arm=0,tilt=int(2*math.sin(t*2))),tc_x,300,1.4)
+    if tc_x<300: put(im,spr('tchica',arm=0,tilt=int(2*math.sin(t*2))),tc_x,330,1.4)
     counter(im,100,270,300)
     has2=t<76.7; tray(im,160,296,2 if t<76.7 else 1,t)
     wx=seg(t,[(73.4,-60),(75.2,-60),(76.2,95),(81,95),(83.1,95)])
@@ -271,7 +271,7 @@ def sc14(t,lt):  # flashback na cozinha 73.4–83.1
     stain=t>=78.2
     s=spr('wchica',arm=5 if t<76.5 else 1,stain=stain,tilt=tilt,jaw=jaw,lean=int(seg(t,[(73.4,0),(76,6),(77,0)])))
     st=walk(t,2.2)[0] if t<76.2 else 0
-    put(im,s,wx,300+int(walk(t)[1]) if t<76.2 else 300,1.45,flip=True)
+    put(im,s,wx,300+int(walk(t)[1]) if t<76.2 else 300,1.4,flip=True)
     if 76.9<t<77.2: cupcake(d,int(wx+30),262,1)
     # tenta limpar o dente 79.2+
     if t>79.6: 
@@ -282,31 +282,31 @@ def sc14(t,lt):  # flashback na cozinha 73.4–83.1
 def sc15(t,lt):   # Freddy ocupado / Withered corre até a Cove 83.1–88.0
     if t<85.6:
         im=salao_view(270,dim=.9); d=ImageDraw.Draw(im); px=int(150+8*math.sin(t*5))
-        d.rectangle([px,225,px+26,258],fill=(150,110,60),outline=(60,40,20)); put(im,spr('tfreddy',arm=int(int(t*3)%2)*3,tilt=int(3*math.sin(t*3))),170,398,1.45)
-        wx=seg(t,[(83.1,-50),(84.5,40)]); st,bob=walk(t,3.4); put(im,spr('wchica',arm=0,stain=True,step=st,lean=10),wx,404+int(bob),1.0,flip=True,alpha=170)
+        d.rectangle([px,225,px+26,258],fill=(150,110,60),outline=(60,40,20)); put(im,spr('tfreddy',arm=int(int(t*3)%2)*3,tilt=int(3*math.sin(t*3))),170,398,1.4)
+        wx=seg(t,[(83.1,-50),(84.5,40)]); st,bob=walk(t,3.4); put(im,spr('wchica',arm=0,stain=True,step=st,lean=10),wx,404+int(bob),1.4,flip=True)
         return vig(im,.5)
     im=corr_view(int(seg(t,[(85.6,0),(88.0,540)])),dim=.7); fl=lightning(t,[86.7])
-    st,bob=walk(t,3.6); x=seg(t,[(85.6,40),(88.0,200)]); put(im,spr('wchica',arm=0,stain=True,step=st,lean=14,crouch=6),x,400+int(bob),1.5,flip=True)
+    st,bob=walk(t,3.6); x=seg(t,[(85.6,40),(88.0,200)]); put(im,spr('wchica',arm=0,stain=True,step=st,lean=14,crouch=6),x,400+int(bob),1.4,flip=True)
     return flash(vig(im,.55),fl*.4)
 def sc16(t,lt):  # roubo na Pirate Cove 88.0–97.1
-    fl=lightning(t,[89.4,92.9,94.4]); im=cove_bg(t,curt=seg(t,[(88,.3),(97,.35)]),fl=fl*.8)
+    fl=lightning(t,[89.4,92.9,94.4]); im=cove_bg(t,curt=seg(t,[(88,.12),(97,.18)]),fl=fl*.8)
     rain(im,t,(0,0,270,330),30,5)
     th=lightning(t,[89.4,92.9,94.4]); tw=int(2*math.sin(t*40)) if th>.2 else 0
     # hook state
     sep=t>=94.14; rot=-7+ (2*math.sin(t*1.4))
     sl=lambda: None
-    foxy_at(im,190+tw,306,1.15,rot=rot,eye='off',crouch=14,lean=-5,hook=0,hv=not sep)
+    foxy_at(im,190+tw,392,1.4,rot=rot,eye='off',crouch=14,lean=-5,hook=0,hv=not sep)
     if not sep: pass
-    shadow(im,190,306,70)
+    shadow(im,190,392,80)
     wx=seg(t,[(88,-80),(90.0,-80),(91.0,60),(92.4,118),(94.2,118),(95.4,100),(96.2,-80),(97.1,-80)])
     crouch=int(seg(t,[(88,0),(90.3,0),(91.4,10),(94.6,10),(95.4,0)])); st,bob=walk(t,3.4) if (88<t<91 or t>95.3) else (0,0)
     head=int(seg(t,[(90.0,0),(90.5,-6),(91.2,6),(91.7,0),(92.4,0)])) 
     jaw=int(2+4*ease((t-92.5)/.3))*(t<94.2) if t>92.5 else 2
     wf=spr('wchica',arm=0,stain=True,step=st,lean=int(seg(t,[(90,0),(92.4,-8),(94,-14),(94.3,-4),(95.4,0)])),crouch=crouch,jaw=jaw,tilt=head)
-    put(im,wf,wx+0,306+ int(bob),1.15,flip=False if wx>205 else False)
+    put(im,wf,wx+0,392+ int(bob),1.4)
     # gancho: preso -> puxado -> no bico
-    hx0,hy0=153,243
-    bx,by=wx+6,306-(188-48)*1.15
+    hx0,hy0=145,319
+    bx,by=wx+6,392-(188-48)*1.4
     if t>=94.14:
         a=ease((t-94.14)/.4); hxx=lerp(hx0,bx,a); hyy=lerp(hy0,by,a)-4*math.sin(a*3.14)
         if t>=95.4: hxx,hyy=bx,by

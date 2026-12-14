@@ -22,9 +22,9 @@ def sc17(t,lt):   # lugar reservado 97.1–102.4
     cab_open=cl(seg(t,[(101.9,0),(102.1,1),(102.35,1)]))
     wx=seg(t,[(97.1,330),(98.8,140),(101.6,140),(102.2,150)])
     draw_cab(im,cab_open if t<102.4 else 0,hook_in=t>=102.2 and cab_open>=1)
-    put(im,s,wx,402+int(bob),1.45,flip=(99<t<101.74))
+    put(im,s,wx,402+int(bob),1.4,flip=(99<t<101.74))
     # gancho no bico
-    bx=wx+4; by=402-(188-50)*1.45
+    bx=wx+4; by=402-(188-50)*1.4
     hook_in= t>=102.2
     if not hook_in:
         sw=int(5*math.sin((t-99.76)*14)) if clean else 0
@@ -43,7 +43,7 @@ def sc18(t,lt):  # Foxy encontra o gancho 102.4–108
     hook_taken=t>=104.2
     # Foxy
     hv=t>=105.0
-    foxy_at(im,int(seg(t,[(102.4,-40),(103.2,158)])),402+int(bob),1.45,flip=False,eye='on',step=st,lean=int(2*math.sin(t*1.5)),tilt=int(seg(t,[(103.2,0),(104.4,-4),(105.4,0),(106.4,4),(107.6,0)])),hook=1 if 104.4<t<105.4 else 0,hv=hv)
+    foxy_at(im,int(seg(t,[(102.4,-40),(103.2,158)])),402+int(bob),1.4,flip=False,eye='on',step=st,lean=int(2*math.sin(t*1.5)),tilt=int(seg(t,[(103.2,0),(104.4,-4),(105.4,0),(106.4,4),(107.6,0)])),hook=1 if 104.4<t<105.4 else 0,hv=hv)
     # armário atrás de Foxy
     draw_cab(im,ease((t-103.6)/.4) if t>=103.6 else 0,hook_in=(t<104.4))
     # Withered Chica à direita, flagrada, sorriso sem graça (sem mancha)
