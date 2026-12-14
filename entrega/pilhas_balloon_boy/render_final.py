@@ -755,7 +755,7 @@ def s4(t):
     jx=math.sin(t*3.2)*.9; press=int(t*4.5)%3; pr=press if (t*4.5)%1<.55 else -1
     ar=gfx2.arcade(t,jx,pr,pr>=0 and press==0).resize((int(144*k),int(300*k)),NE); ax0=AX-ar.width//2; ay0=AFY-ar.height
     L=Image.new('RGBA',im.size,(0,0,0,0)); dl=ImageDraw.Draw(L); dl.ellipse([ax0-10,AFY-8,ax0+ar.width+10,AFY+10],fill=(0,0,0,110))
-    dl.ellipse([8,FLOOR-9,100,FLOOR+9],fill=(0,0,0,120)); dl.ellipse([180,FLOOR-9,276,FLOOR+9],fill=(0,0,0,120)); im.alpha_composite(L.filter(ImageFilter.GaussianBlur(3)))
+    dl.ellipse([8,FLOOR-14,100,FLOOR+2],fill=(0,0,0,130)); dl.ellipse([168,FLOOR-14,262,FLOOR+2],fill=(0,0,0,130)); im.alpha_composite(L.filter(ImageFilter.GaussianBlur(3)))
     im.alpha_composite(ar,(ax0,ay0))
     def loc(p): return (ax0+p[0]*k, ay0+p[1]*k)
     jx0,jy0=loc(gfx2.JOY); jx0+=5*jx*k; jy0-=14*k
@@ -767,12 +767,20 @@ def s4(t):
     # Bonnie: um braço do sprite + um braço desenhado
     kb=1.12; bs=_bonnie_1arm(); bsp=bs.resize((int(bs.width*kb),int(bs.height*kb)),NE).transpose(Image.FLIP_LEFT_RIGHT)
     bb=bsp.split()[3].getbbox(); bob=int(2*abs(math.sin(t*9+1.3)))
-    bx0=int(228-bsp.width/2); by0=FLOOR-bb[3]-bob; im.alpha_composite(bsp,(bx0,by0))
-    shx,shy=bx0+bsp.width/2-20*kb,by0+80*kb
-    bx_,by_=loc(gfx2.BTN[max(pr,0)]); hxp,hyp=bx_+10,by_-(1 if pr>=0 else 6)+4
-    d=ImageDraw.Draw(im); mid=((shx+hxp)/2,(shy+hyp)/2+8)
-    for col,w_ in (((20,14,40),9),((90,60,170),6),((130,100,210),3)): d.line([(int(shx),int(shy)),(int(mid[0]),int(mid[1])),(int(hxp),int(hyp))],fill=col,width=w_)
-    d.ellipse([hxp-6,hyp-6,hxp+6,hyp+6],fill=(140,110,215),outline=(20,14,40))
+    bx0=int(214-bsp.width/2); by0=FLOOR-bb[3]-bob; im.alpha_composite(bsp,(bx0,by0))
+    # braço do design: dois segmentos (braço + antebraço/punho) movidos do ombro até o botão
+    src=img('personagens/bonnie_original.png').crop((93,106,118,142)).transpose(Image.FLIP_LEFT_RIGHT)
+    src=src.resize((int(src.width*kb),int(src.height*kb)),NE); hh=src.height//2; up=src.crop((0,0,src.width,hh)); lo=src.crop((0,hh,src.width,src.height))
+    shx,shy=bx0+(139-117)*kb+src.width/2, by0+106*kb+1
+    bx_,by_=loc(gfx2.BTN[max(pr,0)]); hxp,hyp=bx_+8,by_+(0 if pr>=0 else -5)+6
+    dx,dy=hxp-shx,hyp-shy; dist=max(8,math.hypot(dx,dy)); l=max(hh*1.15,dist*.56); dist=min(dist,2*l-1)
+    base=math.atan2(dy,dx); hgt=math.sqrt(max(0,l*l-(dist/2)**2)); ex=shx+math.cos(base)*dist/2+math.sin(base)*hgt*-1; ey=shy+math.sin(base)*dist/2+math.cos(base)*hgt*1
+    if ey<shy+dist*.3*math.sin(base): ex=shx+math.cos(base)*dist/2+math.sin(base)*hgt; ey=shy+math.sin(base)*dist/2-math.cos(base)*hgt
+    def seg(pc,p0,p1):
+        L_=max(2,int(math.hypot(p1[0]-p0[0],p1[1]-p0[1])+2)); pcs=pc.resize((pc.width,L_),NE); ang=math.degrees(math.atan2(p1[1]-p0[1],p1[0]-p0[0]))-90
+        pad=Image.new('RGBA',(pcs.width*4+L_*2,pcs.width*4+L_*2),(0,0,0,0)); c=(pad.width//2,pad.height//2); pad.alpha_composite(pcs,(c[0]-pcs.width//2,c[1])); pad=pad.rotate(-ang,resample=Image.BICUBIC if False else NE,center=c)
+        im.alpha_composite(pad,(int(p0[0]-c[0]),int(p0[1]-c[1])))
+    seg(up,(shx,shy),(ex,ey)); seg(lo,(ex,ey),(hxp,hyp))
     return vig_(im,.4)
 # ---- Toy Freddy nas 6 câmeras (cada quadradinho com cena ao vivo)
 def _tile(i,t):
