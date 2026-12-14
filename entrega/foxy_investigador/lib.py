@@ -14,6 +14,7 @@ def seg(t,pts):  # interpolação por keyframes [(t,v),...]
     ts=[p[0] for p in pts]; vs=[p[1] for p in pts]; return float(np.interp(t,ts,vs))
 _C={}
 _KIND={}
+CAM=0.76
 NORM={'foxy':1.07,'tchica':.97,'wchica':.965,'tfreddy':.97,'tbonnie':.955,'mangle':.97,'bb':1.03,'freddy':1.0}
 def spr(kind,**kw):
     stain=kw.pop('stain',False); key=(kind,stain,tuple(sorted(kw.items())))
@@ -28,7 +29,7 @@ def spr(kind,**kw):
         _C[key]=im; _KIND[id(im)]=kind
     return _C[key]
 def put(im,s,x,fy,k=1.5,rot=0,flip=False,sx=1,sy=1,alpha=255,dark=None,sh=True):
-    k=k*NORM.get(_KIND.get(id(s)),1.0)
+    k=k*NORM.get(_KIND.get(id(s)),1.0)*CAM
     if sh and alpha>200: shadow(im,x,fy,int(56*k),105)
     key=(id(s),k,flip)
     if key not in _C:
@@ -99,7 +100,7 @@ def armless(kind,**kw):
         _ARM[k_]=(bi,layers)
     return _ARM[k_]
 def shoulder(kind,x,fy,k,flip,i):
-    sx,sy=SHO[kind][i]; k=k*NORM.get(kind,1.0)
+    sx,sy=SHO[kind][i]; k=k*NORM.get(kind,1.0)*CAM
     return (x+((70-sx) if flip else (sx-70))*k, fy+(sy-188)*k)
 def draw_arm(im,kind,x,fy,k,flip,side,target,pose=None,lo=.55,hi=1.1,**kw):
     """Desenha o braço (lado do sprite 0=esq,1=dir) do próprio sprite, girado/encurtado para a mão alcançar 'target' (coordenadas do canvas)."""
@@ -131,6 +132,7 @@ def draw_arm(im,kind,x,fy,k,flip,side,target,pose=None,lo=.55,hi=1.1,**kw):
 
 def ch(im,kind,x,fy,k=1.4,flip=False,tg=None,lo=.55,hi=1.1,rest=True,gy=None,between=None,**kw):
     """personagem sem braços + braços do sprite apontando para tg={0:(x,y),1:(x,y)}; devolve pontas das mãos"""
+    if kind in ('tchica','tfreddy','tbonnie'): kw.setdefault('mic',False)
     bi,_=armless(kind,**kw)
     if gy is not None: shadow(im,x,gy,int(56*k*NORM.get(kind,1)),105)
     put(im,bi,x,fy,k,flip=flip,sh=gy is None); tg=tg or {}; tips={}
@@ -140,6 +142,47 @@ def ch(im,kind,x,fy,k=1.4,flip=False,tg=None,lo=.55,hi=1.1,rest=True,gy=None,bet
         if t is None and rest:
             S=shoulder(kind,x,fy,k,flip,side); t=(S[0]+(-6 if side==0 else 6)*(-1 if flip else 1)*k/1.4,S[1]+64*k/1.4)
         if t is None: continue
-        L,tip=draw_arm(im,kind,x,fy,k,flip,side,t,lo=lo,hi=hi,**kw); im.alpha_composite(L); tips[side]=tip
+        tips[side]=draw_arm2(im,kind,x,fy,k,flip,side,t,**kw)
     return tips
 def step_of(x,stride=11): return [-1,0,1,0][int(abs(x)//stride)%4]
+
+# ---------- braço com COTOVELO: o braço do sprite é partido ao meio (braço/antebraço) e cada metade gira ----------
+_A2={}
+def _split(kind,side,**kw):
+    key=(kind,side,tuple(sorted(kw.items())))
+    if key in _A2: return _A2[key]
+    bi,layers=armless(kind,**kw); c=[(p,sd) for (p,sd) in layers if sd==side]
+    p=[q for q in c if q[0] in (0,'none')][0] if any(q[0] in (0,'none') for q in c) else c[0]   # braço pendurado = eixo reto
+    L,tip,ln=layers[p]; S0=SHO[kind][side]; a0=math.atan2(tip[1]-S0[1],tip[0]-S0[0]); ux,uy=math.cos(a0),math.sin(a0)
+    arr=np.array(L); yy,xx=np.nonzero(arr[...,3]); pr=(xx-S0[0])*ux+(yy-S0[1])*uy
+    up=arr.copy(); lo_=arr.copy(); m=np.zeros(arr.shape[:2],bool); m[yy[pr<ln/2],xx[pr<ln/2]]=True; up[~m]=0; lo_[m]=0
+    E0=(S0[0]+ux*ln/2,S0[1]+uy*ln/2); j=np.argmin(np.abs(pr-ln/2)); ecol=tuple(int(v) for v in arr[yy[j],xx[j]][:3])
+    _A2[key]=(Image.fromarray(up),Image.fromarray(lo_),S0,E0,a0,ln,ecol); return _A2[key]
+def _rot(layer,k,P0,Pc,dphi,flip,size):
+    Ls=layer.transpose(Image.FLIP_LEFT_RIGHT) if flip else layer
+    Ls=Ls.resize((int(Ls.width*k),int(Ls.height*k)),NE); c,sn=math.cos(-dphi),math.sin(-dphi)
+    a,b,d_,e=c,-sn,sn,c; cx_=P0[0]-(a*Pc[0]+b*Pc[1]); cy_=P0[1]-(d_*Pc[0]+e*Pc[1])
+    return Ls.transform(size,Image.AFFINE,(a,b,cx_,d_,e,cy_),resample=NE)
+def draw_arm2(im,kind,x,fy,k,flip,side,target,**kw):
+    kw={a_:b_ for a_,b_ in kw.items() if a_ not in ('arm','arms')}
+    up,lo_,S0,E0,a0,ln,ecol=_split(kind,side,**kw); ke=k*NORM.get(kind,1.0)*CAM
+    # espelha coordenadas do sprite se flip
+    if flip: S0f=(140-S0[0],S0[1]); E0f=(140-E0[0],E0[1]); a0f=math.pi-a0
+    else: S0f,E0f,a0f=S0,E0,a0
+    S=shoulder(kind,x,fy,k,flip,side); L1=ln/2*ke; L2=ln/2*ke
+    d=math.hypot(target[0]-S[0],target[1]-S[1]); T=target
+    cands=[ik(S,T,L1,L2,1),ik(S,T,L1,L2,-1)]
+    E,H=max(cands,key=lambda eh:abs(eh[0][0]-x)+.6*eh[0][1])
+    W_,H_=im.size
+    # pivôs no espaço do layer*k ; origem do canvas do ombro = S
+    P_s=(S0f[0]*ke,S0f[1]*ke); P_e=(E0f[0]*ke,E0f[1]*ke)
+    low=_rot(lo_,ke,P_e,E,math.atan2(H[1]-E[1],H[0]-E[0])-a0f,flip,(W_,H_))
+    upl=_rot(up,ke,P_s,S,math.atan2(E[1]-S[1],E[0]-S[0])-a0f,flip,(W_,H_))
+    im.alpha_composite(low); im.alpha_composite(upl)
+    d_=ImageDraw.Draw(im); r=3.2*ke/1.0+1.5; dk=tuple(int(c_*.5) for c_ in ecol)
+    d_.ellipse([E[0]-r-1,E[1]-r-1,E[0]+r+1,E[1]+r+1],fill=dk); d_.ellipse([E[0]-r,E[1]-r,E[0]+r,E[1]+r],fill=ecol)
+    return H
+def ik(S,T,L1,L2,bend=1):
+    dx,dy=T[0]-S[0],T[1]-S[1]; d=max(1e-3,math.hypot(dx,dy)); d=min(d,L1+L2-.5); a=math.atan2(dy,dx)
+    c=(L1*L1+d*d-L2*L2)/(2*L1*d); ang=math.acos(max(-1,min(1,c)))*bend
+    E=(S[0]+L1*math.cos(a+ang),S[1]+L1*math.sin(a+ang)); H=(S[0]+d*math.cos(a),S[1]+d*math.sin(a)); return E,H

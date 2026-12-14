@@ -80,7 +80,7 @@ def sc2(t,lt):   # 9.1–14.6
     fx=lerp(-50,135,ease((t-9.1)/1.4)); st,bob=walk(t,2.4) if t<10.6 else (0,0)
     ph=int((t-11.9)/.4) if t>=11.9 else -1
     tilt=int(seg(t,[(10.6,0),(11.9,-6),(12.3,-3),(12.7,0),(13.1,3),(13.5,6),(13.9,7),(14.6,0)])); hook=1 if 11.8<t<14.4 else 0
-    foxy_at(im,fx,470+int(bob),K,eye='on',step=st,tilt=tilt,lean=int(2*math.sin(t*1.4)),hook=hook,jaw=int(6+2*abs(math.sin(t*2.5))))
+    foxy_at(im,fx,452+int(bob),K,eye='on',step=st,tilt=tilt,lean=int(2*math.sin(t*1.4)),hook=hook,jaw=int(6+2*abs(math.sin(t*2.5))))
     if 9.14<=t<10.3: title('QUEM PEGOU?',300,92,(255,230,70),10,ease((t-9.14)/.15)*(1-ease((t-10.0)/.3)))
     return vig(im,.6)
 # ================= Toy Chica: bandeja =================

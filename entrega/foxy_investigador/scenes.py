@@ -197,7 +197,7 @@ def sc9(t,lt):   # CTA 42.4–48.55
         icon_sub(d,sx_,sy_,1.2*a2*pr)
     # braço livre aponta/clica: desenhado do ombro de Foxy até o ícone
     def arm_to(tx,ty,amt):
-        sx0,sy0=104,262; px=lerp(sx0,tx,amt); py=lerp(sy0,ty,amt); mid=((sx0+px)/2,(sy0+py)/2+10)
+        sx0,sy0=96,298; px=lerp(sx0,tx,amt); py=lerp(sy0,ty,amt); mid=((sx0+px)/2,(sy0+py)/2+10)
         for col,w in (((20,12,10),9),((150,70,60),6),((200,120,100),2)): d.line([(sx0,sy0),mid,(px,py)],fill=col,width=w)
         d.ellipse([px-5,py-5,px+5,py+5],fill=(190,190,205),outline=(30,30,40))
     if 44.9<=t<46.0: arm_to(lx-18,ly+14,ease((t-44.9)/.3)*(1-ease((t-45.6)/.3)))
@@ -253,7 +253,7 @@ def sc13(t,lt):   # Foxy nota a mancha 66.9–73.4
         if 69.38<=t<69.6: im=ImageChops.offset(im,2,0)
         return vig(im,.55)
     # close do rosto da Withered Chica (mesmo enquadramento do depoimento, aproxima)
-    q=ease((t-69.6)/1.6); im=sc4(21.0,0); z=lerp(1,4.0,q); cx=lerp(135,176,q); cy=lerp(240,180,q)
+    q=ease((t-69.6)/1.6); im=sc4(21.0,0); z=lerp(1,5.0,q); cx=lerp(135,176,q); cy=lerp(240,226,q)
     im=zoom(im,z,cx,cy)
     return im
 def sc14(t,lt):  # flashback na cozinha 73.4–83.1
