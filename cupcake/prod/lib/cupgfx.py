@@ -42,14 +42,13 @@ def _thief(step=0,lean=0,crouch=0,tilt=0,hands=None):
     a=np.array(big).astype(float); lum=(a[...,0]*.3+a[...,1]*.5+a[...,2]*.2)/255
     g=(24+lum*34)[...,None]*np.array([1.0,1.0,1.12]); a[...,:3]=np.clip(g,0,255); big=Image.fromarray(a.astype(np.uint8),"RGBA")
     hxx=70+lean+tilt; hy=42+crouch
-    hm=Image.new("L",(140,200),0); ImageDraw.Draw(hm).polygon([(hxx-30,hy+24),(hxx-31,hy-8),(hxx-22,hy-32),(hxx-4,hy-44),(hxx+14,hy-38),(hxx+27,hy-18),(hxx+31,hy+24)],fill=255)
-    al=np.array(big.getchannel('A')); m=np.array(hm)>0; yy,xx=np.mgrid[0:200,0:140]; reg=(yy<hy+22)&(abs(xx-hxx)<46); al[reg&~m]=0; big.putalpha(Image.fromarray(al))
-    d=ImageDraw.Draw(big); c=[hx("#0a0a0e"),hx("#17171d"),hx("#26262e")]
-    d.rectangle([hxx-30,0,hxx+30,hy-30],fill=(0,0,0,0)) if False else None
-    d.polygon([(hxx-30,hy+24),(hxx-31,hy-8),(hxx-22,hy-32),(hxx-4,hy-44),(hxx+14,hy-38),(hxx+27,hy-18),(hxx+31,hy+24)],fill=c[1]); d.polygon([(hxx-30,hy+24),(hxx-31,hy-8),(hxx-22,hy-32),(hxx-24,hy-4),(hxx-20,hy+24)],fill=c[0])
-    d.polygon([(hxx-4,hy-44),(hxx+14,hy-38),(hxx+27,hy-18),(hxx+31,hy+24),(hxx+22,hy+24),(hxx+22,hy-14),(hxx+8,hy-34)],fill=c[2]) ; d.line([hxx-10,hy-38,hxx-2,hy-30],fill=c[2])
-    d.ellipse([hxx-17,hy-14,hxx+17,hy+22],fill=(2,2,4,255)); d.line([hxx-26,hy+24,hxx+26,hy+24],fill=c[0],width=2)   # abertura do capuz: rosto escuro
-    d.polygon([(hxx-31,hy+24),(hxx-24,hy+34),(hxx-6,hy+38),(hxx,hy+30),(hxx+6,hy+38),(hxx+24,hy+34),(hxx+31,hy+24)],fill=c[1])  # gola sobre os ombros
+    hxx=70+lean+tilt; hy=42+crouch; c=[hx("#0a0a0e"),hx("#17171d"),hx("#262630")]
+    def hoodshape(dr,col,dx=0,dy=0,shrink=0):
+        dr.ellipse([hxx-31+dx+shrink,hy-46+dy+shrink,hxx+31+dx-shrink,hy+18+dy-shrink],fill=col); dr.rounded_rectangle([hxx-31+dx+shrink,hy-14+dy,hxx+31+dx-shrink,hy+26+dy],8,fill=col)
+    hm=Image.new("L",(140,200),0); hoodshape(ImageDraw.Draw(hm),255)
+    al=np.array(big.getchannel('A')); m=np.array(hm)>0; yy,xx=np.mgrid[0:200,0:140]; reg=(yy<hy+24)&(abs(xx-hxx)<46); al[reg&~m]=0; big.putalpha(Image.fromarray(al))
+    d=ImageDraw.Draw(big); hoodshape(d,c[0]); hoodshape(d,c[1],-2,-1,3); d.arc([hxx-26,hy-42,hxx+22,hy-6],200,290,fill=c[2],width=3)   # volume e luz suave
+    d.ellipse([hxx-18,hy-16,hxx+18,hy+22],fill=(3,3,5,255)); d.ellipse([hxx-21,hy+22,hxx+21,hy+36],fill=c[1]); d.arc([hxx-21,hy+22,hxx+21,hy+36],0,180,fill=c[0],width=2)  # abertura escura do rosto e gola
     return big
 def put(im,sp,x,fy,flip=False,alpha=255):
     """cola sprite 140x200 com os pés (y≈188 no sprite) em fy e centro em x"""

@@ -2,27 +2,7 @@
 from cupgfx import *
 import functools
 def _base(): return Image.new("RGBA",(W,H),(8,6,12,255))
-@functools.lru_cache(maxsize=None)
-def dining():
-    im=_base(); d=ImageDraw.Draw(im)
-    bricks(d,0,196,[hx("#1a1424"),hx("#2a2038"),hx("#382c4a")],seed=5,w=20,h=10)
-    # palco ao fundo (esquerda) com cortina e estrela, e faixa de festa
-    box(d,6,70,118,196,[hx("#14101c"),hx("#241a30"),hx("#34284a")]); box(d,10,76,114,150,[hx("#0a0810"),hx("#0e0a16"),hx("#161020")])
-    for x in range(10,114,14): d.polygon([(x,76),(x+14,76),(x+12,150),(x+2,150)],fill=hx("#5a1424") if (x//14)%2==0 else hx("#7a1c30"))
-    d.polygon([(57,100),(61,108),(70,108),(63,114),(66,123),(57,117),(48,123),(51,114),(44,108),(53,108)],fill=hx("#d8b020"))
-    box(d,6,150,118,164,[hx("#2a1c0c"),hx("#4a3018"),hx("#6a4828")]); pennants(d,60,[hx("#c02848"),hx("#2858c0"),hx("#d8b020"),hx("#28a058")])
-    # porta/corredor à direita e cartaz
-    box(d,196,86,262,196,[hx("#08060c"),hx("#100c18"),hx("#1c1428")]); d.rectangle([202,92,256,196],fill=hx("#030204")); d.rectangle([140,96,184,132],fill=hx("#e0d0a0")); d.rectangle([142,98,182,130],fill=hx("#a8244a")); d.polygon([(150,108),(162,102),(174,108),(168,122),(156,122)],fill=hx("#f0d070"))
-    checker(im,196,24,hx("#0c0a10"),hx("#1e1a26")); d=ImageDraw.Draw(im)
-    # mesas e cadeiras de festa (fundo)
-    for tx in (14,176): tabledraw(d,tx,200,60,("#2a1a40","#42305e","#5e4880"),h=30); d.polygon([(tx+8,200),(tx+14,188),(tx+20,200)],fill=hx("#e04870")); d.polygon([(tx+40,200),(tx+46,190),(tx+52,200)],fill=hx("#4890e0"))
-    for cx in (4,80,168,240): chair(d,cx,220)
-    # mesa central (a do cupcake)
-    tabledraw(d,66,246,138,("#3a1a1e","#7a2a34","#a8505a"),h=44)
-    for x in range(86,190,26): d.polygon([(x,246),(x+6,232),(x+12,246)],fill=hx("#e8c040") if (x//26)%2 else hx("#40a8e8")); d.line([x+6,232,x+6,230],fill=hx("#fff"))
-    d.rectangle([92,236,108,246],fill=hx("#e8e0d0")); d.rectangle([160,236,176,246],fill=hx("#e8e0d0")); d.ellipse([94,234,106,239],fill=hx("#c0382c"))
-    chair(d,60,286); chair(d,196,286)
-    vign(im,120); return im
+from dining_room import dining
 @functools.lru_cache(maxsize=None)
 def office():
     im=_base(); d=ImageDraw.Draw(im); bricks(d,0,250,[hx("#0e1620"),hx("#1a2634"),hx("#26364a")],seed=8)
@@ -54,27 +34,21 @@ def cove():
     d.ellipse([206,226,246,264],fill=hx("#6a6a74"),outline=hx("#2a2a30")); d.ellipse([214,234,238,256],fill=hx("#9a9aa6")); d.ellipse([222,242,230,250],fill=hx("#3a3a42")); d.rectangle([220,258,232,266],fill=hx("#2a2a30"))
     # baú e roda de leme
     box(d,150,274,196,300,[hx("#3a1c08"),hx("#6a3c14"),hx("#8e5420")]); d.rectangle([150,274,196,280],fill=hx("#7a4818")); d.rectangle([170,278,176,286],fill=hx("#d8b020"))
+    for y in range(300,H,12): d.rectangle([0,y,W,y+11],fill=hx("#3a2210") if (y//12)%2 else hx("#46280f")); d.line([0,y,W,y],fill=hx("#20120a"))
+    d.ellipse([20,292,80,308],fill=(4,3,8,110)); d.ellipse([190,292,262,308],fill=(4,3,8,110)); d.ellipse([146,292,200,306],fill=(4,3,8,110))
     lamp(im,135,150,150,(220,40,50),55); vign(im,125); return im
 @functools.lru_cache(maxsize=None)
 def game():
     im=_base(); d=ImageDraw.Draw(im); bricks(d,0,224,[hx("#150f26"),hx("#221846"),hx("#30266a")],seed=14)
     for x in range(0,W,26): d.rectangle([x,6,x+3,14],fill=hx("#e04870") if (x//26)%2 else hx("#38a8e8"))
     d.rectangle([0,20,W,26],fill=hx("#0a0816")); [d.rectangle([x,21,x+6,25],fill=[hx("#e04870"),hx("#e8c040"),hx("#40d880"),hx("#38a8e8")][(x//10)%4]) for x in range(2,W,10)]
-    for y in range(224,H,26):
-        for q in range(0,W,26): d.rectangle([q,y,q+25,y+25],fill=hx("#1c1034") if ((q//26+y//26)%2==0) else hx("#2a1c4a"))
-    for q in range(0,W,26): 
-        for y in range(224,H,26):
-            if (q//26+y//26)%3==0: d.point((q+13,y+13),fill=hx("#e8c040"))
+    checker(im,224,26,hx('#2a1c58'),hx('#160c34')); d=ImageDraw.Draw(im)
     # arcades de fundo (desfocados/escuros)
     for x,c in ((8,"#2a4a30"),(70,"#4a2a30"),(200,"#2a3a58")): box(d,x,96,x+44,220,[hx("#0a0814"),hx(c),hx(c)]); d.rectangle([x+4,106,x+40,142],fill=hx("#0a1020")); 
     # mesa da direita com comida
-    tabledraw(d,170,248,98,("#1c2a4a","#2e4a80","#4a70b0"),h=40)
-    # arcade principal: gabinete + relógio
-    box(d,84,130,140,300,[hx("#14102c"),hx("#2e2260"),hx("#4c3c90")]); d.polygon([(84,130),(140,130),(136,122),(88,122)],fill=hx("#5a4aa0"))
-    box(d,92,132,132,150,[hx("#02020a"),hx("#08080e"),hx("#18182a")]); d.rectangle([94,134,130,148],fill=hx("#0a0408"))
-    box(d,92,156,132,200,[hx("#02020a"),hx("#061018"),hx("#10202c")]); box(d,86,206,138,222,[hx("#14102c"),hx("#20184a"),hx("#34288a")])
-    d.rectangle([92,226,132,300],fill=hx("#1a143a")); d.ellipse([96,232,108,244],fill=hx("#e83040")); d.ellipse([112,232,124,244],fill=hx("#40a8e8"))
-    lamp(im,112,176,70,(80,160,255),40); vign(im,120); return im
+    tabledraw(d,176,262,92,("#1c2a4a","#2e4a80","#4a70b0"),h=44); d.ellipse([172,300,270,312],fill=(4,3,8,110))
+    for x,c in ((6,'#2a4a30'),(212,'#2a3a58')): d.ellipse([x-4,300,x+52,312],fill=(4,3,8,120))
+    lamp(im,140,180,110,(80,160,255),34); vign(im,120); return im
 @functools.lru_cache(maxsize=None)
 def kitchen():
     im=_base(); d=ImageDraw.Draw(im)
@@ -82,8 +56,7 @@ def kitchen():
         for x in range(0,W,14): d.rectangle([x,y,x+13,y+13],fill=hx("#aab0b4") if ((x//14+y//14)%2==0) else hx("#c2c8cc")); d.rectangle([x,y,x+13,y+13],outline=hx("#80888c"))
     d.rectangle([0,0,W,236],fill=None) if False else None
     a=np.array(im).astype(float); a[:236,:,:3]*=.55; im=Image.fromarray(a.astype(np.uint8),"RGBA"); d=ImageDraw.Draw(im)
-    for y in range(236,H,26):
-        for q in range(0,W,26): d.rectangle([q,y,q+25,y+25],fill=hx("#2a2a30") if ((q//26+y//26)%2==0) else hx("#3a3a42"))
+    checker(im,236,26,hx('#4a4a54'),hx('#26262e')); d=ImageDraw.Draw(im)
     # bancada de aço e pia
     box(d,0,226,270,246,[hx("#5a6068"),hx("#9aa2aa"),hx("#d0d8e0")]); box(d,0,246,270,330,[hx("#3a3e44"),hx("#6a7078"),hx("#8a9098")]); [d.line([x,248,x,330],fill=hx("#3a3e44")) for x in (68,134,200)]
     box(d,78,206,134,230,[hx("#4a5058"),hx("#7a828a"),hx("#a8b0b8")]); d.rectangle([84,212,128,226],fill=hx("#1c2024")); d.line([106,160,106,196],fill=hx("#c0c8d0"),width=4); d.line([106,160,128,160],fill=hx("#c0c8d0"),width=4); d.rectangle([124,160,130,172],fill=hx("#c0c8d0"))

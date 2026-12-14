@@ -124,13 +124,17 @@ def gregory(step=0, lean=0, arms="idle", eyes="normal", mouth="flat", run=False,
 # ---------------- BONNIE / CHICA (FNaF 1) ----------------
 BP = ("#2a2050", "#4a3a8a", "#6e5cb4"); BL = ("#6a5e9a", "#9a90c8", "#c0b8e0"); CYW = ("#8a7a10", "#d8c030", "#f4e070"); CO = ("#a85a10", "#e08a2a", "#f8b050")
 HANDS=None
-def classic(who="bonnie", step=0, lean=0, crouch=0, arm=0, eyes="on", jaw=0, tilt=0, prop=True):
+def classic(who="bonnie", step=0, lean=0, crouch=0, arm=0, eyes="on", jaw=0, tilt=0, prop=True, back=False, nobib=False):
     """arm: 0 normal, 1 avanço (braços à frente), 2 erguidos (ataque). eyes on/off/glow/stun"""
     bon = who == "bonnie"; B, T = (BP, BL) if bon else (CYW, ("#c8c8c0", "#f0f0e8", "#ffffff"))
     L = Image.new("RGBA", (140, 200)); d = ImageDraw.Draw(L); cx = 70 + lean; y0 = crouch
     _legs(d, cx, y0, step, B if bon else CO, BL if bon else CO, claws=None)
     SR(d, [cx - 22, 120 + y0, cx + 22, 140 + y0], B); SE(d, [cx - 30, 66 + y0, cx + 30, 128 + y0], B, 4)
-    if bon: SE(d, [cx - 19, 76 + y0, cx + 17, 124 + y0], T, 3)
+    if bon and back:  # costas: placa central e costura da coluna
+        SE(d, [cx - 17, 78 + y0, cx + 17, 122 + y0], BP, 3); d.line([cx, 80 + y0, cx, 122 + y0], fill=BP[0]); d.rectangle([cx - 9, 92 + y0, cx + 9, 104 + y0], fill=BP[0], outline=BP[2]); d.point([(cx - 6, 98 + y0), (cx + 6, 98 + y0)], fill="#8a8a96")
+    elif bon: SE(d, [cx - 19, 76 + y0, cx + 17, 124 + y0], T, 3)
+    elif nobib:  # peito liso, sem o babador (ela o está lavando)
+        SE(d, [cx - 19, 76 + y0, cx + 17, 124 + y0], CYW, 3); d.line([cx - 18, 102 + y0, cx + 16, 102 + y0], fill=CYW[0]); d.rectangle([cx - 3, 98 + y0, cx + 3, 106 + y0], fill=CYW[0], outline=CYW[2])
     else:  # babador com confete e rabisco (texto ilegível)
         d.polygon([(cx - 22, 70 + y0), (cx + 22, 70 + y0), (cx + 20, 112 + y0), (cx, 118 + y0), (cx - 20, 112 + y0)], fill=T[1]); d.line([cx - 22, 70 + y0, cx - 20, 112 + y0], fill=T[0])
         for i, (x, y) in enumerate(((-14, 76), (10, 78), (-6, 106), (14, 104), (-16, 98), (2, 74))): d.point((cx + x, y + y0), fill=("#e83a8a", "#3a8ae0", "#40c060", "#f0a020")[i % 4])
@@ -155,15 +159,17 @@ def classic(who="bonnie", step=0, lean=0, crouch=0, arm=0, eyes="on", jaw=0, til
     hx, hy = cx + tilt, 42 + y0
     if bon:
         for s in (-1, 1): d.polygon([(hx + s * 8, hy - 14), (hx + s * 18, hy - 50), (hx + s * 26, hy - 46), (hx + s * 18, hy - 12)], fill=B[1]); d.polygon([(hx + s * 12, hy - 16), (hx + s * 19, hy - 44), (hx + s * 22, hy - 42), (hx + s * 17, hy - 16)], fill=BK[1])
-        d.polygon([(hx - 13, 62 + y0), (hx - 2, 67 + y0), (hx - 13, 72 + y0)], fill="#c81818"); d.polygon([(hx + 13, 62 + y0), (hx + 2, 67 + y0), (hx + 13, 72 + y0)], fill="#c81818"); d.rectangle([hx - 3, 64 + y0, hx + 3, 70 + y0], fill="#e83030")
+        if not back: d.polygon([(hx - 13, 62 + y0), (hx - 2, 67 + y0), (hx - 13, 72 + y0)], fill="#c81818"); d.polygon([(hx + 13, 62 + y0), (hx + 2, 67 + y0), (hx + 13, 72 + y0)], fill="#c81818"); d.rectangle([hx - 3, 64 + y0, hx + 3, 70 + y0], fill="#e83030")
     else:
         SR(d, [hx - 9, hy + 12, hx + 9, 70 + y0], B, 2); d.line([hx - 8, 64 + y0, hx + 8, 64 + y0], fill=MT[1], width=2)  # pescoço
         for o in (-5, 0, 5): d.polygon([(hx + o - 3, hy - 18), (hx + o + o // 2, hy - 30), (hx + o + 3, hy - 18)], fill=CYW[1])
     SE(d, [hx - 24, hy - 22, hx + 24, hy + 18], B, 4)
-    _eyes(d, hx, hy - 4, "#e02a2a" if bon else "#c04ae0", eyes, BK[0], 10, 6)
-    for s in (-1, 1): d.line([hx + s * 4, hy - 13, hx + s * 15, hy - 14 + (2 if bon and s > 0 else 0)], fill=BK[1] if not bon else B[0], width=3)
+    if not back: _eyes(d, hx, hy - 4, "#e02a2a" if bon else "#c04ae0", eyes, BK[0], 10, 6)
+    for s in ((-1, 1) if not back else ()): d.line([hx + s * 4, hy - 13, hx + s * 15, hy - 14 + (2 if bon and s > 0 else 0)], fill=BK[1] if not bon else B[0], width=3)
     jy = jaw
-    if bon:
+    if back:
+        SR(d, [hx - 9, hy + 12, hx + 9, 70 + y0], B, 2); d.arc([hx - 20, hy - 18, hx + 20, hy + 14], 200, 340, fill=BP[2], width=2); d.line([hx, hy - 20, hx, hy + 4], fill=BP[0]); SE(d, [hx - 7, hy + 8, hx + 7, hy + 18], BP, 1)
+    elif bon:
         SE(d, [hx - 16, hy + 6 + jy, hx + 16, hy + 22 + jy], BL, 2); d.rectangle([hx - 12, hy + 8 + jy, hx + 12, hy + 12 + jy], fill="#3a0808")
         for t in range(-10, 11, 5): d.rectangle([hx + t - 1, hy + 9 + jy, hx + t + 2, hy + 12 + jy], fill="#f4efe6")
         SE(d, [hx - 14, hy - 1, hx + 14, hy + 11], BL, 2)

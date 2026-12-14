@@ -1,5 +1,6 @@
 """Cenários FNAF 1 em pixel art (grade 270x480). Cada função devolve (fundo_RGBA, dict de âncoras). FL = chão onde os pés ficam."""
 import math, random
+import numpy as np
 from PIL import Image, ImageDraw
 W,H=270,480; FL=300
 def hx(c):
@@ -21,11 +22,13 @@ def bricks(d,y0,y1,c,seed=3,w=18,h=9):
         for x in range(-w,W+w,w):
             t=r.choice((c[1],c[1],c[2],c[1])); d.rectangle([x+off+1,y+1,x+off+w-1,y+h-1],fill=t)
             if r.random()<.18: d.rectangle([x+off+3,y+3,x+off+7,y+4],fill=c[0])
-def checker(im,y0,sz,c1,c2,persp=0.0):
-    d=ImageDraw.Draw(im)
-    for r in range((H-y0)//sz+1):
-        for q in range(-1,W//sz+2):
-            d.rectangle([q*sz,y0+r*sz,q*sz+sz-1,y0+r*sz+sz-1],fill=c1 if (q+r)%2==0 else c2)
+def checker(im,y0,sz,c1,c2,vp=(135,None),k=1.0):
+    """piso xadrez em perspectiva real (ponto de fuga em vp): ladrilhos grandes perto, pequenos longe, com névoa no fundo"""
+    yh=y0-120; yy,xx=np.mgrid[y0:H,0:W].astype(float); z=1800.0/(yy-yh); T=sz/26.0
+    wx=(xx-vp[0])*z/500.0/T*1.0; ck=((np.floor(wx).astype(int)+np.floor(z/T).astype(int))%2==0)
+    a=np.where(ck[...,None],np.array(c1,float),np.array(c2,float)); f=np.clip((yy-y0)/(H-y0),0,1)[...,None]; a=a*(.62+.5*f)
+    haze=np.clip(1-(yy-y0)/90,0,1)[...,None]*.5; a=a*(1-haze)+np.array((14,10,22),float)*haze
+    base=np.array(im); base[y0:H,:,:3]=np.clip(a,0,255).astype(np.uint8); base[y0:H,:,3]=255; im.paste(Image.fromarray(base))
 def grad(im,y0,y1,ca,cb):
     d=ImageDraw.Draw(im)
     for y in range(y0,y1): t=(y-y0)/max(1,y1-y0); d.line([0,y,W,y],fill=tuple(int(ca[i]+(cb[i]-ca[i])*t) for i in range(3)))
@@ -51,9 +54,10 @@ def cupcake(d,x,y,s=1):
     d.ellipse([x-7,y-14,x+7,y-6],fill=hx("#e8408a"),outline=hx("#a01a5a")); d.ellipse([x-4,y-19,x+4,y-11],fill=hx("#f070a8"),outline=hx("#a01a5a"))
     d.point([(x-2,y-13),(x+2,y-11),(x-4,y-9)],fill=hx("#fff")); d.line([x,y-24,x,y-18],fill=hx("#f0e0a0")); d.point((x,y-25),fill=hx("#ffb030"))
 def hood(d,x,y,fold=0):
-    """capuz escuro de tecido (mesmo objeto da mesa, do ladrão e do Bonnie)"""
-    c=[hx("#0e0e12"),hx("#1c1c22"),hx("#2c2c34")]; d.polygon([(x-14,y),(x-10,y-12),(x,y-17),(x+10,y-12),(x+15,y)],fill=c[1])
-    d.polygon([(x-14,y),(x-6,y-5),(x+6,y-4),(x+15,y)],fill=c[0]); d.line([x-9,y-12,x-3,y-7],fill=c[2]); d.line([x+2,y-15,x+6,y-9],fill=c[2]); d.line([x-2,y-6,x+3,y-3],fill=c[0])
+    """capuz escuro de tecido: cúpula suave sobre a mesa (mesmo objeto da mesa, do ladrão e do Bonnie)"""
+    c=[hx("#0e0e12"),hx("#1c1c22"),hx("#2c2c34")]
+    d.ellipse([x-15,y-10,x+15,y+3],fill=c[0]); d.pieslice([x-13,y-20,x+13,y+6],180,360,fill=c[1]); d.rectangle([x-13,y-7,x+12,y-2],fill=c[1])
+    d.arc([x-9,y-18,x+5,y-6],200,300,fill=c[2],width=2); d.line([x-6,y-3,x+8,y-3],fill=c[0]); d.ellipse([x-6,y-9,x+6,y-2],fill=hx("#08080b"))
 def arcade(d,x,y,clock="16:20",screen=0,t=0):
     """gabinete de arcade (x,y = canto sup. esq.; 52x108); relógio digital integrado no topo"""
     c=[hx("#1a1230"),hx("#3a2670"),hx("#5e46a8")]; box(d,x,y,x+52,y+108,c); d.polygon([(x,y),(x+52,y),(x+46,y-8),(x+6,y-8)],fill=c[2])
