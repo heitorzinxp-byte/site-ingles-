@@ -43,17 +43,17 @@ def rms_to(y,r,lim=.92):
     return y*(lim/pk) if pk>lim else y
 head_src=load(A+'/narracao_heitor_v2_agil.wav'); W0=json.load(open(H+'/palavras_v2.json'))
 CUT=33.40; head=head_src[:int(CUT*SR)].copy(); head[-int(.04*SR):]*=np.linspace(1,0,int(.04*SR))
-# fala 6 = take aprovado (v3) + frase "Mas antes de eu revelar..." recortada da take v4 (sem gerar nada novo)
-r3=load(V+'linha6_v3.mp3'); w3=words_from_alignment(json.load(open(V+'linha6_v3.json'))); r4=load(V+'linha6_v4.mp3'); w4=words_from_alignment(json.load(open(V+'linha6_v4.json')))
+# fala 6 = take aprovado do Heitor (v3) + frase "Mas antes de eu revelar..." gerada com o Heitor (audio/v4/frase_v3)
+r3=load(V+'linha6_v3.mp3'); w3=words_from_alignment(json.load(open(V+'linha6_v3.json'))); rp=load(V+'frase_v3.mp3'); wp=words_from_alignment(json.load(open(V+'frase_v3.json')))
 i3=[k for k,w in enumerate(w3) if w[0].startswith('cupcake')][0]; d3=[k for k,w in enumerate(w3) if w[0].startswith('Deixe')][0]
-m4=[k for k,w in enumerate(w4) if w[0]=='Mas'][1]; d4=[k for k,w in enumerate(w4) if w[0].startswith('Deixe')][0]
-cut3=w3[i3][2]+.06; res3=w3[d3][1]-.04; ps=w4[m4][1]-.04; pe=w4[d4][1]-.05; GAP=.10
+cut3=w3[i3][2]+.06; res3=w3[d3][1]-.04; ps=max(0,wp[0][1]-.04); pe=min(len(rp)/SR,wp[-1][2]+.12); GAP=.12
+rp=rp*(np.sqrt((r3[np.abs(r3)>.01]**2).mean())/max(np.sqrt((rp[np.abs(rp)>.01]**2).mean()),1e-6))
 xf=int(.012*SR); fo=np.linspace(1,0,xf); fi=1-fo
-A_=r3[:int(cut3*SR)].copy(); P_=r4[int(ps*SR):int(pe*SR)].copy(); B_=r3[int(res3*SR):].copy()
+A_=r3[:int(cut3*SR)].copy(); P_=rp[int(ps*SR):int(pe*SR)].copy(); B_=r3[int(res3*SR):].copy()
 A_[-xf:]*=fo; P_[:xf]*=fi; P_[-xf:]*=fo; B_[:xf]*=fi
 raw=np.concatenate([A_,np.zeros(int(GAP*SR),np.float32),P_,np.zeros(int(.12*SR),np.float32),B_])
 off_p=cut3+GAP-ps; off_b=cut3+GAP+(pe-ps)+.12-res3
-wr=[w for w in w3[:i3+1]]+[[w[0],w[1]+off_p,w[2]+off_p] for w in w4[m4:d4]]+[[w[0],w[1]+off_b,w[2]+off_b] for w in w3[d3:]]
+wr=[w for w in w3[:i3+1]]+[[w[0],w[1]+off_p,w[2]+off_p] for w in wp]+[[w[0],w[1]+off_b,w[2]+off_b] for w in w3[d3:]]
 l6,w6=proc(raw,wr,1.18); l6=rms_to(l6,.20)
 ct,wc=proc(load(V+'contagem_v3.mp3'),words_from_alignment(json.load(open(V+'contagem_v3.json')))); ct=rms_to(ct,.19)
 sw,ws=proc(load(V+'sussurro.mp3'),words_from_alignment(json.load(open(V+'sussurro.json')))); sw=rms_to(sw,.16)
