@@ -162,3 +162,21 @@ def sc18(t,lt):   # 102.4–108
     if 103.45<t<103.6: im=ImageChops.offset(im,3,2)
     return vig(im,.5)
 for n in ('sc5','sc14','sc15','sc16','sc17','sc18'): setattr(SCN_,n,globals()[n])
+# ================= sc9: CTA — Foxy clica nos ícones com o braço do sprite =================
+from scenes import icon_like,icon_sub
+def sc9(t,lt):   # 42.4–48.55
+    im=salao_view(130,dim=.55); d=ImageDraw.Draw(im); FY=412; FX=96
+    a1=ease((t-43.9)/.3); a2=ease((t-46.0)/.3); lx,ly=192,248; sx_,sy_=192,318; bw=ease((t-43.6)/.3)
+    if bw>0:
+        d.rounded_rectangle([150,70,262,96],8,fill=(250,200,40),outline=(150,100,10),width=2); d.rounded_rectangle([154,73,258,81],4,fill=(255,235,130)); POST.append(('p','heitorzinxp',(206,84),13))
+    if a1>0: icon_like(d,lx,ly,1.25*a1*(1.0-.12*(1 if 45.1<t<45.4 else 0)))
+    if a2>0: icon_sub(d,sx_,sy_,1.2*a2*(1.0-.12*(1 if 47.2<t<47.5 else 0)))
+    S0=shoulder('foxy',FX,FY,K,True,0); tg={0:(S0[0]+2,S0[1]+46)}
+    if 44.9<=t<46.0: u=ease((t-44.9)/.3)*(1-ease((t-45.6)/.3)); tg[0]=(lerp(tg[0][0],lx-20,u),lerp(tg[0][1],ly+6,u))
+    if 47.0<=t<48.1: u=ease((t-47.0)/.3)*(1-ease((t-47.7)/.3)); tg[0]=(lerp(tg[0][0],sx_-20,u),lerp(tg[0][1],sy_+4,u))
+    if 43.9<t<44.9: tg[0]=(S0[0]+24,S0[1]+30+10*math.sin(t*10))
+    ch(im,'foxy',FX,FY,K,flip=True,tg=tg,rest=False,hi=1.5,lo=.2,tilt=int(2*math.sin(t*2)),hook_visible=False)
+    if 43.9<t<44.9:
+        for i in range(3): yy=400+int(6*math.sin(t*8+i)); d.polygon([(190+i*14,yy-8),(204+i*14,yy-8),(197+i*14,yy+2)],fill=(255,230,70))
+    return vig(im,.5)
+setattr(SCN_,'sc9',sc9)

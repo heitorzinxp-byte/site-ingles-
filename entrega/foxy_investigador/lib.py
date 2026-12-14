@@ -78,8 +78,8 @@ def shadow(im,x,fy,w=60,a=90):
     L=Image.new('RGBA',im.size,(0,0,0,0)); ImageDraw.Draw(L).ellipse([x-w/2,fy-5,x+w/2,fy+5],fill=(0,0,0,a)); im.alpha_composite(L)
 
 # ================= v3: braços DO PRÓPRIO SPRITE, rotacionados/encurtados em torno do ombro =================
-SHO={'tchica':((50,77),(92,77)),'wchica':((49,79),(93,79)),'tbonnie':((44,86),(97,86)),'tfreddy':((43,88),(97,88)),'freddy':((43,86),(97,86)),'bb':((46,106),(94,106))}
-POSES={'tchica':('arm',(0,2,5)),'wchica':('arm',(0,2,5)),'tbonnie':('arm',(0,2,5)),'tfreddy':('arm',(0,2,5)),'freddy':('arm',(0,1,2)),'bb':('arms',('none','hold','up','point'))}
+SHO={'tchica':((50,77),(92,77)),'wchica':((49,79),(93,79)),'tbonnie':((44,86),(97,86)),'tfreddy':((43,88),(97,88)),'freddy':((43,86),(97,86)),'foxy':((47,88),(95,88)),'bb':((46,106),(94,106))}
+POSES={'tchica':('arm',(0,2,5)),'wchica':('arm',(0,2,5)),'tbonnie':('arm',(0,2,5)),'tfreddy':('arm',(0,2,5)),'freddy':('arm',(0,1,2)),'foxy':('hook',(0,1,2)),'bb':('arms',('none','hold','up','point'))}
 _ARM={}
 def _pose(kind,p,**kw):
     key,vals=POSES[kind]; kw={a:b for a,b in kw.items() if a!=key}; return spr(kind,**{key:p},**kw)
