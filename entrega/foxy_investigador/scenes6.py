@@ -25,18 +25,21 @@ def sc14(t,lt):   # 73.4–83.1
     stain=t>=78.2; cp=(170,CT-14); tray(im,170,CT-2,2 if t<76.7 else 1,t)
     bob=abs(math.sin(ph))*1.6 if walking else 0
     rot=seg(t,[(73.4,0),(76.3,0),(76.8,-8),(77.1,-8),(77.5,-2),(83.1,-2)])+(.8*math.sin(t*20) if 79.6<t<82.6 else 0)
-    beak,tooth=wc_head(wx,FY,rot,0,0); mouth=(beak[0]+15,beak[1]+13)
+    dip=seg(t,[(76.9,0),(77.4,1),(78.6,1),(79.1,0),(79.6,0),(80.0,.8),(82.5,.8),(83.0,0)])   # abaixa a cabeça até a mão, como o Freddy
+    cr=int(11*dip); ln=int(5*dip)
+    beak,tooth=wc_head(wx,FY,rot,cr,ln); mouth=(beak[0]+10,beak[1]+15)
     tg=swing(wx,FY,rot,ph) if walking else {0:rest(wx,FY,rot,0,drop=62),1:rest(wx,FY,rot,1,drop=62)}
     S1=sh(wx,FY,rot,1)
     if 76.4<=t<77.0:    u=ease((t-76.4)/.6); tg[1]=(lerp(S1[0]+7,cp[0]-6,u),lerp(S1[1]+48,cp[1]-6,u))              # estica a mão até a bandeja
     elif 77.0<=t<77.5:  u=ease((t-77.0)/.5); tg[1]=(lerp(cp[0]-6,mouth[0]+4,u),lerp(cp[1]-6,mouth[1]+6,u))          # leva o cupcake ao bico
     elif 77.5<=t<78.7:  tg[1]=(mouth[0]+4+int(1.5*math.sin(t*14)),mouth[1]+6)
     elif 78.7<=t<79.4:  u=ease((t-78.7)/.7); tg[1]=(lerp(mouth[0]+4,S1[0]+8,u),lerp(mouth[1]+6,S1[1]+44,u))
-    elif 79.6<=t<82.7:  tg[1]=(mouth[0]+6+3*math.sin((t-79.6)*16),mouth[1]+8+2.5*math.cos((t-79.6)*16))             # esfrega o dente
-    if 80.2<=t<82.7:    tg[0]=(mouth[0]-8-3*math.sin((t-80.2)*14),mouth[1]+10+2*math.cos((t-80.2)*14))
+    elif 79.6<=t<79.9:  u=ease((t-79.6)/.3); tg[1]=(lerp(S1[0]+8,mouth[0]+4,u),lerp(S1[1]+44,mouth[1]+6,u))
+    elif 79.9<=t<82.7:  tg[1]=(mouth[0]+4+1.8*math.sin((t-79.9)*7),mouth[1]+6+1.2*math.sin((t-79.9)*7+1))           # esfrega o dente devagar, com uma só mão
+    if 82.7<=t<83.1:    u=ease((t-82.7)/.4); tg[1]=(lerp(mouth[0]+4,S1[0]+8,u),lerp(mouth[1]+6,S1[1]+44,u))
     jaw=int(3+4*abs(math.sin((t-77.5)*10))) if 77.5<t<78.7 else (4 if t>79.6 else 2)
     look=int(5*math.sin((t-76.3)*9)) if 76.3<t<76.9 else (int(3*math.sin((t-81)*6)) if t>80.8 else 0)
-    tips=wc(im,wx,FY-int(bob),rot,tg,stain=stain,jaw=jaw,tilt=look//2,step=step_of(wx,8) if walking else 0)
+    tips=wc(im,wx,FY-int(bob),rot,tg,stain=stain,jaw=jaw,crouch=cr,lean=ln,tilt=look//2,step=step_of(wx,8) if walking else 0)
     if 76.4<=t<77.0 or t<76.4: pass
     if 77.0<=t<78.7 and 1 in tips: cupcake(d,int(tips[1][0]),int(tips[1][1]-4),1,bitten=0 if t<77.6 else 1)
     return vig(tint(im,(.95,.9,1.0)),.55)
@@ -86,6 +89,7 @@ def sc16(t,lt):   # 88.0–97.1
         if sep: hook_prop(im,hookP,-90 if t>=94.5 else lerp(0,-90,ease((t-94.14)/.36)))     # gancho por cima do rosto: preso entre as duas bicadas
     return vig(im,.55)
 # ================= sc17: limpa o dente e guarda o gancho =================
+TDX,TDY,TANG=-2,12,52
 def sc17(t,lt):   # 97.1–102.4
     im=mirror_cab_bg(t); d=ImageDraw.Draw(im); FY=402; ke=KE('wchica')
     wx=seg(t,[(97.1,330),(98.9,142),(101.74,142),(102.2,160)]); walking=(97.1<t<98.9) or (101.74<t<102.2); ph=wx/8*math.pi
@@ -99,12 +103,12 @@ def sc17(t,lt):   # 97.1–102.4
     if t<99.1:        # hook deitado no bico, anda assim
         P=hook_from_hand((beak[0]+1,beak[1]+7),-90,26); ang=-90
     elif t<99.95:     # as duas mãos sobem, pegam o cabo e giram o gancho até o dente
-        u=ease((t-99.1)/.85); A=ang_=lerp(-90,24,u); Pt=(tooth[0]+1,tooth[1]+4)
+        u=ease((t-99.1)/.85); A=ang_=lerp(-90,TANG,u); Pt=(tooth[0]+TDX,tooth[1]+TDY)
         Pb=hook_from_hand((beak[0]+1,beak[1]+7),-90,26); P=(lerp(Pb[0],Pt[0],u),lerp(Pb[1],Pt[1],u)); ang=A; hold=ease((t-99.1)/.5)
     elif t<101.74:    # raspa
-        u=t-99.95; sw=math.sin(u*12); Pt=(tooth[0]+1,tooth[1]+4); P=(Pt[0]+.6*sw,Pt[1]+3.4*sw); ang=24+3*sw; hold=1
+        u=t-99.95; sw=math.sin(u*12); Pt=(tooth[0]+TDX,tooth[1]+TDY); P=(Pt[0]+.6*sw,Pt[1]+3.4*sw); ang=TANG+3*sw; hold=1
     elif t<102.2:     # braço direito leva o gancho ao armário
-        u=ease((t-101.74)/.46); Pt=(tooth[0]+1,tooth[1]+4); Pc=(wx+46,FY+(104-188)*ke); P=(lerp(Pt[0],Pc[0],u),lerp(Pt[1],Pc[1],u)); ang=lerp(24,78,u); hold=1
+        u=ease((t-101.74)/.46); Pt=(tooth[0]+TDX,tooth[1]+TDY); Pc=(wx+46,FY+(104-188)*ke); P=(lerp(Pt[0],Pc[0],u),lerp(Pt[1],Pc[1],u)); ang=lerp(TANG,78,u); hold=1
     if P is not None:
         a_=hook_rod(P,ang,SA); b_=hook_rod(P,ang,SB)
         if hold>0:
