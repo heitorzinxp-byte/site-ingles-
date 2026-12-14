@@ -51,10 +51,14 @@ def sc3(t,lt):   # 14.6–19.6
     foxy_at(im,50,404,K,flip=True,eye='on',tilt=int(seg(t,[(14.6,0),(17.0,-3),(18.2,3),(19.6,0)])),lean=2)
     return vig(im,.6)
 # ================= sc6: lanternas (Toy Bonnie e Balloon Boy brincam) =================
-def flashlight(im,tip,ang,length=200,spread=.17,a=118):
+def flashlight(im,tip,ang,length=200,spread=.17,a=118,mode='both'):
     d=ImageDraw.Draw(im); dx,dy=math.cos(ang),math.sin(ang); p1=(tip[0]-dx*3,tip[1]-dy*3); p2=(tip[0]+dx*13,tip[1]+dy*13)
-    d.line([p1,p2],fill=(40,44,56),width=8); d.line([p1,p2],fill=(130,134,150),width=5); d.line([p1,p2],fill=(200,204,216),width=2)
-    h=(tip[0]+dx*14,tip[1]+dy*14); d.ellipse([h[0]-5,h[1]-5,h[0]+5,h[1]+5],fill=(255,250,205),outline=(120,120,100)); beam(im,h[0],h[1],ang,length,spread,(240,246,255),a); return h
+    h=(tip[0]+dx*14,tip[1]+dy*14)
+    if mode in ('beam','both'): beam(im,h[0],h[1],ang,length,spread,(240,246,255),a)
+    if mode in ('body','both'):
+        d.line([p1,p2],fill=(40,44,56),width=8); d.line([p1,p2],fill=(130,134,150),width=5); d.line([p1,p2],fill=(200,204,216),width=2)
+        d.ellipse([h[0]-5,h[1]-5,h[0]+5,h[1]+5],fill=(255,250,205),outline=(120,120,100))
+    return h
 def sc6(t,lt):   # 26.4–32.5
     im=salao_view(0,dim=.32); FY=408
     def pos(ts,vs): return seg(t,list(zip(ts,vs)))
@@ -83,10 +87,15 @@ def sc6(t,lt):   # 26.4–32.5
     if covB: tgb[0]=(bx+4,FY-jb-146)
     if covT: tgt[0]=(tx+6,FY-jt-150)
     mT='shock' if (covT or 30.6<=t<31.0) else 'smile'
+    L_=Image.new('RGBA',im.size,(0,0,0,0)); im_=im; im=L_
     tb=ch(im,'bb',bx,FY-jb,K,tg=tgb,hi=1.2,gy=None,arms='none',mouth='open' if (covB or 30.6<=t<31.1) else 'smile',balloon=False,step=sb,jump=0)
     tt=ch(im,'tbonnie',tx,FY-jt,K,flip=True,tg=tgt,hi=1.2,mood=mT,step=stt)
-    if 1 in tb: flashlight(im,tb[1],a_b)
-    if 1 in tt: flashlight(im,tt[1],a_t)
+    im=im_
+    if 1 in tb: flashlight(im,tb[1],a_b,mode='beam')
+    if 1 in tt: flashlight(im,tt[1],a_t,mode='beam')
+    im.alpha_composite(L_)
+    if 1 in tb: flashlight(im,tb[1],a_b,mode='body')
+    if 1 in tt: flashlight(im,tt[1],a_t,mode='body')
     if 30.6<=t<31.6:
         cxp=(bx+tx)/2; ImageDraw.Draw(im).ellipse([cxp-5,170,cxp+5,180],fill=(255,255,255,255))
         pxtext(im,'?',bx+8,215,3,(255,230,70),(0,0,0)); pxtext(im,'!',tx-8,215,3,(255,230,70),(0,0,0))

@@ -142,7 +142,7 @@ def ch(im,kind,x,fy,k=1.4,flip=False,tg=None,lo=.55,hi=1.1,rest=True,gy=None,bet
         if t is None and rest:
             S=shoulder(kind,x,fy,k,flip,side); t=(S[0]+(-6 if side==0 else 6)*(-1 if flip else 1)*k/1.4,S[1]+64*k/1.4)
         if t is None: continue
-        tips[side]=draw_arm2(im,kind,x,fy,k,flip,side,t,**kw)
+        tips[side]=(draw_arm3 if kind in ('tchica',) else draw_arm2)(im,kind,x,fy,k,flip,side,t,**kw)
     return tips
 def step_of(x,stride=11): return [-1,0,1,0][int(abs(x)//stride)%4]
 
@@ -195,12 +195,14 @@ def hook_asset():
     if 'hka' not in _C:
         A=np.array(CL.foxy(hook=1,hook_visible=True)); B=np.array(CL.foxy(hook=1,hook_visible=False)); d=(np.abs(A.astype(int)-B.astype(int)).sum(2)>20)
         ys,xs=np.nonzero(d); x0,y0,x1,y1=xs.min(),ys.min(),xs.max()+1,ys.max()+1
-        H=A.copy(); H[~d]=0; H=Image.fromarray(H).crop((x0,y0,x1,y1)); w,h=H.size; ext=22
-        G=Image.new('RGBA',(w,h+ext),(0,0,0,0)); G.alpha_composite(H,(0,0)); last=H.crop((0,h-1,w,h))
-        for i in range(ext): G.alpha_composite(last,(0,h+i))
-        d_=ImageDraw.Draw(G); d_.line([(w-6,h+ext-1),(w-1,h+ext-1)],fill=(14,10,12,255))   # base do cabo
-        d_.rectangle([w-7,8,w-2,16],fill=(166,170,182,255)); d_.line([(w-7,8),(w-7,16)],fill=(14,10,12,255)); d_.line([(w-1,10),(w-1,16)],fill=(14,10,12,255)); d_.line([(w-7,8),(w-2,8)],fill=(14,10,12,255))   # liga o arco ao cabo
-        _C['hka']=G; _C['hkp']=(4,16)
+        H=A.copy(); H[~d]=0; H=Image.fromarray(H).crop((x0,y0,x1,y1)); w,h=H.size; ext=18
+        G=Image.new('RGBA',(w,h+ext),(0,0,0,0)); G.alpha_composite(H,(0,0)); d_=ImageDraw.Draw(G)
+        # punho de metal cinza (igual à peça cinza do braço do Foxy), preso à cauda do gancho
+        gx0,gx1=w-10,w-1; gy0,gy1=9,h+ext-1
+        d_.rectangle([gx0,gy0,gx1,gy1],fill=(14,10,12,255)); d_.rectangle([gx0+1,gy0+1,gx1-1,gy1-1],fill=(166,170,182,255))
+        d_.rectangle([gx0+1,gy0+1,gx0+2,gy1-1],fill=(206,210,222,255)); d_.rectangle([gx1-2,gy0+1,gx1-1,gy1-1],fill=(130,134,148,255))
+        d_.rectangle([gx0+3,gy1-5,gx0+4,gy1-4],fill=(120,124,138,255))
+        _C['hka']=G; _C['hkp']=(4,16); _C['hkoff']=(gx0+gx1)/2.0-4
     return _C['hka'],_C['hkp']
 def hook_prop(im,P,ang=0.,scale=None):
     """desenha o gancho com a PONTA em P, girado 'ang' graus (anti-horário visual)."""
@@ -210,7 +212,7 @@ def hook_prop(im,P,ang=0.,scale=None):
     im.alpha_composite(S,(int(P[0]-c[0]),int(P[1]-c[1])))
 def hook_rod(P,ang,s,scale=None):
     """ponto do cabo a 's' px (de canvas) abaixo da ponta, no eixo do cabo"""
-    sc=scale or HKS; a=math.radians(ang); dx,dy=(17-4)*sc,s
+    hook_asset(); sc=scale or HKS; a=math.radians(ang); dx,dy=_C['hkoff']*sc,s
     return (P[0]+dx*math.cos(a)+dy*math.sin(a),P[1]-dx*math.sin(a)+dy*math.cos(a))
 # posições da cabeça da Withered Chica (bico/dente) em função de crouch/lean
 _WP={}
@@ -231,13 +233,11 @@ def armless(kind,**kw):
     k_=(kind,tuple(sorted(kw.items())))
     if k_ in _AL: return _AL[k_]
     bi,layers=armless_raw(kind,**kw)
-    if kind=='tchica':       # remove o cupcake do braço (pose 0): fica só o braço/mão
-        for key in list(layers):
-            if key[0]==0 and key[1]==1:
-                L,tip,ln=layers[key]; a=np.array(L)
-                reg=np.zeros(a.shape[:2],bool); reg[88:130,99:130]=True
-                yellow=(a[...,0]>170)&(a[...,1]>130)&(a[...,2]<140)&(a[...,0]-a[...,2]>60)
-                a[reg&~yellow]=0; layers[key]=(Image.fromarray(a),tip,ln)
+    if kind=='tchica':       # braço direito pendurado = espelho do esquerdo (o original segurava o cupcake)
+        L0,tip0,ln0=layers[(0,0)]; a=np.array(L0); m=np.zeros_like(a)
+        m[:,3:140]=a[:,2::-1][:,:137] if False else a[:,::-1][:,2:139][:, :137]
+        m2=np.zeros_like(a); xs=np.arange(140); src=142-xs; ok=(src>=0)&(src<140); m2[:,xs[ok]]=a[:,src[ok]]
+        layers[(0,1)]=(Image.fromarray(m2),(142-tip0[0],tip0[1]),ln0)
     if kind=='wchica':       # ombros fixos no corpo: o braço sai do ombro, nao do ar
         b=np.array(bi)
         for side in (0,1):
@@ -264,7 +264,7 @@ def ch2(im,kind,x,fy,k=1.4,flip=False,tg=None,rot=0,between=None,hi=1.0,**kw):
         S=rotpt(shoulder(kind,x,fy,k,flip,side),(x,fy),rot); t=tg.get(side)
         if t is None:
             t=(S[0]+(-6 if side==0 else 6)*(-1 if flip else 1)*k/1.4,S[1]+64*k/1.4)
-        tips[side]=(draw_arm3 if kind=='wchica' else draw_arm2)(im,kind,x,fy,k,flip,side,t,S_over=S,**kw)
+        tips[side]=(draw_arm3 if kind in ('wchica','tchica') else draw_arm2)(im,kind,x,fy,k,flip,side,t,S_over=S,**kw)
     return tips
 def wc_head(x,fy,rot=0,crouch=0,lean=0,k=1.4):
     """bico e dente da Withered Chica no canvas, com o corpo inclinado 'rot'"""
@@ -276,7 +276,7 @@ def hook_hold(P,ang,sa,sb,scale=None):
     return hook_rod(P,ang,sa,scale),hook_rod(P,ang,sb,scale)
 def hook_from_hand(H,ang,s,scale=None):
     """ponta do gancho tal que o ponto s do cabo caia em H"""
-    sc=scale or HKS; a=math.radians(ang); dx,dy=13*sc,s
+    hook_asset(); sc=scale or HKS; a=math.radians(ang); dx,dy=_C['hkoff']*sc,s
     return (H[0]-(dx*math.cos(a)+dy*math.sin(a)),H[1]-(-dx*math.sin(a)+dy*math.cos(a)))
 
 # ================= braço RÍGIDO (uma peça só do sprite): gira até a mão e encurta (foreshortening) =================

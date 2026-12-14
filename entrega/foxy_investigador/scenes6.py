@@ -25,7 +25,7 @@ def sc14(t,lt):   # 73.4–83.1
     stain=t>=78.2; cp=(170,CT-14); tray(im,170,CT-2,2 if t<76.7 else 1,t)
     bob=abs(math.sin(ph))*1.6 if walking else 0
     rot=seg(t,[(73.4,0),(76.3,0),(76.8,-8),(77.1,-8),(77.5,-2),(83.1,-2)])+(.8*math.sin(t*20) if 79.6<t<82.6 else 0)
-    beak,tooth=wc_head(wx,FY,rot,0,0); mouth=(beak[0]+5,beak[1]+9)
+    beak,tooth=wc_head(wx,FY,rot,0,0); mouth=(beak[0]+15,beak[1]+13)
     tg=swing(wx,FY,rot,ph) if walking else {0:rest(wx,FY,rot,0,drop=62),1:rest(wx,FY,rot,1,drop=62)}
     S1=sh(wx,FY,rot,1)
     if 76.4<=t<77.0:    u=ease((t-76.4)/.6); tg[1]=(lerp(S1[0]+7,cp[0]-6,u),lerp(S1[1]+48,cp[1]-6,u))              # estica a mão até a bandeja
@@ -138,4 +138,35 @@ def sc18(t,lt):   # 102.4–108
     if 102.64<t<104.7: title('A CULPADA',80,130,(255,255,255),12,ease((t-102.64)/.2)); title('ERA WITHERED',150,100,(255,214,64),12,ease((t-102.9)/.2)); title('CHICA!',225,160,(255,80,120),12,ease((t-103.4)/.2))
     if 103.45<t<103.6: im=ImageChops.offset(im,3,2)
     return vig(im,.5)
-for n in ('sc14','sc15','sc16','sc17','sc18'): setattr(SCN_,n,globals()[n])
+
+
+# ================= Freddy FNAF 1 com poses prontas (sem desmontar o sprite) =================
+def sc5(t,lt):   # 23.1–26.4
+    im=salao_view(270,dim=.9); d=ImageDraw.Draw(im); FYF=398; fxx=170
+    px=int(seg(t,[(23.1,150),(23.5,150),(24.6,170),(26.4,170)])); d.rectangle([px,225,px+26,258],fill=(150,110,60),outline=(60,40,20)); d.rectangle([px+8,212,px+18,225],fill=(190,60,60),outline=(60,20,20))
+    d.rectangle([84,334,146,344],fill=(120,80,44),outline=(60,40,20)); d.rectangle([90,344,96,372],fill=(90,60,34)); d.rectangle([134,344,140,372],fill=(90,60,34))
+    arm=2 if t<24.7 else 0
+    jaw=int(4*abs(math.sin((t-25.5)*11))) if 25.5<t<26.05 else 0
+    lean=int(seg(t,[(23.1,0),(23.5,3),(24.6,3),(24.8,-2),(26.4,0)])); bob=int(1.2*abs(math.sin(t*2)))
+    s=spr('freddy',arm=arm,jaw=jaw,tilt=int(2*math.sin(t*2)),lean=lean,mic=False)
+    put(im,s,fxx,FYF+bob,K)
+    ke=K*NORM['freddy']*CAM; hand=(fxx+(33-70)*ke,FYF+(108-188)*ke); mouth=(fxx-3*ke,FYF+(78-188)*ke)
+    if t<24.95: cupcake(d,126,330,1)                                    # cupcake na mesa
+    elif t<25.45: u=ease((t-24.95)/.5); cupcake(d,int(lerp(126,hand[0],u)),int(lerp(330,hand[1],u)),1)
+    elif t<26.0: u=ease((t-25.45)/.4); cupcake(d,int(lerp(hand[0],mouth[0]+4,u)),int(lerp(hand[1],mouth[1]+6,u)),1,bitten=1 if u>.6 else 0)
+    else: cupcake(d,int(mouth[0]+4),int(mouth[1]+6),1,bitten=1)
+    foxy_at(im,50,404,K,flip=True,eye='on',lean=2,tilt=-2)
+    return vig(im,.6)
+def sc15(t,lt):   # 83.1–88.0
+    FY=402
+    if t<85.6:
+        im=salao_view(270,dim=.9); d=ImageDraw.Draw(im); px=int(206+4*math.sin(t*5))
+        d.rectangle([px,225,px+26,258],fill=(150,110,60),outline=(60,40,20)); d.rectangle([px+8,212,px+18,225],fill=(190,60,60),outline=(60,20,20))
+        put(im,spr('freddy',arm=2 if int(t*3)%2==0 else 0,tilt=int(2*math.sin(t*3)),mic=False),222,398,K,flip=True)
+        wx=seg(t,[(83.1,-60),(85.6,150)]); ph=wx/8*math.pi; rot=-4
+        wc(im,wx,FY-int(abs(math.sin(ph))*2),rot,swing(wx,FY,rot,ph,amp=26),stain=True,step=step_of(wx,8),jaw=2,tilt=2)
+        return vig(im,.5)
+    im=corr_view(int(seg(t,[(85.6,0),(88.0,540)])),dim=.7); fl=lightning(t,[86.7]); x=seg(t,[(85.6,40),(88.0,210)]); ph=x/8*math.pi; rot=-5
+    wc(im,x,FY-int(abs(math.sin(ph))*2),rot,swing(x,FY,rot,ph,amp=26),stain=True,step=step_of(x,8),jaw=2)
+    return flash(vig(im,.55),fl*.4)
+for n in ('sc5','sc14','sc15','sc16','sc17','sc18'): setattr(SCN_,n,globals()[n])

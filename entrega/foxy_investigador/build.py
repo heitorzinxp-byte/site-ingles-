@@ -4,9 +4,9 @@ import scenes3
 from scenes3 import sc1,sc2,sc3,sc4,sc5,sc6,sc7
 import scenes2,scenes4,scenes5
 from scenes4 import sc3,sc6,sc7
-from scenes5 import sc5,sc9
+from scenes5 import sc9
 import scenes6
-from scenes6 import sc14,sc15,sc16,sc17,sc18
+from scenes6 import sc5,sc14,sc15,sc16,sc17,sc18
 from tmap import to_cont,to_out
 from pxfont import pxtext
 from lib import _C
@@ -97,21 +97,24 @@ def bubbles(im,t):
             x=206 if i%2==0 else 62; y=112+(0 if i%2==0 else 0)
             im.alpha_composite(B,(int(x-w_/2),int(y-h_/2)))
     return im
-def frame_raw(n):
+def scene_big(n):
     t=n/FPS; POST.clear(); tc=to_cont(t)
     for a,b,f in SCN:
         if a<=tc<b: im=grade(f(tc,tc-a),tc,a,b); break
     im=bubbles(im.convert('RGBA'),t)
-    big=im.convert('RGBA').resize((1080,1920),NE)
+    return im.convert('RGBA').resize((1080,1920),NE)
+def compose(big,t):
     # fade-in/out e transições
     if t<.4: big=Image.blend(Image.new('RGBA',big.size,(0,0,0,255)),big,ease(t/.4))
     post(big,t); big=big.convert('RGB'); big=subs(big,t); d=ImageDraw.Draw(big,'RGBA'); d.text((540,1840),'heitorzinxp',font=FB,fill=(255,255,255,90),anchor='mm'); return big
+def frame_raw(n): return compose(scene_big(n),n/FPS)
 BOUND=sorted(set(round(to_out(a),3) for a,bb,f in SCN[1:]))
 def frame(n):
-    t=n/FPS; cur=frame_raw(n)
+    t=n/FPS; big=scene_big(n)
     for B in BOUND:
         if B<=t<B+.22 and B>1:
-            a=ease((t-B)/.22); return Image.blend(frame_raw(max(0,int((B-.03)*FPS))),cur,a)
-    return cur
+            a=ease((t-B)/.22); pst=list(POST); prev=scene_big(max(0,int((B-.03)*FPS))); POST.clear(); POST.extend(pst)
+            big=Image.blend(prev.convert('RGB'),big.convert('RGB'),a).convert('RGBA'); break
+    return compose(big,t)
 if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='frames':
     for t in sys.argv[2:]: frame(int(float(t)*FPS)).resize((360,640)).save(WK+f'/fr_{t}.png')
