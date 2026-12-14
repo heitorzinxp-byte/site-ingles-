@@ -2,7 +2,7 @@
 import os, sys
 from PIL import Image, ImageDraw
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, "..", "fvf"))
-from chars_fnaf1 import SE, SR, finish, flip, _ik
+from chars_fnaf1 import SE, SR, finish, flip, _ik, _clamp
 import numpy as np
 def polish(L, grain=10, seed=0):
     a = np.array(L).astype(float); al = a[..., 3] > 0; r = np.random.default_rng(seed)
@@ -149,7 +149,7 @@ def classic(who="bonnie", step=0, lean=0, crouch=0, arm=0, eyes="on", jaw=0, til
         d.polygon([(cx - 20, 124 + y0), (cx - 6, 132 + y0), (cx + 10, 126 + y0), (cx + 6, 122 + y0), (cx - 8, 126 + y0)], fill="#7a0c0c")
         d.rectangle([cx - 8, 108 + y0, cx + 2, 114 + y0], fill="#1a1a1e"); [d.line([cx - 10, 106 + y0 + i * 2, cx + 6, 106 + y0 + i * 2], fill=MT[2]) for i in range(3)]
     if HANDS:
-        hL=(HANDS[0][0]+lean,HANDS[0][1]+y0); hR=(HANDS[1][0]+lean,HANDS[1][1]+y0); eL=_ik(shL,hL,-1); eR=_ik(shR,hR,1)
+        hL=_clamp(shL,(HANDS[0][0]+lean,HANDS[0][1]+y0)); hR=_clamp(shR,(HANDS[1][0]+lean,HANDS[1][1]+y0)); eL=_ik(shL,hL,-1); eR=_ik(shR,hR,1)
         _arm(d, shL, eL, hL, B, B); _arm(d, shR, eR, hR, B, B)
     else:
         _arm(d, shL, (P[0][0], P[0][1] + y0), (P[1][0], P[1][1] + y0), B, B); _arm(d, shR, (P[2][0], P[2][1] + y0), (P[3][0], P[3][1] + y0), B, B)

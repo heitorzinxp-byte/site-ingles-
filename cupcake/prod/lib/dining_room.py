@@ -25,8 +25,7 @@ def chair3(d,x,y,s,flip=1):
     d.ellipse([x-w-3,y+18*s,x+w+3,y+26*s],fill=(3,2,6,140)); d.rectangle([x-w+2,y,x-w+5,y+22*s],fill=c[0]); d.rectangle([x+w-5,y,x+w-2,y+22*s],fill=c[0])
     d.rounded_rectangle([x-w,y-4*s,x+w,y+5*s],3,fill=c[1],outline=c[0]); d.rounded_rectangle([x-w+2,y-h,x+w-2,y-6*s],3,fill=c[1],outline=c[0]); d.line([x-w+4,y-h+3,x+w-4,y-h+3],fill=c[2])
     for k in (-1,0,1): d.line([x+k*w//2,y-h+4,x+k*w//2,y-8*s],fill=c[0])
-@functools.lru_cache(maxsize=None)
-def dining(cam=False):
+def dining(cam=False, skip=()):
     im=Image.new("RGBA",(W,H),(8,6,12,255)); d=ImageDraw.Draw(im)
     # ---- PLANO DE FUNDO: parede de tijolo, ceiling, palco, corredor, cartazes
     bricks(d,0,214,[hx("#1a1424"),hx("#2a2038"),hx("#3a2e4c")],seed=5,w=20,h=10)
@@ -55,10 +54,12 @@ def dining(cam=False):
     for cx in (20,250): tab3(im,cx,318,.95,("#2a1a40","#42305e","#5e4880"))
     d=ImageDraw.Draw(im)
     for cx,col in ((16,(hx("#c02848"),hx("#e04870"),hx("#ff90b0"))),(256,(hx("#2858c0"),hx("#4890e0"),hx("#a0d0ff")))): balloon3(d,cx,300,1.0,col,top=214)
-    tab3(im,135,262,1.0,("#3a1a1e","#7a2a34","#a8505a")); d=ImageDraw.Draw(im)
-    hat3(d,78,258,1.1,(hx("#e8c040"),hx("#fff"))); hat3(d,196,260,1.1,(hx("#40a8e8"),hx("#fff"))); plate3(d,100,266,1.1); plate3(d,172,268,1.1); cup3(d,92,258,1.1,hx("#e04040")); cup3(d,184,260,1.1,hx("#4080e0"))
-    d.rectangle([108,246,126,254],fill=hx("#e8e0d0")); d.rectangle([146,248,162,256],fill=hx("#c8402c"))     # caixas de pizza
-    d.ellipse([112,252,138,262],fill=hx("#f4f0f8"),outline=hx("#8a8a98")); d.ellipse([116,254,134,260],fill=hx("#dcd8e8"))           # prato do cupcake
+    if 'main' not in skip: tab3(im,135,262,1.0,("#3a1a1e","#7a2a34","#a8505a"))
+    d=ImageDraw.Draw(im)
+    if 'main' in skip: pass
+    else: hat3(d,78,258,1.1,(hx("#e8c040"),hx("#fff"))); hat3(d,196,260,1.1,(hx("#40a8e8"),hx("#fff"))); plate3(d,100,266,1.1); plate3(d,172,268,1.1); cup3(d,92,258,1.1,hx("#e04040")); cup3(d,184,260,1.1,hx("#4080e0"))
+    if 'main' not in skip: d.rectangle([108,246,126,254],fill=hx("#e8e0d0")); d.rectangle([146,248,162,256],fill=hx("#c8402c"))     # caixas de pizza
+    if 'main' not in skip: d.ellipse([112,252,138,262],fill=hx("#f4f0f8"),outline=hx("#8a8a98")); d.ellipse([116,254,134,260],fill=hx("#dcd8e8"))           # prato do cupcake
     for cx in (92,178): chair3(d,cx,330,1.05)
     for k in range(40): d.rectangle([(k*47)%W,(214+(k*61)%210),(k*47)%W+2,(214+(k*61)%210)+1],fill=[hx("#e04870"),hx("#e8c040"),hx("#38a8e8"),hx("#40d880")][k%4])   # confete no chão
     # ---- primeiro plano: cadeiras viradas e sombras fortes (profundidade)

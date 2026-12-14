@@ -17,12 +17,17 @@ def finish(lay, seed, dirt):
 FB = ("#5a3216", "#8a5226", "#b0763e"); FT = ("#b07a4c", "#d8a676", "#f0c898"); MET = ("#4a4a52", "#8c8c98", "#d0d0dc"); BLK = ("#0c0a0c", "#1e1c22", "#3a3840")
 
 import math as _m
-def _ik(S,T,side,L1=27,L2=27):
+LA=31   # comprimento de cada segmento do braço (braço total 62 px: a mão pendurada chega ao meio da coxa)
+def _clamp(S,T,R=2*LA-1):
+    dx,dy=T[0]-S[0],T[1]-S[1]; r=_m.hypot(dx,dy)
+    return T if r<=R else (S[0]+dx*R/r,S[1]+dy*R/r)
+def _ik(S,T,side,L1=LA,L2=LA):
     dx,dy=T[0]-S[0],T[1]-S[1]; r=_m.hypot(dx,dy)
     if r<1e-6: return (S[0]+side*L1,S[1]+L1)
     dd=min(r,L1+L2-.5); ux,uy=dx/r,dy/r; a=(L1*L1-L2*L2+dd*dd)/(2*dd); h=_m.sqrt(max(0,L1*L1-a*a)); px,py=-uy,ux
     c1=(S[0]+ux*a+px*h,S[1]+uy*a+py*h); c2=(S[0]+ux*a-px*h,S[1]+uy*a-py*h)
-    return c1 if (c1[1]+side*c1[0]*.02)>(c2[1]+side*c2[0]*.02) else c2   # cotovelo para baixo
+    sc=lambda c: side*(c[0]-S[0])+.3*c[1]
+    return c1 if sc(c1)>sc(c2) else c2   # cotovelo para fora/baixo (nunca cruza o peito)
 HANDS=None   # ((xL,yL),(xR,yR)) mãos em coordenadas do sprite 140x200 (antes de crouch); None = pose padrão
 def freddy(lean=0, crouch=0, jaw=0, step=0, arm=0, eyes="on", mic=True, hurt=False, tilt=0, hat=0):
     """arm: 0 normal, 1 braços abertos (ameaça), 2 empurrão para frente. eyes: on/off/glow"""
@@ -44,7 +49,7 @@ def freddy(lean=0, crouch=0, jaw=0, step=0, arm=0, eyes="on", mic=True, hurt=Fal
     elif arm == 2: armseg(shL, (cx - 20, 98 + y0), (cx + 2, 96 + y0), -1); armseg(shR, (cx + 40, 96 + y0), (cx + 56, 94 + y0), 1)
     else:
         if HANDS:
-            hL=(HANDS[0][0]+lean,HANDS[0][1]+y0); hR=(HANDS[1][0]+lean,HANDS[1][1]+y0)
+            hL=_clamp(shL,(HANDS[0][0]+lean,HANDS[0][1]+y0)); hR=_clamp(shR,(HANDS[1][0]+lean,HANDS[1][1]+y0))
             armseg(shL, _ik(shL,hL,-1), hL, -1); armseg(shR, _ik(shR,hR,1), hR, 1)
             if mic: d.rectangle([hL[0]-2, hL[1]-14, hL[0]+3, hL[1]+4], fill=BLK[1]); SE(d, [hL[0]-6, hL[1]-22, hL[0]+7, hL[1]-10], MET, 2)
         else:
@@ -99,7 +104,9 @@ def foxy(lean=0, crouch=0, jaw=6, step=0, hook=1, eye="on", tilt=0, run=False):
     # braço do gancho
     sR = (cx - 24, 90 + y0); hk = [(cx - 32, 122 + y0), (cx - 40, 70 + y0), (cx - 62, 92 + y0)][hook] if not run else (cx - 40, 98 + y0)
     if HANDS: hk = (HANDS[0][0] + lean, HANDS[0][1] + y0)
-    el = ((sR[0] + hk[0]) // 2 - 6, (sR[1] + hk[1]) // 2 + 4); d.ellipse([sR[0] - 5, sR[1] - 5, sR[0] + 5, sR[1] + 5], fill=MT[1])
+    if HANDS: hk = _clamp(sR, hk); el = _ik(sR, hk, -1)
+    else: el = ((sR[0] + hk[0]) // 2 - 6, (sR[1] + hk[1]) // 2 + 4)
+    d.ellipse([sR[0] - 5, sR[1] - 5, sR[0] + 5, sR[1] + 5], fill=MT[1])
     d.line([sR, el], fill=XR[1], width=10); d.line([el, hk], fill=XR[1], width=9); d.ellipse([el[0] - 3, el[1] - 3, el[0] + 3, el[1] + 3], fill=MT[1])
     d.rectangle([hk[0] - 5, hk[1] - 3, hk[0] + 5, hk[1] + 3], fill=MT[1]); hy_ = hk[1] - 3
     d.line([(hk[0], hy_), (hk[0], hy_ - 12)], fill=MT[1], width=4); d.arc([hk[0] - 16, hy_ - 26, hk[0] + 2, hy_ - 8], 180, 360, fill=MT[2], width=4); d.line([(hk[0] - 15, hy_ - 17), (hk[0] - 13, hy_ - 12)], fill=MT[2], width=3); d.point((hk[0] - 6, hy_ - 25), fill="#ffffff")

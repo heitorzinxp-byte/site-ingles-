@@ -40,7 +40,7 @@ def _thief(step=0,lean=0,crouch=0,tilt=0,hands=None,back=False):
     C.HANDS=hands; b=C.classic("bonnie",prop=False,step=step,lean=lean,crouch=crouch,tilt=tilt,eyes="off",back=back); C.HANDS=None
     big=Image.new("RGBA",(140,200)); big.alpha_composite(b)
     a=np.array(big).astype(float); lum=(a[...,0]*.3+a[...,1]*.5+a[...,2]*.2)/255
-    g=(24+lum*34)[...,None]*np.array([1.0,1.0,1.12]); a[...,:3]=np.clip(g,0,255); big=Image.fromarray(a.astype(np.uint8),"RGBA")
+    g=(40+lum*54)[...,None]*np.array([1.0,1.0,1.12]); a[...,:3]=np.clip(g,0,255); big=Image.fromarray(a.astype(np.uint8),"RGBA")
     hxx=70+lean+tilt; hy=42+crouch
     hxx=70+lean+tilt; hy=42+crouch; c=[hx("#0a0a0e"),hx("#17171d"),hx("#262630")]
     def hoodshape(dr,col,dx=0,dy=0,shrink=0):
