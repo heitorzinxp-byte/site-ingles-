@@ -106,7 +106,7 @@ def office(t,t0,state=None,glow=-1,stamp=None):
     for i,(p,nm) in enumerate(SUSP):
         st=state[i] if state else None; polaroid(im,16+i*62,100,p,nm,cl((t-t0-i*.25)/.18),'glow' if glow==i else st,t)
     if stamp is not None and stamp>=0:
-        k=ease(stamp/.12); s=Image.new('RGBA',(80,22),(0,0,0,0)); sd=ImageDraw.Draw(s); sd.rectangle([0,0,79,21],outline=(210,20,30),width=3); pxtext(s,'CULPADA',40,11,2,(210,20,30)); s=s.rotate(8,expand=True,resample=NE); im.alpha_composite(s,(int(16+186-s.width/2+4),int(125-s.height/2)))
+        k=ease(stamp/.12); s=Image.new('RGBA',(80,22),(0,0,0,0)); sd=ImageDraw.Draw(s); sd.rectangle([0,0,79,21],outline=(210,20,30),width=3); pxtext(s,'CULPADA',40,11,2,(210,20,30)); s=s.rotate(8,expand=True,resample=NE); im.alpha_composite(s,(int(229-s.width/2),int(140-s.height/2)))
     return im
 def s2(t):  # 8.5–11.3: BB e os quatro suspeitos
     im=office(t,9.6); put(im,'personagens/balloon_boy.png',135,470,.46,rot=1.5*math.sin(t*3),sy=1+.01*math.sin(t*4))
