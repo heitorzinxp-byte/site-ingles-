@@ -124,7 +124,7 @@ def pill(im,y,txt,col,age):
 def s7(t):  # 28.2–37.3
     glow=int((t-29.6)*3)%4 if 29.6<=t<31.0 else -1
     im=office(t,0,None,glow); put(im,'personagens/balloon_boy.png',135,470,.46,rot=1.5*math.sin(t*3),sy=1+.01*math.sin(t*4))
-    pxtext(im,'QUEM ROUBOU AS PILHAS?',135,66,1,(255,214,64),(0,0,0))
+    d_=ImageDraw.Draw(im); d_.rectangle([30,18,240,40],fill=(0,0,0,185),outline=(255,214,64)); pxtext(im,'QUEM ROUBOU AS PILHAS?',135,29,1,(255,214,64),(0,0,0))
     pill(im,236,'LIKE',(200,30,70),t-tw('curta'));pill(im,256,'INSCREVA-SE',(200,50,50),t-tw('inscreva-se'));pill(im,276,'COMENTE',(40,110,200),t-tw('comentários'))
     for txt,t0 in (('3',34.7),('2',35.6),('1',36.5)):
         a=t-t0
@@ -656,7 +656,7 @@ def vent_peek(im,t,show=1.,red=True,clip=(152,122,236,176)):
     d=ImageDraw.Draw(im)
     for x in range(156,236,9): d.rectangle([x,124,x+3,174],fill=(46,52,58)); d.line([(x,124),(x,174)],fill=(78,86,94))
 def s11(t):
-    lt=t-49.4; im=Image.open(E+'cenarios/corredor_camera_0600.png').convert('RGBA'); d=ImageDraw.Draw(im); d.rectangle([0,20,270,64],fill=(14,20,26,255)); cut=lt>=2.0
+    lt=t-49.4; im=Image.open(E+'cenarios/corredor_camera_0600.png').convert('RGBA'); d=ImageDraw.Draw(im); d.rectangle([0,20,270,64],fill=(14,20,26,255)); im.alpha_composite(BOX(),(40,200)); cut=lt>=2.0
     vent_peek(im,t,ease(lt/.4))
     d=ImageDraw.Draw(im); d.rectangle([28,60,72,80],fill=(36,38,44),outline=(110,114,120)); d.rectangle([66,66,78,74],fill=(22,24,28),outline=(90,94,100)); d.ellipse([32,66,40,74],fill=(230,40,40) if (not cut and int(t*4)%2==0) else (60,10,10))
     W_=[(220,60,60),(60,120,220),(235,200,60)]
@@ -677,48 +677,48 @@ def s11(t):
     pxtext(im,'CORREDOR  05:59',135,36,1,(255,214,64),(0,0,0)); im=camfx(im,t,.3); return vig_(im,.45)
 # ---- S12: amarra o barbante na caixa e passa até a ventilação
 def s12(t):
-    lt=t-53.4; im=Image.open(E+'cenarios/corredor_camera_0600.png').convert('RGBA'); d=ImageDraw.Draw(im); d.rectangle([0,20,270,64],fill=(14,20,26,255)); vent_peek(im,t,1.)
+    lt=t-53.4; im=Image.open(E+'cenarios/corredor_camera_0600.png').convert('RGBA'); d=ImageDraw.Draw(im); d.rectangle([0,20,270,64],fill=(14,20,26,255)); vent_peek(im,t,1.); im.alpha_composite(BOX(),(40,200))
     d=ImageDraw.Draw(im); hx0=(196,158)
     if lt<1.0:   # leva a ponta do barbante até a caixa
-        r=ease(lt/1.0); tgt=(lerp(190,104,r),lerp(160,204,r)); end=chain_arm(im,hx0,tgt,t,bend=-18,wob=3,state='grab'); curve(d,(int(end[0]),int(end[1])),(int(end[0]+24),int(end[1]-20)),sag=-8,w=1)
+        r=ease(lt/1.0); tgt=(lerp(190,104,r),lerp(160,212,r)); end=chain_arm(im,hx0,tgt,t,bend=-18,wob=3,state='grab'); curve(d,(int(end[0]),int(end[1])),(int(end[0]+24),int(end[1]-20)),sag=-8,w=1)
     elif lt<2.0:   # laça e dá o nó
-        a=(lt-1.0)*14; tgt=(104+int(5*math.cos(a)),204+int(4*math.sin(a))); end=chain_arm(im,hx0,tgt,t,bend=-14,wob=1,state='grab')
+        a=(lt-1.0)*14; tgt=(104+int(5*math.cos(a)),212+int(4*math.sin(a))); end=chain_arm(im,hx0,tgt,t,bend=-14,wob=1,state='grab')
         k=cl((lt-1.0)/1.0); n=int(k*28)
-        for i in range(n): ang=i*.55; d.point((104+int(7*math.cos(ang)*(1-i/60)),204+int(5*math.sin(ang)*(1-i/60))),fill=(238,238,230))
-        if lt>1.8: d.ellipse([99,200,109,209],outline=(238,238,230),width=2)
+        for i in range(n): ang=i*.55; d.point((104+int(7*math.cos(ang)*(1-i/60)),212+int(5*math.sin(ang)*(1-i/60))),fill=(238,238,230))
+        if lt>1.8: d.ellipse([99,208,109,217],outline=(238,238,230),width=2)
     else:          # puxa a linha de volta até a ventilação
-        p=ease((lt-2.0)/1.2); x2,y2=lerp(104,176,p),lerp(204,172,p); d.ellipse([99,200,109,209],outline=(238,238,230),width=2)
-        sag=lerp(18,3,ease((lt-2.0)/.5)); curve(d,(104,204),(int(x2),int(y2)),sag=sag,w=1); chain_arm(im,hx0,(x2+2,y2),t,bend=-8,wob=1,state='grab')
-        if .9<(lt-2.0)<1.3: d.line([(100,201),(96,196)],fill=(255,255,255),width=1)   # tranco
+        p=ease((lt-2.0)/1.2); x2,y2=lerp(104,176,p),lerp(212,172,p); d.ellipse([99,208,109,217],outline=(238,238,230),width=2)
+        sag=lerp(18,3,ease((lt-2.0)/.5)); curve(d,(104,212),(int(x2),int(y2)),sag=sag,w=1); chain_arm(im,hx0,(x2+2,y2),t,bend=-8,wob=1,state='grab')
+        if .9<(lt-2.0)<1.3: d.line([(100,209),(96,204)],fill=(255,255,255),width=1)   # tranco
     pxtext(im,'ARMADILHA',135,36,1,(255,214,64),(0,0,0)); return vig_(im,.45)
 # ---- S13: puxa a caixa e pega as pilhas
 def s13(t):
-    lt=t-56.9; im=Image.open(E+'cenarios/corredor_camera_0600.png').convert('RGBA'); d=ImageDraw.Draw(im); d.rectangle([0,20,270,64],fill=(14,20,26,255)); d.rectangle([38,190,104,229],fill=(14,20,26,255)); vent_peek(im,t,1.)
+    lt=t-56.9; im=Image.open(E+'cenarios/corredor_camera_0600.png').convert('RGBA'); d=ImageDraw.Draw(im); d.rectangle([0,20,270,64],fill=(14,20,26,255)); vent_peek(im,t,1.)
     d=ImageDraw.Draw(im); steps=int(cl(lt/2.0)*10); bx=40+steps*6+int(3*ease(((lt/2.0*10)%1)*2 if lt<2.0 else 0)); bx=min(bx,100) if lt<2.0 else 100
     # tranco da caixa: cada puxada leva ~.2 s
     box=BOX().copy(); 
     if lt>=2.4:  # tampa aberta
         bd=ImageDraw.Draw(box); bd.rectangle([2,2,57,10],fill=(14,10,6)); 
-    im.alpha_composite(box,(int(bx),194))
+    im.alpha_composite(box,(int(bx),200))
     d=ImageDraw.Draw(im)
     if lt<2.1:   # puxando mão-sobre-mão: barbante tensionado até a caixa
         phase=(lt*5)%1; handA=(176+int(10*phase),166) ; handB=(176+int(10*(1-phase)),170)
-        curve(d,(int(bx+60),205),(176,168),sag=0,w=1)
+        curve(d,(int(bx+60),213),(176,168),sag=0,w=1)
         for hh,st in ((handA,'grab'),(handB,'grab')): chain_arm(im,(196,158),hh,t,bend=-6,wob=1,state=st,s=.9)
         for i in range(4): d.point((int(bx+62+((i*20+lt*160)%max(1,176-bx-62))),200),fill=(255,255,255)) if False else None
     else:
         r=ease((lt-2.1)/.6)
         if lt<3.4:
-            tgt=(lerp(180,bx+30,r),lerp(166,186,r)); 
-            if lt>=2.7: dip=ease((lt-2.7)/.25); tgt=(bx+30,186+int(14*dip))
+            tgt=(lerp(180,bx+30,r),lerp(166,192,r)); 
+            if lt>=2.7: dip=ease((lt-2.7)/.25); tgt=(bx+30,192+int(14*dip))
             st='open' if lt<2.9 else 'grab'
             if lt>=3.0:   # sai com as pilhas
-                up=ease((lt-3.0)/.4); tgt=(lerp(bx+30,178,up),lerp(200,150,up)); 
+                up=ease((lt-3.0)/.4); tgt=(lerp(bx+30,178,up),lerp(206,150,up)); 
             end=chain_arm(im,(196,158),tgt,t,bend=-14,wob=1,state=st)
             if lt>=2.9:
                 for i in range(3): px,py=end[0]-8+i*5,end[1]-14+int(2*math.sin(t*8+i)); im.alpha_composite(img('props/pilha.png').resize((6,14),NE),(int(px),int(py)))
             if 2.7<=lt<3.0:
-                for j in range(5): d.point((int(bx+20+j*8),194-int((lt-2.7)*40)-j%3),fill=(255,240,140))
+                for j in range(5): d.point((int(bx+20+j*8),200-int((lt-2.7)*40)-j%3),fill=(255,240,140))
         else:
             r=ease((lt-3.4)/.4); end=chain_arm(im,(196,158),(lerp(178,196,r),lerp(150,158,r)),t,bend=-10,state='grab')
             for i in range(3): im.alpha_composite(img('props/pilha.png').resize((6,14),NE),(int(end[0]-8+i*5),int(end[1]-14)))
@@ -790,7 +790,7 @@ def _tile(i,t):
     elif i==3: im=Image.open(E+'cenarios/corredor_camera_0600.png').convert('RGBA'); c=(0,150,270,420)
     elif i==4: im=Image.open(E+'cenarios/sala_festas_baloes.png').convert('RGBA'); c=(0,200,270,470)
     else:
-        im=Image.open(E+'cenarios/ventilacao.png').convert('RGBA'); put(im,'personagens/mangle_odio.png',135+3*math.sin(t*14),372,.62,rot=3*math.sin(t*17)); c=(0,100,270,370)
+        im=Image.open(E+'cenarios/ventilacao.png').convert('RGBA'); put(im,'personagens/mangle_odio.png',135+3*math.sin(t*14),372,.62,rot=3*math.sin(t*17)); L_=Image.new('RGBA',im.size,(255,0,0,int(55+30*math.sin(t*12)))); im.alpha_composite(L_); c=(62,118,208,264)
     return im.crop(c).resize((74,74),NE)
 def _cursor(im,x,y,click=0):
     d=ImageDraw.Draw(im); P=[(0,0),(0,13),(4,10),(7,16),(9,15),(6,9),(11,9)]; Q=[(int(x+a),int(y+b)) for a,b in P]
