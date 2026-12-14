@@ -57,7 +57,7 @@ def sc1(t,lt):
     if t<2.6: title('00:00',70,130,(255,70,70),10,ease(t/.3)*(1-ease((t-2.2)/.4)))
     return im
 # ================= Investigação: mural de cortiça (mesmo estilo do canal) =================
-SUSP=[('tchica','TOY','CHICA',{}),('wchica','WITHERED','CHICA',{'arm':5}),('tfreddy','','FREDDY',{}),('bb','BALLOON','BOY',{}),('tbonnie','TOY','BONNIE',{}),('mangle','','MANGLE',{})]
+SUSP=[('tchica','TOY','CHICA',{}),('wchica','WITHERED','CHICA',{'arm':5}),('freddy','','FREDDY',{}),('bb','BALLOON','BOY',{}),('tbonnie','TOY','BONNIE',{}),('mangle','','MANGLE',{})]
 def polaroid(im,x,y,k,l1,l2,ap=1.,glow=False,t=0):
     if ap<=0: return
     c=Image.new('RGBA',(60,80),(0,0,0,0)); d=ImageDraw.Draw(c)
@@ -108,7 +108,7 @@ def sc5(t,lt):   # Freddy arruma o palco e come 23.1–26.4
     arm=int(seg(t,[(23.1,0),(23.5,3),(24.5,3),(24.6,0),(24.7,1),(25.9,1),(26.0,0)])); ch=int(3*abs(math.sin((t-25.2)*10))) if 25.2<t<26.3 else 0
     d.rectangle([70,330,130,340],fill=(120,80,44),outline=(60,40,20))
     fxx=int(seg(t,[(23.1,170),(24.6,170),(24.9,150),(25.9,150),(26.4,150)]))
-    s=spr('tfreddy',arm=arm,jaw=ch,tilt=int(2*math.sin(t*2)),lean=int(seg(t,[(23.1,0),(23.6,4),(24.6,4),(24.8,-2),(26.4,0)]))); put(im,s,fxx,398+int(1.5*abs(math.sin(t*2))),K)
+    s=spr('freddy',arm=arm,jaw=ch,tilt=int(2*math.sin(t*2)),lean=int(seg(t,[(23.1,0),(23.6,4),(24.6,4),(24.8,-2),(26.4,0)]))); put(im,s,fxx,398+int(1.5*abs(math.sin(t*2))),K)
     if t<24.7: cupcake(d,100,324,1)
     elif t<25.3:
         a=ease((t-24.7)/.6); cupcake(d,int(lerp(100,fxx-4,a)),int(lerp(324,300,a)),1)

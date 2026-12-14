@@ -87,7 +87,7 @@ def suspects_group(im,t,lt,n):  # grupo dos 6 suspeitos
     pos=[('tchica',{},60,250),('wchica',{},125,250),('freddy',{},190,250),('bb',{},60,330),('tbonnie',{},125,330),('mangle',{},190,330)]
 def sc2(t,lt):   # salão: Foxy examina os suspeitos 9.1–14.6
     im=salao_view(60,dim=.9); 
-    S=[('tchica',{'arm':0},196,300),('wchica',{'arm':5},146,288),('tfreddy',{},96,296),('bb',{},222,382),('tbonnie',{'arm':0},172,384),('mangle',{},122,384)]
+    S=[('tchica',{'arm':0},196,300),('wchica',{'arm':5},146,288),('freddy',{},96,296),('bb',{},222,382),('tbonnie',{'arm':0},172,384),('mangle',{},122,384)]
     appear=[11.82+.2*i for i in range(6)]
     for i,(kind,kw,x,fy) in enumerate(S):
         if t<appear[i]-.0 and t>0: 
@@ -131,7 +131,7 @@ def sc5(t,lt):   # Freddy arruma o palco e come 23.1–26.4
     ph=cl((t-24.7)/.7); arm=1 if 24.7<t<25.9 else 0
     ch=int(3*abs(math.sin((t-25.2)*10))) if 25.2<t<26.3 else 0
     d.rectangle([70,330,130,340],fill=(120,80,44),outline=(60,40,20)); cupcake(d,100,324,1,bitten=1 if t>25.3 else 0) if t<24.7 or t>=25.9 else None
-    s=spr('tfreddy',arm=arm,jaw=ch,tilt=int(2*math.sin(t*2))); put(im,s,170,398+int(1.5*abs(math.sin(t*2))),1.45)
+    s=spr('freddy',arm=arm,jaw=ch,tilt=int(2*math.sin(t*2))); put(im,s,170,398+int(1.5*abs(math.sin(t*2))),1.45)
     if 24.7<=t<25.9:
         hx=lerp(140,170,ease((t-24.7)/.6)); hy=lerp(330,300,ease((t-24.7)/.6)); cupcake(d,int(hx),int(hy-15*0),1,bitten=1 if t>25.3 else 0)
     foxy_at(im,34,404,1.4,flip=True,eye='on',lean=2,tilt=-2)
@@ -282,7 +282,7 @@ def sc14(t,lt):  # flashback na cozinha 73.4–83.1
 def sc15(t,lt):   # Freddy ocupado / Withered corre até a Cove 83.1–88.0
     if t<85.6:
         im=salao_view(270,dim=.9); d=ImageDraw.Draw(im); px=int(150+8*math.sin(t*5))
-        d.rectangle([px,225,px+26,258],fill=(150,110,60),outline=(60,40,20)); put(im,spr('tfreddy',arm=int(int(t*3)%2)*3,tilt=int(3*math.sin(t*3))),170,398,1.4)
+        d.rectangle([px,225,px+26,258],fill=(150,110,60),outline=(60,40,20)); put(im,spr('freddy',arm=int(int(t*3)%2)*3,tilt=int(3*math.sin(t*3))),170,398,1.4)
         wx=seg(t,[(83.1,-50),(84.5,40)]); st,bob=walk(t,3.4); put(im,spr('wchica',arm=0,stain=True,step=st,lean=10),wx,404+int(bob),1.4,flip=True)
         return vig(im,.5)
     im=corr_view(int(seg(t,[(85.6,0),(88.0,540)])),dim=.7); fl=lightning(t,[86.7])

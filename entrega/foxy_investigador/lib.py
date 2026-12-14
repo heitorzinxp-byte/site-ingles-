@@ -78,8 +78,8 @@ def shadow(im,x,fy,w=60,a=90):
     L=Image.new('RGBA',im.size,(0,0,0,0)); ImageDraw.Draw(L).ellipse([x-w/2,fy-5,x+w/2,fy+5],fill=(0,0,0,a)); im.alpha_composite(L)
 
 # ================= v3: braços DO PRÓPRIO SPRITE, rotacionados/encurtados em torno do ombro =================
-SHO={'tchica':((50,77),(92,77)),'wchica':((49,79),(93,79)),'tbonnie':((44,86),(97,86)),'tfreddy':((43,88),(97,88)),'bb':((46,106),(94,106))}
-POSES={'tchica':('arm',(0,2,5)),'wchica':('arm',(0,2,5)),'tbonnie':('arm',(0,2,5)),'tfreddy':('arm',(0,2,5)),'bb':('arms',('none','hold','up','point'))}
+SHO={'tchica':((50,77),(92,77)),'wchica':((49,79),(93,79)),'tbonnie':((44,86),(97,86)),'tfreddy':((43,88),(97,88)),'freddy':((43,86),(97,86)),'bb':((46,106),(94,106))}
+POSES={'tchica':('arm',(0,2,5)),'wchica':('arm',(0,2,5)),'tbonnie':('arm',(0,2,5)),'tfreddy':('arm',(0,2,5)),'freddy':('arm',(0,1,2)),'bb':('arms',('none','hold','up','point'))}
 _ARM={}
 def _pose(kind,p,**kw):
     key,vals=POSES[kind]; kw={a:b for a,b in kw.items() if a!=key}; return spr(kind,**{key:p},**kw)
@@ -132,7 +132,7 @@ def draw_arm(im,kind,x,fy,k,flip,side,target,pose=None,lo=.55,hi=1.1,**kw):
 
 def ch(im,kind,x,fy,k=1.4,flip=False,tg=None,lo=.55,hi=1.1,rest=True,gy=None,between=None,**kw):
     """personagem sem braços + braços do sprite apontando para tg={0:(x,y),1:(x,y)}; devolve pontas das mãos"""
-    if kind in ('tchica','tfreddy','tbonnie'): kw.setdefault('mic',False)
+    if kind in ('tchica','tfreddy','tbonnie','freddy'): kw.setdefault('mic',False)
     bi,_=armless(kind,**kw)
     if gy is not None: shadow(im,x,gy,int(56*k*NORM.get(kind,1)),105)
     put(im,bi,x,fy,k,flip=flip,sh=gy is None); tg=tg or {}; tips={}
@@ -186,3 +186,39 @@ def ik(S,T,L1,L2,bend=1):
     dx,dy=T[0]-S[0],T[1]-S[1]; d=max(1e-3,math.hypot(dx,dy)); d=min(d,L1+L2-.5); a=math.atan2(dy,dx)
     c=(L1*L1+d*d-L2*L2)/(2*L1*d); ang=math.acos(max(-1,min(1,c)))*bend
     E=(S[0]+L1*math.cos(a+ang),S[1]+L1*math.sin(a+ang)); H=(S[0]+d*math.cos(a),S[1]+d*math.sin(a)); return E,H
+
+# ================= gancho do Foxy: UMA arte só (extraída do sprite do próprio Foxy) =================
+HKS=1.4*1.07*CAM          # mesma escala do Foxy
+def hook_asset():
+    if 'hka' not in _C:
+        A=np.array(CL.foxy(hook=1,hook_visible=True)); B=np.array(CL.foxy(hook=1,hook_visible=False)); d=(np.abs(A.astype(int)-B.astype(int)).sum(2)>20)
+        ys,xs=np.nonzero(d); x0,y0,x1,y1=xs.min(),ys.min(),xs.max()+1,ys.max()+1
+        H=A.copy(); H[~d]=0; H=Image.fromarray(H).crop((x0,y0,x1,y1)); w,h=H.size; ext=22
+        G=Image.new('RGBA',(w,h+ext),(0,0,0,0)); G.alpha_composite(H,(0,0)); last=H.crop((0,h-1,w,h))
+        for i in range(ext): G.alpha_composite(last,(0,h+i))
+        d_=ImageDraw.Draw(G); d_.line([(w-6,h+ext-1),(w-1,h+ext-1)],fill=(14,10,12,255))   # base do cabo
+        d_.rectangle([w-7,8,w-2,16],fill=(166,170,182,255)); d_.line([(w-7,8),(w-7,16)],fill=(14,10,12,255)); d_.line([(w-1,10),(w-1,16)],fill=(14,10,12,255)); d_.line([(w-7,8),(w-2,8)],fill=(14,10,12,255))   # liga o arco ao cabo
+        _C['hka']=G; _C['hkp']=(4,16)
+    return _C['hka'],_C['hkp']
+def hook_prop(im,P,ang=0.,scale=None):
+    """desenha o gancho com a PONTA em P, girado 'ang' graus (anti-horário visual)."""
+    G,pp=hook_asset(); sc=scale or HKS; Gs=G.resize((int(G.width*sc),int(G.height*sc)),NE); q=(pp[0]*sc,pp[1]*sc)
+    S=Image.new('RGBA',(Gs.width*2+8,Gs.height*2+8),(0,0,0,0)); c=(S.width//2,S.height//2); S.alpha_composite(Gs,(int(c[0]-q[0]),int(c[1]-q[1])))
+    if ang: S=S.rotate(ang,resample=NE,center=c)
+    im.alpha_composite(S,(int(P[0]-c[0]),int(P[1]-c[1])))
+def hook_rod(P,ang,s,scale=None):
+    """ponto do cabo a 's' px (de canvas) abaixo da ponta, no eixo do cabo"""
+    sc=scale or HKS; a=math.radians(ang); dx,dy=(17-4)*sc,s
+    return (P[0]+dx*math.cos(a)+dy*math.sin(a),P[1]-dx*math.sin(a)+dy*math.cos(a))
+# posições da cabeça da Withered Chica (bico/dente) em função de crouch/lean
+_WP={}
+def wc_pts(crouch=0,lean=0):
+    k=(int(crouch),int(lean))
+    if k not in _WP:
+        im=np.array(C5.w_chica(crouch=int(crouch),lean=int(lean))); r,g,b=im[...,0].astype(int),im[...,1].astype(int),im[...,2].astype(int)
+        m=(r>200)&(g>90)&(g<160)&(b<70); m[110:]=False; ys,xs=np.nonzero(m)
+        bx,by=(xs.mean(),ys.mean()) if len(xs) else (70,50); 
+        if 'w0' not in _WP:
+            im0=np.array(C5.w_chica()); r0,g0,b0=im0[...,0].astype(int),im0[...,1].astype(int),im0[...,2].astype(int); m0=(r0>200)&(g0>90)&(g0<160)&(b0<70); m0[110:]=False; y0,x0=np.nonzero(m0); _WP['w0']=(x0.mean(),y0.mean())
+        _WP[k]=(bx,by,(71+bx-_WP['w0'][0]),(50+by-_WP['w0'][1]))
+    return _WP[k]

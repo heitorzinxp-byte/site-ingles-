@@ -9,7 +9,7 @@ def draw_cab(im,open_=0,hook_in=False):
     d=ImageDraw.Draw(im); x0,y0,x1,y1=198,150,264,330
     d.rectangle([x0,y0,x1,y1],fill=(60,40,26),outline=(24,14,8),width=3); d.rectangle([x0+5,y0+5,x1-5,y1-5],fill=(10,8,12))
     for sy in (y0+60,y0+120): d.rectangle([x0+5,sy,x1-5,sy+4],fill=(90,60,38))
-    if hook_in: im.alpha_composite(hook_img().resize((36,48),NE),(x0+20,y0+68))
+    if hook_in: hook_prop(im,(x0+22,y0+84),0)
     # porta (abre em perspectiva)
     w=int((x1-x0-6)*(1-.75*open_)); 
     if w>2:

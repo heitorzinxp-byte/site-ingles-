@@ -2,13 +2,14 @@ import sys; sys.path.insert(0,'/tmp/claude-0/s/519464560504/scratchpad/foxy/work
 from scenes import *
 import scenes3
 from scenes3 import sc1,sc2,sc3,sc4,sc5,sc6,sc7
-import scenes2,scenes4
-from scenes4 import sc3,sc6,sc7,sc14,sc17
+import scenes2,scenes4,scenes5
+from scenes4 import sc3,sc6,sc7
+from scenes5 import sc5,sc14,sc15,sc16,sc17,sc18
 from tmap import to_cont,to_out
 from pxfont import pxtext
 from lib import _C
 TEND=107.65+.35
-SCN=[(0,9.1,sc1),(9.1,14.6,sc2),(14.6,19.6,sc3),(19.6,23.1,sc4),(23.1,26.4,sc5),(26.4,32.5,sc6),(32.5,37.5,sc7),(37.5,42.4,sc8),(42.4,48.55,sc9),(48.55,52.0,sc10),(52.0,57.2,sc11),(57.2,66.9,sc12),(66.9,73.4,sc13),(73.4,83.1,sc14),(83.1,88.0,sc15),(88.0,97.1,sc16),(97.1,102.4,sc17),(102.4,TEND+1,scenes2.sc18)]
+SCN=[(0,9.1,sc1),(9.1,14.6,sc2),(14.6,19.6,sc3),(19.6,23.1,sc4),(23.1,26.4,sc5),(26.4,32.5,sc6),(32.5,37.5,sc7),(37.5,42.4,sc8),(42.4,48.55,sc9),(48.55,52.0,sc10),(52.0,57.2,sc11),(57.2,66.9,sc12),(66.9,73.4,sc13),(73.4,83.1,sc14),(83.1,88.0,sc15),(88.0,97.1,sc16),(97.1,102.4,sc17),(102.4,TEND+1,sc18)]
 FX=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf',70); FB=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Bold.otf',30)
 WD=json.load(open(WK+'/words.json'))
 FIX={'Whither':'Withered','-noite,':'noite,','-se':'se','removê':'removê','-la':'-la','acordá':'acordá','-lo.':'-lo.','pirate':'Pirate','cove.':'Cove.','À':'À','meia':'meia','1...':'1...'}
@@ -67,7 +68,7 @@ def grade(im,t,a,b):
         rr=random.Random(i); px=(rr.random()*270+t*(3+i%4)*(1 if i%2 else -1))%270; py=(rr.random()*480-t*(5+i%3))%480
         arr[int(py),int(px)]=arr[int(py),int(px)]*.4+np.array([200,210,230])*.6
     return Image.fromarray(arr.clip(0,255).astype('uint8')).convert('RGBA')
-MENT=[(17.74,'tfreddy','FREDDY'),(18.42,'wchica','WITHERED CHICA'),(34.12,'tchica','TOY CHICA'),(59.58,'tfreddy','FREDDY'),(60.28,'wchica','WITHERED CHICA'),(83.88,'tfreddy','FREDDY')]
+MENT=[(17.74,'freddy','FREDDY'),(18.42,'wchica','WITHERED CHICA'),(34.12,'tchica','TOY CHICA'),(59.58,'freddy','FREDDY'),(60.28,'wchica','WITHERED CHICA'),(83.88,'freddy','FREDDY')]
 def bubble_img(kind,name):
     key=('bub',kind,name)
     if key not in _C:
