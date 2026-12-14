@@ -2,9 +2,13 @@ import sys; sys.path.insert(0,'/tmp/claude-0/s/519464560504/scratchpad/foxy/work
 from scenes import *
 import scenes3
 from scenes3 import sc1,sc2,sc3,sc4,sc5,sc6,sc7
-import scenes2
+import scenes2,scenes4
+from scenes4 import sc3,sc6,sc7,sc14,sc17
+from tmap import to_cont,to_out
+from pxfont import pxtext
+from lib import _C
 TEND=107.65+.35
-SCN=[(0,9.1,sc1),(9.1,14.6,sc2),(14.6,19.6,sc3),(19.6,23.1,sc4),(23.1,26.4,sc5),(26.4,32.5,sc6),(32.5,37.5,sc7),(37.5,42.4,sc8),(42.4,48.55,sc9),(48.55,52.0,sc10),(52.0,57.2,sc11),(57.2,66.9,sc12),(66.9,73.4,sc13),(73.4,83.1,sc14),(83.1,88.0,sc15),(88.0,97.1,sc16),(97.1,102.4,scenes2.sc17),(102.4,TEND+1,scenes2.sc18)]
+SCN=[(0,9.1,sc1),(9.1,14.6,sc2),(14.6,19.6,sc3),(19.6,23.1,sc4),(23.1,26.4,sc5),(26.4,32.5,sc6),(32.5,37.5,sc7),(37.5,42.4,sc8),(42.4,48.55,sc9),(48.55,52.0,sc10),(52.0,57.2,sc11),(57.2,66.9,sc12),(66.9,73.4,sc13),(73.4,83.1,sc14),(83.1,88.0,sc15),(88.0,97.1,sc16),(97.1,102.4,sc17),(102.4,TEND+1,scenes2.sc18)]
 FX=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf',70); FB=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Bold.otf',30)
 WD=json.load(open(WK+'/words.json'))
 FIX={'Whither':'Withered','-noite,':'noite,','-se':'se','removê':'removê','-la':'-la','acordá':'acordá','-lo.':'-lo.','pirate':'Pirate','cove.':'Cove.','À':'À','meia':'meia','1...':'1...'}
@@ -14,6 +18,9 @@ M=[]
 for w in WD:
     if w['w'] in ('-se','-la','-lo.','-noite,') and M: M[-1]['w']+=w['w']; M[-1]['e']=w['e']
     else: M.append(dict(w))
+for w in M:
+    a_=w['s']; b_=w['e']; w['s']=to_out(a_); w['e']=to_out(max(a_,b_-1e-3))+(b_-max(a_,b_-1e-3)) if b_>a_ else w['s']+.1
+M.sort(key=lambda w:w['s'])
 # grupos de 3–5 palavras
 CH=[];cur=[]
 for w in M:
@@ -60,10 +67,35 @@ def grade(im,t,a,b):
         rr=random.Random(i); px=(rr.random()*270+t*(3+i%4)*(1 if i%2 else -1))%270; py=(rr.random()*480-t*(5+i%3))%480
         arr[int(py),int(px)]=arr[int(py),int(px)]*.4+np.array([200,210,230])*.6
     return Image.fromarray(arr.clip(0,255).astype('uint8')).convert('RGBA')
+MENT=[(17.74,'tfreddy','FREDDY'),(18.42,'wchica','WITHERED CHICA'),(34.12,'tchica','TOY CHICA'),(59.58,'tfreddy','FREDDY'),(60.28,'wchica','WITHERED CHICA'),(83.88,'tfreddy','FREDDY')]
+def bubble_img(kind,name):
+    key=('bub',kind,name)
+    if key not in _C:
+        B=Image.new('RGBA',(76,92),(0,0,0,0)); d=ImageDraw.Draw(B)
+        d.rounded_rectangle([2,2,73,70],8,fill=(34,26,20,255)); d.rounded_rectangle([4,4,71,68],7,fill=(250,246,236,255)); d.polygon([(14,66),(34,66),(10,84)],fill=(34,26,20,255)); d.polygon([(17,66),(31,66),(13,79)],fill=(250,246,236,255))
+        d.rounded_rectangle([9,9,66,46],5,fill=(14,10,22,255))
+        s=spr(kind,arm=0) if kind not in ('bb','mangle') else spr(kind); top=s.crop((18,0,122,86)); kk=min(54/top.width,36/top.height); top=top.resize((int(top.width*kk),int(top.height*kk)),NE); B.alpha_composite(top,(37-top.width//2,10+(36-top.height)//2))
+        parts=name.split(' ')
+        if len(parts)==1: pxtext(B,name,38,58,1,(40,26,20))
+        else: pxtext(B,parts[0],38,53,1,(40,26,20)); pxtext(B,parts[1],38,62,1,(40,26,20))
+        _C[key]=B
+    return _C[key]
+def bubbles(im,t):
+    slot=0
+    for i,(t0,kind,name) in enumerate(MENT):
+        d=t-(to_out(t0)-.05)
+        if 0<=d<1.55:
+            a=ease(d/.16)*(1-ease((d-1.3)/.25)); s=.35+.65*ease(d/.18)+.06*math.sin(d*12)*(1 if d<.5 else 0)
+            B=bubble_img(kind,name); w_,h_=max(1,int(B.width*s)),max(1,int(B.height*s)); B=B.resize((w_,h_),NE)
+            if a<1: B=B.copy(); B.putalpha(B.getchannel('A').point(lambda v:int(v*a)))
+            x=206 if i%2==0 else 62; y=112+(0 if i%2==0 else 0)
+            im.alpha_composite(B,(int(x-w_/2),int(y-h_/2)))
+    return im
 def frame(n):
-    t=n/FPS; POST.clear()
+    t=n/FPS; POST.clear(); tc=to_cont(t)
     for a,b,f in SCN:
-        if a<=t<b: im=grade(f(t,t-a),t,a,b); break
+        if a<=tc<b: im=grade(f(tc,tc-a),tc,a,b); break
+    im=bubbles(im.convert('RGBA'),t)
     big=im.convert('RGBA').resize((1080,1920),NE)
     # fade-in/out e transições
     if t<.4: big=Image.blend(Image.new('RGBA',big.size,(0,0,0,255)),big,ease(t/.4))

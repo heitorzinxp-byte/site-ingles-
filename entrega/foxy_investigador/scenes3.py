@@ -99,7 +99,7 @@ def sc4(t,lt,rewind=False):  # Withered Chica na tempestade 19.6–23.1
     look=int(seg(t,[(19.6,0),(20.8,-6),(21.4,0),(22.2,-6),(23.1,0)])); scare=1 if (0<t-20.3<.5 or 0<t-22<.5) else 0
     s=spr('wchica',arm=4,stain=True,tilt=look//2,lean=-4*scare,crouch=4*scare,jaw=2)
     put(im,s,175,392+int(1.2*math.sin(t*4)),K,rot=(1.5*math.sin(t*34)*(1 if scare else .25)))
-    shadow(im,175,392,70); foxy_at(im,34,404,K,flip=True,eye='on',lean=2)
+    shadow(im,175,392,70); foxy_at(im,50,404,K,flip=True,eye='on',lean=2)
     return vig(im,.6)
 def sc5(t,lt):   # Freddy arruma o palco e come 23.1–26.4
     im=salao_view(270,dim=.9); d=ImageDraw.Draw(im)
@@ -114,7 +114,7 @@ def sc5(t,lt):   # Freddy arruma o palco e come 23.1–26.4
         a=ease((t-24.7)/.6); cupcake(d,int(lerp(100,fxx-4,a)),int(lerp(324,300,a)),1)
     elif t<26.0: cupcake(d,fxx-6,296,1,bitten=1)
     else: cupcake(d,fxx-6,296+int(10*ease((t-26.0)/.3)),1,bitten=1)
-    foxy_at(im,34,404,K,flip=True,eye='on',lean=2,tilt=-2)
+    foxy_at(im,50,404,K,flip=True,eye='on',lean=2,tilt=-2)
     return vig(im,.6)
 def sc6(t,lt):   # lanternas 26.4–32.5
     im=salao_view(0,dim=.35); bx,tbx=58,214
