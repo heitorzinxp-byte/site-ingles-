@@ -2,6 +2,24 @@ import sys,subprocess,numpy as np,wave
 sys.path.insert(0,'.')
 from sfxlib import *
 from scipy import signal as sg
+
+EL='/tmp/claude-0/s/519464560504/scratchpad/cup/cupcake/audio/eleven/'
+_EC={}
+def eleven(n):
+    if n not in _EC:
+        r=subprocess.run(['ffmpeg','-loglevel','error','-i',EL+n+'.mp3','-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True).stdout
+        _EC[n]=np.frombuffer(r,dtype=np.float32).astype(float)
+    return _EC[n]
+def hiss(d,g=.5):
+    n=noise(d); y=hp(n,1200)*.6+bp(n,3000,9000)*.5; y*= (.75+.25*np.sin(t_(d)*2*np.pi*7+np.cumsum(R.randn(len(y)))*.0003)); y*=env(len(y),.05,.15); return norm(y,g)
+def metal(d=.9,g=.6,f=410):
+    t=t_(d); y=np.zeros(len(t))
+    for r,a in ((1,1),(1.52,.8),(2.31,.6),(3.07,.45),(4.18,.3),(5.43,.2)): y+=a*sine(f*r*(1+R.rand()*.01),d)*np.exp(-t*(5+r*2.5))
+    y+=hp(noise(d),2500)*np.exp(-t*60)*.7; return norm(y,g)
+def tinks(d=.35,g=.5): return norm(metal(.15,1,1300)+0*sine(1,.15),g)[:int(d*SR)]
+def mouse(g=.55): return norm(click(.012,3200,1)+np.concatenate([np.zeros(int(.085*SR)),click(.012,2200,.8)]) [:int(.012*SR)+int(.085*SR)+0].sum()*0 if False else np.concatenate([click(.015,3200,1),np.zeros(int(.07*SR)),click(.015,2300,.8)]),g)
+def shuffle(d=.35,g=.5): n=lp(noise(d),1800)*np.sin(np.linspace(0,np.pi,int(d*SR)))**2; return norm(n,g)
+def tap(g=.5): return thud(.12,220,g)
 def build(NEWT,TEND,voice_wav):
     N=int(TEND*SR); out=np.zeros(N)
     v=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',voice_wav,'-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True).stdout,dtype=np.float32).astype(float)
@@ -99,6 +117,34 @@ def build(NEWT,TEND,voice_wav):
     at(64.6,boom(1.6,45,.95),.8); at(64.6,sting(1.6,.8),.5); at(64.6,glitch(.4,.6),.35)
     at(65.2,whoosh(.6,500,2500,.6),.3); at(65.9,boom(.7,70,.8),.5); at(65.9,hit(.2,200,.6),.4)
     at(66.4,pop(.14,520,.7),.4); at(66.5,ding(1318.5,1.4,.5),.35); at(66.6,ding(1760,1.2,.4),.25)
+
+    # ============ v4: camadas ElevenLabs do vídeo anterior (arquivos já existentes) + novos efeitos ============
+    def el(to,n,g=.5,dk=.3,mx=None):
+        x=eleven(n); x=x[:int(mx*SR)] if mx else x; put(x,NEWT(to),g,dk)
+    # cama contínua: trilha de mistério do vídeo anterior, em loop sob tudo
+    mm=eleven('musica_misterio'); rep=int(np.ceil(N/len(mm)))+1; bed=np.tile(mm,rep)[:N]; bed=bed*np.minimum(1,np.arange(N)/(1.5*SR)); out+=bed*.30*(1-.55*duck)
+    el(0,'sfx_riser',.4,.4); el(2.45,'sfx_glitch_cam',.55,.3); el(5.1,'sfx_sting',.4,.3); el(3.4,'sfx_passos',.35,.5,2.5)
+    el(8.4,'sfx_whoosh',.35,.3); el(16.8,'sfx_arcade',.35,.5,5.0); el(21.5,'sfx_gameover',.35,.4)
+    el(34.7,'sfx_contagem',.45,.2); el(37.3,'sfx_rewind',.5,.2); el(37.3,'sfx_boom',.45,.2); el(40.7,'sfx_sting',.4,.3)
+    el(42.6,'sfx_flash',.35,.3); el(54.0,'sfx_riser',.3,.4); el(59.9,'sfx_pegar_cupcake',.45,.3); el(61.0,'sfx_cadeira_tremolo',.35,.5,3.0)
+    el(60.8,'sfx_relogio',.35,.4,3.5); el(62.3,'sfx_sting',.4,.3); el(64.6,'sfx_boom',.5,.1); el(64.6,'sfx_sting',.4,.1)
+    for t in (31.2,31.7,33.7,66.4): el(t,'sfx_pop',.4,.3)
+    # chiado do "sem sinal"
+    at(2.45,hiss(3.2,.7),.55,.25); at(51.4,hiss(2.2,.7),.5,.25); at(0.0,hiss(1.0,.3),.18,.5); at(54.0,hiss(.5,.4),.2,.5)
+    # metal quando a Mangle mexe na tubulação e nas câmeras
+    for t,g in ((49.45,.5),(49.8,.45),(50.8,.5),(51.4,.7),(51.55,.5),(53.6,.45),(54.5,.35),(55.4,.5),(56.2,.4),(56.6,.5),(59.3,.6),(59.6,.4),(60.0,.4),(62.0,.45)): at(t,metal(.9,1,380+int(t*13)%140),g,.3)
+    for k in range(10): at(57.0+k*.2,tinks(.2,.6),.30,.4)
+    for t in (49.9,50.3,54.1,54.8,55.0): at(t,tinks(.25,.7),.35,.4)
+    # mouse (clique duplo) nas câmeras do Toy Freddy
+    for tt in (22.58,23.4,24.1,24.75): at(tt,mouse(.8),.6,.1)
+    for tt in (22.35,22.45,23.15,23.9,24.45): at(tt,tick(.04,.5),.2)
+    for tt in (22.7,23.5,24.2,24.85): at(tt,static(.1,.5),.18)
+    # movimentos do Toy Bonnie e da Toy Chica na cozinha / Withered e Bonnie no arcade
+    for k in range(14): at(11.5+k*.38,shuffle(.3,.6),.22,.5)
+    for k in range(10): at(11.8+k*.5,tap(.5),.22,.5)
+    for t in (12.1,12.6,13.0,13.9,14.5,15.2): at(t,rattle(.3,.5),.18,.5)
+    for k in range(12): at(17.2+k*.42,servo(.14,170+k%3*30,240,.4),.18,.5)
+    for k in range(8): at(17.4+k*.6,shuffle(.25,.5),.15,.5)
     # voz e limiter
     out=out+V*1.0
     out=np.tanh(out*.9)/np.tanh(.9)

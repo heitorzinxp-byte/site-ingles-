@@ -735,6 +735,91 @@ def s14(t):
     if lt>=1.5: tag=Image.new('RGBA',(92,20),(0,0,0,0)); td=ImageDraw.Draw(tag); td.rectangle([0,0,91,19],fill=(0,0,0,200),outline=(255,60,60)); pxtext(tag,'ACORDADA!',46,10,1,(255,80,80)); im.alpha_composite(tag,(90,440))
     return camfx(im,t,.8)
 
+# ===== v4: correções =====
+def _mparts():
+    if 'mp' not in _C:
+        m=img('personagens/mangle.png').copy(); head=m.crop((0,0,194,126)); body=m.copy(); bd=ImageDraw.Draw(body)
+        bd.rectangle([0,0,194,125],fill=(0,0,0,0))
+        bd.rectangle([0,162,78,262],fill=(0,0,0,0)); bd.rectangle([122,100,194,262],fill=(0,0,0,0))   # tira os braços/mãos do sprite (desenhados no rig)
+        hm=Image.new('L',(194,126),0); ImageDraw.Draw(hm).rectangle([42,0,160,125],fill=255); head.putalpha(Image.composite(head.split()[3],Image.new('L',(194,126),0),hm))
+        _C['mp']=(body,head)
+    return _C['mp']
+SH_L=(84,168); SH_R=(116,168)
+def _bonnie_1arm():
+    if 'b1' not in _C:
+        b=img('personagens/bonnie_original.png').copy(); ImageDraw.Draw(b).rectangle([93,106,140,142],fill=(0,0,0,0)); _C['b1']=b
+    return _C['b1']
+def s4(t):
+    im=Image.open(E+'cenarios/sala_de_jogos_reutilizado.png').convert('RGBA'); lt=t-16.8
+    k=0.95; AX=138; AFY=410; FLOOR=416
+    jx=math.sin(t*3.2)*.9; press=int(t*4.5)%3; pr=press if (t*4.5)%1<.55 else -1
+    ar=gfx2.arcade(t,jx,pr,pr>=0 and press==0).resize((int(144*k),int(300*k)),NE); ax0=AX-ar.width//2; ay0=AFY-ar.height
+    L=Image.new('RGBA',im.size,(0,0,0,0)); dl=ImageDraw.Draw(L); dl.ellipse([ax0-10,AFY-8,ax0+ar.width+10,AFY+10],fill=(0,0,0,110))
+    dl.ellipse([8,FLOOR-9,100,FLOOR+9],fill=(0,0,0,120)); dl.ellipse([180,FLOOR-9,276,FLOOR+9],fill=(0,0,0,120)); im.alpha_composite(L.filter(ImageFilter.GaussianBlur(3)))
+    im.alpha_composite(ar,(ax0,ay0))
+    def loc(p): return (ax0+p[0]*k, ay0+p[1]*k)
+    jx0,jy0=loc(gfx2.JOY); jx0+=5*jx*k; jy0-=14*k
+    # Withered: escala resolvida para que os pés fiquem no chão e a mão alcance o joystick
+    sp1=img('personagens/withered_bonnie_braco.png'); hx1,hy1=gfx2.hand_of(sp1,'right'); kc=.6
+    kc=(FLOOR-jy0)/(sp1.height-hy1); kc=min(.75,max(.5,kc)); sp=sc('personagens/withered_bonnie_braco.png',kc); hx,hy=gfx2.hand_of(sp,'right')
+    wx=int(jx0-hx); wy=FLOOR-sp.height-int(1*abs(math.sin(t*7))); im.alpha_composite(sp,(wx,wy+ (0)))
+    # mão do Withered encosta no joystick
+    # Bonnie: um braço do sprite + um braço desenhado
+    kb=1.12; bs=_bonnie_1arm(); bsp=bs.resize((int(bs.width*kb),int(bs.height*kb)),NE).transpose(Image.FLIP_LEFT_RIGHT)
+    bb=bsp.split()[3].getbbox(); bob=int(2*abs(math.sin(t*9+1.3)))
+    bx0=int(228-bsp.width/2); by0=FLOOR-bb[3]-bob; im.alpha_composite(bsp,(bx0,by0))
+    shx,shy=bx0+bsp.width/2-20*kb,by0+80*kb
+    bx_,by_=loc(gfx2.BTN[max(pr,0)]); hxp,hyp=bx_+10,by_-(1 if pr>=0 else 6)+4
+    d=ImageDraw.Draw(im); mid=((shx+hxp)/2,(shy+hyp)/2+8)
+    for col,w_ in (((20,14,40),9),((90,60,170),6),((130,100,210),3)): d.line([(int(shx),int(shy)),(int(mid[0]),int(mid[1])),(int(hxp),int(hyp))],fill=col,width=w_)
+    d.ellipse([hxp-6,hyp-6,hxp+6,hyp+6],fill=(140,110,215),outline=(20,14,40))
+    return vig_(im,.4)
+# ---- Toy Freddy nas 6 câmeras (cada quadradinho com cena ao vivo)
+def _tile(i,t):
+    if i==0: im=s3(11.3+((t*2.2)%5)); c=(0,150,270,420)
+    elif i==1: im=s4(17.0+((t*2)%5)); c=(0,200,270,470)
+    elif i==2: im=Image.open(E+'cenarios/sala_festas_baloes.png').convert('RGBA'); put(im,'personagens/toy_freddy.png',135,440,.5); c=(0,200,270,470)
+    elif i==3: im=Image.open(E+'cenarios/corredor_camera_0600.png').convert('RGBA'); c=(0,150,270,420)
+    elif i==4: im=Image.open(E+'cenarios/sala_festas_baloes.png').convert('RGBA'); c=(0,200,270,470)
+    else:
+        im=Image.open(E+'cenarios/ventilacao.png').convert('RGBA'); put(im,'personagens/mangle_odio.png',135+3*math.sin(t*14),372,.62,rot=3*math.sin(t*17)); c=(0,100,270,370)
+    return im.crop(c).resize((74,74),NE)
+def _cursor(im,x,y,click=0):
+    d=ImageDraw.Draw(im); P=[(0,0),(0,13),(4,10),(7,16),(9,15),(6,9),(11,9)]; Q=[(int(x+a),int(y+b)) for a,b in P]
+    d.polygon([(a+1,b+1) for a,b in Q],fill=(0,0,0)); d.polygon(Q,fill=(255,255,255),outline=(0,0,0))
+    if click>0: d.ellipse([x-5-click*10,y-5-click*10,x+5+click*10,y+5+click*10],outline=(255,255,255),width=1)
+def s5(t):  # 22.3–25.3
+    lt=t-22.3; MON=[(12,60),(98,60),(184,60),(12,150),(98,150),(184,150)]
+    # cronograma: (início,fim,tipo,índice)
+    TL=[(0,.4,'g',0),(.4,.95,'c',0),(.95,1.15,'g',1),(1.15,1.65,'c',1),(1.65,1.85,'g',5),(1.85,2.3,'c',5),(2.3,2.5,'g',4),(2.5,3.1,'c',4)]
+    for a,b,k,i in TL:
+        if a<=lt<b: break
+    if k=='g':
+        im=Image.open(E+'cenarios/sala_seguranca_monitores.png').convert('RGBA')
+        for j,(x,y) in enumerate(MON):
+            tl=_tile(j,t); tl=camfx(tl.resize((74,74)),t+j,.4) if False else tl
+            ov=Image.new('RGBA',(74,74),(40,90,70,38)); tl=tl.convert('RGBA'); tl.alpha_composite(ov)
+            for yy in range(0,74,3): ImageDraw.Draw(tl).line([(0,yy),(73,yy)],fill=(0,0,0,50))
+            im.alpha_composite(tl,(x,y))
+        d=ImageDraw.Draw(im); x,y=MON[i]; d.rectangle([x-3,y-3,x+77,y+77],outline=(255,255,255),width=2)
+        # cursor: sai da posição anterior e chega no quadradinho
+        prev=[j for a2,b2,k2,j in TL if b2<=a and k2=='c']; px,py=(MON[prev[-1]][0]+37,MON[prev[-1]][1]+37) if prev else (135,235)
+        q=ease((lt-a)/max(.01,(b-a)*.7)); cx_=lerp(px,x+40,q); cy_=lerp(py,y+42,q); _cursor(im,cx_,cy_,click=max(0,(lt-(a+(b-a)*.7))/((b-a)*.3)) if q>=1 else 0)
+        put(im,'personagens/toy_freddy.png',135+2*math.sin(t*2),510,.62,rot=-1.5*math.sin(t*1.7)); pxtext(im,'05:50',135,40,2,(255,255,255),(0,0,0)); return camfx(vig_(im),t,.15)
+    u=(lt-a)/(b-a); zin=ease(u*4) if u<.25 else 1
+    if i==0: fr=hudcam(s3(11.3+(lt-a)*3.4),t,'CAM 01  COZINHA')
+    elif i==1: fr=hudcam(s4(17.0+(lt-a)*2),t,'CAM 02  JOGOS')
+    elif i==5:
+        im=Image.open(E+'cenarios/ventilacao.png').convert('RGBA'); put(im,'personagens/mangle_odio.png',135+4*math.sin(t*14),372,.62,rot=3*math.sin(t*17),sy=1+.015*math.sin(t*9))
+        L=Image.new('RGBA',im.size,(0,0,0,0)); ImageDraw.Draw(L).ellipse([60,120,210,330],fill=(255,0,0,int(30+18*math.sin(t*12)))); im.alpha_composite(L.filter(ImageFilter.GaussianBlur(12))); fr=hudcam(im,t,'CAM 06  VENTILACAO')
+    else:   # balões: só um leve zoom no balão caído
+        base=Image.open(E+'cenarios/sala_festas_baloes.png').convert('RGBA'); z=lerp(1.0,1.22,ease(u)); cw,chh=270/z,480/z; fx,fy=100,384
+        x0=max(0,min(270-cw,fx-cw*.45)); y0=max(0,min(480-chh,fy-chh*.78)); fr=hudcam(base.crop((int(x0),int(y0),int(x0+cw),int(y0+chh))).resize((270,480),NE),t,'CAM 05  FESTAS')
+    if u<.25:   # expansão a partir do quadradinho
+        x,y=MON[i]; s_=lerp(74/270,1,zin); w_,h_=max(8,int(270*s_)),max(8,int(480*s_)); bg=Image.open(E+'cenarios/sala_seguranca_monitores.png').convert('RGBA'); sm=fr.resize((w_,h_),NE)
+        cx_=lerp(x+37,135,zin); cy_=lerp(y+37,240,zin); bg.alpha_composite(sm,(int(cx_-w_/2),int(cy_-h_/2))); return bg
+    return fr
+
 SCN=[(0,8.4,s1),(8.4,11.3,s2),(11.3,16.8,s3),(16.8,22.3,s4),(22.3,25.3,s5),(25.3,28.2,s6),(28.2,37.3,s7),(37.3,42.6,s8),(42.6,47.5,s9),(47.5,49.4,s10),(49.4,53.4,s11),(53.4,56.9,s12),(56.9,60.8,s13),(60.8,64.6,s14),(64.6,99,s15)]
 
 def frame(n):
