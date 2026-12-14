@@ -1,0 +1,65 @@
+import sys,subprocess,wave,numpy as np
+sys.path.insert(0,'/tmp/claude-0/s/519464560504/scratchpad/foxy/work')
+from sfxlib import *
+TEND=108.0; N=int(TEND*SR); out=np.zeros(N)
+v=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i','narr.mp3','-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True).stdout,dtype=np.float32).astype(float)
+V=np.zeros(N); V[:min(N,len(v))]=v[:N]
+w=int(.05*SR); e=np.sqrt(np.convolve(V**2,np.ones(w)/w,'same')); e=lp(e,6,1); duck=lp(np.clip(e/.04,0,1),3,1); duck=np.clip(duck,0,1)
+def put(x,t,g=1.,dk=0.):
+    s=int(t*SR)
+    if s>=N or s<0: return
+    x=x[:N-s]; seg_=np.arange(s,s+len(x)); out[s:s+len(x)]+=x*g*(1-dk*duck[seg_])
+def music(a,b,x,g,fi=.6,fo=.8,dk=.62):
+    d=b-a; m=x(d)[:int(d*SR)]; n=min(len(m),N-int(a*SR)); m=m[:n]*np.minimum(1,np.arange(n)/(fi*SR))*np.minimum(1,(n-np.arange(n))/(fo*SR)); s=int(a*SR); seg_=np.arange(s,s+n); out[s:s+n]+=m*g*(1-dk*duck[seg_])
+def amb(a,b,fn,g,dk=.5): d=b-a; x=fn(d); put(x*np.minimum(1,np.arange(len(x))/(.8*SR))*np.minimum(1,(len(x)-np.arange(len(x)))/(.8*SR)),a,g,dk)
+def rainamb(d,g=.5): n=noise(d); y=bp(n,1500,7000)*.7+hp(n,6000)*.25; return norm(y*(.8+.2*np.sin(t_(d)*2*np.pi*.4)),g)
+def wind(d,g=.5): n=lp(noise(d),500); return norm(n*(.6+.4*np.sin(t_(d)*2*np.pi*.17+1)),g)
+def thunder(g=.8): d=2.8; t=t_(d); n=lp(noise(d),260)*np.exp(-t*1.1)*(1+.6*np.sin(t*9)); n+=sine(np.linspace(80,35,len(t)),d)*np.exp(-t*1.6)*.7; return norm(n*env(len(t),.03,.8),g)
+def metalclank(g=.6): return norm(sine(520,.5)*np.exp(-t_(.5)*9)+sine(1330,.5)*np.exp(-t_(.5)*14)*.6+hp(noise(.5),3000)*np.exp(-t_(.5)*50)*.5,g)
+def bite(g=.5): d=.18; t=t_(d); return norm(hp(noise(d),600)*np.exp(-t*30)+sine(180,d)*np.exp(-t*25)*.5,g)
+def chew(g=.4): return norm(lp(noise(.1),900)*np.sin(np.linspace(0,np.pi,int(.1*SR)))**2,g)
+def paper(g=.4): return norm(hp(noise(.35),2500)*(np.random.RandomState(2).rand(int(.35*SR))>.4)*np.exp(-t_(.35)*6),g)
+def scrape(d=.5,g=.4): return norm(bp(noise(d),2500,6000)*(.6+.4*np.sin(t_(d)*2*np.pi*14))*np.exp(-t_(d)*2),g)
+# ---------------- música ----------------
+music(0,9.1,lambda d:mus_hook(d,.6),.40,.5,.8); music(9.1,66.9,lambda d:mus_invest(d,92,.6),.38,.8,.6)
+music(66.9,69.4,lambda d:mus_tension(d,.6),.4,.3,.3)           # corta no close da mancha
+music(72.6,102.3,lambda d:mus_tension(d,.6),.42,.8,.4)
+music(102.5,108,lambda d:mus_end(d,.6),.5,.1,.8)
+# camadas contínuas: vento/zumbido nunca deixam silêncio
+amb(0,108,lambda d:hum(d,55,.5),.07,.4)
+for a,b in ((0,9.1),(88,97.1)): amb(a,b,lambda d:wind(d,.6),.12); 
+amb(19.6,23.1,lambda d:rainamb(d,.6),.2); amb(88,97.1,lambda d:rainamb(d,.6),.22); amb(69.6,72.4,lambda d:rainamb(d,.5),.07,.2); amb(83.1,88,lambda d:rainamb(d,.5),.1)
+for t in (3.4,6.9,20.3,22.0,38.8,86.7,89.4,92.9,94.4): put(thunder(.8),t,.55,.4)
+# ---------------- efeitos ----------------
+put(click(.03,2400,.9),.05,.5); put(blip(880,.08,.5),.12,.3); put(hit(.3,70,.6),.2,.3)
+put(servo(.6,140,360,.5),1.12,.4,.4); put(metalclank(.5),1.4,.3,.4); put(servo(.5,200,400,.5),3.1,.35,.4); put(chain(.4,.5,6),3.3,.3,.4)
+put(metalclank(.7),4.4,.55,.2); put(boom(.6,70,.7),4.4,.4,.2)
+for k,t in enumerate((6.1,6.6)): put(servo(.25,300,200,.4),t,.25,.5)
+for k in range(6): put(step(.7),8.3+k*.17,.35,.4)
+put(sting(1.6,.7),9.14,.45,.3)
+for i in range(6): put(ding(660+i*55,.5,.4),11.82+.2*i,.22,.5); put(step(.5),9.8+i*.3,.25,.5)
+put(thud(.3,100,.7),14.7,.5,.4); put(paper(.5),15.1,.5,.5); put(ding(1568,.9,.4),15.6,.18,.5); put(ding(1976,.9,.4),17.75,.18,.5); put(ding(1568,.9,.4),18.45,.18,.5)
+put(scrape(.5,.5),23.7,.35,.5); put(thud(.2,150,.6),24.6,.3,.5); put(paper(.4),24.9,.4,.5); put(bite(.7),25.3,.5,.4)
+for k in range(5): put(chew(.5),25.55+k*.16,.4,.5)
+put(click(.03,1500,.9),26.5,.5); put(click(.03,1900,.9),27.3,.5); put(shuffle(.4,.5) if False else lp(noise(.4),1500)*.15,28,.3,.5)
+for t in (29.1,30.2,31.0): put(servo(.3,500,420,.4),t,.15,.5)
+put(servo(.6,120,260,.5),32.7,.3,.5); put(twang(180,.9,.5),33.4,.3,.5); put(chain(.5,.5,6),34.4,.2,.5)
+put(riser(1.4,.4,200,1800),42.0,.25,.4)
+put(pop(.14,700,.8),45.1,.5); put(click(.03,2200,.9),45.15,.5); put(pop(.14,560,.8),47.2,.5); put(click(.03,2000,.9),47.25,.5)
+put(hit(.35,150,.9),48.58,.7); put(hit(.35,130,.9),49.64,.7); put(hit(.35,110,.9),50.54,.75)
+put(sweep(2000,200,.8)*.3*env(int(.8*SR),.02,.5),51.3,.5,.3)
+put(riser(1.0,.4,200,1600),52.0,.0)
+for t in (57.24,61.38,63.88): put(sweep(1800,150,.55)*.35*env(int(.55*SR),.02,.3),t-.2,.5,.3); put(glitch(.25,.5),t,.3,.3)
+put(boom(1.6,45,.9),69.38,.7); put(metalclank(.8),69.5,.35)       # pista: grave metálico
+for k in range(6): put(step(.7),75.0+k*.3,.3,.5)
+put(paper(.5),76.6,.5,.5); put(bite(.7),76.9,.4,.4); put(squeak(.3,500,.3),78.2,.2,.5)
+for k in range(6): put(step(.7),83.2+k*.15,.3,.4)
+put(servo(.5,200,320,.5),90.5,.3,.4); put(click(.02,1800,.9),94.1,.4,.3); put(metalclank(.4),94.16,.4,.3)
+for k in range(5): put(step(.5),95.5+k*.2,.25,.4)
+for k in range(8): put(scrape(.15,.5),99.9+k*.22,.18,.5)
+put(click(.03,1200,.9),102.0,.5,.3); put(servo(.4,150,300,.5),102.15,.3,.3)
+put(sting(1.6,.8),102.64,.55,.2); put(hit(.3,90,.9),103.45,.6,.2); put(metalclank(.5),105.0,.45,.3); put(pop(.14,620,.8),106.66,.5)
+out=out+V*1.0; out=np.tanh(out*.9)/np.tanh(.9)
+pcm=(np.clip(out,-1,1)*32767).astype('<i2')
+with wave.open('mix.wav','wb') as wv: wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(SR); wv.writeframes(pcm.tobytes())
+w=SR//2; r=[float(np.sqrt((out[i:i+w]**2).mean())) for i in range(0,int(107.5*SR)-w,w)]; print('min rms',round(min(r),3),'median',round(float(np.median(r)),3),'peak',round(float(np.abs(out).max()),2))

@@ -1,0 +1,58 @@
+import sys; sys.path.insert(0,'/tmp/claude-0/s/519464560504/scratchpad/foxy/work')
+from scenes import *
+import scenes2
+TEND=107.65+.35
+SCN=[(0,9.1,sc1),(9.1,14.6,sc2),(14.6,19.6,sc3),(19.6,23.1,sc4),(23.1,26.4,sc5),(26.4,32.5,sc6),(32.5,37.5,sc7),(37.5,42.4,sc8),(42.4,48.55,sc9),(48.55,52.0,sc10),(52.0,57.2,sc11),(57.2,66.9,sc12),(66.9,73.4,sc13),(73.4,83.1,sc14),(83.1,88.0,sc15),(88.0,97.1,sc16),(97.1,102.4,scenes2.sc17),(102.4,TEND+1,scenes2.sc18)]
+FX=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf',70); FB=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Bold.otf',30)
+WD=json.load(open(WK+'/words.json'))
+FIX={'Whither':'Withered','-noite,':'noite,','-se':'se','removê':'removê','-la':'-la','acordá':'acordá','-lo.':'-lo.','pirate':'Pirate','cove.':'Cove.','À':'À','meia':'meia','1...':'1...'}
+for w in WD: w['w']=FIX.get(w['w'],w['w'])
+# junta tokens com hífen
+M=[]
+for w in WD:
+    if w['w'] in ('-se','-la','-lo.','-noite,') and M: M[-1]['w']+=w['w']; M[-1]['e']=w['e']
+    else: M.append(dict(w))
+# grupos de 3–5 palavras
+CH=[];cur=[]
+for w in M:
+    cur.append(w); tx=' '.join(x['w'] for x in cur)
+    if len(cur)>=4 or tx[-1] in '.?!' or (len(cur)>=3 and tx[-1]==',') :
+        CH.append(cur); cur=[]
+if cur: CH.append(cur)
+def subs(big,t):
+    c=None
+    for i,g in enumerate(CH):
+        a=g[0]['s']; b=(CH[i+1][0]['s'] if i+1<len(CH) else g[-1]['e']+.4)
+        if a-.05<=t<min(b,g[-1]['e']+.7): c=g; break
+    if not c: return big
+    d=ImageDraw.Draw(big,'RGBA'); ws=[x['w'] for x in c]; txt=' '.join(ws); F_=FX
+    wd=d.textlength(txt,font=F_)
+    if wd>980: F_=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf',int(70*980/wd)); wd=d.textlength(txt,font=F_)
+    x=540-wd/2; y=1655; sp=d.textlength(' ',font=F_)
+    for x_ in c:
+        a=x_['s']; act=a<=t<x_['e']+.05 or (t>=a and x_ is c[-1])
+        col=(255,222,60) if act else (255,255,255) if t>=a else (170,170,180)
+        d.text((x,y),x_['w'],font=F_,fill=col,anchor='lm',stroke_width=9,stroke_fill=(10,6,14)); ww=d.textlength(x_['w'],font=F_)
+        x+=ww+sp
+    return big
+def post(big,t):
+    d=ImageDraw.Draw(big,'RGBA')
+    for p in POST:
+        if p[0]=='t':
+            _,txt,y,size,col,st,a=p; f=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Black.otf',int(size*1.1)); L=Image.new('RGBA',big.size,(0,0,0,0)); ld=ImageDraw.Draw(L)
+            wd=ld.textlength(txt,font=f)
+            if wd>1000: f=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Black.otf',int(size*1.1*1000/wd))
+            ld.text((540,y*4),txt,font=f,fill=col+(int(255*a),),anchor='mm',stroke_width=st,stroke_fill=(0,0,0,int(255*a))); big.alpha_composite(L) if big.mode=='RGBA' else big.paste(L,(0,0),L)
+        elif p[0]=='p':
+            _,txt,(x,y),size=p; f=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Black.otf',size*4); d.text((x*4,y*4),txt,font=f,fill=(90,50,0),anchor='mm')
+    return big
+def frame(n):
+    t=n/FPS; POST.clear()
+    for a,b,f in SCN:
+        if a<=t<b: im=f(t,t-a); break
+    big=im.convert('RGBA').resize((1080,1920),NE)
+    # fade-in/out e transições
+    if t<.4: big=Image.blend(Image.new('RGBA',big.size,(0,0,0,255)),big,ease(t/.4))
+    post(big,t); big=big.convert('RGB'); big=subs(big,t); d=ImageDraw.Draw(big,'RGBA'); d.text((540,1840),'heitorzinxp',font=FB,fill=(255,255,255,90),anchor='mm'); return big
+if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='frames':
+    for t in sys.argv[2:]: frame(int(float(t)*FPS)).resize((360,640)).save(WK+f'/fr_{t}.png')
