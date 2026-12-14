@@ -43,7 +43,7 @@ def rms_to(y,r,lim=.92):
     return y*(lim/pk) if pk>lim else y
 head_src=load(A+'/narracao_heitor_v2_agil.wav'); W0=json.load(open(H+'/palavras_v2.json'))
 CUT=33.40; head=head_src[:int(CUT*SR)].copy(); head[-int(.04*SR):]*=np.linspace(1,0,int(.04*SR))
-l6,w6=proc(load(V+'linha6_v3.mp3'),words_from_alignment(json.load(open(V+'linha6_v3.json'))),1.18); l6=rms_to(l6,.20)
+l6,w6=proc(load(V+'linha6_v4.mp3'),words_from_alignment(json.load(open(V+'linha6_v4.json'))),1.18); l6=rms_to(l6,.20)
 ct,wc=proc(load(V+'contagem_v3.mp3'),words_from_alignment(json.load(open(V+'contagem_v3.json')))); ct=rms_to(ct,.19)
 sw,ws=proc(load(V+'sussurro.mp3'),words_from_alignment(json.load(open(V+'sussurro.json')))); sw=rms_to(sw,.16)
 TAIL_OLD=51.25; tail=head_src[int(TAIL_OLD*SR):]

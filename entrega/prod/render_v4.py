@@ -33,7 +33,7 @@ LK, IN, CM, QR, V3S = (WO(w, 6) for w in ('like,', 'inscreva-se', 'comente', 'Qu
 C3, C2, C1 = (WO(w) for w in ('3...', '2...', '1...'))
 RUN = os.environ.get('RUN', 'run4_final'); OUT = f'{HERE}/runs/{RUN}'; SCR = R.SCR
 ELV = HERE + '/../audio/eleven/'
-R.KW.update({'foxy': (255, 150, 70), 'bonnie': (190, 140, 255), 'chica': (255, 214, 64), 'arcade': (90, 220, 255), 'babador': (255, 120, 190),
+R.KW.update({'revelar': (255, 214, 64), 'foxy': (255, 150, 70), 'bonnie': (190, 140, 255), 'chica': (255, 214, 64), 'arcade': (90, 220, 255), 'babador': (255, 120, 190),
              'like': (255, 90, 120), 'inscreva': (255, 90, 90), 'inscrevase': (255, 90, 90), 'canal': (255, 214, 64), 'comente': (90, 220, 255), 'ladrão': (255, 84, 84), 'ladrao': (255, 84, 84),
              'quatro': (255, 214, 64), 'vinte': (255, 214, 64), 'cinquenta': (255, 214, 64), 'nove': (255, 214, 64), 'refeitório': (255, 214, 64), 'refeitorio': (255, 214, 64), 'resolvido': (90, 255, 140),
              'gancho': (255, 150, 70), 'cove': (255, 150, 70), 'pirate': (255, 150, 70), 'cozinha': (255, 214, 64), 'capuz': (255, 214, 64), 'palpite': (255, 214, 64)})
