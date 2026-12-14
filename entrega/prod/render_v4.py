@@ -15,14 +15,22 @@ from scenery import hood, cupcake as _cc
 from pxfont import pxtext
 
 FPS = 30; T0 = 13.0; NE = Image.NEAREST
-ANCH = json.load(open(HERE + '/anchors_v4.json')); NEWP = [a for a, b in ANCH]; OLDP = [b for a, b in ANCH]; TEND = NEWP[-1]
+ANCH = json.load(open(HERE + '/anchors_v4.json')); NEWP = [a for a, b in ANCH]; OLDP = [b for a, b in ANCH]; TEND = NEWP[-1]  # (definições de palavras abaixo)
 R.WORDS = json.load(open(HERE + '/palavras_v4.json')); R.CHUNKS = R.build_chunks(); R.NARR = HERE + '/../audio/narracao_v4.wav'
+def WO(w, line=None, nth=0):
+    """tempo de roteiro (antigo) em que a palavra w começa na narração nova"""
+    c = [k for k in R.WORDS if k['w'] == w and (line is None or k['line'] == line)]; return O(c[nth]['s'])
 def O(tn):
     """tempo novo (narração v4) -> tempo do roteiro de cenas (antigo)"""
     return tn if tn < 33.85 else float(np.interp(tn, NEWP[2:], OLDP[2:]))
+def WN(w, line=None, nth=0):
+    return [k for k in R.WORDS if k['w'] == w and (line is None or k['line'] == line)][nth]['s']
+def O_inv(to): return N(to)
 def N(to):
     """tempo do roteiro -> tempo novo (para posicionar efeitos)"""
     return to if to < 33.85 else float(np.interp(to, OLDP[2:], NEWP[2:]))
+LK, IN, CM, QR, V3S = (WO(w, 6) for w in ('like,', 'inscreva-se', 'comente', 'Quem', 'Você'))
+C3, C2, C1 = (WO(w) for w in ('3...', '2...', '1...'))
 RUN = os.environ.get('RUN', 'run4_final'); OUT = f'{HERE}/runs/{RUN}'; SCR = R.SCR
 ELV = HERE + '/../audio/eleven/'
 R.KW.update({'foxy': (255, 150, 70), 'bonnie': (190, 140, 255), 'chica': (255, 214, 64), 'arcade': (90, 220, 255), 'babador': (255, 120, 190),
@@ -106,54 +114,57 @@ def sc_foxy(t):
     return vig(bg, .28)
 
 # ================================================================ sala de jogos (suspeito 2 e reconstrução)
-ARC = (60, 130)                                  # canto sup. esq. do arcade (96x196)
-HOODP = (240, 266); BS = .8; BFY = 335
+ARCS = 1.25; AX, AY = 75, 85                     # arcade ampliado 1,25x, centralizado (x 75-195), topo em y 85, base em y 330
+HOODP = (240, 266); BS = .72; BFY = 345; BX0 = 135
+def apt(px, py): return (AX + px * ARCS, AY + py * ARCS)
 def w2s(x, wx, wy): return (70 + (wx - x) / BS, 188 + (wy - BFY) / BS)
 def joy(t): return max(-1, min(1, .75 * math.sin(t * 1.9) + .25 * math.sin(t * 4.3 + 1)))
+SEQ = (0, 1, 2, 1)
 def bonnie_state(t):
-    """Bonnie de costas jogando: mão nos botões (aperta no ritmo do jogo), cabeça acompanha o manche; perde 3x (soca o painel); desiste; levanta, pega o capuz e sai"""
-    x = 165; step = 0; crouch = 0; lean = 0; tilt = 0; eyes = "on"; jaw = 0; back = True; lose = False; press = 0
+    """Bonnie de costas, centralizado no arcade, usando as duas mãos: esquerda no manche, direita nos botões. Perde 3x (soca o painel com as duas), desiste, levanta, pega o capuz e sai"""
+    x = BX0; step = 0; crouch = 0; lean = 0; tilt = 0; eyes = "on"; jaw = 0; back = True; lose = False; press = 0
     j = joy(t); hood_in_hand = False; hood_on_table = True
-    btn = [(ARC[0] + 76, ARC[1] + 148), (ARC[0] + 62, ARC[1] + 148)]
-    pr = (int(t * 7) % 2); tw = (t * 7) % 1
-    hl = w2s(x, btn[pr][0] + 2, btn[pr][1] - (4 if tw < .5 else 9)); press = (1 << (2 - pr)) if tw < .5 else 0
-    hr = (100, 126)
+    sx, sy = apt(24 + 5 * j, 139); hl = w2s(x, sx, sy)                              # esquerda agarra a bola do manche
+    ph = t * 6.5; bi = SEQ[int(ph) % 4]; down = (ph % 1) < .5; bx_, by_ = apt(48 + 14 * bi, 148)
+    hr = w2s(x, bx_, by_ - (1 if down else 8)); press = (1 << (2 - bi)) if down else 0   # direita alterna entre os 3 botões
     lean = int(round(2 * j)); tilt = int(round(3 * j)); crouch = int(round(1.2 * abs(math.sin(t * 5))))
-    if t >= 58.3 and t < 63.4:
+    if 58.3 <= t < 63.4:
         L = [(58.4, 59.4), (60.1, 61.0), (61.7, 63.0)]
         for i, (a, b) in enumerate(L):
             if a <= t < b:
-                lose = True; ph = (t - a) * (8 + 6 * i)
-                hl = w2s(x, btn[0][0] - 6, btn[0][1] - 10 + (9 * abs(math.sin(ph)) if i > 0 else 0)); hr = (96 + 2 * math.sin(ph * 1.3), 100 - 10 * abs(math.sin(ph))) if i > 0 else (100, 126)
-                lean = int(round((i + 1) * 2 * math.sin(t * (18 + 4 * i)))); tilt = int(round((i + 1) * 2.5 * math.sin(t * 24))); crouch = 0; press = 7 if i > 0 and math.sin(ph) > .6 else 0
-        if not lose and t < 62.9 and t >= 59.4: pass
-        if t >= 62.9:                                       # desiste: ombros caídos
-            k = ease((t - 62.9) / .5); crouch = int(round(5 * k)); lean = int(round(-3 * k)); tilt = int(round(-3 * k)); hl = w2s(x, ARC[0] + 100, 300); hr = (100, 138); press = 0
+                lose = True; q = (t - a) * (8 + 6 * i); u = t - a
+                if i == 0 and u < .45:                                                  # 1ª derrota: leva as mãos à cabeça
+                    hl = w2s(x, *apt(8, 60)); hr = w2s(x, *apt(88, 60))
+                else:                                                                   # 2ª e 3ª: soca o painel com as duas mãos, alternando
+                    s1 = abs(math.sin(q)); s2 = abs(math.sin(q + 1.57)); hl = w2s(x, *apt(30, 118 + 22 * (1 - s1))); hr = w2s(x, *apt(66, 118 + 22 * (1 - s2))); press = 7 if max(s1, s2) > .85 else 0
+                lean = int(round((i + 1) * 2 * math.sin(t * (18 + 4 * i)))); tilt = int(round((i + 1) * 2.5 * math.sin(t * 24))); crouch = 0
+        if t >= 62.9:                                       # desiste: ombros caídos, mãos soltas
+            k = ease((t - 62.9) / .5); crouch = int(round(5 * k)); lean = int(round(-3 * k)); tilt = int(round(-3 * k)); hl = w2s(x, *apt(14, 150)); hr = w2s(x, *apt(82, 150)); press = 0
     elif t >= 63.4:
-        k = 1 if t < 65.2 else 1 - ease((t - 65.2) / .5); crouch = int(round(5 * k)); lean = int(round(-3 * k)); tilt = int(round(-3 * k)); hl = (34, 136); hr = (100, 138); press = 0
+        k = 1 if t < 65.2 else 1 - ease((t - 65.2) / .5); crouch = int(round(5 * k)); lean = int(round(-3 * k)); tilt = int(round(-3 * k)); hl = w2s(x, *apt(14, 150)); hr = w2s(x, *apt(82, 150)); press = 0
         if t >= 65.35: back = False; hl = (34, 128); hr = arms.idle(t, 1, amp=1.2); lean = 0; tilt = 0
         if 65.7 <= t < 68.9:
-            if t < 66.9: x = lerp(165, 214, ease((t - 65.7) / 1.2)); mv = 1
+            if t < 66.9: x = lerp(BX0, 214, ease((t - 65.7) / 1.2)); mv = 1
             elif t < 67.5: x = 214; mv = 0
             else: x = lerp(214, 340, ease((t - 67.5) / 1.4) ** 1.3); mv = 1
             if mv: step = 1 if math.sin(t * 2 * math.pi / .5) > 0 else -1
-            if 66.5 <= t < 67.5: hr = arms.track(t, [(66.5, (106, 128)), (66.9, (101, 102)), (67.5, (96, 112))])
+            if 66.5 <= t < 67.5: hr = arms.track(t, [(66.5, (106, 128)), (66.9, (104, 80)), (67.5, (96, 108))])
             hood_in_hand = t >= 66.95; hood_on_table = t < 66.95
-            if t >= 67.5: hr = (96, 112)
+            if t >= 67.5: hr = (96, 108)
     return dict(x=x, step=step, crouch=crouch, lean=lean, tilt=tilt, eyes=eyes, jaw=jaw, hl=hl, hr=hr, lose=lose, hood_in_hand=hood_in_hand, hood_on_table=hood_on_table, back=back, j=j, press=press)
 def game_room(t, clock="16:20"):
     bg = bgs.game().copy(); b = bonnie_state(t); d = ImageDraw.Draw(bg)
-    d.ellipse([ARC[0] - 6, 318, ARC[0] + 102, 332], fill=(3, 2, 6, 130))
+    d.ellipse([AX - 8, 322, AX + 128, 337], fill=(3, 2, 6, 130))
     tn = int(t * 30)
     ar = props.arcade_main(clock=clock, t=tn, state="lose" if b['lose'] else "play", jx=(b['j'] if not b['lose'] else 0), press=b['press'])
-    bg.alpha_composite(ar, ARC); d = ImageDraw.Draw(bg)
+    ar = ar.resize((int(96 * ARCS), int(196 * ARCS)), NE); bg.alpha_composite(ar, (AX, AY)); d = ImageDraw.Draw(bg)
     if b['hood_on_table']: hood(d, *HOODP)
     kw = dict(step=b['step'], crouch=b['crouch'], lean=b['lean'], tilt=b['tilt'], eyes=b['eyes'], jaw=b['jaw'], back=b['back'], hands=(arms.clamp(-1, b['hl']), arms.clamp(1, b['hr'])))
-    shadow(bg, b['x'], BFY, 54); pl(bg, spr('bonnie', **kw), b['x'], BFY, BS)
+    shadow(bg, b['x'], BFY, 50); pl(bg, spr('bonnie', **kw), b['x'], BFY, BS)
     if b['hood_in_hand']:
         hxw = b['x'] + (arms.clamp(1, b['hr'])[0] - 70) * BS; hyw = BFY + (arms.clamp(1, b['hr'])[1] - 188) * BS; hood(ImageDraw.Draw(bg), hxw + 2, hyw + 8)
-    if 61.7 <= t < 63.0 or 60.1 <= t < 61.0:                  # símbolos de raiva
-        d = ImageDraw.Draw(bg); bx = b['x'] + 22; by = 252; p = 2 + int(2 * math.sin(t * 30)); col = (235, 40, 40, 255)
+    if 60.1 <= t < 61.0 or 61.7 <= t < 63.0:                  # símbolos de raiva
+        d = ImageDraw.Draw(bg); bx = b['x'] + 26; by = 206; p = 2 + int(2 * math.sin(t * 30)); col = (235, 40, 40, 255)
         d.line([bx - p, by, bx + p, by], fill=col, width=2); d.line([bx, by - p, bx, by + p], fill=col, width=2)
         d.line([bx - 12 - p, by - 8, bx - 12 + p, by - 8], fill=col, width=2); d.line([bx - 12, by - 8 - p, bx - 12, by - 8 + p], fill=col, width=2)
     return bg
@@ -163,6 +174,7 @@ def sc_bonnie_susp(t):
     tag(bg, t, 21.3, 27.8, "SUSPEITO 2", "BONNIE", (190, 140, 255))
     if 25.3 <= t < 27.8: pxtext(bg, "ALIBI: SALA DE JOGOS", 135, 60, 1, (200, 160, 255), (20, 0, 40))
     return vig(bg, .28)
+
 
 # ================================================================ cena 5: Chica (27,9 - 33,85) — só o alibi da cozinha, sem o cupcake
 def sc_chica(t):
@@ -207,22 +219,22 @@ def pill(im, x, y, w, label, col, icon, ico_col, u):
 def sc_ask(t):
     bg = office_bg(); polas(bg, t); d = ImageDraw.Draw(bg)
     mic = True; hl = arms.idle(t, -1); hr = arms.idle(t, 1)
-    if 41.4 <= t < 45.0: hr = arms.track(t, [(41.4, hr), (41.7, (104, 70)), (44.8, (104, 70 + (3 if (t % .5) < .25 else 0)))])
+    if LK - .4 <= t < V3S + 1.0: hr = arms.track(t, [(LK - .4, hr), (LK - .1, (104, 70)), (V3S + .9, (104, 70 + (3 if (t % .5) < .25 else 0)))])
     fk = dict(hands=(arms.clamp(-1, hl), arms.clamp(1, hr)), tilt=int(round(3 * math.sin(t * 1.8))), eyes="on", mic=mic, jaw=3 if int(t * 5) % 2 else 0, lean=0)
     pl(bg, spr('freddy', **fk), 150, 352, .85)
     # ponto de interrogação gigante entre as fotos e o título
-    if t >= 39.65:
-        u = t - 39.65; pxtext(bg, "QUEM ROUBOU?", 135, 98 + bounce(u), 3, GOLD, (140, 10, 20), (0, 0, 0))
+    if t >= QR:
+        u = t - QR; pxtext(bg, "QUEM ROUBOU?", 135, 98 + bounce(u), 3, GOLD, (140, 10, 20), (0, 0, 0))
     if t < 39.0: pass
-    pill(bg, 12, 36, 62, "LIKE", (200, 30, 70), HEART, WHITE, t - 41.84)
-    pill(bg, 80, 36, 96, "INSCREVA-SE", (210, 30, 30), BELL, (255, 230, 80), t - 42.39)
-    pill(bg, 182, 36, 76, "COMENTE", (30, 110, 200), BUBBLE, WHITE, t - 43.36)
-    if 44.16 <= t < 46.1:                                      # barra de três segundos
-        d = ImageDraw.Draw(bg); f = 1 - (t - 44.16) / 1.94; d.rectangle([20, 24, 250, 30], fill=(20, 10, 30, 255), outline=(255, 255, 255, 255)); d.rectangle([21, 25, 21 + int(228 * f), 29], fill=(255, 70, 70, 255))
+    pill(bg, 12, 36, 62, "LIKE", (200, 30, 70), HEART, WHITE, t - LK)
+    pill(bg, 80, 36, 96, "INSCREVA-SE", (210, 30, 30), BELL, (255, 230, 80), t - IN)
+    pill(bg, 182, 36, 76, "COMENTE", (30, 110, 200), BUBBLE, WHITE, t - CM)
+    if V3S <= t < 46.1:                                      # barra de três segundos
+        d = ImageDraw.Draw(bg); f = 1 - (t - V3S) / (46.1 - V3S); d.rectangle([20, 24, 250, 30], fill=(20, 10, 30, 255), outline=(255, 255, 255, 255)); d.rectangle([21, 25, 21 + int(228 * f), 29], fill=(255, 70, 70, 255))
     return vig(bg, .3)
 def sc_count(t):
     bg = office_bg(); polas(bg, t); a = np.array(bg.convert('RGB')).astype(float) * .45; a[..., 0] += 40; bg = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA')
-    n = 3 if t < 46.73 else (2 if t < 47.52 else 1); t0 = {3: 46.11, 2: 46.73, 1: 47.52}[n]; u = t - t0
+    n = 3 if t < C2 else (2 if t < C1 else 1); t0 = {3: C3, 2: C2, 1: C1}[n]; u = t - t0
     k = max(14, int(34 * math.exp(-u * 9) + 14)); jx = int(2 * math.sin(u * 60)) if u < .2 else 0
     pxtext(bg, str(n), 135 + jx, 190, k, (255, 214, 64), (150, 10, 20), (0, 0, 0))
     d = ImageDraw.Draw(bg); R_ = 70 + int(40 * u)
@@ -245,7 +257,7 @@ def cam_game(t):
     if t < 53.6: z = 1.12; cx, cy = 135, 245
     elif t < 56.95:
         u = ease((t - 53.6) / 1.4) if t < 55.0 else 1 - ease((t - 56.2) / .75)
-        z = lerp(1.12, 2.45, cl(u)); cx = lerp(135, 108, cl(u)); cy = lerp(245, 198, cl(u))
+        z = lerp(1.12, 2.45, cl(u)); cx = lerp(135, 108, cl(u)); cy = lerp(245, 158, cl(u))
     elif t < 63.4: z = 1.35; cx, cy = 150, 262
     elif t < 65.5: z = lerp(1.35, 1.15, ease((t - 63.4) / 2)); cx, cy = 150, 262
     else: z = 1.15; cx, cy = 165, 260
@@ -348,12 +360,12 @@ def put(mix, x, t0, g=1.0):
 def pk(x): return max(np.percentile(np.abs(x), 99.5), 1e-6)
 def build_audio():
     v = load(R.NARR); v = np.pad(v, (0, max(0, NS - len(v))))[:NS]; v = v / pk(v[:int(13 * SR)])
-    env = np.convolve(np.abs(v), np.ones(int(.15 * SR)) / int(.15 * SR), 'same'); vd = np.clip(env / .10, 0, 1)
-    duck_m = 1 - .62 * vd; duck_s = 1 - .80 * vd                                   # trilha e efeitos abaixam quando há voz
+    env = np.convolve(np.abs(v), np.ones(int(.12 * SR)) / int(.12 * SR), 'same'); vd = np.clip(env / .18, 0, 1)
+    duck_m = 1 - .55 * vd; duck_s = 1 - .35 * vd                                    # trilha e efeitos abaixam um pouco sob a voz
     m = load(ELV + 'musica_misterio.mp3'); m = m / pk(m[:int(13 * SR)]); xf = int(1.5 * SR); mus = m.copy()
     while len(mus) < NS + SR: a = mus[-xf:] * np.linspace(1, 0, xf) + m[:xf] * np.linspace(0, 1, xf); mus = np.concatenate([mus[:-xf], a, m[xf:]])
-    mus = mus[:NS]; mus_g = np.where(TT < 13, .30, .20) * np.clip(TT / .8, 0, 1)
-    mix = v * .64 + mus * duck_m * mus_g
+    mus = mus[:NS]; mus_g = np.where(TT < 13, .30, .26) * np.clip(TT / .8, 0, 1)
+    mix = v * .60 + mus * duck_m * mus_g
     S = lambda k, d=ELV, p='sfx_': load(d + f'{p}{k}.mp3'); sn = lambda x: x / pk(x); V4 = HERE + '/../audio/v4/'
     sf = {k: sn(S(k)) for k in ('passos', 'sting', 'glitch_cam', 'pegar_cupcake', 'whoosh', 'boom', 'cadeira_tremolo', 'contagem', 'flash', 'gameover', 'pop', 'relogio', 'rewind', 'riser')}
     nw = {k: sn(S(k, V4, '')) for k in ('foxy_afiar_suave', 'arcade_jogando', 'arcade_botao', 'bonnie_raiva', 'chica_lavando', 'revelacao', 'tensao_investigacao', 'final_pop')}
@@ -367,36 +379,36 @@ def build_audio():
     for _, _, _, _, t0 in R.PH:
         t = np.arange(int(.25 * SR)) / SR; put(mix, .3 * np.sin(2 * np.pi * 140 * t) * np.exp(-t * 20) + .12 * np.sin(2 * np.pi * 1400 * t) * np.exp(-t * 40), t0, .5)
     gate = np.clip((R.CUT - TT) / .05, 0, 1) * np.clip((TT - .4) / .3, 0, 1); mix += gate * (.020 * np.sin(2 * np.pi * 60 * TT) + .010 * np.sin(2 * np.pi * 120 * TT))
-    # --- cenas 3 em diante: barramento de efeitos (abaixa sob a voz). Tempos no "relógio antigo" passam por N()
-    fx = np.zeros(NS); P = lambda x, t0, g=1.0: put(fx, x, N(t0), g)
-    P(sf['whoosh'], 13.0, .35)
-    P(nw['foxy_afiar_suave'], 15.3, .32); P(nw['foxy_afiar_suave'], 18.0, .28)                         # gancho: som suave (antes era agudo e alto)
-    P(sf['whoosh'], 20.9, .30); P(nw['arcade_jogando'], 21.1, .22); P(nw['arcade_jogando'], 24.9, .18)
-    for t0 in (21.4, 23.0, 24.6, 26.2): P(nw['arcade_botao'][:int(1.2 * SR)], t0, .22)                  # botões no ritmo das mãos
-    P(sf['whoosh'], 27.9, .30); P(nw['chica_lavando'], 30.0, .34); P(sf['pop'], 33.05, .22)
+    # --- cenas 3 em diante. Tempos no "relógio antigo" passam por N(); os da fala usam o tempo real das palavras
+    fx = np.zeros(NS); P = lambda x, t0, g=1.0: put(fx, x, N(t0), g); PT = lambda x, tn, g=1.0: put(fx, x, tn, g)
+    P(sf['whoosh'], 13.0, .45)
+    P(nw['foxy_afiar_suave'], 15.3, .30); P(nw['foxy_afiar_suave'], 18.0, .26)                         # gancho: som suave (antes era agudo e alto)
+    P(sf['whoosh'], 20.9, .45); P(nw['arcade_jogando'], 21.1, .30); P(nw['arcade_jogando'], 24.9, .24)
+    for t0 in (21.4, 23.0, 24.6, 26.2): P(nw['arcade_botao'][:int(1.2 * SR)], t0, .30)                  # botões no ritmo das mãos
+    P(sf['whoosh'], 27.9, .45); P(nw['chica_lavando'], 30.0, .40); P(sf['pop'], 33.05, .30)
     P(sf['whoosh'], 37.73, .35)
-    for t0 in (41.84, 42.39, 43.36): P(sf['pop'], t0, .30)
-    for t0 in (46.11, 46.73, 47.52): P(sf['contagem'], t0, .38)
-    P(sf['flash'], 48.2, .18); P(sf['rewind'], 48.35, .30)
-    P(sf['whoosh'], 51.2, .30); P(nw['arcade_jogando'], 51.5, .16); P(nw['arcade_jogando'], 54.8, .14)
-    for t0 in (51.7, 53.2): P(nw['arcade_botao'][:int(1.2 * SR)], t0, .18)
-    P(sf['relogio'], 54.0, .30)
+    for w_ in (LK, IN, CM): PT(sf['pop'], O_inv(w_), .22)                                              # like / inscreva-se / comente
+    for w_ in (C3, C2, C1): PT(sf['contagem'], O_inv(w_), .26)
+    P(sf['rewind'], 48.4, .22)
+    P(sf['whoosh'], 51.2, .45); P(nw['arcade_jogando'], 51.5, .22); P(nw['arcade_jogando'], 54.8, .18)
+    for t0 in (51.7, 53.2): P(nw['arcade_botao'][:int(1.2 * SR)], t0, .24)
+    P(sf['relogio'], 54.0, .45)
     tn_ = nw['tensao_investigacao']
-    for k in range(3): P(tn_, 52.0 + k * 9.6, .22 if k < 2 else .16)                                       # trilha de investigação
+    for k in range(3): P(tn_, 52.0 + k * 9.6, .30 if k < 2 else .22)                                       # trilha de investigação
     for (a, b), i in zip(((58.4, 59.4), (60.1, 61.0), (61.7, 63.0)), range(3)):
-        P(sf['gameover'], a, .42); P(nw['bonnie_raiva'], a + .2, .38 + .08 * i)
-        if i: P(nw['arcade_botao'][:int(.8 * SR)], a + .1, .35)
-    P(sf['cadeira_tremolo'], 65.2, .45)
-    for k in range(7): P(steps[(k + 3) % len(steps)], 65.8 + k * .5, .40)
-    P(sf['pegar_cupcake'][:int(.5 * SR)], 66.9, .40); P(sf['whoosh'], 68.6, .40)
-    for k in range(6): P(steps[k % len(steps)], 69.7 + k * .55, .35 if k < 4 else .25)
-    P(sf['glitch_cam'], 68.72, .30)
-    P(sf['riser'], 72.9, .35); P(sf['pegar_cupcake'], 73.84, .35); P(sf['flash'], 74.03, .55)
-    P(sf['boom'], 74.05, .60); P(nw['revelacao'], 74.05, .60)
-    t = np.arange(int(1.0 * SR)) / SR; P((.35 * np.sin(2 * np.pi * 48 * t) * np.exp(-t * 5)), 74.05, .6)
-    P(sf['whoosh'], 75.5, .35); P(nw['final_pop'], 75.55, .50); P(sf['pop'], 77.6, .35)
-    keep = np.where(TT < 13.0, 1.0, duck_s)                                                                 # efeitos novos respeitam a voz
-    mix += fx * keep
+        P(sf['gameover'], a, .60); P(nw['bonnie_raiva'], a + .2, .50 + .08 * i)
+        if i: P(nw['arcade_botao'][:int(.8 * SR)], a + .1, .45)
+    P(sf['cadeira_tremolo'], 65.2, .60)
+    for k in range(7): P(steps[(k + 3) % len(steps)], 65.8 + k * .5, .50)
+    P(sf['pegar_cupcake'][:int(.5 * SR)], 66.9, .50); P(sf['whoosh'], 68.6, .50)
+    for k in range(6): P(steps[k % len(steps)], 69.7 + k * .55, .45 if k < 4 else .35)
+    P(sf['glitch_cam'], 68.72, .40)
+    P(sf['riser'], 72.9, .45); P(sf['pegar_cupcake'], 73.84, .45); P(sf['flash'], 74.03, .7)
+    P(sf['boom'], 74.05, .80); P(nw['revelacao'], 74.05, .70)
+    t = np.arange(int(1.0 * SR)) / SR; P((.35 * np.sin(2 * np.pi * 48 * t) * np.exp(-t * 5)), 74.05, .8)
+    P(sf['whoosh'], 75.5, .45); P(nw['final_pop'], 75.55, .60); P(sf['pop'], 77.6, .45)
+    reg = np.clip(np.minimum((TT - 33.85) / .3, (49.6 - TT) / .3), 0, 1); fx *= (1 - .45 * reg)               # trecho 34-49 s (pergunta, contagem, sussurro): efeitos bem mais discretos
+    mix += fx * np.where(TT < 13.0, 1.0, duck_s)
     mix[-int(.25 * SR):] *= np.linspace(1, 0, int(.25 * SR))
     w = wave.open(SCR + '/mix4_raw.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32767).astype('<i2').tobytes()); w.close()
 
