@@ -145,6 +145,13 @@ def build(NEWT,TEND,voice_wav):
     for t in (12.1,12.6,13.0,13.9,14.5,15.2): at(t,rattle(.3,.5),.18,.5)
     for k in range(12): at(17.2+k*.42,servo(.14,170+k%3*30,240,.4),.18,.5)
     for k in range(8): at(17.4+k*.6,shuffle(.25,.5),.15,.5)
+
+    # ============ final comemorativo da Mangle (67.75 – fim) ============
+    put(whoosh(.5,300,4000,.6),67.7,.4); put(pop(.14,700,.7),67.78,.5); put(boom(.8,90,.7),67.78,.3)
+    for k,f in enumerate((784,988,1175,1568,1976,2349)): put(ding(f,.9,.5),67.82+k*.09,.28)
+    for k in range(10): put(pop(.1,500+80*k,.5),67.95+k*.15,.18)
+    put(ding(1046.5,1.6,.5),68.5,.3); put(ding(1318.5,1.6,.5),68.5,.25); put(ding(1568,1.6,.5),68.5,.22)
+    for k in range(14): put(click(.02,3500+100*k,.6),67.9+k*.12,.2)
     # voz e limiter
     out=out+V*1.0
     out=np.tanh(out*.9)/np.tanh(.9)

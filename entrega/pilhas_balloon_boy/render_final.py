@@ -828,7 +828,64 @@ def s5(t):  # 22.3–25.3
         cx_=lerp(x+37,135,zin); cy_=lerp(y+37,240,zin); bg.alpha_composite(sm,(int(cx_-w_/2),int(cy_-h_/2))); return bg
     return fr
 
-SCN=[(0,8.4,s1),(8.4,11.3,s2),(11.3,16.8,s3),(16.8,22.3,s4),(22.3,25.45,s5),(25.45,28.2,s6),(28.2,37.3,s7),(37.3,42.6,s8),(42.6,47.5,s9),(47.5,49.4,s10),(49.4,53.4,s11),(53.4,56.9,s12),(56.9,60.8,s13),(60.8,64.6,s14),(64.6,99,s15)]
+# ===== v9: final comemorativo da Mangle (últimos 2 s) =====
+T16=OLDT(67.75)
+def _star(d,x,y,r,c):
+    d.polygon([(x,y-r),(x+r*.3,y-r*.3),(x+r,y),(x+r*.3,y+r*.3),(x,y+r),(x-r*.3,y+r*.3),(x-r,y),(x-r*.3,y-r*.3)],fill=c)
+def _heart(d,x,y,r,c):
+    d.ellipse([x-r,y-r,x,y],fill=c); d.ellipse([x,y-r,x+r,y],fill=c); d.polygon([(x-r,y-r*.45),(x+r,y-r*.45),(x,y+r*.9)],fill=c)
+def s16(t):
+    lt=cl(NEWT(t)-67.75)/1 if False else max(0.,NEWT(t)-67.75)
+    W_,H_=270,480; im=Image.new('RGBA',(W_,H_),(255,150,200,255)); d=ImageDraw.Draw(im)
+    for y in range(H_):   # degradê rosa
+        k=y/H_; d.line([(0,y),(W_,y)],fill=(int(255-10*k),int(120+70*k),int(185+30*k),255))
+    # raios girando
+    ov=Image.new('RGBA',(W_,H_),(0,0,0,0)); od=ImageDraw.Draw(ov); cx,cy=135,250; n=14
+    for i in range(n):
+        a0=lt*.9+i*2*math.pi/n; a1=a0+math.pi/n; R_=420
+        od.polygon([(cx,cy),(cx+R_*math.cos(a0),cy+R_*math.sin(a0)),(cx+R_*math.cos(a1),cy+R_*math.sin(a1))],fill=(255,235,245,70))
+    im.alpha_composite(ov); d=ImageDraw.Draw(im)
+    # bolinhas
+    for i in range(36):
+        rr=random.Random(i); x=rr.randint(0,270); y=(rr.randint(0,480)+lt*10*(1+i%3)*.5)%480; r=rr.randint(2,5); d.ellipse([x-r,y-r,x+r,y+r],fill=(255,255,255,90))
+    # brilho atrás da Mangle
+    gl=Image.new('RGBA',(W_,H_),(0,0,0,0)); ImageDraw.Draw(gl).ellipse([20,150,250,420],fill=(255,245,200,int(110+40*math.sin(lt*8)))); im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(22)))
+    # Mangle: entra com pop, dança
+    pop=overshoot(lt/.35,1.9) if lt<.35 else 1.
+    bob=abs(math.sin(lt*7.5)); k=.72*max(.05,pop); fy=424-int(22*bob)
+    sq=1+.05*(1-bob)*math.sin(lt*7.5)
+    sh=Image.new('RGBA',(W_,H_),(0,0,0,0)); ImageDraw.Draw(sh).ellipse([75+int(14*bob),418,195-int(14*bob),434],fill=(150,30,90,90)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(3)))
+    f=draw_mangle(im,135+int(8*math.sin(lt*3.7)),fy,k,head=10*math.sin(lt*7.5+.6),lean=4*math.sin(lt*3.75),sy=sq)
+    for sgn,sh_ in ((-1,SH_L),(1,SH_R)):
+        s0=f(sh_); w_=math.sin(lt*7.5+(0 if sgn<0 else math.pi))
+        tgt=(s0[0]+sgn*(54*k/.8+10*w_),s0[1]-(70*k/.8)-18*w_); chain_arm(im,s0,tgt,lt,bend=sgn*10,wob=3,state='open',s=1.3)
+    # confete
+    cols=[(255,255,255),(255,220,60),(120,220,255),(180,255,160),(255,90,150),(190,130,255)]
+    for i in range(70):
+        rr=random.Random(100+i); x0=rr.randint(0,270); sp=rr.uniform(70,160); ph=rr.uniform(0,6.28); y=(-20+(lt*sp+rr.randint(0,480)))%520-20; x=x0+10*math.sin(lt*3+ph); c=cols[i%6]
+        if i%7==0: _star(d,x,y,rr.randint(3,5),c)
+        elif i%7==3: _heart(d,x,y,rr.randint(3,4),(255,80,140))
+        else: d.rectangle([x,y,x+3,y+2+int(2*abs(math.sin(lt*9+ph)))],fill=c)
+    # estrelinhas piscando em volta
+    for i,(x,y) in enumerate(((40,200),(230,210),(55,330),(215,340),(135,150))):
+        a=abs(math.sin(lt*6+i*1.3)); _star(d,x,y,int(3+6*a),(255,255,255))
+    # CULPADA! (onda + pop)
+    txt=Image.new('RGBA',(270,70),(0,0,0,0)); k_t=int(lerp(.2,1,cl(lt/.3))*5); 
+    if k_t>0: pxtext(txt,'CULPADA!',135,35,k_t,(255,255,255),(150,20,90),(90,0,50))
+    out=Image.new('RGBA',txt.size,(0,0,0,0))
+    for x in range(txt.width): out.alpha_composite(txt.crop((x,0,x+1,70)),(x,int(5*math.sin(lt*8-x*.06))))
+    im.alpha_composite(out,(0,34))
+    # faixa MANGLE
+    if lt>.45:
+        q=ease((lt-.45)/.25); bw=int(160*q); rb=Image.new('RGBA',(270,30),(0,0,0,0)); rd=ImageDraw.Draw(rb)
+        rd.rectangle([135-bw//2,3,135+bw//2,27],fill=(255,255,255,255),outline=(150,20,90),width=2)
+        if q>.95: pxtext(rb,'MANGLE',135,15,2,(200,30,110))
+        im.alpha_composite(rb,(0,108))
+    # entrada: flash rosa
+    if lt<.12: im=Image.blend(im,Image.new('RGBA',im.size,(255,255,255,255)),1-lt/.12)
+    return im
+
+SCN=[(0,8.4,s1),(8.4,11.3,s2),(11.3,16.8,s3),(16.8,22.3,s4),(22.3,25.45,s5),(25.45,28.2,s6),(28.2,37.3,s7),(37.3,42.6,s8),(42.6,47.5,s9),(47.5,49.4,s10),(49.4,53.4,s11),(53.4,56.9,s12),(56.9,60.8,s13),(60.8,64.6,s14),(64.6,T16,s15),(T16,99,s16)]
 
 def frame(n):
     tn=n/FPS; t=OLDT(tn)
