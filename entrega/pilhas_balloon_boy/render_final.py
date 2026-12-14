@@ -1,0 +1,395 @@
+#!/usr/bin/env python3
+"""Pilhas do Balloon Boy — ETAPA 2 (0–52,9 s): roubo, investigação, depoimentos, chamada e contagem. Uso: python3 render_p2.py [frames t...]"""
+import sys,os,json,math,subprocess,random
+sys.path.insert(0,'/tmp/claude-0/s/519464560504/scratchpad/cup/cupcake/prod/lib')
+import numpy as np
+from PIL import Image,ImageDraw,ImageFont,ImageFilter
+from pxfont import pxtext
+H=os.path.dirname(os.path.abspath(__file__)); E=H+'/e1/'; FPS=30; TEND=68.6; W,Hh=270,480; NE=Image.NEAREST
+WORDS=[w for w in json.load(open(H+'/narr_final.json'))['words'] if w['type']=='word']
+def tw(txt,nth=0):
+    c=[w for w in WORDS if w['text'].strip('.,?!"').lower()==txt.lower()]; return c[nth]['start']
+cl=lambda x,a=0.,b=1.: max(a,min(b,x)); ease=lambda x:(lambda x:x*x*(3-2*x))(cl(x)); lerp=lambda a,b,t:a+(b-a)*t
+_C={}
+def img(p):
+    if p not in _C: _C[p]=Image.open(E+p).convert('RGBA')
+    return _C[p]
+def sc(p,k):
+    key=(p,round(k,3))
+    if key not in _C: im=img(p); _C[key]=im.resize((max(1,int(im.width*k)),max(1,int(im.height*k))),NE)
+    return _C[key]
+def put(im,p,cx,fy,k=.5,rot=0,flip=False,sx=1,sy=1,alpha=255,tint=None):
+    s=sc(p,k)
+    if flip: s=s.transpose(Image.FLIP_LEFT_RIGHT)
+    if sx!=1 or sy!=1: s=s.resize((max(1,int(s.width*sx)),max(1,int(s.height*sy))),NE)
+    if tint: s=Image.composite(Image.new('RGBA',s.size,tint+(255,)),s,s.split()[3].point(lambda v:v and 255)) if False else s
+    if rot:
+        pad=Image.new('RGBA',(s.width*2,s.height*2),(0,0,0,0)); pad.paste(s,(s.width//2,s.height)) ; pad=pad.rotate(rot,resample=Image.NEAREST,center=(s.width,2*s.height-0)); 
+        im.alpha_composite(pad,(int(cx-s.width),int(fy-2*s.height)));return
+    if alpha<255: s=s.copy(); s.putalpha(s.split()[3].point(lambda v:v*alpha//255))
+    im.alpha_composite(s,(int(cx-s.width/2),int(fy-s.height)))
+def bg(n): return img('cenarios/'+n+'.png').copy()
+def flash(im,t,t0,d=.12):
+    if t0<=t<t0+d: return Image.blend(im.convert('RGB'),Image.new('RGB',im.size,(255,255,255)),.7*(1-(t-t0)/d)).convert('RGBA')
+    return im
+def camfx(im,t,strength=1.):
+    a=np.array(im.convert('RGB')).astype(float); rr=random.Random(int(t*30))
+    a[::3]*=.82; a+=np.array([rr.gauss(0,5*strength) for _ in range(1)])[0]
+    if rr.random()<.12*strength:
+        y=0
+        for k in range(rr.randint(2,6)):
+            yy=min(Hh-1,y*0+rr.randint(0,Hh-1)); a[yy]=np.roll(a[yy],rr.randint(-14,14),axis=0)
+    return Image.fromarray(a.clip(0,255).astype('uint8')).convert('RGBA')
+BLUE=(40,90,255)
+def shadow_sil(k,alpha=170):
+    key=('sh',k)
+    if key not in _C:
+        s=sc('personagens/mangle.png',k); m=s.split()[3].point(lambda v:alpha if v else 0); b=Image.new('RGBA',s.size,BLUE+(0,)); b.putalpha(m); _C[key]=b.filter(ImageFilter.GaussianBlur(1.5))
+    return _C[key]
+
+# ================================================================ novas cenas
+P0='/tmp/claude-0/s/519464560504/scratchpad/pack/cupcake_design/imagens/'
+SUSP=[('toy_bonnie','TOY BONNIE'),('withered_bonnie','WITHERED'),('toy_freddy','TOY FREDDY'),('mangle','MANGLE')]
+def clock(t,t0=0.):  return None
+def corr_bg(hud=False,empty=False,box=True):
+    im=Image.open(E+'cenarios/corredor_camera_0600.png').convert('RGBA'); d=ImageDraw.Draw(im)
+    if not hud: d.rectangle([0,20,270,64],fill=(14,20,26,255))
+    if empty or not box: d.rectangle([38,190,104,229],fill=(14,20,26,255))
+    return im
+BOX=lambda: img('props/caixa_pilhas.png').resize((60,31),NE)
+def zoom(im,z,cx,cy):
+    w,h=im.size; cw,ch=int(w/z),int(h/z); x0=int(cl(cx-cw/2,0,w-cw)); y0=int(cl(cy-ch/2,0,h-ch)); return im.crop((x0,y0,x0+cw,y0+ch)).resize((w,h),NE)
+def static(im,t,label='SEM SINAL'):
+    rr=np.random.RandomState(int(t*30)%97); a=rr.randint(20,200,(Hh//2,W//2)).astype('uint8'); n=Image.fromarray(a).convert('RGB').resize((W,Hh),NE).convert('RGBA')
+    d=ImageDraw.Draw(n)
+    if label: d.rectangle([60,226,210,252],fill=(0,0,0,230)); pxtext(n,label,135,239,2,(255,60,60),None)
+    pxtext(n,'CAM 05  CORREDOR',70,36,1,(235,235,235),(0,0,0)); return n
+# ---- S1a/b gancho 0–8.4
+def s1(t):
+    if t<2.9:
+        im=corr_bg(hud=True); d=ImageDraw.Draw(im)
+        sec=int(55+ t/2.9*5); d.rectangle([166,28,252,56],fill=(14,20,26,255)); pxtext(im,'05:59:%02d'%min(59,sec) if t<2.45 else '06:00:00',215,36,1,(235,235,235),(0,0,0))
+        z=lerp(1.0,1.9,ease(t/2.5)) if t<2.5 else 1.9; im=zoom(im,z,70,205)    # crash zoom na caixa
+        if t<2.45: im=camfx(im,t,.6)
+        else: im=static(im,t,'')  # falha
+        return im
+    if t<5.0:
+        im=static(corr_bg(hud=True),t,'SEM SINAL'); 
+        if int(t*4)%2==0: pxtext(im,'● REC',230,50,1,(230,40,40),(0,0,0))
+        return im
+    # BB chega à prateleira vazia
+    im=corr_bg(hud=False,empty=True).convert('RGBA'); a=np.array(im).astype(float); a*=np.array([1.5,1.5,1.55,1]); im=Image.fromarray(a.clip(0,255).astype('uint8'))
+    lt=t-5.0; x=lerp(330,185,ease(lt/.9)) if lt<.9 else 185
+    put(im,'personagens/balloon_boy.png',x,468+int(3*abs(math.sin(lt*10)))*(lt<.9),.5,rot=2*math.sin(t*3) if lt>=.9 else 4*math.sin(lt*10),sy=1+.012*math.sin(t*5),flip=True)
+    d=ImageDraw.Draw(im)
+    if lt>=1.0:  # ! e ?
+        k=1+.2*max(0,1-(lt-1.0)/.15); pxtext(im,'!',185,250,int(5*k),(255,214,64),(0,0,0))
+    if lt>=1.9: pxtext(im,'?',215,236,int(5),(255,255,255),(0,0,0))
+    return vig_(im)
+# ---- polaroids no mural de cortiça (estilo vídeo do cupcake)
+def board(im,t0,stamp=None,xs=()):
+    d=ImageDraw.Draw(im); d.rectangle([6,78,264,212],fill=(176,118,52),outline=(110,70,28),width=3)
+    for i,(p,nm) in enumerate(SUSP):
+        ap=cl((t-t0-i*.25)/.18) if False else 1
+    return im
+def polaroid(im,x,y,p,nm,ap=1.,state=None,t=0.):
+    if ap<=0: return
+    ox=0; oy=int((1-ap)*-14); d=ImageDraw.Draw(im); X,Y=x,y+oy
+    d.rectangle([X,Y,X+54,Y+70],fill=(238,236,228),outline=(60,50,40)); d.rectangle([X+4,Y+4,X+50,Y+52],fill=(12,8,20))
+    s=img('personagens/'+p+'.png'); h=int(s.height*.42); head=s.crop((0,0,s.width,int(s.height*.42))); k=44/head.width; head=head.resize((44,max(1,int(head.height*k))),NE)
+    im.alpha_composite(head,(X+5,Y+5+max(0,(46-head.height)//2)-0))
+    pxtext(im,nm.split()[-1] if p!='withered_bonnie' else 'WITHERED',X+27,Y+61,1,(30,20,20)); d.ellipse([X+23,Y-2,X+31,Y+4],fill=(200,30,40))
+    if state=='x': d.line([(X+4,Y+4),(X+50,Y+52)],fill=(210,20,30),width=3); d.line([(X+50,Y+4),(X+4,Y+52)],fill=(210,20,30),width=3)
+    if state=='glow': d.rectangle([X-2,Y-2,X+56,Y+72],outline=(255,214,64),width=2)
+def office(t,t0,state=None,glow=-1,stamp=None):
+    im=Image.open(P0+'cenarios/escritorio_freddy.png').convert('RGBA'); d=ImageDraw.Draw(im); d.rectangle([6,78,264,212],fill=(176,118,52),outline=(110,70,28),width=3)
+    for i,(p,nm) in enumerate(SUSP):
+        st=state[i] if state else None; polaroid(im,16+i*62,100,p,nm,cl((t-t0-i*.25)/.18),'glow' if glow==i else st,t)
+    if stamp is not None and stamp>=0:
+        k=ease(stamp/.12); s=Image.new('RGBA',(80,22),(0,0,0,0)); sd=ImageDraw.Draw(s); sd.rectangle([0,0,79,21],outline=(210,20,30),width=3); pxtext(s,'CULPADA',40,11,2,(210,20,30)); s=s.rotate(8,expand=True,resample=NE); im.alpha_composite(s,(int(16+186-s.width/2+4),int(125-s.height/2)))
+    return im
+def s2(t):  # 8.5–11.3: BB e os quatro suspeitos
+    im=office(t,9.6); put(im,'personagens/balloon_boy.png',135,470,.46,rot=1.5*math.sin(t*3),sy=1+.01*math.sin(t*4))
+    pxtext(im,'SUSPEITOS',135,66,2,(255,214,64),(0,0,0)); return vig_(im)
+def pill(im,y,txt,col,age):
+    if age<0: return
+    k=ease(age/.18); w=int(86*k); d=ImageDraw.Draw(im); d.rounded_rectangle([14,y,14+w,y+14],4,fill=col,outline=(255,255,255))
+    if k>.9: pxtext(im,txt,57,y+7,1,(255,255,255),(0,0,0))
+def s7(t):  # 28.2–37.3
+    glow=int((t-29.6)*3)%4 if 29.6<=t<31.0 else -1
+    im=office(t,0,None,glow); put(im,'personagens/balloon_boy.png',135,470,.46,rot=1.5*math.sin(t*3),sy=1+.01*math.sin(t*4))
+    pxtext(im,'QUEM ROUBOU AS PILHAS?',135,66,1,(255,214,64),(0,0,0))
+    pill(im,236,'LIKE',(200,30,70),t-tw('curta'));pill(im,256,'INSCREVA-SE',(200,50,50),t-tw('inscreva-se'));pill(im,276,'COMENTE',(40,110,200),t-tw('comentários'))
+    for txt,t0 in (('3',34.7),('2',35.6),('1',36.5)):
+        a=t-t0
+        if 0<=a<.85:
+            k=int(10*(1+.4*max(0,1-a/.12))); pxtext(im,txt,205,262,k,(255,214,64),(0,0,0),(120,20,20)); r=int(24+a*110); ImageDraw.Draw(im).ellipse([205-r,262-r,205+r,262+r],outline=(255,214,64,int(255*(1-a/.85))),width=2)
+    return vig_(im)
+# ---- S8 gancho da revelação 37.3–42.6
+def partycam(t,fall_hi=False):
+    im=Image.open(E+'cenarios/sala_festas_baloes.png').convert('RGBA'); return im
+def rewind(im,t,t0,d=.9):
+    a=cl((t-t0)/d); 
+    if a<=0 or a>=1: return im
+    arr=np.array(im.convert('RGB')); rr=np.random.RandomState(int(t*30))
+    for _ in range(14):
+        y=rr.randint(0,Hh-8); h=rr.randint(3,9); arr[y:y+h]=np.roll(arr[y:y+h],rr.randint(-40,40),axis=1)
+    o=Image.fromarray(arr).convert('RGBA'); pxtext(o,'<< REPLAY',58,40,1,(255,255,255),(0,0,0)); return o
+def s8(t):
+    lt=t-37.3
+    if lt<1.2:   # volta na câmera: rebobinar, chiado e zoom do monitor da sala de festas
+        sec=Image.open(E+'cenarios/sala_seguranca_monitores.png').convert('RGBA'); z=lerp(1,3.3,ease(lt/1.0)) if lt<1.0 else 3.3
+        im=zoom(sec,z,135,185) if lt<1.0 else zoom(sec,3.3,136,188); im=rewind(im,t,37.3,1.2); 
+        if lt<.15: im=flash(im,t,37.3,.15)
+        return im
+    im=partycam(t); lt2=t-38.5; z=1.0
+    if t>=41.0: z=lerp(1.0,2.1,ease((t-41.0)/1.0))
+    if z>1: im=zoom(im,z,100,384)
+    im=camfx(im,t,.4); d=ImageDraw.Draw(im); pxtext(im,'CAM 04  FESTAS',70,36,1,(235,235,235),(0,0,0)); pxtext(im,'05:50',226,36,1,(235,235,235),(0,0,0))
+    if t>=40.7:   # o balão no chão: círculo (agora a pista pode ser destacada)
+        r=int(30+4*math.sin(t*6)); cx,cy=(100,384)
+        if z>1:
+            cw,ch=270/z,480/z; x0=cl(100-cw/2,0,270-cw); y0=cl(384-ch/2,0,480-ch); cx,cy=(100-x0)*z,(384-y0)*z; r=int(r*z/1.4)
+        d.ellipse([cx-r,cy-r,cx+r,cy+r],outline=(255,214,64,255),width=2)
+    return im
+# ---- S9 flashback “Hi, hello” 42.6–47.5
+def sepia(im):
+    a=np.array(im.convert('RGB')).astype(float); g=a.mean(2,keepdims=True); a=g*np.array([1.18,1.0,.78]); return Image.fromarray(a.clip(0,255).astype('uint8')).convert('RGBA')
+def clear_balloon(im,x,y):
+    d=ImageDraw.Draw(im)
+    for yy in range(40,y+28): d.rectangle([x-14,yy,x+16,yy],fill=(44+yy//20,24,52+yy//25,255))
+def s9(t):
+    im=partycam(t); lt=t-42.6; im=sepia(im); d=ImageDraw.Draw(im)
+    # BB passa várias vezes por Mangle; cada passada diz “HI! HELLO!”
+    cyc=(lt%1.5)/1.5; dirn=1 if int(lt/1.5)%2==0 else -1
+    bx=lerp(310,-40,cyc) if dirn==1 else lerp(-40,310,cyc)
+    put(im,'personagens/balloon_boy.png',bx,470+int(4*abs(math.sin(lt*11))),.46,flip=(dirn==1),rot=3*math.sin(lt*11))
+    if 12<bx<200: 
+        bub=Image.new('RGBA',(78,18),(0,0,0,0)); bd=ImageDraw.Draw(bub); bd.rounded_rectangle([0,0,77,17],5,fill=(255,255,255,255),outline=(0,0,0)); pxtext(bub,'HI! HELLO!',39,9,1,(0,0,0)); im.alpha_composite(bub,(int(bx-39),300))
+    irr=cl((lt-.5)/3.6); sh=int(irr*3*math.sin(t*30))
+    put(im,'personagens/mangle.png',70+sh,440,.5,rot=irr*4*math.sin(t*20)+0)
+    if irr>.5: 
+        for i in range(2): pxtext(im,'#',34+i*14,218-int(4*math.sin(t*14+i)),2,(230,40,40),(0,0,0))
+    if lt>=4.3:  # ideia
+        k=ease((lt-4.3)/.15); pxtext(im,'!',70,196,int(6*k),(255,230,80),(0,0,0))
+    pxtext(im,'TARDE ANTERIOR',135,36,1,(255,230,160),(0,0,0)); return vig_(im,.5)
+# ---- S10 Mangle pega o barbante do balão 47.5–49.4
+def s10(t):
+    im=partycam(t); lt=t-47.5; clear_balloon(im,136,100) if lt>=.9 else None
+    im=sepia(im); d=ImageDraw.Draw(im)
+    reach=ease(lt/.5)
+    put(im,'personagens/mangle.png',150,440,.5,rot=-3*reach+2*math.sin(t*9)*(lt>.5))
+    hx,hy=lerp(150,136,reach),lerp(300,48,reach)   # mão sobe até o barbante
+    d.line([(150,300),(int(hx),int(hy))],fill=(210,205,200),width=3); d.ellipse([hx-4,hy-4,hx+4,hy+4],fill=(245,245,245),outline=(80,80,80))
+    if lt<.9:  # puxando: balão sacode
+        pass
+    else:
+        fall=cl((lt-.9)/.5); by=lerp(104,372,fall*fall); 
+        if fall<1 or True: d.ellipse([124,by-12,148,by+12],fill=(228,140,60),outline=(120,70,30)); 
+        d.line([(int(hx),int(hy)),(int(lerp(hx,150,ease((lt-.9)/.6))),int(lerp(hy,330,ease((lt-.9)/.6))))],fill=(235,235,225),width=1)
+    pxtext(im,'TARDE ANTERIOR',135,36,1,(255,230,160),(0,0,0)); return vig_(im,.5)
+# ---- S11 Mangle quebra os fios da câmera 49.4–53.4
+def s11(t):
+    lt=t-49.4; im=corr_bg(hud=False,box=True).convert('RGBA'); d=ImageDraw.Draw(im); d=ImageDraw.Draw(im)
+    cut=lt>=1.9
+    # câmera de parede e fios
+    d.rectangle([30,62,70,78],fill=(40,42,48),outline=(110,114,120)); d.rectangle([66,66,76,74],fill=(26,28,32)); d.ellipse([32,66,40,74],fill=(230,40,40) if (not cut and int(t*4)%2==0) else (50,10,10))
+    if not cut:
+        for k_,c in enumerate(((220,60,60),(60,120,220),(235,200,60))): d.line([(40+k_*4,78),(40+k_*4,120+10*k_)],fill=c,width=2)
+    else:
+        for k_,c in enumerate(((220,60,60),(60,120,220),(235,200,60))): 
+            fall=cl((lt-1.9)/.5); d.line([(40+k_*4,78),(40+k_*4,84)],fill=c,width=2); d.line([(40+k_*4+int(8*fall),84+int(80*fall*fall)),(40+k_*4+int(8*fall),120+int(60*fall*fall))],fill=c,width=2)
+        if lt<2.5:
+            for i in range(10): d.point((46+int(14*math.cos(i*1.3+lt*20)),82+int(10*math.sin(i*1.7+lt*30))),fill=(255,240,140))
+    # braço de Mangle sai da ventilação e alcança os fios
+    reach=ease((lt-.2)/1.2) if lt<1.9 else 1-ease((lt-2.6)/.8)
+    sx,sy=190,150; ex,ey=lerp(190,80,reach),lerp(150,98,reach); d.line([(sx,sy),(int((sx+ex)/2),int((sy+ey)/2)-6),(int(ex),int(ey))],fill=(230,230,235),width=3)
+    d.ellipse([ex-5,ey-5,ex+5,ey+5],fill=(250,250,250),outline=(80,80,80)); 
+    if 1.7<lt<2.1: d.line([(int(ex)-6,int(ey)-6),(int(ex)+6,int(ey)+6)],fill=(255,255,200),width=1); d.line([(int(ex)+6,int(ey)-6),(int(ex)-6,int(ey)+6)],fill=(255,255,200),width=1)
+    im=camfx(im,t,.3); return vig_(im,.45)
+# ---- S12 amarra o barbante e passa até a ventilação 53.4–56.9
+def s12(t):
+    lt=t-53.4; im=corr_bg(hud=False).convert('RGBA'); d=ImageDraw.Draw(im)
+    # barbante: da caixa até o gradil da ventilação, crescendo
+    p=ease(lt/2.4); x1,y1=100,204; x2,y2=lerp(100,168,p),lerp(204,170,p); 
+    d.line([(x1,y1),(int(x2),int(y2))],fill=(235,235,225),width=1)
+    # nó na caixa
+    d.ellipse([96,200,104,208],outline=(235,235,225))
+    # mão de Mangle na ventilação puxando o fio
+    ax,ay=lerp(190,x2+4,ease((lt-.1)/.6)),lerp(150,y2,ease((lt-.1)/.6)); d.line([(190,150),(int(ax),int(ay))],fill=(230,230,235),width=3); d.ellipse([ax-4,ay-4,ax+4,ay+4],fill=(250,250,250),outline=(80,80,80))
+    pxtext(im,'ARMADILHA',135,36,1,(255,214,64),(0,0,0)); return vig_(im,.45)
+# ---- S13 puxa a caixa e pega as pilhas 56.9–60.8
+def s13(t):
+    lt=t-56.9; im=corr_bg(hud=False,empty=True).convert('RGBA'); d=ImageDraw.Draw(im)
+    slide=ease((lt-.8)/1.2); bx=lerp(40,100,slide); by=194
+    im.alpha_composite(BOX(),(int(bx),by))
+    # barbante da caixa até a mão na ventilação
+    hx,hy=lerp(190,168,ease((lt-.7)/.4)),170 ; d.line([(int(bx+60),204),(int(hx),int(hy))],fill=(235,235,225),width=1)
+    arm=ease((lt-2.1)/.6); ex,ey=lerp(hx,bx+52,arm),lerp(hy,196,arm)
+    d.line([(190,150),(int((190+ex)/2),int((150+ey)/2)),(int(ex),int(ey))],fill=(230,230,235),width=3); d.ellipse([ex-5,ey-5,ex+5,ey+5],fill=(250,250,250),outline=(80,80,80))
+    if lt>=2.6:  # pilhas saem da caixa e vão para o duto
+        q=ease((lt-2.6)/1.1)
+        for i in range(3): 
+            px=lerp(bx+16+i*12,176+i*6,q); py=lerp(194,150-i*3,q)-12*math.sin(q*math.pi); im.alpha_composite(img('props/pilha.png').resize((8,18),NE),(int(px),int(py)))
+    pxtext(im,'06:00  RECONSTRUCAO',135,36,1,(255,214,64),(0,0,0)); return vig_(im,.45)
+# ---- S14 acordada 60.8–64.6
+def s14(t):
+    im=Image.open(E+'cenarios/ventilacao.png').convert('RGBA'); lt=t-60.8
+    put(im,'personagens/mangle.png',135+10*math.sin(t*2.2),372,.62,rot=7*math.sin(t*2.7),sy=1+.02*math.sin(t*3))
+    d=ImageDraw.Draw(im)
+    for dx in (-5,5): d.rectangle([127+dx+ (8 if False else 0),262,131+dx,265],fill=(255,230,120) if int(t*8)%6 else (255,255,255))
+    d.line([(150,300),(190+int(10*math.sin(t*4)),330)],fill=(235,235,225),width=1)  # segurando o barbante
+    pxtext(im,'CAM 06  VENTILACAO',80,36,1,(235,235,235),(0,0,0)); pxtext(im,'05:58',226,36,1,(235,235,235),(0,0,0))
+    if int(t*2)%2==0: pxtext(im,'● REC',230,50,1,(230,40,40),(0,0,0))
+    if lt>=1.5: 
+        tag=Image.new('RGBA',(92,20),(0,0,0,0)); td=ImageDraw.Draw(tag); td.rectangle([0,0,91,19],fill=(0,0,0,200),outline=(255,60,60)); pxtext(tag,'ACORDADA!',46,10,1,(255,80,80)); im.alpha_composite(tag,(90,440))
+    return camfx(im,t,.8)
+# ---- S15 revelação 64.6–68.6
+def s15(t):
+    lt=t-64.6; im=office(t,-9,['x','x','x','x'] if False else None,-1,None)
+    st=['x','x','x',None] if lt>=.6 else [None]*4; im=office(t,-9,st,-1,(lt-.9) if lt>=.9 else None)
+    put(im,'personagens/balloon_boy.png',90,470,.46,rot=4*math.sin(t*14)*(lt<2.2),sy=1+.012*math.sin(t*5))
+    put(im,'personagens/mangle.png',205,470,.46,rot=2*math.sin(t*3),flip=True)
+    d=ImageDraw.Draw(im); d.rectangle([232,356,240,372],fill=(235,215,60))  # pilha na mão
+    if lt>=2.0:
+        k=ease((lt-2.0)/.2); pxtext(im,'VOCE DESCOBRIU',135,262,int(3*k) or 1,(255,214,64),(0,0,0)); pxtext(im,'ANTES?',135,300,int(5*k) or 1,(255,255,255),(0,0,0),(200,30,50))
+    return vig_(im)
+
+# ---------------------------------------------------------------- S3 cozinha 13.9–26.9
+def table(im):
+    d=ImageDraw.Draw(im); d.rectangle([40,335,230,347],fill=(150,100,55),outline=(70,45,22)); d.rectangle([44,347,226,405],fill=(110,74,40),outline=(70,45,22))
+def s3(t):
+    im=Image.open(E+'cenarios/cozinha_reutilizado.png').convert('RGBA'); lt=float(np.interp(t-11.3,[0,1,2,3,3.8,5.5],[0,4.6,7.1,8.7,10.6,13])); chx,bnx=70,200
+    # Chica e Bonnie atrás da mesa
+    tilt_b=-4 if lt<4.6 else (6 if 7<lt<8.2 else 2*math.sin(t*6))
+    put(im,'personagens/toy_chica.png',chx+3*math.sin(t*2),418,.5,rot=2*math.sin(t*3.1)+(5 if 7.2<lt<9 else 0),sy=1+.01*math.sin(t*4))
+    bj=lerp(0,-18,ease((lt-4.6)/.6))*(lt<7) # pega o ingrediente
+    put(im,'personagens/toy_bonnie.png',bnx-(10 if 7.1<lt<8.4 else 0),418,.5,rot=tilt_b,sy=1+.015*math.sin(t*5))
+    table(im); d=ImageDraw.Draw(im)
+    # tigela
+    d.ellipse([112,322,158,342],fill=(235,235,235),outline=(120,120,130)); d.rectangle([116,330,154,340],fill=(235,235,235)); d.ellipse([116,324,154,336],fill=(228,210,150) if lt>8 else (200,200,205))
+    # receita (Chica)
+    if lt<4.7:
+        py=225+int(2*math.sin(t*3)); d.rectangle([92,py,118,py+34],fill=(240,236,214),outline=(100,90,60)); [d.line([(96,py+6+i*6),(114,py+6+i*6)],fill=(90,90,90)) for i in range(5)]
+    # ingrediente errado (frasco de sal) levantado
+    if 4.6<=lt<7.1:
+        j=lerp(300,262,ease((lt-4.6)/.8)); d.rectangle([160,j,174,j+22],fill=(200,230,255),outline=(80,100,130)); d.rectangle([160,j-4,174,j],fill=(180,60,60)); pxtext(im,'SAL',167,j+11,1,(40,50,80))
+    # saco de farinha tomba e farinha cai
+    if lt>=7.1:
+        q=lt-7.1; rng=random.Random(5)
+        ang=cl(q/.5)*70; sx=190; 
+        d.polygon([(sx,262),(sx+22,262-int(ang/4)),(sx+30,300-int(ang/6)),(sx+4,306)],fill=(245,240,220),outline=(110,100,80)); pxtext(im,'FARINHA',sx+17,284,1,(90,60,40))
+        for i in range(int(cl(q/2.2)*120)):
+            px=rng.randint(120,190)+int(rng.random()*0); py=rng.randint(262,334); age=(q*30-i*.6)
+            if age>0: d.point((px+int(math.sin(i)*4),min(334,int(py-20+ (q*60+i)%80))),fill=(250,250,245,255))
+        cloud=cl(q/1.5)*40
+        L=Image.new('RGBA',im.size,(0,0,0,0)); ImageDraw.Draw(L).ellipse([135-cloud*1.6,310-cloud*1.3,135+cloud*1.6,345],fill=(255,255,250,int(150*(1-cl((q-2)/2.5)))) ); im.alpha_composite(L.filter(ImageFilter.GaussianBlur(3)))
+    # ingredientes trocados: ícones se cruzando 22.6–24.4
+    if 8.7<=lt<10.6:
+        q=(lt-8.7)/1.9
+        for i,c in enumerate(((255,230,90),(120,200,255),(255,120,120))):
+            x=lerp(95+i*30,215-i*30,ease(q)); y=275-int(18*math.sin(q*math.pi)); d.ellipse([x-6,y-7,x+6,y+7],fill=c,outline=(60,50,40))
+        pxtext(im,'?!',135,235,2,(255,214,64),(0,0,0))
+    # mexendo: colher
+    if 10.6<=lt<12.0:
+        a=(lt-10.6)*9; d.line([(135+int(8*math.cos(a)),300),(135+int(10*math.cos(a)),330)],fill=(190,190,200),width=2); d.ellipse([131+int(9*math.cos(a)),296,139+int(9*math.cos(a)),304],fill=(190,190,200))
+        for i in range(4): d.point((135+int(16*math.cos(a+i*1.6)),324-i),fill=(228,210,150))
+    # Chica salva o prato: pano limpando + brilho
+    if lt>=10.6:
+        q=lt-10.6; cx_=100+int(40*math.sin(q*6)); d.rectangle([cx_,336,cx_+26,342],fill=(255,170,200),outline=(180,90,120)) if lt<12.4 else None
+        if lt>=12.0:
+            for i in range(5): 
+                ph=(q*3+i*.4)%1; x=118+i*9; y=315-ph*16; d.line([(x-2,y),(x+2,y)],fill=(255,240,160,int(255*(1-ph)))); d.line([(x,y-2),(x,y+2)],fill=(255,240,160,int(255*(1-ph))))
+    return camfx(im,t,.15)
+# ---------------------------------------------------------------- S4 arcade 27.1–33.7
+def withered_back():
+    if 'wb' not in _C:
+        b=Image.open('/tmp/claude-0/s/519464560504/scratchpad/pack/cupcake_design/imagens/personagens/bonnie_de_costas.png').convert('RGBA'); a=np.array(b).astype(float); a[...,:3]*=np.array([.62,.66,.85]); b=Image.fromarray(a.clip(0,255).astype('uint8')); d=ImageDraw.Draw(b)
+        for x,y in ((60,110),(80,96),(70,140),(88,126)): d.rectangle([x,y,x+7,y+5],fill=(30,32,40))
+        d.line([(41,84),(32,120)],fill=(150,154,164),width=2); _C['wb']=b
+    return _C['wb']
+def s4(t):
+    im=Image.open(E+'cenarios/sala_de_jogos_reutilizado.png').convert('RGBA'); lt=t-27.1
+    ar=img('props/arcade_star_run.png').copy(); d=ImageDraw.Draw(ar); d.rectangle([40,6,56,15],fill=(14,6,20))   # visor do relógio quebrado
+    on=[(41,7,43,7),(46,12,49,12),(52,9,52,14)]; 
+    for i,(a,b,c,e) in enumerate(on):
+        if int(t*5+i*3)%4 not in (0,): d.rectangle([a,b,c,e],fill=(150,30,30))
+    k=1.45; ar=ar.resize((int(96*k),int(196*k)),NE); im.alpha_composite(ar,(135-ar.width//2,300-ar.height))
+    bk=Image.open('/tmp/claude-0/s/519464560504/scratchpad/pack/cupcake_design/imagens/personagens/bonnie_de_costas.png').convert('RGBA'); wb=withered_back()
+    put(im,'personagens/withered_bonnie_braco.png',58,420,.55,rot=2.5*math.sin(t*5),sy=1+.01*math.sin(t*7))
+    for sp_,cx,ph in ((bk,204,1.3),):
+        s=sp_.resize((int(140*.78),int(200*.78)),NE); lean=3*math.sin(t*5+ph); rot=lean
+        pad=Image.new('RGBA',(s.width*2,s.height*2),(0,0,0,0)); pad.paste(s,(s.width//2,s.height)); pad=pad.rotate(rot,resample=NE,center=(s.width,2*s.height)); im.alpha_composite(pad,(int(cx-s.width),int(420+2*math.sin(t*9+ph)-2*s.height)))
+        # mãos nos controles
+    d=ImageDraw.Draw(im); 
+    for i in range(3): 
+        if int(t*6+i*2)%3==i: d.rectangle([118+i*13,284,124+i*13,288],fill=(255,240,120))
+    return vig_(im)
+def vig_(im,k=.35):
+    a=np.array(im.convert('RGB')).astype(float); yy,xx=np.mgrid[0:Hh,0:W]; a*=(1-k*np.clip(((xx-135)/150.)**2+((yy-240)/270.)**2,0,1))[...,None]; return Image.fromarray(a.clip(0,255).astype('uint8')).convert('RGBA')
+# ---------------------------------------------------------------- S5 Toy Freddy 33.8–37.7
+def s5(t):
+    im=Image.open(E+'cenarios/sala_seguranca_monitores.png').convert('RGBA'); lt=t-22.3
+    mon=[(12,60),(98,60),(184,60),(12,150),(98,150),(184,150)]; seq=[0,1,2,3,4,5]
+    cur=int(lt/.45)%6 if lt<2.2 else 4   # varre as câmeras e fica na sala de festas
+    d=ImageDraw.Draw(im)
+    if lt<2.2: x,y=mon[cur]; d.rectangle([x-5,y-5,x+79,y+79],outline=(255,255,255),width=1)
+    put(im,'personagens/toy_freddy.png',135+(2*math.sin(t*2)),500,.55,rot=-1.5*math.sin(t*1.7),sy=1+.01*math.sin(t*3))
+    return camfx(vig_(im),t,.2)
+# ---------------------------------------------------------------- S6 Mangle ventilação 37.8–42.4
+def s6(t):
+    im=Image.open(E+'cenarios/ventilacao.png').convert('RGBA'); lt=t-37.8
+    put(im,'personagens/mangle.png',135+6*math.sin(t*.9),372,.62,rot=4*math.sin(t*1.1),sy=1+.012*math.sin(t*1.3))
+    d=ImageDraw.Draw(im)
+    if int(t*3)%5==0: d.rectangle([138,258,141,261],fill=(255,230,120))  # brilho discreto do olho
+    L=Image.new('RGBA',im.size,(0,0,0,0)); ImageDraw.Draw(L).ellipse([135-80,330-120,135+80,330+110],fill=(120,150,200,18)); im.alpha_composite(L.filter(ImageFilter.GaussianBlur(10)))
+    pxtext(im,'CAM 06  VENTILACAO',80,36,1,(235,235,235),(0,0,0)); pxtext(im,'05:12',226,36,1,(235,235,235),(0,0,0)); 
+    if int(t*2)%2==0: pxtext(im,'● REC',230,50,1,(230,40,40),(0,0,0))
+    return camfx(im,t,.9)
+
+# ---------------------------------------------------------------- legendas
+FONT=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf',70); FW=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Bold.otf',30)
+KW={'barbante':(255,214,64),'fios':(255,214,64),'culpada':(255,84,84),'06h':(255,214,64),'pilhas':(255,214,64),'bonnie':(190,150,255),'freddy':(255,160,90),'mangle':(255,110,150),'chica':(255,214,64),'toy':(255,255,255),'withered':(190,150,255),'balloon':(90,200,255)}
+CH=[];cur=[]
+for w in WORDS:
+    cur.append(w); tx=w['text']
+    if len(cur)>=3 or sum(len(x['text'])+1 for x in cur)>=17 or tx[-1] in '.?!,' : CH.append(cur); cur=[]
+if cur: CH.append(cur)
+def subs(im,t):
+    ch=None
+    for i,c in enumerate(CH):
+        end=CH[i+1][0]['start'] if i+1<len(CH) else c[-1]['end']
+        if c[0]['start']-.05<=t<min(end,c[-1]['end']+.5): ch=c;break
+    if not ch: return im
+    txt=' '.join(w['text'].upper() for w in ch); d=ImageDraw.Draw(im); F_=FONT; wd=d.textlength(txt,font=F_)
+    if wd>960: F_=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf',int(70*960/wd)); wd=d.textlength(txt,font=F_)
+    x=540-wd/2
+    for w in ch:
+        s=w['text'].upper(); col=KW.get(w['text'].strip('.,?!"').lower(),(255,255,255)); 
+        if w['start']>t: col=(200,200,200) if col==(255,255,255) else col
+        d.text((x,1385),s,font=F_,fill=col,stroke_width=7,stroke_fill=(0,0,0),anchor='ls'); x+=d.textlength(s+' ',font=F_)
+    return im
+
+SCN=[(0,8.4,s1),(8.4,11.3,s2),(11.3,16.8,s3),(16.8,22.3,s4),(22.3,25.3,s5),(25.3,28.2,s6),(28.2,37.3,s7),(37.3,42.6,s8),(42.6,47.5,s9),(47.5,49.4,s10),(49.4,53.4,s11),(53.4,56.9,s12),(56.9,60.8,s13),(60.8,64.6,s14),(64.6,99,s15)]
+
+def frame(n):
+    t=n/FPS
+    for a,b,f in SCN:
+        if a<=t<b: im=f(t); break
+    cut=[a for a,b,f in SCN]
+    for c in cut[1:]: im=flash(im,t,c)
+    if t<.3: im=Image.blend(Image.new('RGBA',im.size,(0,0,0,255)),im,ease(t/.3))
+    big=im.convert('RGB').resize((1080,1920),NE); big=subs(big,t); d=ImageDraw.Draw(big,'RGBA'); d.text((540,1830),'heitorzinxp',font=FW,fill=(255,255,255,90),anchor='mm'); return big
+if len(sys.argv)>1 and sys.argv[1]=='frames':
+    for t in sys.argv[2:]: frame(int(float(t)*FPS)).resize((360,640)).save(f'/tmp/claude-0/s/519464560504/scratchpad/p2/fr_{t}.png')
+    sys.exit()
+os.makedirs(H+'/out',exist_ok=True); N=int(TEND*FPS)
+p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(FPS),'-i','-','-c:v','libx264','-crf','18','-preset','medium','-pix_fmt','yuv420p',H+'/out/v.mp4'],stdin=subprocess.PIPE)
+for n in range(N): p.stdin.write(frame(n).tobytes())
+p.stdin.close(); p.wait()
+A='/tmp/claude-0/s/519464560504/scratchpad/cup/cupcake/audio/eleven/'
+sfx=[(0,'sfx_riser',.30),(2.45,'sfx_glitch_cam',.45),(5.1,'sfx_sting',.4),(8.4,'sfx_whoosh',.3),(11.3,'sfx_pop',.3),(13.2,'sfx_boom',.25),(16.8,'sfx_arcade',.3),(31.2,'sfx_pop',.4),(31.7,'sfx_pop',.4),(33.7,'sfx_pop',.4),(34.7,'sfx_contagem',.5),(37.3,'sfx_rewind',.55),(37.3,'sfx_boom',.5),(40.7,'sfx_sting',.45),(42.6,'sfx_whoosh',.3),(49.9,'sfx_glitch_cam',.5),(54.0,'sfx_riser',.25),(57.7,'sfx_whoosh',.4),(59.4,'sfx_pop',.4),(62.3,'sfx_sting',.35),(64.6,'sfx_boom',.5),(64.6,'sfx_sting',.4),(66.4,'sfx_pop',.4)]
+cmd=['ffmpeg','-loglevel','error','-y','-i',H+'/narr_final.wav','-stream_loop','-1','-i',A+'musica_misterio.mp3']+sum([['-i',A+s+'.mp3'] for _,s,_ in sfx],[])
+fl='[0]volume=1.0[v];[1]volume=.11,afade=t=in:d=1[m]'+''.join(f';[{i+2}]adelay={int(t*1000)}|{int(t*1000)},volume={g}[s{i}]' for i,(t,_,g) in enumerate(sfx))+';[v][m]'+''.join(f'[s{i}]' for i in range(len(sfx)))+f'amix=inputs={2+len(sfx)}:normalize=0,apad,atrim=0:{TEND},loudnorm=I=-14:TP=-1.5[a]'
+subprocess.run(cmd+['-filter_complex',fl,'-map','[a]',H+'/out/a.m4a'],check=True)
+subprocess.run(['ffmpeg','-loglevel','error','-y','-i',H+'/out/v.mp4','-i',H+'/out/a.m4a','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',H+'/out/video_final.mp4'],check=True); print('ok')
