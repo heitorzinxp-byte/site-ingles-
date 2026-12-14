@@ -11,20 +11,20 @@ def cupcake_k(d,x,y,k=1.0):
 def bib(d,tl,tr,h=46,stain=1.0,sag=0,wet=0.0,txt=True):
     """babador branco 'LET'S EAT!!!' preso pelas pontas superiores tl/tr; stain=sujeira (0 limpo..1 muito suja); wet=umidade"""
     W_=max(10,tr[0]-tl[0]); mx=(tl[0]+tr[0])/2; top=(tl[1]+tr[1])/2; w2=W_/2
-    pts=[tl,tr,(tr[0]-2,top+h*.55+sag),(mx+w2*.55,top+h*.9+sag*1.3),(mx,top+h+sag*1.5),(mx-w2*.55,top+h*.9+sag*1.3),(tl[0]+2,top+h*.55+sag)]
+    pts=[tl,tr,(tr[0]-1,top+h*.64+sag),(mx+w2*.55,top+h*.9+sag*1.3),(mx,top+h+sag*1.5),(mx-w2*.55,top+h*.9+sag*1.3),(tl[0]+1,top+h*.64+sag)]
     sh=[(x+1,y+2) for x,y in pts]; d.polygon(sh,fill=hx("#6a6a76")); d.polygon(pts,fill=hx("#f2f2ee")); d.line(pts+[pts[0]],fill=hx("#9a9aa6"),width=1)
-    d.line([tl,(tl[0]+W_*.22,top+h*.55)],fill=hx("#c8c8c4")); d.line([tr,(tr[0]-W_*.22,top+h*.55)],fill=hx("#ffffff"))
+    d.line([(tl[0]+1,top+1),(tl[0]+W_*.12,top+h*.1)],fill=hx("#c8c8c4")); d.line([(tr[0]-1,top+1),(tr[0]-W_*.12,top+h*.1)],fill=hx("#ffffff"))
     import random; r=random.Random(7)
     if stain>.5:
-        for (ax,ay,bx,by,col) in ((-.78,.6,-.1,.9,"#f070a8"),(.15,.7,.7,.92,"#e8408a"),(-.5,.64,-.2,.78,"#f58ab8"),(.3,.74,.55,.84,"#f58ab8")):
+        for (ax,ay,bx,by,col) in ((-.7,.7,-.1,.92,"#f070a8"),(.15,.74,.62,.94,"#e8408a"),(-.5,.72,-.2,.84,"#f58ab8"),(.3,.78,.5,.88,"#f58ab8")):
             d.ellipse([mx+w2*ax,top+h*ay*stain**.3,mx+w2*bx,top+h*by],fill=hx(col)); 
-        d.ellipse([mx-w2*.2,top+h*.5,mx+w2*.05,top+h*.6],fill=hx("#38a8e8"))
+        d.ellipse([mx-w2*.12,top+h*.7,mx+w2*.1,top+h*.8],fill=hx("#38a8e8"))
     for i in range(int(18*stain)):   # cobertura e farelos (fora da faixa do texto)
-        x=mx+(r.random()-.5)*W_*.86; y=top+h*(.52+r.random()*.38) if r.random()<.75 else top+h*(.06+r.random()*.1); col=r.choice(("#e8408a","#f070a8","#38a8e8","#e8c040","#a8642a","#a8642a")); sz=r.choice((1,1,2,3))
+        x=mx+(r.random()-.5)*W_*.86; y=top+h*(.68+r.random()*.22) if r.random()<.8 else top+h*(.03+r.random()*.05); col=r.choice(("#e8408a","#f070a8","#38a8e8","#e8c040","#a8642a","#a8642a")); sz=r.choice((1,1,2,3))
         d.rectangle([x,y,x+sz,y+(1 if sz<3 else 2)],fill=hx(col))
     if txt:
-        base=(int(mx),int(top+h*.33)); tmp=Image.new("RGBA",(60,36),(0,0,0,0)); pxtext(tmp,"LET'S",30,9,1,(150,30,120),None,False); pxtext(tmp,"EAT!!!",30,22,1,(150,30,120),None,False)
-        d._image.alpha_composite(tmp,(base[0]-30,base[1]-9))
+        base=(int(mx),int(top+h*.14)); tmp=Image.new("RGBA",(60,30),(0,0,0,0)); pxtext(tmp,"LET'S",30,8,1,(150,30,120),None,False); pxtext(tmp,"EAT!!!",30,19,1,(150,30,120),None,False)
+        d._image.alpha_composite(tmp,(base[0]-30,base[1]-4))
     if wet>0: d.ellipse([mx-w2*.5*wet,top+h*.3,mx+w2*.4*wet,top+h*.8],fill=(120,150,190,70))
 def chica_nobib(**k): return spr('chica',nobib=True,**k)
 def chica_hold_bib(hl=(42,100),hr=(98,100),stain=1.0,wet=0.0,**k):

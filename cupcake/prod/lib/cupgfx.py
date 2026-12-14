@@ -35,9 +35,9 @@ def _sp(who,kw):
 def spr(who,**k):
     if 'hands' in k and k['hands'] is not None: k['hands']=tuple(R(*h) for h in k['hands'])
     return _sp(who,tuple(sorted(k.items())))
-def _thief(step=0,lean=0,crouch=0,tilt=0,hands=None):
+def _thief(step=0,lean=0,crouch=0,tilt=0,hands=None,back=False):
     """ladrão: silhueta do Bonnie, tudo cinza-escuro, capuz cobrindo cabeça e orelhas, rosto nas sombras"""
-    C.HANDS=hands; b=C.classic("bonnie",prop=False,step=step,lean=lean,crouch=crouch,tilt=tilt,eyes="off"); C.HANDS=None
+    C.HANDS=hands; b=C.classic("bonnie",prop=False,step=step,lean=lean,crouch=crouch,tilt=tilt,eyes="off",back=back); C.HANDS=None
     big=Image.new("RGBA",(140,200)); big.alpha_composite(b)
     a=np.array(big).astype(float); lum=(a[...,0]*.3+a[...,1]*.5+a[...,2]*.2)/255
     g=(24+lum*34)[...,None]*np.array([1.0,1.0,1.12]); a[...,:3]=np.clip(g,0,255); big=Image.fromarray(a.astype(np.uint8),"RGBA")
@@ -48,7 +48,7 @@ def _thief(step=0,lean=0,crouch=0,tilt=0,hands=None):
     hm=Image.new("L",(140,200),0); hoodshape(ImageDraw.Draw(hm),255)
     al=np.array(big.getchannel('A')); m=np.array(hm)>0; yy,xx=np.mgrid[0:200,0:140]; reg=(yy<hy+24)&(abs(xx-hxx)<46); al[reg&~m]=0; big.putalpha(Image.fromarray(al))
     d=ImageDraw.Draw(big); hoodshape(d,c[0]); hoodshape(d,c[1],-2,-1,3); d.arc([hxx-26,hy-42,hxx+22,hy-6],200,290,fill=c[2],width=3)   # volume e luz suave
-    d.ellipse([hxx-18,hy-16,hxx+18,hy+22],fill=(3,3,5,255)); d.ellipse([hxx-21,hy+22,hxx+21,hy+36],fill=c[1]); d.arc([hxx-21,hy+22,hxx+21,hy+36],0,180,fill=c[0],width=2)  # abertura escura do rosto e gola
+    (d.ellipse([hxx-18,hy-16,hxx+18,hy+22],fill=(3,3,5,255)) if not back else None); d.ellipse([hxx-21,hy+22,hxx+21,hy+36],fill=c[1]); d.arc([hxx-21,hy+22,hxx+21,hy+36],0,180,fill=c[0],width=2)  # abertura escura do rosto e gola
     return big
 def put(im,sp,x,fy,flip=False,alpha=255):
     """cola sprite 140x200 com os pés (y≈188 no sprite) em fy e centro em x"""
