@@ -57,21 +57,30 @@ def torso(d):
         sx=CX+sd*44
         for k,(dy,rr) in enumerate(((112,14),(120,12),(128,10))): ell(d,sx+sd*(2-k),dy,rr,7,RD if k%2==0 else RD_L); d.arc([sx-rr+sd*(2-k),dy-7,sx+rr+sd*(2-k),dy+7],0,180,fill=RD_D)
 def skirt(d):
-    for k,(y0,wt,wb,col) in enumerate(((194,58,84,RD),(206,72,98,RD_L),(218,84,108,RD))):
-        d.polygon([(CX-wt,y0),(CX+wt,y0),(CX+wb,y0+24),(CX-wb,y0+24)],fill=col)
-        n=int(2*wb/18)
-        for i in range(n+1):
-            x=CX-wb+i*(2*wb/n); d.pieslice([x-10,y0+14,x+10,y0+34],0,180,fill=col); d.arc([x-10,y0+14,x+10,y0+34],0,180,fill=RD_D)
-        for x in range(int(CX-wt+10),int(CX+wt-6),18): d.line([x,y0+3,x-int((wb-wt)*.15),y0+24],fill=RD_D)
-        d.line([CX-wt,y0,CX+wt,y0],fill=RD_D)
+    for k,(y0,wt,wb,col,hl) in enumerate(((192,46,76,RD,RD_L),(204,64,96,RD_L,(255,150,90)),(218,78,112,RD,RD_L))):
+        ptsL=[];ptsR=[]
+        n=40; pts=[(CX-wt,y0),(CX+wt,y0)]
+        edge=[(CX+wb-(2*wb)*i/n, y0+26+4*math.sin(i*math.pi*(n/6.0)/ (n/6.0) *0.5*(2*math.pi/ (n/ (n/8.0))) /8.0*8)) for i in range(n+1)]
+        edge=[(CX+wb-(2*wb)*i/n, y0+24+5*abs(math.sin(i*math.pi/ (n/7.0)))) for i in range(n+1)]
+        d.polygon(pts+edge,fill=col)
+        for i in range(0,n,2): d.line([edge[i][0],y0+4,edge[i][0],edge[i][1]-2],fill=RD_D) if i%4==0 else None
+        d.line([CX-wt+4,y0+1,CX+wt-4,y0+1],fill=RD_D if k else hl)
+        for i in range(n+1): d.point(edge[i],fill=RD_D)
 def arm(d,sd):
     sx=CX+sd*50; ell(d,sx,128,15,15,WH); ell(d,sx-sd*3,124,6,5,(255,255,255))                       # ombro
     ex=sx+sd*14; ey=170; cap(d,(sx,134),(ex,ey),9,WH); d.polygon([(sx+sd*4,140),(sx+sd*14,150),(ex+sd*3,164),(ex-sd*6,156)],fill=GR)  # braço com placa cinza
     ell(d,ex,ey,10,10,SIL,DK); ell(d,ex-sd*2,ey-2,3,3,(255,255,255))                                # cotovelo prateado
-    hx=ex+sd*14; hy=212; cap(d,(ex,ey+4),(hx,hy),8,WH); d.rounded_rectangle([min(ex,hx)-3,ey+14,max(ex,hx)+3,ey+30],4,fill=GR)
-    for i,(ox,oy,L) in enumerate(((-9,6,14),(-4,10,16),(2,10,16),(8,6,14),(12,-2,10))):                 # dedos em cápsulas com articulações prateadas
-        fx=hx+ox*sd*.8; cap(d,(fx,hy+oy),(fx+sd*(L*.25 if sd<0 else L*.2),hy+oy+L),4,WH); ell(d,fx,hy+oy+2,3,3,SIL); ell(d,fx+sd*1,hy+oy+L-5,2.4,2.4,SIL)
-    ell(d,hx,hy,9,8,WH_S); 
+    hx=ex+sd*14; hy=212; cap(d,(ex,ey+4),(hx,hy-6),8,WH); d.rounded_rectangle([min(ex,hx)-3,ey+14,max(ex,hx)+3,ey+28],4,fill=GR)
+    ell(d,hx,hy,10,8,WH,DK)                                                                  # palma
+    if sd<0:                                                                                 # mão aberta: dedos em leque, 3 falanges com juntas prateadas
+        for ang in (-34,-14,6,24):
+            a_=math.radians(ang); p=(hx+math.sin(a_)*6,hy+5)
+            for seg in range(3):
+                q=(p[0]+math.sin(a_)*7,p[1]+math.cos(a_)*7); cap(d,p,q,3.2,WH); ell(d,p[0],p[1],2.6,2.6,SIL); p=q
+        cap(d,(hx+8,hy-2),(hx+16,hy+8),3.4,WH); ell(d,hx+8,hy-2,2.6,2.6,SIL)               # polegar
+    else:                                                                                    # mão fechada: nós prateados e dedos dobrados
+        for i,ox in enumerate((-7,-2.5,2,6.5)): cap(d,(hx+ox,hy+1),(hx+ox*0.8,hy+12),3.4,WH); ell(d,hx+ox,hy+3,2.7,2.7,SIL); ell(d,hx+ox*0.8,hy+12,2.4,2.4,WH_S)
+        cap(d,(hx-9,hy-1),(hx-5,hy+8),3.4,WH); ell(d,hx-9,hy-1,2.6,2.6,SIL)
 def leg(d,sd):
     lx=CX+sd*24
     cap(d,(lx,236),(lx+sd*2,294),15,WH); d.rounded_rectangle([lx-12+(sd>0)*2,240,lx+12-(sd<0)*2,276],8,fill=GR); ell(d,lx-4,248,4,6,(236,234,240))
