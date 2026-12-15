@@ -39,8 +39,10 @@ def gold_sit(arm=0,jaw=0,tilt=0,blink=False):
     d=ImageDraw.Draw(L); ref=a[150:180,50:74]; m=ref[...,3]>0
     leg=tuple(int(v) for v in np.median(ref[m][:,:3],axis=0)) if m.any() else (190,160,60)
     dk=tuple(max(0,c-70) for c in leg)
-    for cx in (50,90): d.rounded_rectangle([cx-17,142,cx+17,166],9,fill=leg,outline=dk)           # coxas à frente
-    sh=sp.crop((26,152,114,188)); L.alpha_composite(sh,(26,162))                                   # canelas + pés
+    d.rounded_rectangle([34,140,106,162],8,fill=leg,outline=dk)                                    # coxas unidas saindo da barriga
+    for cx in (51,89): d.ellipse([cx-18,142,cx+18,174],fill=leg,outline=dk)                        # dois joelhos redondos lado a lado
+    d.rectangle([34,141,106,158],fill=leg)
+    sh=sp.crop((26,162,114,188)); L.alpha_composite(sh,(26,170))                                   # canelas descem direto dos joelhos
     return L
 def tip(sp,side=1):
     """ponta (x,y) do ponto mais à direita (side=1) ou esquerda (-1) do sprite"""
@@ -95,14 +97,16 @@ def plate(im,x,y,k=1.0,pizza=1.0,bites=0):
         pizza_slice(im,x,y-6*k,k*.85*pizza)
         for i in range(bites): d.ellipse([x+(i*5-6)*k,y-14*k,x+(i*5-1)*k,y-8*k],fill=(210,210,222))
 def cup2(im,x,y,k=1.0,tilt=0):
-    d=ImageDraw.Draw(im); d.polygon([(x-5*k,y-12*k),(x+5*k,y-12*k),(x+3.5*k,y+2*k),(x-3.5*k,y+2*k)],fill=(220,60,50),outline=(110,20,20)); d.line([x-5*k,y-12*k,x+5*k,y-12*k],fill=(255,255,255))
+    L=Image.new('RGBA',(40,40),(0,0,0,0)); d=ImageDraw.Draw(L); c=20; kk=k
+    d.polygon([(c-5*kk,c-12*kk),(c+5*kk,c-12*kk),(c+3.5*kk,c+2*kk),(c-3.5*kk,c+2*kk)],fill=(220,60,50),outline=(110,20,20)); d.line([c-5*kk,c-12*kk,c+5*kk,c-12*kk],fill=(255,255,255))
+    if tilt: L=L.rotate(tilt,resample=Image.NEAREST,center=(c,c+2*kk))
+    im.alpha_composite(L,(int(x-c),int(y-c)))
 def hudmeter(out,n,blink=0,t=0):
     d=ImageDraw.Draw(out); cols=[(60,200,90),(140,210,60),(240,220,50),(250,150,40),(230,40,40)]
-    cx,cy=540,226; d.rounded_rectangle([cx-250,cy-58,cx+250,cy+58],18,fill=(12,8,20,230),outline=(214,176,84),width=4)
+    cx,cy=540,226; bc=(255,60,60) if (blink and int(t*8)%2) else (214,176,84); d.rounded_rectangle([cx-250,cy-58,cx+250,cy+58],18,fill=(12,8,20,230),outline=bc,width=6 if blink else 4)
     pf=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',26); d.text((cx,cy-38),"MEDIDOR DE SUSTO",font=pf,fill=(230,220,200),anchor='mm')
     for i in range(5):
         on=i<n
-        if on and blink and int(t*8)%2: on=False
         d.rounded_rectangle([cx-228+i*92,cy-18,cx-150+i*92,cy+38],8,fill=cols[i] if on else (46,40,58),outline=(10,6,14),width=3)
 def sodadrop(im,x,y,k=1.0):
     d=ImageDraw.Draw(im); d.ellipse([x-2*k,y-3*k,x+2*k,y+3*k],fill=(170,70,20))
@@ -114,3 +118,28 @@ def guitar(im,x,y,ang=0,k=1.0):
     d.ellipse([68,17,82,33],fill=(30,6,6),outline=(120,20,20)); d.line([60,25,90,25],fill=(235,225,190)); d.rectangle([82,21,86,29],fill=(60,30,14))
     d.arc([66,9,86,25],200,300,fill=(255,150,140))
     g=g.rotate(ang,expand=True,resample=Image.NEAREST); g=sc(g,k*.62); im.alpha_composite(g,(int(x-g.width/2),int(y-g.height/2)))
+
+def pizza_bite(im,x,y,k=1.0):
+    d=ImageDraw.Draw(im); pizza_slice(im,x,y,k); d.ellipse([x+2*k,y-9*k,x+11*k,y+1*k],fill=(0,0,0,0)); 
+def pizza_bitten(im,x,y,k=1.0):
+    L=Image.new('RGBA',(60,60),(0,0,0,0)); pizza_slice(L,30,28,k)
+    a=np.array(L); yy,xx=np.mgrid[0:60,0:60]; m=((xx-(30+7*k))**2+(yy-(28-8*k))**2)<(6.5*k)**2; a[m]=(0,0,0,0)
+    d=ImageDraw.Draw(Image.fromarray(a)); L=Image.fromarray(a); im.alpha_composite(L,(int(x-30),int(y-28)))
+# 10 guitarra nas costas (pescoço acima do ombro)
+def guitar_back(im,x,y,k=1.0):
+    guitar(im,x,y,58,k)
+# 35 criança de costas (cabeça = cabelo; sem rosto)
+@functools.lru_cache(maxsize=16)
+def kid_back(v=0):
+    sp=kidv(v,mouth=0,cap=True,eyes=0,arms=0); a=np.array(sp); h=VAR[v].get('hair',((90,50,20),(70,40,18)))[0] if v else (90,50,20)
+    sk=np.array(SK); m=(np.abs(a[...,:3].astype(int)-sk).sum(-1)<40)&(a[...,3]>0); m[44:]=False
+    # rosto, olhos, boca, bochechas -> cabelo
+    face=np.zeros(a.shape[:2],bool); face[8:42,10:46]=True
+    cap=np.zeros(a.shape[:2],bool); cp=np.array(CAPG[1]); cap=(np.abs(a[...,:3].astype(int)-cp).sum(-1)<30)|(np.abs(a[...,:3].astype(int)-np.array(CAPG[0])).sum(-1)<30)
+    capc=(VAR[v]['cap'][1] if v else CAPG[1]); capd=(VAR[v]['cap'][0] if v else CAPG[0])
+    keep=(np.abs(a[...,:3].astype(int)-np.array(capc)).sum(-1)<30)|(np.abs(a[...,:3].astype(int)-np.array(capd)).sum(-1)<30)|(np.abs(a[...,:3].astype(int)-np.array(VAR[v]['cap'][2] if v else CAPG[2])).sum(-1)<30)
+    sel=face&(a[...,3]>0)&~keep&~((a[...,0]>235)&(a[...,1]>235)&False); a2=a.copy(); a2[sel,:3]=h; a2[sel,3]=255
+    # aba do boné para trás: remove a aba lateral (cores da aba)
+    return Image.fromarray(a2)
+def kidb(im,x,fy,s=1.0,v=0):
+    sp=sc(kid_back(v),s); im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height)))

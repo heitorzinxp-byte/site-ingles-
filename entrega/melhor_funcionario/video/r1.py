@@ -1,6 +1,7 @@
 """Parte 1 — O Melhor Funcionário da Pizzaria (V7.0), 52,5 s, sem falas (legendas no lugar)."""
 import sys,os,math,json,subprocess,random
 from assets import *
+from pxfont import _mask
 FPS=30; TEND=52.5
 cl=lambda v,a=0,b=1:max(a,min(b,v))
 def K(t,k): return kf(t,k)
@@ -43,7 +44,7 @@ def draw(im,who,x,fy,s=S0,flip=False,alpha=255,rot=0,sq=1.0,**kw):
         kw={k_:v for k_,v in kw.items() if k_ in ('lean','crouch','jaw','step','hook','eye','tilt','run')}
         sp=spr('foxy',**kw)
     elif who=='golden': sp=gold(**kw); s=s*1.12
-    elif who=='freddy': kw.setdefault('mic',False); sp=spr('freddy',**kw)
+    elif who=='freddy': badge_on=kw.pop('badge',True); kw.setdefault('mic',False); sp=spr('freddy',**kw)
     else: sp=spr(who,**kw)
     if flip: sp=sp.transpose(Image.FLIP_LEFT_RIGHT)
     sp=sc(sp,s)
@@ -51,12 +52,18 @@ def draw(im,who,x,fy,s=S0,flip=False,alpha=255,rot=0,sq=1.0,**kw):
     if rot: sp=sp.rotate(rot,expand=True,resample=Image.NEAREST,center=(sp.width//2,sp.height-2))
     if alpha<255: sp=sp.copy(); sp.putalpha(sp.getchannel('A').point(lambda v:v*alpha//255))
     im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height*(188/200))))
+    if who=='freddy' and badge_on and rot==0 and alpha==255: chest_badge(im,x-sp.width/2+70*s,fy-sp.height*(188/200)+106*s*sq,s)
+def chest_badge(im,cx,cy,s):
+    """crachá JERENTE pequeno e fixo no peito do Freddy (peça única, copiada para todas as poses)"""
+    k=1 if s<1.4 else max(2,int(s/1.3)); tw=_mask("JERENTE",k).shape[1]; w=tw+4*k; h=9*k
+    d=ImageDraw.Draw(im); d.rectangle([cx-w/2,cy-h/2,cx+w/2,cy+h/2],fill=(244,240,226),outline=(120,100,80),width=max(1,k//2+1)); d.rectangle([cx-w/2,cy-h/2,cx+w/2,cy-h/2+max(1,k)],fill=(200,30,30))
+    pxtext(im,"JERENTE",int(cx),int(cy+k),k,(190,25,25))
 def drawkid(im,x,fy,s=1.0,flip=False,**kw):
     sp=kid(**kw)
     if flip: sp=sp.transpose(Image.FLIP_LEFT_RIGHT)
     sp=sc(sp,s); im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height)))
 # ------------------------------------------------ roteiro: legendas
-CAP=[(2.0,5.4,"","Quatro funcionários. Um troféu. Cliente chorou… perdeu.",'G'),
+CAP=[(2.0,3.1,"","Quatro funcionários.",'G'),(3.1,4.3,"","Um troféu.",'G'),(4.3,5.5,"","Cliente chorou… perdeu.",'G'),
 (5.6,6.6,"","Quem merece?",'G'),(6.7,8.3,"","O gerente.",'F'),(8.6,10.0,"","O mais rápido.",'X'),
 (10.1,11.5,"","O MAIS ALTO!",'B'),(11.8,13.4,"","…É de comer?",'C'),(13.7,14.7,"","Atendam.",'G'),
 (14.7,18.4,"","Bem-vindo à família. Daqui ninguém vai embora.",'F'),(18.7,20.8,"","PARABÉNS PRA VOCÊ!",'B'),

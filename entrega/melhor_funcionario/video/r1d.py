@@ -42,13 +42,19 @@ def tiptoe(t):
     # luzinha vermelha da câmera
     if 38.0<=t<38.6 and int(t*10)%2==0: d=ImageDraw.Draw(im); d.ellipse([123,30,147,54],fill=(240,40,40))
     return im
+@functools.lru_cache(maxsize=4)
+def foxrun(step):
+    sp=spr('foxy',run=True,lean=14,step=step,crouch=5).copy(); d=ImageDraw.Draw(sp)
+    d.polygon([(95,96),(105,96),(104,112),(97,112)],fill=(220,60,50),outline=(110,20,20)); d.line([95,96,105,96],fill=(255,255,255))      # copo na mão sem gancho
+    d.ellipse([94,106,106,118],fill=(150,64,50),outline=(60,26,20))                                                                 # dedos por cima do copo
+    return sp
 def cam4s(t):
-    im=cam4_base().copy()
+    im=cam4_base().copy(); sd=ImageDraw.Draw(im); sd.line([(127,221),(129,219)],fill=(150,255,200),width=1)      # acento em SAÍDA
     u=cl((t-22.5)/.9); s=lerp(.15,1.1,u*u*u); fy=lerp(300,470,u*u*u); x=135
     for i in range(1,5):
         uu=cl(u-i*.05); ss=lerp(.15,1.1,uu**3); ffy=lerp(300,470,uu**3)
-        sp=sc(spr('foxy',run=True,lean=14,step=1 if int(t*14)%2 else -1,crouch=5),max(.05,ss)); sp=sp.copy(); sp.putalpha(sp.getchannel('A').point(lambda v:v*(60-i*10)//100)); im.alpha_composite(sp,(int(x-sp.width/2),int(ffy-sp.height*188/200)))
-    sp=sc(spr('foxy',run=True,lean=14,step=1 if int(t*14)%2 else -1,crouch=5),max(.05,s)); im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height*188/200)))
+        sp=sc(foxrun(1 if int(t*14)%2 else -1),max(.05,ss)); sp=sp.copy(); sp.putalpha(sp.getchannel('A').point(lambda v:v*(60-i*10)//100)); im.alpha_composite(sp,(int(x-sp.width/2),int(ffy-sp.height*188/200)))
+    sp=sc(foxrun(1 if int(t*14)%2 else -1),max(.05,s)); im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height*188/200)))
     return im
 def counter(t,cluster=False):
     im=cam2_base().copy(); d=ImageDraw.Draw(im)
