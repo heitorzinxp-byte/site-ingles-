@@ -111,6 +111,13 @@ def bbx(name,s,f=0):
         for (x,y) in ((52,72),(88,72)): d.polygon([(x,y),(x+2,y+5),(x-2,y+5)],fill=(120,200,255),outline=(40,100,170)); d.ellipse([x-2,y+4,x+2,y+9],fill=(120,200,255),outline=(40,100,170))
     elif name=='revoltado':
         bb_lid(s,(59,60),10,(47,51),(69,63)); bb_lid(s,(81,60),10,(93,58),(71,57)); bb_mouth(s,'sneer'); anger(d,98,50,2); pxtext(s,'#!',36,40,1,(255,200,60))
+    elif name=='arrogante':     # malandro: olhar de lado, pálpebras pesadas, sobrancelha direita 'levantada', sorriso de canto com dente de ouro
+        bb_pupils(s,3,2); bb_lid(s,(59,60),10,(47,59),(69,59)); bb_lid(s,(81,60),10,(93,59),(71,54))
+        if not NOMOUTH:
+            bb_mouth_clear(s); d.line([60,83,70,86],fill=BK); d.line([70,86,84,80],fill=BK); d.line([84,80,86,78],fill=BK); d.line([60,83,58,82],fill=BK)
+            d.rectangle([72,81,76,85],fill=(255,255,255),outline=BK); d.rectangle([73,82,75,84],fill=(255,205,40)); d.point([(73,82)],fill=(255,250,200))
+        else: d.line([88,76,90,74],fill=BK)
+        spark(d,98,46,(255,255,255)); d.line([44,52,52,56],fill=BK)
     elif name=='se_contendo':
         bb_lid(s,(59,60),10,(47,55),(69,60)); bb_lid(s,(81,60),10,(93,55),(71,60)); bb_mouth(s,'press'); sweat(d,100,54); anger(d,42,50,2)
     elif name=='vergonha':
@@ -151,7 +158,7 @@ def make(who,name,f=0,speak=None,arm=0,gz=(0,0)):
     elif who=='freddy': s=robe(arm,jaw=jaw,tilt=tilt)
     elif who=='foxy': s=spr('foxy',hook=arm,jaw=max(1,jaw),tilt=tilt,lean=lean,crouch=cr,eye='on')
     else:
-        m={'smile':'smile'}; mo='open' if speak else 'smile' if speak is not None else 'open' if jaw>=6 else 'smile' if name in('disposicao','malevolente') else 'o' if name in('medo',) else 'frown'
+        m={'smile':'smile'}; mo='open' if speak else 'smile' if speak is not None else 'open' if jaw>=6 else 'smile' if name in('disposicao','malevolente','arrogante') else 'o' if name in('medo',) else 'frown'
         if name in ('boca_fechada',): mo='frown'
         if name=='coitado': mo='o' if speak else 'frown'
         s=spr('bb',arms=('none','hold','up','point')[arm],mouth=mo,lean=lean)

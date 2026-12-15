@@ -29,10 +29,10 @@ T_CHERRY=LW['F6b'][0]+.10
 # ---------- expressões ----------
 EXF={'F1':'gritando','F2':'alterado','F3':'raiva','F4':'malevolente','F5':'disposicao','F6a':'se_contendo','F6b':'vergonha','F7':'disposicao','F8':'se_contendo'}
 EXX={'X1':'raiva','X2':'defensivo','X3':'moeda','X4':'revoltado','X5':'disposicao','X6':'vergonha','X7':'gritando'}
-EXB={'B1':'coitado','B2':'disposicao','B3':'malevolente','B4':'malevolente','B5':'disposicao','B6':'malevolente'}
+EXB={'B1':'coitado','B2':'disposicao','B3':'malevolente','B4':'malevolente','B5':'arrogante','B6':'malevolente'}
 RF={'X1':'se_contendo','B1':'se_contendo','X2':'se_contendo','B2':'raiva','X4':'raiva','B5':'alterado','X5':'se_contendo','X6':'se_contendo','X7':'raiva','B6':'se_contendo'}
 RX={'F1':'medo','N1':'vergonha','B1':'raiva','B2':'raiva','F2':'medo','F3':'defensivo','F4':'medo','B5':'revoltado','F5':'medo','F6a':'medo','F7':'medo','F8':'vergonha','B6':'raiva'}
-RB={'N1':'vergonha','X1':'vergonha','X2':'raiva','F2':'medo','F3':'medo','F4':'medo','X4':'alterado','X5':'se_contendo','F5':'medo','F6a':'se_contendo','F7':'medo','X6':'disposicao','X7':'disposicao','F8':'medo'}
+RB={'N1':'vergonha','X1':'vergonha','X2':'raiva','F2':'medo','F3':'medo','F4':'medo','X4':'arrogante','X5':'se_contendo','F5':'medo','F6a':'se_contendo','F7':'medo','X6':'disposicao','X7':'disposicao','F8':'medo'}
 def ex(who,t):
     if t<LW['F1'][0]: return {'freddy':'gritando','foxy':'medo','bb':'medo'}[who]
     pref={'freddy':'F','foxy':'X','bb':'B'}[who]; i=cur(t,pref)
@@ -174,16 +174,16 @@ def T(out,t,s,k,col,y,t0,t1):
         if a<1: L.putalpha(L.getchannel('A').point(lambda v:int(v*a)))
         out.alpha_composite(L)
 TAG={'F':('FREDDY',(214,160,50)),'X':('FOXY',(240,120,40)),'B':('BALLOON BOY',(80,140,255)),'N':None}
-FIX={'Bellen':'Balloon','Psyu,':'Psiu,','Psyu':'Psiu','engancho.':'gancho.','sereja':'cereja','Cúmplice.':'cúmplice.'}
+FIXC={'Bellen':'Balloon','Psyu':'Psiu','engancho':'gancho','sereja':'cereja','Cúmplice':'cúmplice','piata':'pirata'}
 def build_caps():
     out=[]; byl={}
     for w in WORDS: byl.setdefault(w['line'],[]).append(w)
     for ln,ws in byl.items():
         items=[]; prev=''
         for w in ws:
-            tx=FIX.get(w['w'],w['w'])
+            core=w['w'].rstrip('.,?!…'); tx=FIXC.get(core,core)+w['w'][len(core):]
             if ln=='X5' and tx=='o': continue
-            if ln=='X5' and tx.lower().startswith('piata'): tx='pirata.'
+            if ln=='X2' and tx.startswith('cereja'): tx='a '+tx
             if tx=='Sou' and ln=='X5': tx='Sou'
             items.append((tx,w['s'],w['e'])); prev=w['w']
         ch=[];cur_=[]

@@ -20,8 +20,12 @@ a=lambda i:LW[i][0]; b=lambda i:LW[i][1]
 T_HIT1=wt('F7','culpado')-.08; T_HIT2=wt('F8','cúmplice')-.08
 TAPE0=b('F4')+.08; TB3=a('B3'); TX3=a('X3'); TB4e=b('B4'); TAPE1=TB4e+.10
 # ---- abertura: carimbo "PARTE 2" + impacto do bolo ----
-A(S.boom(1.0,60,.9),0.0,.55); A(S.thud(.3,110,.8),0.02,.6); A(S.click(.05,1800,.7),0.0,.5)
-A(S.riser(.28,.5,400,3000),0.0,.0)   # (sem riser: a voz entra logo)
+A(S.boom(1.6,48,.95),0.0,.95); A(S.thud(.3,110,.8),0.0,.8); A(S.hit(.3,150,.9),0.0,.55); A(S.stamp(.9),0.02,.55)       # impacto grave do carimbo "PARTE 2"
+A(S.sting(1.8,.6,(110,130.8,164.8,196)),0.0,.40)                                                                          # acorde dramático
+import scipy.signal as _sg
+_n=S.noise(.45); _sp=_sg.lfilter(*_sg.butter(2,1400/(SR/2)),_n)*np.exp(-np.arange(len(_n))/SR*9)*(1+.6*np.sin(np.arange(len(_n))/SR*70)); A(_sp/np.abs(_sp).max(),0.0,.55)   # splat de creme
+A(S.whoosh(.9,300,3800,.8),1.25,.34)                                                                                       # a câmera recua para o tribunal
+A(S.clink(.5,.55),0.12,.18)
 # ---- troca de câmera: whoosh curto antes de cada fala + pop quando a expressão muda ----
 cuts=[a(i) for i in ('N1','X1','B1','X2','F2','B2','F3','F4','X5','F5','F6a','X6','X7','B6')]
 for t in cuts: A(S.whoosh(.32,500,4200,.8),t-.2,.20)
@@ -62,18 +66,18 @@ A(S.pop(.16,560,.7),tn+1.6,.26); A(S.ding(988,1.4,.5),tn+3.2,.34); A(S.ding(1318
 # ---- música: abertura silenciosa (só impacto); chefão do N1 até F6a; vazio cômico; chefão no veredito; elevador no encerramento ----
 tt=np.arange(N)/SR
 def ramp(t,a_,b_,v0,v1): return np.clip((t-a_)/(b_-a_),0,1)*(v1-v0)+v0
-t_boss0=a('N1'); t_boss1=b('F5')+.1           # chefão cobre a discussão e a fita
+t_boss0=a('N1'); T_SW=31.0
+import detective as DT
 BO=B.boss(TEND-t_boss0)*.13; BOf=np.zeros(N); i0=int(t_boss0*SR); BOf[i0:i0+len(BO)]=BO[:N-i0]
-K=((t_boss0,.95),(a('X1'),.82),(a('F4'),.78),(TAPE0,.50),(TB3,.55),(TX3,.62),(TAPE1,.9),(a('X4'),1.12),(a('F5'),.95),(b('F5'),.55),(a('F6a'),.0),(a('F6b')+.6,.0),(a('F7')-.4,.0),(T_HIT1,1.05),(b('F8'),.95),(a('X7'),.8),(a('B6'),.85),(a('N2')-.2,.45),(a('N2'),.0))
-g=np.interp(tt,[k[0] for k in K],[k[1] for k in K])
-# fita: música abafada (alto-falante da câmera)
+DE=DT.detective(TEND-T_SW+1.0)*.115; DEf=np.zeros(N); j0=int(T_SW*SR); DEf[j0:j0+len(DE)]=DE[:N-j0]
+Kb=((t_boss0,.95),(a('X1'),.82),(a('F4'),.78),(T_SW-.15,.78),(T_SW+.25,0.0))
+gb=np.interp(tt,[k[0] for k in Kb],[k[1] for k in Kb])
+Kd=((T_SW-.3,0.0),(T_SW+.3,.95),(TAPE0,.60),(TB3,.65),(TX3,.72),(TAPE1,.95),(a('X4'),1.05),(a('F5'),.90),(b('F5'),.55),(a('F6a'),0.0),(a('F6b')+.6,0.0),(a('F7')-.4,0.0),(T_HIT1,.95),(b('F8'),.90),(a('X7'),.80),(a('N2')-.2,.70),(TEND-.9,.35),(TEND,0.0))
+gd=np.interp(tt,[k[0] for k in Kd],[k[1] for k in Kd])
 def muffle(x):
     s=sosfilt(butter(2,[300,1800],'band',fs=SR,output='sos'),x); return s*1.5
 w_=np.clip((tt-TAPE0)/.25,0,1)*np.clip((TAPE1-tt)/.25,0,1)
-BOm=BOf*(1-w_)+muffle(BOf)*w_
-mus+=BOm*g
-# elevador no encerramento (callback da parte 1)
-EL=E.elev(TEND-a("N2")+1)*.14; i1=int(a('N2')*SR); eg=np.interp(tt[i1:i1+len(EL)],[a('N2'),a('N2')+1.0,TEND-.8,TEND],[0,1,1,0]); mus[i1:i1+len(EL)]+=EL[:N-i1]*eg[:N-i1] if len(EL)>N-i1 else EL*eg
+mus+=BOf*gb+(DEf*(1-w_)+muffle(DEf)*w_)*gd
 for k,n_ in enumerate((72,76,79,83,84)): add(mus,E.vibes(n_,1.3)*.14,TEND-1.7+k*.11)
 # ---- mixagem com ducking sob a voz ----
 env=np.abs(voz); k=int(.12*SR); env=np.convolve(env,np.ones(k)/k,'same'); env=np.clip(env/np.percentile(env[env>0],90),0,1)
