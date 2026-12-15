@@ -136,6 +136,8 @@ def bbx(name,s,f=0):
 
 def make(who,name,f=0,speak=None,arm=0,gz=(0,0)):
     """devolve sprite 140x200 com a expressão 'name' (f = quadro para animações: boca abrir/fechar, tremer)"""
+    vis=None
+    if isinstance(speak,tuple): vis=speak[1]; speak=1 if vis else 0     # viseme: 0 fechada,1 pequena,2 média,3 aberta
     normal=(who=='freddyn'); who='freddy' if normal else who
     L=LM[who]
     jaw=0;tilt=0;lean=0;cr=0;mouth='smile';dx=0;dy=0
@@ -154,6 +156,7 @@ def make(who,name,f=0,speak=None,arm=0,gz=(0,0)):
     if name=='disposicao':   jaw=3; lean=3
     if name=='malevolente':  jaw=5; tilt=2; lean=1
     if speak is not None: jaw=(7 if who=='freddy' else 9) if speak else (0 if who=='freddy' else 2)
+    if vis is not None and who in('freddy','foxy'): jaw=((0,2,4,7) if who=='freddy' else (2,4,6,9))[vis]
     if who=='freddy' and normal: s=spr('freddy',arm=arm,mic=False,jaw=jaw,tilt=tilt)
     elif who=='freddy': s=robe(arm,jaw=jaw,tilt=tilt)
     elif who=='foxy': s=spr('foxy',hook=arm,jaw=max(1,jaw),tilt=tilt,lean=lean,crouch=cr,eye='on')
@@ -161,6 +164,7 @@ def make(who,name,f=0,speak=None,arm=0,gz=(0,0)):
         m={'smile':'smile'}; mo='open' if speak else 'smile' if speak is not None else 'open' if jaw>=6 else 'smile' if name in('disposicao','malevolente','arrogante') else 'o' if name in('medo',) else 'frown'
         if name in ('boca_fechada',): mo='frown'
         if name=='coitado': mo='o' if speak else 'frown'
+        if vis is not None: mo=('frown' if name in('coitado','vergonha','medo') else 'smile','o','open','open')[vis]
         s=spr('bb',arms=('none','hold','up','point')[arm],mouth=mo,lean=lean)
     s=s.copy()
     if who=='bb':

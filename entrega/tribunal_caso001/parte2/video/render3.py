@@ -11,13 +11,19 @@ import blocks as BLK
 import decor as DEC
 FPS=30; W,H=270,480
 TL=json.load(open(P2V+'/tl3.json')); TEND=TL['TEND']; WORDS=TL['words']
-ENV=json.load(open(P2V+'/env3.json'))
+ENV=json.load(open(P2V+'/env3.json')); VIS=json.load(open(P2V+'/vis3.json'))
 LW={i:(t0,t0+d) for i,w,t0,d in TL['TL']}; WHO={i:w for i,w,t0,d in TL['TL']}
 def spoke(i,t):
     t0,s=ENV[i]; k=int((t-t0)*FPS); return 1 if 0<=k<len(s) and s[k] else 0
 def cur(t,pref):
     for i,(a,b) in LW.items():
         if i[0]==pref and a-.02<=t<b+.10: return i
+def vz(pref,t):
+    """nível de abertura da boca (0-3) no instante t para o personagem (sincronia labial por áudio)"""
+    i=cur(t,pref)
+    if not i: return 0
+    t0,L=VIS[i]; k=int(round((t-t0)*FPS))
+    return L[k] if 0<=k<len(L) else 0
 def spk(pref,t):
     i=cur(t,pref); return spoke(i,t) if i else 0
 def during(t,i): a,b=LW[i]; return a-.04<=t<b+.12
@@ -72,8 +78,8 @@ CHERRY=Image.new('RGBA',(9,10),(0,0,0,0)); _d=ImageDraw.Draw(CHERRY); _d.line([4
 # ---------- tribunal ----------
 def court3(t,zoomwig=False):
     im=R.BG.copy(); DEC.back(im,t,R,FX); hit=R.gavel_state(t) is not None and any(abs(t-hs)<.3 for hs,_ in R.HITS)
-    nm=ex('freddy',t); sp=spk('F',t); arm=2 if hit else arm_judge(t)
-    fr=spr_('freddy',nm,sp,0,arm,R.blk('freddy',t),gz('freddy',t)); ox=oy=0
+    nm=ex('freddy',t); sp=1 if vz('F',t)>0 else 0; arm=2 if hit else arm_judge(t)
+    fr=spr_('freddy',nm,('v',vz('F',t)),0,arm,R.blk('freddy',t),gz('freddy',t)); ox=oy=0
     if nm in R.SHOUT: ox=1 if int(t*30)%2 else -1
     if hit and any(abs(t-hs)<.12 for hs,_ in R.HITS): oy+=1
     oy+=-1 if sp and int(t*13)%2==0 else 0
@@ -86,14 +92,13 @@ def court3(t,zoomwig=False):
     im.alpha_composite(R.BENCH)
     if hit: R.draw_gavel(im,t)
     nx,nb=ex('foxy',t),ex('bb',t)
-    fx_=spr_('foxy',nx,spk('X',t),tw(t),arm_foxy(t),R.blk('foxy',t),gz('foxy',t)); bb=spr_('bb',nb,spk('B',t),tw(t),arm_bb(t),R.blk('bb',t),gz('bb',t))
+    fx_=spr_('foxy',nx,('v',vz('X',t)),tw(t),arm_foxy(t),R.blk('foxy',t),gz('foxy',t)); bb=spr_('bb',nb,('v',vz('B',t)),tw(t),arm_bb(t),R.blk('bb',t),gz('bb',t))
     bob=lambda ph,a: int(round(a*math.sin(t*ph)))
     sx=(1 if int(t*30)%2 else -1) if nx in R.SHOUT else 0; sb=(1 if int(t*30)%2 else -1) if nb in R.SHOUT else 0
     tb_=lambda sp_: -1 if sp_ and int(t*13)%2==0 else 0
-    R.put(im,fx_,35+sx,352+bob(2.2,1)+tb_(spk('X',t)),True,R.KR*1.07*popf(CHX,t)); R.put(im,bb,230+sb,352+bob(2.7,1)+tb_(spk('B',t)),arm_bb(t)==3,R.KR*1.03*popf(CHB,t))
+    R.put(im,fx_,35+sx,352+bob(2.2,1)+tb_(vz('X',t)>0),True,R.KR*1.07*popf(CHX,t)); R.put(im,bb,230+sb,352+bob(2.7,1)+tb_(vz('B',t)>0),arm_bb(t)==3,R.KR*1.03*popf(CHB,t))
     im.alpha_composite(R.STL,(4,288)); im.alpha_composite(R.STR,(204,288))
     im.alpha_composite(R.FAIXA_G)
-    DEC.front(im,t,R,FX)
     return im
 def ramp(t,a,b,c,d): return float(np.clip((t-a)/(b-a),0,1)*np.clip((d-t)/(d-c),0,1))
 def fx_court3(im,t):
@@ -117,7 +122,7 @@ def fita(t):
     fo=BLK.spr('foxy',foname,None); fo=fo.resize((int(fo.width*1.05),int(fo.height*1.05)),Image.NEAREST)
     lean=0; 
     if TB3-.5<=t<TB4e: lean=-int(10*cl((t-(TB3-.5))/.5))
-    bbn='malevolente'; bb=BLK.spr('bb',bbn,spk('B',t) if during(t,'B3') or during(t,'B4') else None,0,3 if (TB3-.2)<=t<TX3 else 0).transpose(Image.FLIP_LEFT_RIGHT)
+    bbn='malevolente'; bb=BLK.spr('bb',bbn,('v',vz('B',t)),0,3 if (TB3-.2)<=t<TX3 else 0).transpose(Image.FLIP_LEFT_RIGHT)
     shake=int(3*math.sin(t*18)) if coin else 0
     im.alpha_composite(fo,(fxx-fo.width//2+shake,foot-fo.height+bob))
     im.alpha_composite(bb,(bxx-bb.width//2+lean,foot-bb.height))
