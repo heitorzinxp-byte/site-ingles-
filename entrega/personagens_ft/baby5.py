@@ -40,15 +40,16 @@ def head(d):
     d.arc([CX-50,hy-30,CX+50,hy+36],0,180,fill=(150,144,160))                                                  # linha da mandíbula
     for sd in (-1,1):
         ex=CX+sd*22; d.rounded_rectangle([ex-17,hy-12,ex+17,hy+22],12,fill=(232,230,240),outline=DK,width=2)    # órbita escura
-        d.ellipse([ex-13,hy-9,ex+13,hy+19],fill=(250,250,252),outline=DK); d.ellipse([ex-11,hy-7,ex+11,hy+17],fill=sh(GRN,-.35)); d.ellipse([ex-10,hy-6,ex+10,hy+16],fill=GRN)
-        d.ellipse([ex-4,hy,ex+4,hy+8],fill=(22,34,26)); d.ellipse([ex-8,hy-4,ex-3,hy+1],fill=(238,252,230)); d.ellipse([ex+3,hy+9,ex+6,hy+12],fill=(190,220,180))
-        for k in range(6): a_=math.radians(200+k*28); d.line([ex+math.cos(a_)*15,hy+5+math.sin(a_)*14,ex+math.cos(a_)*23,hy+5+math.sin(a_)*22],fill=DK,width=2 if k in(0,5) else 1)   # cílios
-        d.arc([ex-16,hy-20,ex+16,hy-8],200,340,fill=BLU,width=3)                                               # sobrancelha azul
-        ell3(d,CX+sd*38,hy+22,16,14,PINK,.38,-.3); d.ellipse([CX+sd*38-9,hy+14,CX+sd*38-4,hy+19],fill=(255,170,176))   # bochechas com brilho
+        d.ellipse([ex-13,hy-9,ex+13,hy+19],fill=(246,248,244),outline=DK); d.ellipse([ex-11,hy-7,ex+11,hy+17],fill=sh(GRN,-.38)); d.ellipse([ex-10,hy-6,ex+10,hy+16],fill=GRN); d.pieslice([ex-13,hy-9,ex+13,hy+19],200,340,fill=sh(WH,-.35))
+        d.ellipse([ex-3,hy+2,ex+3,hy+8],fill=(22,34,26)); d.ellipse([ex-7,hy-4,ex-2,hy+1],fill=(238,252,230)); d.ellipse([ex+3,hy+10,ex+6,hy+13],fill=(190,220,180))
+        for k in range(4): a_=math.radians(215+k*34); d.line([ex+math.cos(a_)*15,hy+5+math.sin(a_)*14,ex+math.cos(a_)*20,hy+5+math.sin(a_)*19],fill=DK,width=1)   # cílios
+        d.arc([ex-15,hy-24,ex+15,hy-10],205,335,fill=BLU,width=2)                                               # sobrancelha azul
+        ell3(d,CX+sd*37,hy+24,14,12,PINK,.38,-.3); d.ellipse([CX+sd*38-9,hy+14,CX+sd*38-4,hy+19],fill=(255,170,176))   # bochechas com brilho
     ell3(d,CX,hy+20,6,5,(214,86,94),.3,-.3)                                                                    # nariz
-    d.rounded_rectangle([CX-28,hy+30,CX+28,hy+42],6,fill=DK); d.rectangle([CX-25,hy+32,CX+25,hy+39],fill=(250,248,250))
-    for x in range(CX-24,CX+26,4): d.line([x,hy+32,x,hy+39],fill=(196,192,204))
-    d.arc([CX-30,hy+24,CX+30,hy+48],15,165,fill=DK,width=2)
+    pts=[(CX+t,hy+31+6*(1-(t/24.0)**2)) for t in range(-24,25,2)]
+    d.line(pts,fill=DK,width=2)                                                         # linha do sorriso
+    for (x,y) in pts[3:-3:2]: d.rectangle([x-1,y+1,x+1,y+4],fill=(250,248,250))         # dentinhos pequenos
+    d.line([(x,y+5) for x,y in pts[3:-3]],fill=(120,60,70))                             # lábio inferior sutil
 def body(d):
     d.rectangle([CX-5,244,CX+5,304],fill=(60,54,76))                                                          # vão escuro entre as pernas
     # pernas grossas
@@ -64,7 +65,7 @@ def body(d):
         n=44; edge=[(CX+wb*math.cos(math.pi*i/n)*1.0, y0+16+8*math.sin(math.pi*i/n)**0.7+5*abs(math.sin(i*math.pi/(n/7.0)))) for i in range(n+1)]
         top=[(CX+wt*math.cos(math.pi*i/n), y0-2-2*math.sin(math.pi*i/n)) for i in range(n+1)]
         d.polygon(top+edge[::-1],fill=sh(c,-.30)); d.polygon([(x-1,y) for x,y in top]+[(x-2,y-2) for x,y in edge[::-1]],fill=c)
-        for i in range(1,n,2):
+        for i in range(5,n-4,2):
             x0,y0e=edge[i]; d.line([x0,y0+2,x0+(x0-CX)*.03,y0e-3],fill=sh(c,-.34)); 
         for i in range(0,n,4): d.line([edge[i][0]-3,y0+5,edge[i][0]-5,edge[i][1]-5],fill=sh(c,.30))
         d.arc([CX-wt,y0-8,CX+wt,y0+6],200,340,fill=sh(c,.38),width=2)
@@ -79,14 +80,14 @@ def body(d):
     d.ellipse([CX-3,187,CX+3,193],fill=(100,102,118))
     # babados nos ombros
     for sd in (-1,1):
-        for k,(dx,dy,rx,ry) in enumerate(((50,118,22,10),(56,126,20,9),(60,134,17,8))):
+        for k,(dx,dy,rx,ry) in enumerate(((46,124,22,9),(54,133,19,8))):
             x=CX+sd*dx; d.ellipse([x-rx,dy-ry,x+rx,dy+ry],fill=sh(RD,-.28)); d.ellipse([x-rx+1,dy-ry,x+rx-2,dy+ry-2],fill=sh(RD,.12*(k%2)))
             d.arc([x-rx,dy-ry,x+rx,dy+ry],200,340,fill=sh(RD,.35),width=2)
 def arm(d,sd):
-    sx=CX+sd*62; ell3(d,sx,140,19,19,WH,.35,-.25)                                                           # ombro esférico
-    ex=sx+sd*14; ey=184; cap3(d,(sx,146),(ex,ey-6),13,GR); cap3(d,(sx-sd*2,146),(ex-sd*2,ey-12),10,WH)      # braço (placa cinza + branco)
+    sx=CX+sd*60; ell3(d,sx,156,19,19,WH,.35,-.25)                                                           # ombro esférico
+    ex=sx+sd*12; ey=196; cap3(d,(sx,162),(ex,ey-4),13,GR); cap3(d,(sx-sd*2,162),(ex-sd*2,ey-10),10,WH)      # braço (placa cinza + branco)
     ell3(d,ex,ey,13,13,WH,.35,-.25); d.arc([ex-13,ey-13,ex+13,ey+13],0,360,fill=DK)                         # cotovelo
-    hx=ex+sd*14; hy=222; cap3(d,(ex,ey+8),(hx-sd*2,hy-10),11,WH); d.rounded_rectangle([min(ex,hx)-6,ey+16,max(ex,hx)+6,ey+30],5,fill=GR)
+    hx=ex+sd*12; hy=232; cap3(d,(ex,ey+8),(hx-sd*2,hy-10),11,WH); d.rounded_rectangle([min(ex,hx)-6,ey+16,max(ex,hx)+6,ey+30],5,fill=GR)
     ell3(d,hx,hy,14,12,WH,.3,-.25)                                                                          # palma
     if sd<0:                                                                                                # mão aberta (dedos grossos para baixo, polegar para fora)
         for ang in (-28,-9,10,28):
@@ -102,12 +103,15 @@ def pins(d):
     for (x,y,dx,dy) in ((CX-98,112,-12,-6),(CX+100,110,12,-6),(CX-86,252,-14,2),(CX+88,252,14,2),(CX-84,340,-14,4),(CX+84,340,14,4)):
         d.line([x,y,x+dx,y+dy],fill=(150,150,166),width=2); d.ellipse([x+dx-3,y+dy-3,x+dx+3,y+dy+3],fill=BLU)
 def render():
-    im=Image.new('RGBA',(CW,CH),(0,0,0,0)); d=ImageDraw.Draw(im)
-    pins(d)
-    for s in (-1,1): pigtail(d,s)
-    body(d)
-    for s in (-1,1): arm(d,s)
-    head(d)
+    im=Image.new('RGBA',(CW,CH+12),(0,0,0,0)); d=ImageDraw.Draw(im)
+    for sg in (-1,1): pigtail(d,sg)
+    bl=Image.new('RGBA',(CW,CH),(0,0,0,0)); bd=ImageDraw.Draw(bl); pins(bd); body(bd)
+    for sg in (-1,1): arm(bd,sg)
+    im.alpha_composite(bl,(0,12))
+    d=ImageDraw.Draw(im)                                                                  # pescoço mecânico com anéis, sobre a gola
+    d.rounded_rectangle([CX-9,122,CX+9,142],4,fill=(86,80,102)); d.rounded_rectangle([CX-9,122,CX+5,142],4,fill=(112,106,128))
+    for y in (128,133,138): d.line([CX-9,y,CX+9,y],fill=(48,42,60))
+    hl=Image.new('RGBA',(CW,CH+12),(0,0,0,0)); head(ImageDraw.Draw(hl)); im.alpha_composite(hl)
     return im
 def crackle(im,seed=5):
     import random; rr=random.Random(seed); a=np.array(im); r,g,b,al=[a[...,i].astype(int) for i in range(4)]
@@ -121,4 +125,4 @@ def crackle(im,seed=5):
     return out
 if __name__=='__main__':
     b=crackle(render()); bb=b.getbbox(); b=b.crop(bb); big=b.resize((b.width*2,b.height*2),Image.NEAREST)
-    import enhance as EN; e=EN.enhance(EN.pad(big),'foxy'); S=Image.new('RGBA',e.size,(26,20,40,255)); S.alpha_composite(e); S.convert('RGB').save('baby4_prev.png'); big.save('baby4_raw.png'); print(e.size)
+    import enhance as EN; e=EN.enhance(EN.pad(big),'foxy'); S=Image.new('RGBA',e.size,(26,20,40,255)); S.alpha_composite(e); S.convert('RGB').save('baby5_prev.png'); big.save('baby5_raw.png'); print(e.size)
