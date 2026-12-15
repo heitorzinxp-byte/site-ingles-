@@ -40,8 +40,12 @@ def mix(f,a,b,g,**k):
     d=b-a; x=f(d,g=g,**k) if k else f(d,g=g); add(mus,x,a)
 import elev as _E
 from scipy.signal import lfilter as _lf
-EL=_E.elev(56.0)*.34
+EL=_E.elev(56.0)*.22
 tt=np.arange(len(EL))/SR
+# dinâmica da trilha: sobe e desce com a cena + respiração a cada 2 compassos (92 bpm)
+_K=((0,.70),(4,.80),(6.8,.55),(9.3,.60),(14,.78),(20,.62),(23,.66),(27.8,1.0),(33,.80),(37.6,1.18),(41.9,.95),(46,.78),(49,.55),(53,.50),(56,.50))
+_dyn=np.interp(tt,[k[0] for k in _K],[k[1] for k in _K])*(1+.14*np.sin(2*np.pi*tt/(2*4*60/92)))
+EL=EL*_dyn
 g_=np.ones_like(tt)
 def _ramp(t,a,b,v0,v1): return np.clip((t-a)/(b-a),0,1)*(v1-v0)+v0
 g_=np.where((tt>=38.55)&(tt<40.45),_ramp(tt,38.55,40.45,1,.0),g_)       # a música esvazia na tensão do cordão
