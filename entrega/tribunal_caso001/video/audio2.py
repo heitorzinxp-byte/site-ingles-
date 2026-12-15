@@ -11,7 +11,8 @@ sfx=np.zeros(N); mus=np.zeros(N)
 A=lambda f,t,g=1.0: add(sfx,f,t,g)
 # martelo (madeira seca) + estalo
 def gav(g=1.0): return S.hit(.22,210,.9)*g+S.click(.04,1500,.5)[:int(.22*SR)].tolist().__len__()*0 if False else S.hit(.22,210,.9)*g
-for t,g in ((.65,.8),(9.30,.9),(42.0,1.0)): A(S.hit(.25,200,.9),t,g); A(S.click(.05,1800,.6),t,g*.7)
+import gavel as GV
+for t,g,n in ((.65,.9,1),(9.30,.95,1),(42.0,1.0,2)): A(GV.gavel(n,.34,int(t*10),1.0),t,g)
 A(S.bounce(.4),42.1,.5)
 # glacê: forma, gota, splat
 A(S.pop(.1,900,.35),1.0,.6); A(S.whoosh(.35,2500,900,.18),1.8,.5); A(S.thud(.18,130,.4),2.15,.7); A(S.flour(.25,.3),2.17,.6)
@@ -113,8 +114,7 @@ for who,ch,fn,g in (('f',R2.CHF,R2.expr_freddy,1.0),('x',R2.CHX,R2.expr_foxy,.9)
         nm=fn(t+.01)
         if t>.2 and nm not in('boca_fechada',): kindsfx(nm,t,who)
 # martelo: eco de tribunal (reverb simples)
-for t in (.65,9.30,42.0):
-    for k,(dl,gg) in enumerate(((.09,.45),(.19,.3),(.33,.18),(.5,.1))): sg(lpf(S.hit(.25,200,.9),1800),t+dl,gg*.5)
+# (eco do martelo já está dentro de gavel.py)
 # veredito: gasp + murmúrio de plateia + palmas curtas
 sg(bp(nz(.5),500,2600)*np.linspace(0,1,int(.5*SR))*env_ad(int(.5*SR),.4,.08),41.9,.5)
 sg(murmur(3.6,1.0)*env_ad(int(3.6*SR),.6,1.4),42.5,.55)
