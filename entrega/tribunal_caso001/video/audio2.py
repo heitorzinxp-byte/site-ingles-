@@ -37,7 +37,22 @@ A(S.whoosh(.4,500,3000,.4),49.35,.5); A(S.pop(.14,600,.45),49.9,.8); A(S.pop(.14
 # música por trechos
 def mix(f,a,b,g,**k):
     d=b-a; x=f(d,g=g,**k) if k else f(d,g=g); add(mus,x,a)
-mix(S.mus_invest,0,27.7,.28); mix(S.mus_tension,28.4,40.3,.34); mix(S.mus_end,41.15,46.8,.30); mix(S.mus_invest,47.0,53.0,.22); mix(S.mus_hook,53.0,56.0,.30)
+import elev as _E
+from scipy.signal import lfilter as _lf
+EL=_E.elev(56.0)*.34
+tt=np.arange(len(EL))/SR
+g_=np.ones_like(tt)
+def _ramp(t,a,b,v0,v1): return np.clip((t-a)/(b-a),0,1)*(v1-v0)+v0
+g_=np.where((tt>=38.55)&(tt<40.45),_ramp(tt,38.55,40.45,1,.0),g_)       # a música esvazia na tensão do cordão
+g_=np.where((tt>=40.45)&(tt<41.15),0.0,g_)                              # silêncio no impacto
+g_=np.where((tt>=41.15)&(tt<41.9),_ramp(tt,41.15,41.9,0,1),g_)         # volta suave no tribunal
+# na gravação a música sai "abafada", como de um alto-falante pequeno da câmera
+a_=np.exp(-2*np.pi*1800/SR); EL_lp=_lf([1-a_],[1,-a_],EL); EL_hp=EL_lp-_lf([1-np.exp(-2*np.pi*300/SR)],[1,-np.exp(-2*np.pi*300/SR)],EL_lp)
+w_=np.clip((tt-28.3)/.3,0,1)*np.clip((37.9-tt)/.3,0,1)
+EL=EL*(1-w_)+EL_hp*w_*1.3
+mus[:len(EL)]+=EL*g_
+# jingle final (53-56): acorde de Dó maior 7 cintilando
+for k,n in enumerate((72,76,79,83,84)): add(mus,_E.vibes(n,1.3)*.28,53.15+k*.11)
 
 import sys as _s; _s.argv=['x']
 from scipy.signal import lfilter
@@ -60,14 +75,14 @@ def roomtone(d):
 def murmur(d,lvl=1.0):
     n=int(d*SR); x=bp(nz(d),180,950)*(.45+.55*np.abs(lpf(nz(d)*30,1.6))); return x*lvl*.8
 for a,b in ((0,28.4),(41.9,49.4)):
-    AM(roomtone(b-a)*.30,a); AM(murmur(b-a,.28),a)
+    AM(roomtone(b-a)*.07,a); AM(murmur(b-a,.20),a)
 for t in (2.3,6.6,12.0,20.8,25.5,44.5,48.0): sg(lpf(nz(.28)*env_ad(int(.28*SR),.01,.2),700)*.7+tone(190,150,.28)*.15*env_ad(int(.28*SR),.01,.25),t,.35)   # rangidos de madeira/cadeira
 for t in (3.9,15.5,21.9): sg(bp(nz(.22),300,1100)*env_ad(int(.22*SR),.02,.15)*.6,t,.3)                                                          # tosse/pigarro distante
 # gaveta/papéis (farfalhar) quando o juiz cobra
 for t in (9.1,10.5,41.8): sg(hpf(nz(.35),2500)*env_ad(int(.35*SR),.04,.28)*.4,t,.25)
 # ---- pizzaria (28.4-41.9): zumbido de lâmpada, chiado de fita (só gravação), música de festa distante, balões rangendo
-d=41.9-28.4; AM((tone(120,120,d)*.5+tone(240,240,d)*.25)*(.8+.2*np.sin(np.linspace(0,d*40,int(d*SR)))),28.4,.05)
-AM(hpf(nz(37.75-28.4),3000)*.5,28.4,.07); AM(tone(60,60,9.35)*.5,28.4,.05)           # chiado + zumbido de câmera
+d=41.9-28.4
+AM(hpf(nz(37.75-28.4),3000)*.5,28.4,.035)           # só um leve chiado de fita
 for k in range(14): 
     t=29+k*.9+(k%3)*.15; f=(523,659,784,659,587)[k%5]; sg(tone(f,f,.12,'sq')*env_ad(int(.12*SR),.005,.1),t,.025)     # caixinha de música/arcade distante
 AM(murmur(d,.2),28.4)
