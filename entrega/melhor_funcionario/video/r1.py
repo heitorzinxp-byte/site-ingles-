@@ -1,0 +1,78 @@
+"""Parte 1 — O Melhor Funcionário da Pizzaria (V7.0), 52,5 s, sem falas (legendas no lugar)."""
+import sys,os,math,json,subprocess,random
+from assets import *
+FPS=30; TEND=52.5
+cl=lambda v,a=0,b=1:max(a,min(b,v))
+def K(t,k): return kf(t,k)
+def HOLD(t,k): return hold(t,k)
+FY=412; S0=.72
+# ------------------------------------------------ props
+def trophy(im,x,y,k=1.0,glow=0):
+    d=ImageDraw.Draw(im)
+    if glow: 
+        g=Image.new('RGBA',(80,80),(0,0,0,0)); gd=ImageDraw.Draw(g)
+        for r in range(36,0,-6): gd.ellipse([40-r,40-r,40+r,40+r],fill=(255,220,90,int(glow*22)))
+        im.alpha_composite(g,(int(x-40),int(y-40)))
+    d.polygon([(x-9*k,y-8*k),(x+9*k,y-8*k),(x,y+10*k)],fill=(255,205,60),outline=(150,100,10))     # fatia de pizza de ouro
+    d.arc([x-9*k,y-12*k,x+9*k,y-4*k],180,360,fill=(255,240,150)); d.ellipse([x-2*k,y-4*k,x+k,y-k],fill=(200,60,40)); d.ellipse([x+2*k,y-k,x+5*k,y+2*k],fill=(200,60,40))
+    d.line([x-6*k,y-7*k,x,y+7*k],fill=(255,248,190))
+def meter(im,x,y,n,blink=0,t=0):
+    d=ImageDraw.Draw(im); cols=[(60,200,90),(140,210,60),(240,220,50),(250,150,40),(230,40,40)]
+    d.rounded_rectangle([x-30,y-9,x+30,y+9],3,fill=(14,10,20),outline=(200,200,210))
+    for i in range(5):
+        on=i<n
+        if on and blink and int(t*8)%2: on=False
+        d.rectangle([x-27+i*11,y-6,x-18+i*11,y+6],fill=cols[i] if on else (40,36,50))
+def board(im,num,sx=0,flash=0):
+    d=ImageDraw.Draw(im); x0,y0,x1,y1=14,92,126,158
+    d.rectangle([x0-2,y0-2,x1+2,y1+2],fill=(60,36,18)); d.rectangle([x0,y0,x1,y1],fill=(20,60,40),outline=(120,160,130))
+    pxtext(im,"DIAS SEM CLIENTE",(x0+x1)//2,y0+8,1,(235,235,215)); pxtext(im,"CHORAR",(x0+x1)//2,y0+18,1,(235,235,215))
+    col=(255,80,70) if flash else (255,235,120)
+    pxtext(im,str(num),(x0+x1)//2+sx,y0+42,6,col,out=(40,10,10))
+def chair_high(im,x,fy,s=.72):
+    d=ImageDraw.Draw(im); w=int(30*s*1.4)
+    d.rounded_rectangle([x-w,fy-int(170*s),x+w,fy-int(60*s)],5,fill=(90,28,34),outline=(40,10,14),width=2)
+    for k in (-1,0,1): d.line([x+k*w//2,fy-int(160*s),x+k*w//2,fy-int(70*s)],fill=(60,18,22))
+def chair_front(im,x,fy,s=.72):
+    d=ImageDraw.Draw(im); w=int(30*s*1.4)
+    d.rounded_rectangle([x-w-4,fy-int(52*s)-2,x+w+4,fy-int(40*s)],4,fill=(120,38,44),outline=(40,10,14),width=2)
+    for sx in (-1,1): d.rectangle([x+sx*(w-2)-2,fy-int(40*s),x+sx*(w-2)+2,fy-4],fill=(50,30,16))
+def draw(im,who,x,fy,s=S0,flip=False,alpha=255,rot=0,sq=1.0,**kw):
+    if who=='foxy':
+        a=kw.pop('arm',0); kw['hook']={0:1,1:1,2:2}.get(a,1) if False else 1
+        kw={k_:v for k_,v in kw.items() if k_ in ('lean','crouch','jaw','step','hook','eye','tilt','run')}
+        sp=spr('foxy',**kw)
+    elif who=='golden': sp=gold(**kw); s=s*1.12
+    elif who=='freddy': kw.setdefault('mic',False); sp=spr('freddy',**kw)
+    else: sp=spr(who,**kw)
+    if flip: sp=sp.transpose(Image.FLIP_LEFT_RIGHT)
+    sp=sc(sp,s)
+    if sq!=1.0: sp=sp.resize((int(sp.width/sq**.5),max(1,int(sp.height*sq))),Image.NEAREST)
+    if rot: sp=sp.rotate(rot,expand=True,resample=Image.NEAREST,center=(sp.width//2,sp.height-2))
+    if alpha<255: sp=sp.copy(); sp.putalpha(sp.getchannel('A').point(lambda v:v*alpha//255))
+    im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height*(188/200))))
+def drawkid(im,x,fy,s=1.0,flip=False,**kw):
+    sp=kid(**kw)
+    if flip: sp=sp.transpose(Image.FLIP_LEFT_RIGHT)
+    sp=sc(sp,s); im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height)))
+# ------------------------------------------------ roteiro: legendas
+CAP=[(2.0,5.4,"","Quatro funcionários. Um troféu. Cliente chorou… perdeu.",'G'),
+(5.6,6.6,"","Quem merece?",'G'),(6.7,8.3,"","O gerente.",'F'),(8.6,10.0,"","O mais rápido.",'X'),
+(10.1,11.5,"","O MAIS ALTO!",'B'),(11.8,13.4,"","…É de comer?",'C'),(13.7,14.7,"","Atendam.",'G'),
+(14.7,18.4,"","Bem-vindo à família. Daqui ninguém vai embora.",'F'),(18.7,20.8,"","PARABÉNS PRA VOCÊ!",'B'),
+(21.0,22.4,"","Não é meu aniversário.",'M'),(23.9,24.9,"","Entregue.",'X'),(45.0,47.0,"","É AQUI, GENTE!",'M'),
+(47.2,50.4,"","Se um chorar… os quatro perdem.",'G')]
+TAGC={'G':('GOLDEN FREDDY',(255,205,70)),'F':('FREDDY',(200,130,70)),'B':('BONNIE',(150,120,230)),'C':('CHICA',(250,225,80)),'X':('FOXY',(230,90,70)),'M':('MENINO',(110,220,130))}
+def caption(out,t):
+    c=next((c for c in CAP if c[0]<=t<c[1]),None)
+    if not c: return
+    t0,t1,_,txt,who=c; L=Image.new('RGBA',(1080,1920),(0,0,0,0)); d=ImageDraw.Draw(L)
+    f=SERIF; 
+    if f.getlength(txt)>920: f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',32)
+    tw=f.getlength(txt); pw=tw+84; yb=1780; yt=yb-84; xl=540-pw/2; xr=540+pw/2; k=cl((t-t0)/.10)
+    d.rounded_rectangle([xl+3,yt+5,xr+3,yb+5],14,fill=(0,0,0,110)); d.rounded_rectangle([xl,yt,xr,yb],14,fill=(18,11,26,226),outline=(214,176,84),width=3); d.rounded_rectangle([xl+8,yt+8,xr-8,yb-8],9,outline=(150,118,52),width=1)
+    for ox in (xl+22,xr-22): d.polygon([(ox,yt+36),(ox+5,yt+42),(ox,yt+48),(ox-5,yt+42)],fill=(214,176,84))
+    d.text((540,yt+44),txt,font=f,fill=(250,240,214),anchor='mm')
+    lab,tc=TAGC[who]; wl=TAGF.getlength(lab)+40; tyt=yt-30
+    d.rounded_rectangle([540-wl/2,tyt,540+wl/2,tyt+34],9,fill=(*tc,255),outline=(18,11,26),width=3); d.text((540,tyt+18),lab,font=TAGF,fill=(20,12,24),anchor='mm')
+    L.putalpha(L.getchannel('A').point(lambda v:int(v*k))); out.alpha_composite(L)

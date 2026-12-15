@@ -1,0 +1,88 @@
+import numpy as np,wave,sys
+sys.path.insert(0,'/tmp/claude-0/s/519464560504/scratchpad/caso')
+import sfxlib as S, elev as EL, gavel as GV
+SR=S.SR; TEND=52.5; N=int(TEND*SR)
+sfx=np.zeros(N); mus=np.zeros(N)
+def add(buf,x,t,g=1.0):
+    i=int(t*SR); x=np.asarray(x)*g
+    if i<0 or i>=len(buf): return
+    e=min(len(buf)-i,len(x)); buf[i:i+e]+=x[:e]
+A=lambda f,t,g=1.0: add(sfx,f,t,g)
+def noteb(m,d,g=.3): 
+    f=440*2**((m-69)/12); t=S.t_(d); return (np.sin(2*np.pi*f*t)+.3*np.sin(4*np.pi*f*t))*np.exp(-t*5)*g
+def scream(d=1.0,g=.4):
+    t=S.t_(d); f=1500+500*np.sin(t*18); return S.norm(S.sine(f,d)*np.exp(-t*1.2)+S.hp(S.noise(d),2500)*.25*np.exp(-t*1.5),g)
+def crowd(d,g=.3):
+    n=S.bp(S.noise(d),300,1800); m=(.6+.4*np.sin(np.linspace(0,d*9,len(n)))); return S.norm(n*m,g)*S.env(len(n),.5,.3)
+def rumble(d,g=.5): return S.norm(S.lp(S.noise(d),90)*(.6+.4*np.sin(np.linspace(0,d*30,int(d*SR)))),g)*S.env(int(d*SR),.1,.2)
+def scribble(d,g=.35):
+    n=S.hp(S.noise(d),2500); m=(np.sin(np.linspace(0,d*60,len(n)))>0)*1.0; return S.norm(n*m,g)
+def whistle(d,g=.3,f0=1500,f1=500): return S.norm(S.sine(np.linspace(f0,f1,int(d*SR)),d)*S.env(int(d*SR),.05,.2),g)
+# ===== efeitos =====
+A(scream(.9,.45),.1); A(S.boom(.6,70,.9),1.2,.8); A(S.hit(.4,120,.9),1.32,.7); A(S.ding(260,1.4,.5),1.34,.5); A(S.static(.22,.5),1.5,.7); A(S.glitch(.3,.5),1.5,.5)
+for t in (1.7,1.85): A(S.thud(.25,90,.6),t,.7)
+A(S.ding(1200,1.0,.4),2.1,.4); A(S.ding(1500,.8,.3),3.3,.35)                          # troféu brilha
+A(S.whoosh(.35,500,3000,.4),5.5,.4); A(S.ding(1300,1.2,.4),5.55,.5)
+A(S.whoosh(.4,300,2000,.4),6.6,.5); 
+for t in (6.9,7.05,7.2): A(S.thud(.2,110,.5),t,.6)
+for t in (7.4,7.62): A(S.click(.05,1800,.6),t,.8)
+A(S.flour(.3,.3),7.95,.5)
+A(S.whoosh(1.2,300,2500,.5),8.5,.6); A(S.clink(.4,.5),9.1,.7)
+add(sfx,np.sum([S.saw(f,.7)*S.env(int(.7*SR),.005,.5) for f in (146.8,185,220,293.7)],0)*.18,10.1,1.0); A(S.twang(196,.9,.5),10.1,.6)
+A(S.whoosh(.5,300,3000,.5),10.2,.6); A(S.hit(.3,100,.8),10.9,.8); A(S.flour(.5,.35),10.5,.4)
+A(rumble(1.0,.5),12.4,.7); A(rumble(.8,.4),13.0,.5)
+A(S.static(.35,.5),13.5,.7); 
+# música da caixinha (Freddy) e tensão
+box=[76,72,76,79,76,72,76,69]; 
+for i in range(26): add(sfx,noteb(box[i%8]+12,.45,.22),14.6+i*.15,1.0)
+A(S.click(.1,500,.8),14.52,.7); A(S.sting(1.6,.4),15.3,.5); A(S.heart(3.0,100,.4),15.2,.5)
+A(S.ding(1400,.7,.35),18.0,.4)
+A(S.whoosh(.4,300,2200,.4),18.6,.5); A(S.thud(.25,100,.6),18.85,.7); A(S.hit(.25,100,.6),19.1,.6)
+# parabéns em heavy metal
+mel=[(0,.25),(0,.15),(2,.4),(0,.4),(5,.4),(4,.8)]
+pf=[98.0,98.0,110.0,98.0,130.8,123.5]; tt=19.2
+for (n,(m,d)),f in zip(enumerate(mel),pf):
+    add(sfx,S.norm(np.tanh(3*(S.saw(f,.5)+S.sq(f*2,.5)*.5))*S.env(int(.5*SR),.003,.35),.34),tt,1.0); tt+=d+.1
+A(S.boom(.5,60,.8),19.2,.5); A(S.pop(.2,600,.6),20.2,.6); A(S.whoosh(.5,600,2500,.3),20.2,.4)
+A(S.ding(1400,.7,.35),22.0,.4)
+A(S.static(.25,.5),22.5,.6)
+for i in range(18): A(S.step(.4),22.6+i*.045,.35)
+A(S.whoosh(.5,300,3000,.5),22.9,.5); A(S.static(.2,.5),23.3,.6)
+A(S.whoosh(.7,400,2500,.5),23.5,.6); A(S.chain(.7,.5,12),23.9,.5); A(S.squeak(.5,500,.5),24.15,.6)
+A(S.flour(.5,.5),24.7,.6); A(S.pop(.3,300,.7),24.75,.6); A(S.heart(2.0,150,.4),25.0,.5); A(S.ding(1400,.7,.35),25.2,.4)
+A(S.thud(.3,80,.8),26.3,.9); A(S.whoosh(.5,300,2500,.5),26.35,.5)
+A(S.flour(.8,.25),27.2,.5); A(S.pop(.2,700,.6),28.2,.5)
+A(S.clink(.5,.5),29.0,.6); A(rumble(.9,.5),29.8,.6); A(rumble(1.0,.5),31.0,.6); A(S.squeak(.25,1200,.3),32.0,.4)
+for t in (32.6,32.95,33.3): A(S.flour(.2,.4),t,.5); A(S.click(.04,900,.5),t,.5)
+A(S.heart(1.5,120,.4),33.0,.4); A(S.coin(.4),33.6,.6); A(S.ding(1760,2.0,.4),33.6,.5); A(S.ding(2200,1.5,.25),33.7,.4)
+A(S.static(.25,.5),34.5,.6); A(S.pop(.2,500,.5),35.0,.5)
+for t in (35.6,36.3): A(S.step(.4),t,.4)
+A(S.click(.06,1600,.7),36.2,.7); A(scribble(.9,.4),36.8,.8)
+A(S.sting(1.4,.45),38.0,.6)
+for i in range(8): A(S.squeak(.12,900+i*40,.3),38.5+i*.12,.45)
+A(S.hit(.2,80,.8),39.5,.8); A(scribble(1.3,.3),39.8,.6)
+A(S.whoosh(.4,300,1500,.3),41.0,.5); A(S.sting(2.2,.5),41.15,.6); A(S.click(.05,2000,.6),42.9,.7)
+A(whistle(.9,.3),43.1,.8); 
+A(S.click(.06,1500,.7),43.5,.9); A(S.riser(1.5,.5),43.5,.5); A(S.laser(.5,.4),44.0,.5); A(rumble(1.8,.7),44.0,.8)
+A(S.static(.2,.5),45.0,.6); A(S.balloon_pop(.5),45.0,.7); A(S.clatter(.8,.6),45.0,.6)
+A(crowd(7.5,.5),45.1,.8); A(rumble(7.0,.6),46.0,.6)
+A(S.heart(3.4,120,.5),47.0,.5)
+A(scream(1.8,.5),50.5,.7); A(S.whoosh(1.5,200,2000,.5),50.6,.6); A(S.boom(1.2,50,.95),52.0,.9)
+# ===== música de fundo =====
+m=EL.elev(TEND,92,1.0); m=m[:N] if len(m)>=N else np.pad(m,(0,N-len(m)))
+def dip(a,b,lv): 
+    i,j=int(a*SR),int(b*SR); m[i:j]*=lv
+dip(14.4,18.6,.0); dip(19.0,21.6,.08); dip(37.9,41.2,.1); dip(43.5,52.5,.0)
+for a,b in ((13.5,14.4),(18.6,19.0),(21.6,22.5)): pass
+dc=np.ones(N); 
+for a,b in ((43.4,44.0),): pass
+tension=np.zeros(N)
+add(tension,S.hum(14.0,55,.25),38.0,.6)
+mus=m*.55+tension
+# fade de entrada/saída
+mus*=np.minimum(1,np.arange(N)/(SR*.4))
+mix=mus+sfx
+mix=np.tanh(mix*1.1)*.92
+pk=np.abs(mix).max(); mix=mix/pk*.9
+with wave.open('mix1.wav','w') as w: w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((mix*32767).astype('<i2').tobytes())
+print('audio ok',round(pk,2))
