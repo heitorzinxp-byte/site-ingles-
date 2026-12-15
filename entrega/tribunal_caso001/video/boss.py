@@ -47,8 +47,8 @@ def boss(dur,bpm=156,g=1.0):
             for k in TRI[ch]: put(pulse(mid(r+24+k),st*.7,.125,g=.075),T0+s*st)
         for s in (0,8,10): put(kick(.9),T0+s*st)
         for s in (4,12): put(snare(.55,3+s),T0+s*st)
-        for s in range(0,16,2): put(hat(.25 if s%4 else .18,False,5+s),T0+s*st)
-        put(hat(.3,True,77),T0+14*st)
+        for s in range(0,16,2): put(hat(.10 if s%4 else .07,False,5+s),T0+s*st)
+        put(hat(.12,True,77),T0+14*st)
         if b%8==7: # virada de bateria no fim do ciclo
             for k,s in enumerate((12,13,14,15)): put(snare(.5-.04*k,20+k),T0+s*st)
     return o/np.abs(o).max()*g

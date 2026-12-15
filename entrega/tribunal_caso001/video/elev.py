@@ -40,8 +40,8 @@ def elev(dur,bpm=92,g=1.0):
         put(bass(bs,.9),t0,.55); put(bass(bs+7 if b%2 else bs,.7),t0+beat*2,.42); put(bass(bs+12,.45),t0+beat*3.5,.25)
         for k,n in enumerate(mel):
             if n is not None: put(vibes(n,.75),t0+sw(k)*.5*2/1.0*0.5*1.0 if False else t0+(k//2)*beat+(beat*.62 if k%2 else 0),.34)
-        for k in range(8): put(brush(.07,5200,1.0),t0+(k//2)*beat+(beat*.62 if k%2 else 0),.10 if k%2 else .06)   # hi-hat de vassourinha
-        for q in (1,3): put(brush(.16,2600,1.0),t0+q*beat,.20)                                  # swish no 2 e 4
+        for k in range(8): put(brush(.07,5200,1.0),t0+(k//2)*beat+(beat*.62 if k%2 else 0),.03 if k%2 else .018)   # hi-hat de vassourinha
+        for q in (1,3): put(brush(.16,2600,1.0),t0+q*beat,.05)                                  # swish no 2 e 4
     # reverb curto (ambiente de saguão)
     for dl,gg in ((.11,.22),(.19,.14),(.31,.08)):
         i=int(dl*SR); out[i:]+=out[:-i]*gg

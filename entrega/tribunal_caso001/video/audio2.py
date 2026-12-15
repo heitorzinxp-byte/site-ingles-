@@ -90,17 +90,17 @@ def roomtone(d):
 def murmur(d,lvl=1.0):
     n=int(d*SR); x=bp(nz(d),180,950)*(.45+.55*np.abs(lpf(nz(d)*30,1.6))); return x*lvl*.8
 for a,b in ((0,28.4),(41.9,49.4)):
-    AM(roomtone(b-a)*.07,a); AM(murmur(b-a,.20),a)
+    pass   # sem tom de sala/murmúrio contínuo (era o 'sopro' de fundo)
 for t in (2.3,6.6,12.0,20.8,25.5,44.5,48.0): sg(lpf(nz(.28)*env_ad(int(.28*SR),.01,.2),700)*.7+tone(190,150,.28)*.15*env_ad(int(.28*SR),.01,.25),t,.35)   # rangidos de madeira/cadeira
 for t in (3.9,15.5,21.9): sg(bp(nz(.22),300,1100)*env_ad(int(.22*SR),.02,.15)*.6,t,.3)                                                          # tosse/pigarro distante
 # gaveta/papéis (farfalhar) quando o juiz cobra
 for t in (9.1,10.5,41.8): sg(hpf(nz(.35),2500)*env_ad(int(.35*SR),.04,.28)*.4,t,.25)
 # ---- pizzaria (28.4-41.9): zumbido de lâmpada, chiado de fita (só gravação), música de festa distante, balões rangendo
 d=41.9-28.4
-AM(hpf(nz(37.75-28.4),3000)*.5,28.4,.035)           # só um leve chiado de fita
+pass   # sem chiado contínuo de fita           # só um leve chiado de fita
 for k in range(14): 
     t=29+k*.9+(k%3)*.15; f=(523,659,784,659,587)[k%5]; sg(tone(f,f,.12,'sq')*env_ad(int(.12*SR),.005,.1),t,.025)     # caixinha de música/arcade distante
-AM(murmur(d,.2),28.4)
+pass
 for t in (33.4,33.9,34.5,35.1): sg(hpf(nz(.3),3500)*env_ad(int(.3*SR),.02,.25)*np.sin(np.linspace(0,12,int(.3*SR)))*.5,t,.25)
 # ---- passos do Freddy chegando (37.85-38.7) + tecido
 for k in range(3): A(S.step(.5),37.9+.33*k,.8)
