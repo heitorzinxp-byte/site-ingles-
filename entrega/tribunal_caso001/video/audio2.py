@@ -1,8 +1,8 @@
 import numpy as np,wave,sys
 sys.path.insert(0,'.')
 import sfxlib as S
-SR=S.SR; TEND=53.0; N=int(TEND*SR)
-voz=np.load('voz.npy'); 
+SR=S.SR; TEND=56.0; N=int(TEND*SR)
+voz=np.load('voz.npy'); voz=np.pad(voz,(0,max(0,N-len(voz))))[:N]; 
 def add(buf,x,t,g=1.0):
     i=int(t*SR); 
     if i<0 or i>=len(buf): return
@@ -37,7 +37,7 @@ A(S.whoosh(.4,500,3000,.4),49.35,.5); A(S.pop(.14,600,.45),49.9,.8); A(S.pop(.14
 # música por trechos
 def mix(f,a,b,g,**k):
     d=b-a; x=f(d,g=g,**k) if k else f(d,g=g); add(mus,x,a)
-mix(S.mus_invest,0,27.7,.28); mix(S.mus_tension,28.4,40.3,.34); mix(S.mus_end,41.15,46.8,.30); mix(S.mus_invest,47.0,53.0,.22)
+mix(S.mus_invest,0,27.7,.28); mix(S.mus_tension,28.4,40.3,.34); mix(S.mus_end,41.15,46.8,.30); mix(S.mus_invest,47.0,53.0,.22); mix(S.mus_hook,53.0,56.0,.30)
 
 import sys as _s; _s.argv=['x']
 from scipy.signal import lfilter
@@ -88,6 +88,8 @@ def kindsfx(nm,t,who):
     elif nm=='disposicao': sg(tone(220,660,.25)*env_ad(int(.25*SR),.01,.2)*.6,t,.5); A(S.pop(.1,900,.35),t+.2,.5)
     elif nm=='malevolente': sg((tone(110,110,1.0)+tone(116,116,1.0)+tone(165,165,1.0))*.3*env_ad(int(1.0*SR),.05,.8),t,.55)
     elif nm=='se_contendo': sg(lpf(nz(.5),1200)*np.sin(np.linspace(0,14,int(.5*SR)))*env_ad(int(.5*SR),.1,.3)*.5,t,.35)
+    elif nm=='coitado': sg(tone(480,300,.5)*(.6+.4*np.sin(np.linspace(0,40,int(.5*SR))))*env_ad(int(.5*SR),.03,.4)*.6,t,.45); A(S.squeak(.12,1700,.3),t+.1,.3)
+    elif nm=='defensivo': sg(bp(nz(.3),700,2600)*np.linspace(0,1,int(.3*SR))*env_ad(int(.3*SR),.25,.04),t-.04,.5); sg(tone(420,150,.2)*env_ad(int(.2*SR),.005,.18)*.7,t+.35,.45)
     elif nm=='tremendo': sg(tone(130,130,.6)*np.sign(np.sin(np.linspace(0,150,int(.6*SR))))*env_ad(int(.6*SR),.01,.4)*.3,t,.3)
 
 import render2 as R2
@@ -104,6 +106,16 @@ sg(murmur(3.6,1.0)*env_ad(int(3.6*SR),.6,1.4),42.5,.55)
 for k in range(26): sg(bp(nz(.05),1500,5000)*env_ad(int(.05*SR),.002,.04),45.6+rng.rand()*1.2,.14*(1-k/40))
 # câmera: whoosh em cada movimento de zoom/corte
 for t in (4.2,5.6,7.8,9.4,13.6,18.3,24.2,27.0,34.0,38.5,40.55): A(S.whoosh(.35,300,2600,.3),t,.32)
+# holofotes ligando, revelação do bolo, luz central no juiz, outro
+for t in (3.95,23.95): A(S.click(.05,900,.8),t,.7); sg(tone(70,70,.7)*env_ad(int(.7*SR),.02,.5)*.7,t,.45); sg(hpf(nz(.5),5000)*env_ad(int(.5*SR),.05,.4)*.3,t+.05,.25)
+A(S.whoosh(.4,300,3000,.35),6.85,.5); A(S.ding(1320,1.6,.5),7.0,.5)
+for k in range(9): A(S.ding(1760+k*180,.5,.25),7.15+k*.16,.3)
+A(S.riser(1.2,.4,300,2600),7.4,.4)
+A(S.whoosh(.35,2500,300,.25),8.72,.4)
+A(S.whoosh(.4,300,2600,.3),15.9,.4)
+# outro: like
+A(S.pop(.14,700,.5),53.1,.8); A(S.whoosh(.5,300,3000,.4),53.0,.6); A(S.ding(1046,1.3,.5),53.3,.6); A(S.ding(1568,1.6,.5),53.55,.6)
+for t in (54.0,54.7,55.3): A(S.pop(.1,900,.4),t,.4)
 # fala: pequenos sons de personagem (Balloon Boy borracha, Foxy servo, Freddy madeira/cadeira)
 for t in (18.2,20.2,21.7): A(S.squeak(.12,1500,.3),t,.5)
 for t in (13.5,15.2): A(S.servo(.3,160,300,.25),t,.45)

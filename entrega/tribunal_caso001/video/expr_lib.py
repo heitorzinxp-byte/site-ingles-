@@ -50,7 +50,7 @@ def bb_lid(s,c,r,p0,p1):                      # pálpebra: tudo acima da reta p0
     m=_circ_mask(s.size,c,r); h=Image.new('L',s.size,0); ImageDraw.Draw(h).polygon([p0,p1,(p1[0],0),(p0[0],0)],fill=255)
     from PIL import ImageChops
     mm=ImageChops.multiply(m,h); s.paste(Image.new('RGBA',s.size,SK+(255,)),(0,0),mm)
-    ImageDraw.Draw(s).line([p0,p1],fill=BK,width=2)
+    ln=Image.new('L',s.size,0); ImageDraw.Draw(ln).line([p0,p1],fill=255,width=2); ln=ImageChops.multiply(ln,_circ_mask(s.size,c,r+1)); s.paste(Image.new('RGBA',s.size,BK+(255,)),(0,0),ln)
 def bb_pupils(s,dx,dy,small=False):
     d=ImageDraw.Draw(s)
     for c in ((59,60),(81,60)):
@@ -104,6 +104,11 @@ def bbx(name,s,f=0):
         for k in (-1,1):
             for j in range(3): d.line([71+k*40,52+j*7,71+k*44,54+j*7],fill=(200,200,215)); d.line([71+k*43,50+j*7,71+k*47,52+j*7],fill=(200,200,215))
         bb_mouth(s,'wobble'); s2=Image.new('RGBA',s.size); s2.alpha_composite(s,([-2,2,-1][f%3],0)); return s2
+    elif name=='coitado':
+        bb_pupils(s,0,2); 
+        for c in ((59,60),(81,60)): d.ellipse([c[0]-3,c[1]-2,c[0]-1,c[1]],fill=(255,255,255)); d.rectangle([c[0]+1,c[1]+3,c[0]+2,c[1]+4],fill=(255,255,255))
+        bb_lid(s,(59,60),10,(47,60),(69,51)); bb_lid(s,(81,60),10,(93,60),(71,51)); bb_mouth(s,'wobble')
+        for (x,y) in ((52,72),(88,72)): d.polygon([(x,y),(x+2,y+5),(x-2,y+5)],fill=(120,200,255),outline=(40,100,170)); d.ellipse([x-2,y+4,x+2,y+9],fill=(120,200,255),outline=(40,100,170))
     elif name=='revoltado':
         bb_lid(s,(59,60),10,(47,51),(69,63)); bb_lid(s,(81,60),10,(93,58),(71,57)); bb_mouth(s,'sneer'); anger(d,98,50,2); pxtext(s,'#!',36,40,1,(255,200,60))
     elif name=='se_contendo':
@@ -129,6 +134,7 @@ def make(who,name,f=0,speak=None,arm=0):
     jaw=0;tilt=0;lean=0;cr=0;mouth='smile';dx=0;dy=0
     prm={}
     if name=='raiva':        jaw=3; lean=3
+    if name=='defensivo':    jaw=3; tilt=-3; cr=2; lean=-1
     if name=='medo':         jaw=4; tilt=-3; cr=2
     if name=='gritando':     jaw=7 if who=='freddy' else 9; tilt=-3; lean=-2
     if name=='boca_fechada': jaw=0
@@ -143,11 +149,12 @@ def make(who,name,f=0,speak=None,arm=0):
     if speak is not None: jaw=(7 if who=='freddy' else 9) if speak else (0 if who=='freddy' else 2)
     if who=='freddy' and normal: s=spr('freddy',arm=arm,mic=False,jaw=jaw,tilt=tilt)
     elif who=='freddy': s=robe(arm,jaw=jaw,tilt=tilt)
-    elif who=='foxy': s=spr('foxy',hook=0,jaw=max(1,jaw),tilt=tilt,lean=lean,crouch=cr,eye='on')
+    elif who=='foxy': s=spr('foxy',hook=arm,jaw=max(1,jaw),tilt=tilt,lean=lean,crouch=cr,eye='on')
     else:
         m={'smile':'smile'}; mo='open' if speak else 'smile' if speak is not None else 'open' if jaw>=6 else 'smile' if name in('disposicao','malevolente') else 'o' if name in('medo',) else 'frown'
         if name in ('boca_fechada',): mo='frown'
-        s=spr('bb',arms='none',mouth=mo,lean=lean)
+        if name=='coitado': mo='o' if speak else 'frown'
+        s=spr('bb',arms=('none','hold','up','point')[arm],mouth=mo,lean=lean)
     s=s.copy()
     if who=='bb':
         global NOMOUTH; NOMOUTH=speak is not None

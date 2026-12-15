@@ -12,7 +12,7 @@ PIZ=Image.open('/tmp/claude-0/s/519464560504/scratchpad/p2/e1/cenarios/sala_fest
 FNT=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',60)
 FNS=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',34)
 import numpy as np
-FPS=30; TEND=53.0; W,H=270,480
+FPS=30; TEND=56.0; W,H=270,480
 ENV=json.load(open('env.json'))
 def speaking(name,t):
     t0,s=ENV[name]; i=int((t-t0)*FPS)
@@ -69,8 +69,9 @@ def expr_foxy(t):
     if t<4.5: return 'boca_fechada'
     if t<8.7: return 'disposicao'
     if t<13.3: return 'medo'
-    if t<15.1: return 'disposicao'
-    if t<17.9: return 'revoltado'
+    if t<14.9: return 'disposicao'
+    if t<17.6: return 'defensivo'
+    if t<17.9: return 'medo'
     if t<23.4: return 'raiva'
     if t<28.4: return 'se_contendo'
     if t<41.2: return 'boca_fechada'
@@ -83,7 +84,7 @@ def expr_bb(t):
     if t<13.3: return 'medo'
     if t<15.1: return 'vergonha'
     if t<17.9: return 'alterado'
-    if t<19.8: return 'disposicao'
+    if t<19.8: return 'coitado'
     if t<21.4: return 'gritando'
     if t<23.4: return 'revoltado'
     if t<28.4: return 'se_contendo'
@@ -91,6 +92,8 @@ def expr_bb(t):
     if t<42.0: return 'tremendo'
     if t<46.8: return 'tremendo' if int(t*2.5)%2 else 'se_contendo'
     return 'revoltado'
+def arm_foxy(t): return 2 if 16.0<=t<17.5 else 1 if 14.9<=t<16.0 else 0
+def arm_bb(t): return 1 if 18.1<=t<19.7 else 2 if 20.1<=t<21.1 else 3 if 21.5<=t<23.0 else 0
 def sp_freddy(t): return speaking('F1',t) if 9<=t<13.2 else speaking('F2',t) if 41.9<=t<46.8 else 0
 def sp_foxy(t): return speaking('X',t)
 def sp_bb(t): return speaking('B',t)
@@ -143,11 +146,11 @@ def court(t,reus=True,banner='g'):
     draw_gavel(im,t) if hit else None
     if reus:
         nx,nb=expr_foxy(t),expr_bb(t)
-        fx_=spr_('foxy',nx,sp_foxy(t),tw(t),0,blk('foxy',t)); bb=spr_('bb',nb,sp_bb(t),tw(t),0,blk('bb',t))
+        fx_=spr_('foxy',nx,sp_foxy(t),tw(t),arm_foxy(t),blk('foxy',t)); bb=spr_('bb',nb,sp_bb(t),tw(t),arm_bb(t),blk('bb',t))
         bob=lambda ph,a: int(round(a*math.sin(t*ph)))
         sx=(1 if int(t*30)%2 else -1) if nx in SHOUT else 0; sb=(1 if int(t*30)%2 else -1) if nb in SHOUT else 0
         tb_=lambda sp_: -1 if sp_ and int(t*13)%2==0 else 0
-        put(im,fx_,35+sx,352+bob(2.2,1)+tb_(sp_foxy(t)),True,KR*1.07*popf(CHX,t)); put(im,bb,230+sb,352+bob(2.7,1)+tb_(sp_bb(t)),False,KR*1.03*popf(CHB,t))
+        put(im,fx_,35+sx,352+bob(2.2,1)+tb_(sp_foxy(t)),True,KR*1.07*popf(CHX,t)); put(im,bb,230+sb,352+bob(2.7,1)+tb_(sp_bb(t)),arm_bb(t)==3,KR*1.03*popf(CHB,t))
         im.alpha_composite(STL,(4,288)); im.alpha_composite(STR,(204,288))
     return im
 def fx_court(im,t):
@@ -158,7 +161,43 @@ def fx_court(im,t):
     pulse=.85+.15*math.sin(t*3.1)
     for cx_ in (62,208): im.alpha_composite(FX.stip(FX.radial(cx_,36,40)*pulse*.8,(255,214,120),55))
     im.alpha_composite(FX.motes(t,40,3,inbeam=lambda x,y: 98<y<310))
+    sp=ramp(t,3.9,4.3,6.55,6.85)
+    if sp>0:
+        yy,xx=np.mgrid[0:H,0:W]; m=np.zeros((H,W))
+        for cx_ in (38,232):
+            hw=7+(yy/395.0)*38; m=np.maximum(m,np.clip(1-np.abs(xx-cx_)/hw,0,1)*(yy<395)*np.clip(1.15-yy/520,0,1))
+        im.alpha_composite(FX.stip((1-m)*.62*sp,(4,2,12),150)); im.alpha_composite(FX.stip(m*sp*.9,(255,236,180),70))
+        for cx_ in (38,232): im.alpha_composite(FX.stip(FX.radial(cx_,14,26)*sp,(255,244,200),150))
+    sf=ramp(t,23.9,24.2,27.1,27.5)
+    if sf>0:
+        r=FX.radial(135,165,200,.85); im.alpha_composite(FX.stip((1-np.clip(r*1.6,0,1))*.72*sf,(4,2,12),160)); im.alpha_composite(FX.stip(np.clip(r*1.2,0,1)*sf,(255,236,180),64))
+        yy,xx=np.mgrid[0:H,0:W]; hw=10+(yy/330.0)*70; cone=np.clip(1-np.abs(xx-135)/hw,0,1)*(yy<330); im.alpha_composite(FX.stip(cone*sf*.9,(255,240,200),60))
     im.alpha_composite(FX.vign(.6))
+    return im
+def ramp(t,a,b,c,d): return float(np.clip((t-a)/(b-a),0,1)*np.clip((d-t)/(d-c),0,1))
+import cakehero as CK
+CKS=CK.build()
+def cake_scene(t):
+    u=ramp(t,6.85,7.05,8.5,8.75)
+    im=Image.new('RGBA',(W,H),(14,8,26,255)); d=ImageDraw.Draw(im)
+    yy,xx=np.mgrid[0:H,0:W]
+    im.alpha_composite(FX.stip(FX.radial(135,250,330,.8)*.9,(120,60,130),90))
+    hw=14+(yy/400.0)*120; cone=np.clip(1-np.abs(xx-135)/hw,0,1)*(yy<400); im.alpha_composite(FX.stip(cone*.9,(255,236,180),70))
+    d.ellipse([20,340,250,400],fill=(46,26,50)); d.ellipse([30,346,240,392],fill=(70,40,76),outline=(30,16,36))
+    bob=int(round(2*math.sin(t*2.2))); cake=sc_(CKS,2.3)
+    k=.9+.1*ease_(cl((t-6.85)/.25)); cake=cake.resize((int(cake.width*k),int(cake.height*k)),Image.NEAREST)
+    cxp,cyp=135,375+bob; sh=FX.stip(FX.radial(135,380,120,1.6)*.8,(4,2,10),150); im.alpha_composite(sh)
+    im.alpha_composite(cake,(cxp-cake.width//2,cyp-cake.height))
+    sc=2.3*k
+    for i,(px_,ph) in enumerate(((37,0),(63,1.7))):
+        fl=CK.flame(t,ph+i); fl=fl.resize((int(fl.width*sc),int(fl.height*sc)),Image.NEAREST)
+        fxp=cxp-52*sc+(px_+1.5)*sc; fyp=cyp-cake.height+3*sc
+        im.alpha_composite(FX.stip(FX.radial(fxp,fyp-12,40)*.8,(255,200,100),70)); im.alpha_composite(fl,(int(fxp-fl.width/2),int(fyp-fl.height+4)))
+    rr=random.Random(5)
+    for i in range(22):
+        ang=rr.uniform(0,6.28); rad=rr.uniform(70,125); ph=rr.uniform(0,6.28); a=(math.sin(t*3+ph)+1)/2
+        if a>.55: x=cxp+math.cos(ang)*rad*1.2; y=cyp-cake.height/2+math.sin(ang)*rad*.9; sz=2 if a<.85 else 3; d.rectangle([x,y-sz,x+1,y+sz],fill=(255,244,200)); d.rectangle([x-sz,y,x+sz+1,y+1],fill=(255,244,200))
+    im.alpha_composite(FX.vign(.7))
     return im
 def cake_on_head(im,t,ox,oy):
     if t<41.9: return
@@ -232,10 +271,11 @@ def rec(t):
     # personagens
     fexp='disposicao' if t<31 else 'alterado' if t<32.4 else 'medo' if t>=40.5 else 'se_contendo'
     bexp='medo' if t>=40.5 else 'se_contendo' if t<32.3 else 'medo' if t<33.3 else 'alterado' if t<34.6 else 'vergonha' if t<36 else 'se_contendo'
-    fx=spr_('foxy',fexp,0,0,0,blk('foxy',t)); bbs=spr_('bb',bexp,0,0,0,blk('bb',t)); shd(im,52,404,32,6); shd(im,205,404,32,6)
+    fha=2 if 29.6<=t<32.0 else 1 if t>=40.5 else 0; bba=1 if t<33.3 else 2 if (33.3<=t<34.6 or t>=40.5) else 0
+    fx=spr_('foxy',fexp,0,0,fha,blk('foxy',t)); bbs=spr_('bb',bexp,0,0,bba,blk('bb',t)); shd(im,52,404,32,6); shd(im,205,404,32,6)
     if 29.6<=t<31.0: fx=spr_('foxy',fexp,0,0)
     fxp=52+int(lerp(0,0,0)); bbp=205-int(cl((t-32.3)/.6)*0)
-    put(im,fx,fxp,404+int(abs(math.sin(t*3))*1.5) if 28.4<t<29.6 else 404,False,KR*1.07)
+    put(im,fx,fxp,404+int(abs(math.sin(t*3))*1.5) if 28.4<t<29.6 else 404,True,KR*1.07)
     # gancho: ribbon line do gancho até a fita do bolo
     if 29.8<=t<31.9:
         hxx=int(lerp(fxp+20,128,reach)); hyy=int(lerp(318,326,reach))
@@ -247,7 +287,7 @@ def rec(t):
         u=cl((t-37.8)/.9); fy=lerp(352,404,ease_(u)); fk=lerp(.62,.9,ease_(u)); wb=int(abs(math.sin(t*9))*2) if u<1 else 0
         fnm='disposicao' if t<40.5 else 'medo' if t<41.05 else 'gritando' if t<41.5 else 'alterado'
         fsp=0
-        ff=spr_('freddyn',fnm,fsp,0,0,blk('freddyn',t)); shd(im,135,int(fy),30*fk/.9+4,5)
+        ff=spr_('freddyn',fnm,fsp,0,1 if 40.5<=t<41.5 else 0,blk('freddyn',t)); shd(im,135,int(fy),30*fk/.9+4,5)
         dxs=(1 if int(t*30)%2 else -1) if t>=41.05 else 0
         put(im,ff,135+dxs,fy-wb,False,fk)
         hy=fy-wb-200*fk+8     # topo da cabeça/chapéu
@@ -328,17 +368,43 @@ def draw_caps(out,t):
     if c['tag']:
         lab,tc=c['tag']; wl=FNS.getlength(lab)+44; d.rounded_rectangle([540-wl/2,y-132,540+wl/2,y-84],14,fill=(*tc,255),outline=(14,8,20),width=5); d.text((540,y-108),lab,font=FNS,fill=(255,255,255),stroke_width=3,stroke_fill=(14,8,20),anchor='mm')
     L.putalpha(L.getchannel('A').point(lambda v:int(v*k))); out.alpha_composite(L)
+
+def thumb_icon():
+    p=Image.new('RGBA',(64,64),(0,0,0,0)); d=ImageDraw.Draw(p); O=(40,16,30)
+    d.rectangle([4,28,16,58],fill=(70,130,255),outline=O); d.rectangle([6,30,8,56],fill=(130,180,255))
+    d.polygon([(18,28),(28,26),(34,8),(41,6),(45,12),(42,26),(60,26),(63,32),(60,38),(62,42),(58,48),(59,53),(54,58),(18,58)],fill=(255,214,64),outline=O)
+    d.polygon([(20,30),(28,28),(34,10),(40,9)],fill=(255,240,150)); 
+    for y in (34,40,46,52): d.line([20,y,56,y],fill=(214,160,40))
+    return p
+THUMB=thumb_icon()
+def outro(out,t):
+    a=ramp(t,53.0,53.25,60,61); ov=Image.new('RGBA',(1080,1920),(12,6,22,int(255*a))); out.alpha_composite(ov)
+    L=Image.new('RGBA',(1080,1920),(0,0,0,0)); u=t-53.0
+    pulse=1+.07*math.sin(u*9); sc=int(6*pulse*(.6+.4*ease_(cl(u/.35))))
+    th=THUMB.resize((64*sc,64*sc),Image.NEAREST); yb=int(math.sin(u*6)*18)
+    glow=FX.stip(FX.radial(135,120,120)*(.7+.3*math.sin(u*8)),(255,214,64),70).resize((1080,1920),Image.NEAREST); L.alpha_composite(glow)
+    L.alpha_composite(th,(540-th.width//2+int(14*math.sin(u*4)),740-th.height//2+yb))
+    pxtext(L,'LIKE PARA A',540,1080,11,(255,255,255),out=(20,6,6),shadow=(110,10,20))
+    pxtext(L,'PARTE 2 DO',540,1240,11,(255,214,64),out=(20,6,6),shadow=(110,10,20))
+    pxtext(L,'JULGAMENTO',540,1400,11,(255,214,64),out=(20,6,6),shadow=(110,10,20))
+    rr=random.Random(9)
+    for i in range(34):
+        x0,v,ph=rr.uniform(0,1080),rr.uniform(120,320),rr.uniform(0,6); col=rr.choice(((255,90,110),(120,230,150),(110,160,255),(255,220,110)))
+        y=(rr.uniform(0,1920)+v*u)%1920; x=x0+30*math.sin(u*2+ph); ImageDraw.Draw(L).rectangle([x,y,x+10,y+10],fill=(*col,230))
+    L.putalpha(L.getchannel('A').point(lambda v:int(v*cl(u/.25)))) if u<.25 else None
+    out.alpha_composite(L)
 def frame(t):
     in_rec=28.4<=t<37.75; in_piz=28.4<=t<41.9
     base=rec(t) if in_piz else court(t)
-    if not in_piz: banner_layer(base,t); cords(base,t); base=fx_court(base,t)
+    if 6.85<=t<8.75: base=cake_scene(t)
+    elif not in_piz: banner_layer(base,t); cords(base,t); base=fx_court(base,t)
     # câmera
     z,cx,cy=1.0,135,240
-    if t<9.0: z=seg(t,[(0,1.0),(1.0,1.0),(4.2,1.12),(8.7,1.12)]); cx=seg(t,[(0,135),(4.2,135),(5.6,55),(7.2,55),(7.8,215),(8.7,215)]); cy=seg(t,[(0,200),(4.2,215),(5.6,265),(8.7,265)])
+    if t<9.0: z=seg(t,[(0,1.0),(1.0,1.0),(3.5,1.12),(6.8,1.12),(6.85,1.0),(8.75,1.0),(9.0,1.2)]); cx=seg(t,[(0,135),(3.4,135),(4.1,55),(4.9,55),(5.35,215),(6.8,215),(6.85,135),(9.0,135)]); cy=seg(t,[(0,200),(3.5,215),(4.1,265),(6.8,265),(6.85,240),(9.0,190)])
     elif t<13.3: z=seg(t,[(9.0,1.2),(9.4,1.45),(13.3,1.4)]); cx=135; cy=190
-    elif t<18.0: z=seg(t,[(13.3,1.6),(13.6,1.9),(18.0,1.9)]); cx=55; cy=250
+    elif t<18.0: z=seg(t,[(13.3,1.6),(13.6,1.9),(18.0,1.9)]); cx=seg(t,[(13.3,55),(15.6,55),(16.35,215),(18.0,215)]); cy=250
     elif t<23.4: z=seg(t,[(18.0,1.6),(18.3,1.9),(23.4,1.9)]); cx=215; cy=250
-    elif t<28.4: z=seg(t,[(23.4,1.0),(24.2,1.7),(27.0,1.7),(27.6,1.0)]); cx=135; cy=seg(t,[(23.4,240),(24.2,60),(27.0,60),(27.6,240)])
+    elif t<28.4: z=seg(t,[(23.4,1.0),(24.1,1.75),(27.0,1.75),(27.6,1.0)]); cx=135; cy=seg(t,[(23.4,240),(24.1,150),(27.0,150),(27.6,240)])
     elif t<37.75: z=seg(t,[(28.4,1.0),(33.0,1.0),(34.0,1.15),(35.4,1.15),(36.3,1.0)]); cx=135; cy=seg(t,[(28.4,240),(34,240),(35.3,150),(36.3,240)])
     elif t<41.9: z=seg(t,[(37.75,1.0),(38.5,1.9),(40.4,2.4),(40.55,1.0),(41.3,1.35),(41.9,1.3)]); cx=135; cy=seg(t,[(37.75,240),(38.5,70),(40.4,85),(40.55,260),(41.3,262),(41.9,262)])
     elif t<46.8: z=seg(t,[(41.9,1.5),(42.2,1.7),(46.8,1.6)]); cx=135; cy=190
@@ -380,6 +446,7 @@ def frame(t):
         for _ in range(10):
             y0=rr.randint(0,1860); hh=rr.randint(8,70); sh=rr.randint(-60,60); a[y0:y0+hh]=np.roll(a[y0:y0+hh],sh,axis=1)
         out=Image.fromarray(a).convert('RGBA')
+    if t>=53.0: outro(out,t)
     draw_caps(out,t)
     if 41.9<=t<42.05: out.alpha_composite(Image.new('RGBA',(1080,1920),(255,255,255,int(210*(1-(t-41.9)/.15)))))
     # marca d'água + pequena vinheta
