@@ -131,6 +131,10 @@ A(S.pop(.1,500,.4),40.75,.5)                                                    
 for t in (42.8,43.0): A(S.whoosh(.25,1800,500,.3),t,.4)                                     # acusações cruzadas
 A(S.squeak(.15,1300,.3),43.1,.45); A(S.servo(.3,300,500,.25),42.8,.4)
 A(S.thud(.2,100,.5),44.5,.35)                                                               # ombros caem
+# gancho (chicote, anel) e balão do BB amarrado no bolo
+A(S.whoosh(.18,2400,700,.3),30.12,.5); A(S.clink(.5,.6),30.88,.7); A(S.click(.03,3400,.6),30.9,.6)
+for k in range(5): A(S.click(.04,1500+k*160,.3),32.98+k*.06,.5)                       # nó sendo amarrado
+A(S.squeak(.35,900,.3),33.4,.4); A(S.whoosh(.9,200,900,.2),33.4,.35)                     # o balão puxa o bolo para cima
 # fala: pequenos sons de personagem (Balloon Boy borracha, Foxy servo, Freddy madeira/cadeira)
 for t in (18.2,20.2,21.7): A(S.squeak(.12,1500,.3),t,.5)
 for t in (13.5,15.2): A(S.servo(.3,160,300,.25),t,.45)

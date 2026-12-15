@@ -257,23 +257,62 @@ def put2(im,s,x,y,flip=False,kx=1.0,ky=1.0):
     s=s.resize((max(1,int(s.width*kx)),max(1,int(s.height*ky))),Image.NEAREST); im.alpha_composite(s,(int(x-s.width/2),int(y-s.height)))
 def look(x,y,tx,ty):
     dx,dy=tx-x,ty-y; return (int(np.sign(dx))*(2 if abs(dx)>60 else 1 if abs(dx)>10 else 0), int(np.sign(dy))*(1 if abs(dy)>14 else 0))
+import numpy as _np
+# --- peças próprias: balão do Balloon Boy (extraído do sprite 'hold') e o gancho do Foxy (arco branco separado do braço)
+def _bb_balloon():
+    a=_np.array(spr('bb',arms='hold',mouth='smile')); box=(6,10,50,52); sub=a[box[1]:box[3],box[0]:box[2]].copy()
+    m=(sub[...,3]>0); out=Image.fromarray(sub,'RGBA'); ys,xs=_np.nonzero(m)
+    return out,(box[0]+xs.mean(),box[1]+ys.mean()),(box[0]+xs.mean(),box[1]+ys.max())
+BBAL,BBAL_C,BBAL_B=_bb_balloon()
+HOOKBOX={1:(13,36,38,55),2:(0,60,14,76)}; HOOKPIV={1:(27,56),2:(8,77)}; HOOKBELLY={1:(25,47),2:(7,69)}
+def hook_rig(spr_img,pose,ang,dx,dy):
+    """apaga o arco do gancho do sprite e o desenha de novo (girado/deslocado) no mesmo ponto de pivô; devolve (sprite, ponto da barriga do gancho em coords do sprite)"""
+    bx0,by0,bx1,by1=HOOKBOX[pose]; a=_np.array(spr_img).copy(); sub=a[by0:by1,bx0:bx1].copy()
+    mk=(sub[...,3]>0)&((sub[...,:3].min(2)>185)|(sub[...,:3].max(2)<90)); piece=_np.zeros_like(sub); piece[mk]=sub[mk]
+    a[by0:by1,bx0:bx1][mk]=(0,0,0,0)
+    base=Image.fromarray(a,'RGBA'); pc=Image.fromarray(piece,'RGBA'); px,py=HOOKPIV[pose]
+    cv=Image.new('RGBA',spr_img.size,(0,0,0,0)); cv.paste(pc,(bx0,by0)); cv=cv.rotate(-ang,center=(px,py),resample=Image.NEAREST,translate=(dx,dy))
+    base.alpha_composite(cv)
+    bxp,byp=HOOKBELLY[pose]; r=math.radians(ang); ox,oy=bxp-px,byp-py
+    return base,(px+ox*math.cos(r)-oy*math.sin(r)+dx, py+ox*math.sin(r)+oy*math.cos(r)+dy)
+CAKE=sc_(CKS,.62) if 'CKS' in globals() else None
 def rec(t):
-    im=PIZ.copy(); d=ImageDraw.Draw(im)
-    cx,cy,ang=135,330,0
-    pull=cl((t-30.9)/1.0)
-    if t>=30.9: cx=lerp(135,152,ease_(pull)); ang=-14*ease_(pull)
-    if t>=31.9: cx,ang=152,-14
+    global CAKE
+    if CAKE is None: CAKE=sc_(CK.build(),.62)
+    im=PIZ.copy(); d=ImageDraw.Draw(im); H_=CAKE.height
+    FXK=KR*1.07; BK_=KR*1.03
+    # ---------- Balloon Boy: caminha até o bolo, o balão dele fica EXATAMENTE em cima do bolo
+    cx0=122.0
+    bx_=205.0; bdy=0; bky=1.0
+    if 32.0<=t<32.9: u=ease_((t-32.0)/.9); bx_=lerp(205,cx0+35,u); bdy=-int(abs(math.sin((t-32.0)*11))*2)
+    elif 32.9<=t<36.8: bx_=cx0+35
+    elif 36.8<=t<37.6: u=ease_((t-36.8)/.8); bx_=lerp(cx0+35,205,u); bdy=-int(abs(math.sin((t-36.8)*11))*2)
+    elif t>=37.6: bx_=205.0
+    if 32.9<=t<33.25: u=ease_((t-32.9)/.35); bky=1-.06*u; bdy=int(2*u)
+    if 33.25<=t<33.6: bky=lerp(.94,1.05,ease_((t-33.25)/.35))
+    if t>=33.6: bky=1-damp(t,33.6,.05,6,20)
+    if t>=40.5: bdy+=int(damp(t,40.5,-2.4,5,26)); bx_+=int(damp(t,40.5,3,7,18))
+    bscale=BK_; bball=(bx_+(BBAL_C[0]-70)*bscale, (404+bdy)-200*bscale*bky+BBAL_C[1]*bscale*bky); bbot=(bx_+(BBAL_B[0]-70)*bscale,(404+bdy)-200*bscale*bky+BBAL_B[1]*bscale*bky)
+    # ---------- estado do bolo
+    cx,cy,ang=135.0,330.0,0.0
+    u=ease_(cl((t-30.9)/1.1))
+    if t>=30.9: cx=lerp(135,cx0,u); ang=lerp(0,9,u)
+    if t>=32.9: cx,ang=cx0,9+1.2*math.sin(t*24)*(1 if t<33.3 else 0)
+    ktop0=cy-H_
+    Lstr=14.0
     rise=cl((t-33.3)/2.7); er=rise*rise*(3-2*rise)
-    if t>=33.3: cy=lerp(330,46,er); cx=lerp(152,135,er)+6*math.sin(rise*9)*(1-rise*.5); ang=lerp(-14,0,er)+7*math.sin(rise*9)
+    bally0=bbot[1] if t<33.3 else None
+    if t>=33.3:
+        cy=lerp(330.0,46.0,er); cx=lerp(cx0,135.0,er)+5*math.sin(rise*8)*(1-rise*.5); ang=lerp(9,0,er)+6*math.sin(rise*8)*(1-rise)
     fall=t>=40.5
-    # ---------------- Foxy: olha, antecipa, estica o braço do gancho, puxa a fita (peso: inclina para trás), é erguido e cai
-    FXK=KR*1.07; fxx=52.0; fdy=0; fky=1.0
-    if 29.15<=t<29.6: u=ease_((t-29.15)/.45); fky=1-.045*u; fdy=int(2*u)            # antecipação: agacha antes de esticar
-    if 29.6<=t<30.0: fky=lerp(.955,1.03,ease_((t-29.6)/.4)); fdy=int(lerp(2,-1,ease_((t-29.6)/.4)))   # sobe esticando
-    if 30.9<=t<33.3: fxx-=3.5*ease_(pull); fky=1.0
+    # ---------- Foxy: antecipa, gira o gancho, prende na fita (anel), puxa; é erguido; fita escapa e o gancho balança
+    fxx=52.0; fdy=0; fky=1.0
+    if 29.15<=t<29.6: u_=ease_((t-29.15)/.45); fky=1-.045*u_; fdy=int(2*u_)
+    if 29.6<=t<30.0: fky=lerp(.955,1.03,ease_((t-29.6)/.4)); fdy=int(lerp(2,-1,ease_((t-29.6)/.4)))
+    if 30.9<=t<33.3: fxx-=3.5*ease_(cl((t-30.9)/1.0)); fky=1.0
     lift=0
-    if 33.4<=t<34.35: lift=10*math.sin(math.pi*cl((t-33.4)/.95))*(1 if t<34.25 else 0)    # a fita puxa o Foxy para cima
-    if t>=34.25: fdy+=int(damp(t,34.25,3.2,6,24)); fky=1-max(0,damp(t,34.25,.07,7,22))          # cai e amortece no chão
+    if 33.4<=t<34.35: lift=10*math.sin(math.pi*cl((t-33.4)/.95))*(1 if t<34.25 else 0)
+    if t>=34.25: fdy+=int(damp(t,34.25,3.2,6,24)); fky=1-max(0,damp(t,34.25,.07,7,22))
     if t<29.15: fgz=look(fxx,300,cx,330); fha=0
     elif t<30.0: fgz=(2,0); fha=1
     elif t<33.3: fgz=(2,1); fha=2
@@ -282,50 +321,60 @@ def rec(t):
     elif t<40.2: fgz=(0,-2); fha=0
     else: fgz=(0,-2); fha=1
     fexp='disposicao' if t<29.6 else 'raiva' if t<31.9 else 'alterado' if t<33.3 else 'medo' if t<34.3 else 'vergonha' if t<34.9 else 'se_contendo' if t<40.2 else 'medo'
-    # ---------------- Balloon Boy: acompanha o Foxy, caminha até o bolo, antecipa, solta os balões
-    bx_=205.0; bdy=0; bky=1.0
-    if 32.0<=t<32.9: u=ease_((t-32.0)/.9); bx_=lerp(205,170,u); bdy=-int(abs(math.sin((t-32.0)*11))*2)
-    elif 32.9<=t<36.8: bx_=170.0
-    elif 36.8<=t<37.6: u=ease_((t-36.8)/.8); bx_=lerp(170,205,u); bdy=-int(abs(math.sin((t-36.8)*11))*2)
-    elif t>=37.6: bx_=205.0
-    if 32.9<=t<33.25: u=ease_((t-32.9)/.35); bky=1-.06*u; bdy=int(2*u)                 # antecipa: agacha com os balões
-    if 33.25<=t<33.6: bky=lerp(.94,1.05,ease_((t-33.25)/.35))                            # solta e estica
-    if t>=33.6: bky=1+max(0,damp(t,33.6,-.05,6,20))*-1
-    if t>=40.5: bdy+=int(damp(t,40.5,-2.4,5,26)); bx_+=int(damp(t,40.5,3,7,18))          # pulinho de susto
-    bgz=look(bx_,340,52,340) if t<31.5 else look(bx_,340,152,330) if t<33.3 else (0,-3) if t<36.6 else (0,-3)
-    bexp='medo' if t<29.6 else 'se_contendo' if t<32.3 else 'vergonha' if t<33.3 else 'medo' if t<34.6 else 'vergonha' if t<36 else 'se_contendo' if t<40.5 else 'gritando'
-    bba=1 if t<33.3 else 2 if 33.3<=t<35.0 or t>=40.5 else 0
-    # ---------------- bolo / balões
-    c2=None
-    if not fall:
-        c=BOLO7; c2=c.rotate(ang,expand=True,resample=Image.NEAREST); im.alpha_composite(c2,(int(cx-c2.width/2),int(cy-c2.height)))
-    hold=t<33.3
-    bbx_pos=bx_-29
-    if hold: bx,by=bbx_pos+3*math.sin(t*2),270+3*math.sin(t*2.4)
-    else: bx,by=cx+2,min(cy,46)-110
-    im.alpha_composite(BAL7,(int(bx-BAL7.width/2),int(by-BAL7.height+70)))
-    knot=(int(bx),int(by-BAL7.height+70+BAL7.height-4))
-    dd=ImageDraw.Draw(im)
-    if hold: dd.line([knot,(int(bx_-6),330-bdy)],fill=(230,230,240))                      # fio até a mão do BB
-    elif not fall: dd.line([knot,(int(cx),int(cy-(c2.height if c2 else 40)+6))],fill=(230,230,240))
-    # sombras de contato
+    if t<29.6: hang,hdx,hdy=0,0,0
+    elif t<30.0: u_=ease_((t-29.6)/.4); hang,hdx,hdy=lerp(0,-25,u_),0,lerp(0,-2,u_)               # arma o golpe (sobe e recua o gancho)
+    elif t<30.4: u_=(t-30.0)/.4; e_=ease_(u_); hang,hdx,hdy=lerp(-50,12,e_)+8*math.sin(u_*3.1)*(1-u_),lerp(8,0,e_),lerp(-9,0,e_)   # chicote com overshoot
+    elif t<30.9: u_=ease_((t-30.4)/.5); hang,hdx,hdy=lerp(12,26,u_),0,lerp(0,2,u_)                # mergulha no anel
+    elif t<33.4: tr=1.5+1.5*cl((t-31.0)/1.5); hang,hdx,hdy=24+tr*math.sin(t*37),-1,0            # tenso: treme
+    elif t<34.25: hang,hdx,hdy=24+4*math.sin(t*45),-1,-1                                          # esforço máximo
+    else: hang,hdx,hdy=40*math.exp(-5*(t-34.25))*math.sin(17*(t-34.25)),0,0                       # solto: pêndulo amortecido
+    # ---------- sombras e peças
     shd(im,52+int(fxx-52),404,32,6); shd(im,int(bx_),404,32,6)
-    fx=spr_('foxy',fexp,0,0,fha,blk('foxy',t),fgz); bbs=spr_('bb',bexp,0,0,bba,blk('bb',t),bgz)
-    fyy=404+fdy-int(lift)
-    put2(im,fx,fxx,fyy,True,FXK,FXK*fky)
-    # fita: a ponta do gancho (braço do próprio sprite) toca a fita do bolo
-    tipx=fxx+66*FXK/ (1.0); tipy=fyy-132*FXK*fky
-    if 29.9<=t<34.3 and fha==2:
-        ex=int(cx-24); ey=int(cy-6) if t>=33.3 else 326
-        if t<30.9: ex,ey=int(135-24),326; dd.line([(ex,ey),(ex-5,ey+12)],fill=(60,120,220),width=2)       # fita solta, ainda sem contato
-        else: dd.line([(ex,ey),(int(tipx),int(tipy))],fill=(60,120,220),width=2)
-        if t>=30.9: dd.ellipse([int(tipx)-2,int(tipy)-2,int(tipx)+2,int(tipy)+2],outline=(245,245,255))
-    elif t<29.9: dd.line([(int(cx-24),326),(int(cx-30),338)],fill=(60,120,220),width=2)
-    put2(im,bbs,bx_,404+bdy,True,KR*1.03,KR*1.03*bky)
-    if 33.3<=t<36.0 and hold is False and not fall:
+    fx=spr_('foxy',fexp,0,0,fha,blk('foxy',t),fgz)
+    belly=None
+    if fha in (1,2): fx,belly=hook_rig(fx,fha,hang,hdx,hdy)
+    fyy=404+fdy-int(lift); ky_=FXK*fky
+    def f2s(p): return (fxx+((139-p[0])-70)*FXK, fyy-200*ky_+p[1]*ky_)        # sprite do Foxy está espelhado
+    tipx,tipy=f2s(belly) if belly else (fxx+66*FXK,fyy-132*ky_)
+    # ---------- fita do bolo: âncora no topo do bolo; anel solto, depois preso no gancho
+    ang_r=math.radians(ang); ktop=(cx-12*math.cos(ang_r)+0, cy-H_+8)
+    ring_free=(cx-26,cy-H_+40+2*math.sin(t*3))
+    dd=ImageDraw.Draw(im)
+    def ribbon(p0,p1,slack=4):
+        mx,my=(p0[0]+p1[0])/2,(p0[1]+p1[1])/2+slack; dd.line([p0,(mx,my),p1],fill=(70,130,235),width=2)
+    if t<34.25 and fha==2:
+        if t<30.55: ring=ring_free
+        elif t<30.9: u_=ease_((t-30.55)/.35); ring=(lerp(ring_free[0],tipx,u_),lerp(ring_free[1],tipy,u_))
+        else: ring=(tipx,tipy)
+        ribbon(ktop,ring,3 if t<30.9 else 0)
+        dd.ellipse([ring[0]-3,ring[1]-3,ring[0]+3,ring[1]+3],outline=(235,240,255),width=1)
+        if 30.88<=t<31.15:                                                           # faísca do encaixe
+            for i in range(5): a_=i*1.3; dd.line([tipx,tipy,tipx+math.cos(a_)*9*(t-30.88)*5,tipy+math.sin(a_)*9*(t-30.88)*5],fill=(255,250,200))
+    else:
+        ring_dang=(ktop[0]-8-5*math.sin(t*5)*(1 if t>=34.25 else 0),ktop[1]+34)
+        ribbon(ktop,ring_dang,2); dd.ellipse([ring_dang[0]-3,ring_dang[1]-3,ring_dang[0]+3,ring_dang[1]+3],outline=(235,240,255),width=1)
+    # ---------- bolo + balão do BB
+    bbsx=bball[0]
+    if t<33.3:
+        c2=CAKE.rotate(ang,expand=True,resample=Image.NEAREST); im.alpha_composite(c2,(int(cx-c2.width/2),int(cy-c2.height)))
+        if 32.95<=t<33.3:                                                         # BB amarra: fio do balão até o topo do bolo + nó
+            tp=(cx+4,cy-H_+4); dd.line([(bbot[0],bbot[1]),tp],fill=(240,240,250),width=1); u_=cl((t-32.95)/.3)
+            for i in range(int(3+5*u_)): dd.point([tp[0]-2+i%3,tp[1]-1+(i//3)],fill=(255,255,255))
+    elif not fall:
+        c2=CAKE.rotate(ang,expand=True,resample=Image.NEAREST); im.alpha_composite(c2,(int(cx-c2.width/2),int(cy-c2.height)))
+        by_=cy-H_-Lstr; bxb=cx+4+2*math.sin(rise*7)
+        dd.line([(bxb,by_+BBAL.height/2*bscale*.9),(cx+4,cy-H_+4)],fill=(240,240,250),width=1)
+        bs=sc_(BBAL,bscale*1.2); im.alpha_composite(bs,(int(bxb-bs.width/2),int(by_-bs.height/2)))
+    if t<33.3:
         pass
-    # SHHH
+    bba=1 if t<33.3 else 2
+    bgz=look(bx_,340,52,340) if t<31.5 else (-2,0) if t<33.3 else (0,-3)
+    bexp='medo' if t<29.6 else 'se_contendo' if t<32.3 else 'vergonha' if t<33.3 else 'medo' if t<34.6 else 'vergonha' if t<36 else 'se_contendo' if t<40.5 else 'gritando'
+    bbs=spr_('bb',bexp,0,0,bba,blk('bb',t),bgz)
+    put2(im,fx,fxx,fyy,True,FXK,FXK*fky)
+    put2(im,bbs,bx_,404+bdy,False,BK_,BK_*bky)
     if 36.3<=t<37.6: pxtext(im,'SHHH',135,300,2,(255,255,255),out=(20,6,6))
+    cx_=cx
     # ---------------- Freddy (normal) chega pesado, procura o bolo, reage depois dos outros, leva o bolo na cabeça
     FY=404
     if t>=37.8:
@@ -342,9 +391,9 @@ def rec(t):
         put2(im,ff,135+ddx,fy-wb,False,fk,fk*sqf)
         hy=fy-wb-200*fk*sqf+8
         if 40.5<=t<41.05:
-            u2=(t-40.5)/.55; yb=lerp(46,hy+34,u2*u2); cb=BOLO7.rotate(-9*(1-u2),expand=True,resample=Image.NEAREST); im.alpha_composite(cb,(int(135-cb.width/2),int(yb-cb.height)))
+            u2=(t-40.5)/.55; yb=lerp(46,hy+34,u2*u2); cb=CAKE.rotate(-9*(1-u2),expand=True,resample=Image.NEAREST); im.alpha_composite(cb,(int(135-cb.width/2),int(yb-cb.height)))
         elif t>=41.05:
-            sq=1.0 if t>41.35 else 1.0-.35*(1-(t-41.05)/.3); cb=sc_(BOLO,.62); cb=cb.resize((int(cb.width*(1+(1-sq)*.9)),int(cb.height*sq)),Image.NEAREST)
+            sq=1.0 if t>41.35 else 1.0-.35*(1-(t-41.05)/.3); cb=CAKE.resize((int(CAKE.width*(1+(1-sq)*.9)),int(CAKE.height*sq)),Image.NEAREST)
             im.alpha_composite(cb,(135+ddx-cb.width//2,int(hy+34-cb.height)))
             im.alpha_composite(sc_(CRM,.4),(100+ddx,int(hy+4))); im.alpha_composite(sc_(CRM,.36).transpose(Image.FLIP_LEFT_RIGHT),(140+ddx,int(hy+8)))
             if t<41.6:

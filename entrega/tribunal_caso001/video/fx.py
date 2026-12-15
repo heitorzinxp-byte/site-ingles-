@@ -87,5 +87,5 @@ def gaze(s,who,gz):
         if wk=='freddy':
             d.ellipse([x-5,y-5,x+5,y+5],fill=(250,250,255)); d.ellipse([x-2+gx*1,y-2+gy,x+3+gx*1,y+3+gy],fill=(70,130,230)); d.rectangle([x+gx,y+gy,x+gx+1,y+gy+1],fill=(8,8,20)); d.point([x-1+gx,y-1+gy],fill=(255,255,255))
         elif i==1:
-            d.ellipse([x-5,y-5,x+5,y+5],fill=(250,214,60),outline=(20,8,8)); d.rectangle([x+gx-1,y+gy-2,x+gx,y+gy+2],fill=(10,4,4))
+            d.ellipse([x-5,y-5,x+5,y+5],fill=(246,246,250),outline=(20,8,8)); d.ellipse([x+gx-2,y+gy-2,x+gx+2,y+gy+2],fill=(240,200,40)); d.rectangle([x+gx,y+gy-1,x+gx,y+gy+1],fill=(14,6,4)); d.point([x+gx-1,y+gy-1],fill=(255,255,235))
     return s
