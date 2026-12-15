@@ -16,7 +16,16 @@ MID=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',12
 import os
 GD=os.path.join(os.path.dirname(os.path.abspath(__file__)),'golden')
 @functools.lru_cache(maxsize=40)
-def _g(n): return Image.open(os.path.join(GD,n+'.png')).convert('RGBA')
+def _g(n):
+    im=Image.open(os.path.join(GD,n+'.png')).convert('RGBA'); a=np.array(im)
+    # lágrima azul solta abaixo do rosto (erro 40/41)
+    b=(a[...,2]>190)&(a[...,0]<150)&(a[...,3]>0); b[:86]=False; a[b]=(0,0,0,0)
+    # buraco/remendo escuro no ombro: preenche com a cor do corpo (erro 40)
+    box=(slice(94,122),slice(78,106)); sub=a[box]; dark=(sub[...,:3].sum(-1)<150)|((sub[...,0]>150)&(sub[...,1]<110)&(sub[...,2]<110)); dark&=(sub[...,3]>0)
+    ref=a[100:118,66:80]; m=ref[...,3]>0
+    if m.any():
+        col=np.median(ref[m][:,:3],axis=0).astype(np.uint8); sub[dark,:3]=col; sub[dark,3]=255
+    return Image.fromarray(a)
 def gold(arm=0,jaw=0,lean=0,crouch=0,tilt=0,blink=False):
     """arm 0 neutro, 1 aponta, 2 mão no peito, 3 aponta longe, 4 acena, 5 braço baixo; jaw>0 boca/olhos abertos; tilt cabeça inclinada"""
     n={0:'C0',1:'D2',2:'D1',3:'D3',4:'B0',5:'D5'}[arm]
