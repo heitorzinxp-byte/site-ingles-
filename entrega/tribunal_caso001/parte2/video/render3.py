@@ -9,6 +9,7 @@ import render2 as R
 from render2 import spr_,sc_,cl,seg,lerp,FX,pxtext,FNT,FNS
 import blocks as BLK
 import decor as DEC
+import icons3 as IC
 FPS=30; W,H=270,480
 TL=json.load(open(P2V+'/tl3.json')); TEND=TL['TEND']; WORDS=TL['words']
 ENV=json.load(open(P2V+'/env3.json')); VIS=json.load(open(P2V+'/vis3.json'))
@@ -33,7 +34,7 @@ T_HIT1=wt('F7','culpado')-.08; T_HIT2=wt('F8','cúmplice')-.08
 R.HITS=[(T_HIT1,.35),(T_HIT2,.30)]
 T_CHERRY=LW['F6b'][0]+.10
 # ---------- expressões ----------
-EXF={'F1':'gritando','F2':'alterado','F3':'raiva','F4':'malevolente','F5':'disposicao','F6a':'se_contendo','F6b':'vergonha','F7':'disposicao','F8':'se_contendo'}
+EXF={'F1':'gritando','F2':'alterado','F3':'raiva','F4':'serio','F5':'serio','F6a':'serio','F6b':'vergonha','F7':'serio','F8':'se_contendo'}
 EXX={'X1':'raiva','X2':'defensivo','X3':'moeda','X4':'revoltado','X5':'disposicao','X6':'vergonha','X7':'gritando'}
 EXB={'B1':'coitado','B2':'disposicao','B3':'malevolente','B4':'malevolente','B5':'arrogante','B6':'malevolente'}
 RF={'X1':'se_contendo','B1':'se_contendo','X2':'se_contendo','B2':'raiva','X4':'raiva','B5':'alterado','X5':'se_contendo','X6':'se_contendo','X7':'raiva','B6':'se_contendo'}
@@ -194,12 +195,30 @@ def build_caps():
         ch=[];cur_=[]
         for it in items:
             cur_.append(it)
-            if len(cur_)>=4 or it[0][-1] in '.?!,' and len(cur_)>=2 or sum(len(x[0])+1 for x in cur_)>22: ch.append(cur_);cur_=[]
+            if len(cur_)>=4 or it[0][-1] in '.?!,' and len(cur_)>=2 or sum(len(x[0])+1 for x in cur_)>24: ch.append(cur_);cur_=[]
         if cur_: ch.append(cur_)
         for c in ch: out.append(dict(tag=TAG[ln[0]],words=c,t0=c[0][1]-.04,t1=c[-1][2]+.22))
     return out
 CAPS=build_caps(); R.CAPS=CAPS
-def draw_caps(out,t): R.draw_caps(out,t)
+def draw_caps(out,t):
+    c=next((c for c in CAPS if c['t0']<=t<c['t1']),None)
+    if not c: return
+    f=IC.CAPF; L=Image.new('RGBA',(1080,1920),(0,0,0,0)); d=ImageDraw.Draw(L)
+    words=c['words']; sp=f.getlength(' ')
+    tw_=sum(f.getlength(w) for w,_,_ in words)+sp*(len(words)-1); pw=tw_+84; ph=84
+    k=cl((t-c['t0'])/.10); yb=1792+int(16*(1-k)); xl=540-pw/2; xr=540+pw/2; yt=yb-ph
+    d.rounded_rectangle([xl+3,yt+5,xr+3,yb+5],14,fill=(0,0,0,110))                       # sombra
+    d.rounded_rectangle([xl,yt,xr,yb],14,fill=(18,11,26,226),outline=IC.GOLD,width=3)      # placa + borda dourada
+    d.rounded_rectangle([xl+8,yt+8,xr-8,yb-8],9,outline=(150,118,52),width=1)              # filete interno
+    for ox in (xl+22,xr-22): d.polygon([(ox,yt+ph/2-6),(ox+5,yt+ph/2),(ox,yt+ph/2+6),(ox-5,yt+ph/2)],fill=IC.GOLD)   # losangos
+    x=540-tw_/2; cy=yt+ph/2+2
+    for w,a,b in words:
+        act=a-.02<=t<b+.06; d.text((x,cy),w,font=f,fill=IC.HI if act else IC.CREAM,anchor='lm'); x+=f.getlength(w)+sp
+    if c['tag']:                                                                          # aba com o nome de quem fala
+        lab,tc=c['tag']; lab=' '.join(lab); wl=IC.TAGF.getlength(lab)+40; tyt=yt-30
+        d.rounded_rectangle([540-wl/2,tyt,540+wl/2,tyt+34],9,fill=(*tc,255),outline=(18,11,26),width=3)
+        d.text((540,tyt+18),lab,font=IC.TAGF,fill=(20,12,24),anchor='mm')
+    L.putalpha(L.getchannel('A').point(lambda v:int(v*k))); out.alpha_composite(L)
 # ---------- cenas especiais ----------
 def abertura_scene(t):
     im=BLK.abertura(t); return im
@@ -222,6 +241,31 @@ def icon_cards(out,t):
         p=p.resize((int(300*s),int(330*s)),Image.NEAREST); p.putalpha(p.getchannel('A').point(lambda v:int(v*u)))
         x=[200,880,540][i]; yy=[560,560,1140][i]-int(10*(1-u))
         out.alpha_composite(p,(x-p.width//2,yy-p.height//2))
+SMALL=[('X1','balões','balloons'),('B1','gancho','hook'),('X2','cereja','cherry'),('F2','bolo','cake'),('B2','julgar','scales'),
+       ('F4','fita','tape'),('F4','Câmera','camera'),('B3','cereja','cherry'),('B3','tesouro','coin'),('B4','bolo','cake'),('B5','cereja','cherry'),
+       ('X5','brilha','gem'),('X7','prancha','plank'),('F7','bolo','cake'),('F3','justiça','scales')]
+def _wt(line,word):
+    try: return wt(line,word)
+    except StopIteration: return None
+ICT=[(t0,n) for ln,w,n in SMALL for t0 in [_wt(ln,w)] if t0 is not None]
+ICT.sort()
+_ic_cache={}
+def icon_img(n):
+    if n not in _ic_cache:
+        _ic_cache[n]=R.CKS.crop((0,0,104,124)).resize((40,40),Image.NEAREST) if n=='cake' else IC.ICONS[n]()
+    return _ic_cache[n]
+def small_icons(out,t,tape):
+    for i_,(t0,n) in enumerate(ICT):
+        t1=t0+1.7
+        if i_+1<len(ICT): t1=min(t1,ICT[i_+1][0]+.02)
+        if not(t0-.05<=t<t1): continue
+        u=cl((t-t0+.05)/.14)*cl((t1-t)/.2); sc=1.25-.25*cl((t-t0+.05)/.14)
+        card=Image.new('RGBA',(210,210),(0,0,0,0)); dd=ImageDraw.Draw(card)
+        dd.rounded_rectangle([0,0,209,209],18,fill=(18,11,26,225),outline=IC.GOLD,width=4); dd.rounded_rectangle([8,8,201,201],12,outline=(150,118,52),width=1)
+        ic=icon_img(n).resize((160,160),Image.NEAREST); card.alpha_composite(ic,(25,25+int(5*math.sin(t*6))))
+        card=card.resize((int(210*sc),int(210*sc)),Image.NEAREST); card.putalpha(card.getchannel('A').point(lambda v:int(v*u)))
+        cx,cy=(905,1150) if tape else (905,330)
+        out.alpha_composite(card,(cx-card.width//2,cy-card.height//2))
 def end_card(out,t):
     t0=LW['N2'][0]; u=cl((t-t0)/.5)
     if u<=0: return
@@ -253,13 +297,14 @@ def frame(t):
     if t<a('N1')+1.6:
         stamp(out,'PARTE 2',(255,214,64),540,430,0.0,t,k=15,rot=0)
         if t>.35: T(out,t,'O BOLO CAIU. QUEM FOI?',6,(255,255,255),640,.35,2.9)
-    if in_tape: T(out,t,'FITA INEDITA',8,(255,70,70),1560,TAPE0+.3,TAPE1-.2)
+    if in_tape: T(out,t,'FITA INEDITA',7,(255,70,70),1470,TAPE0+.3,TAPE1-.2)
     if t>=TX3-.05 and t<TX3+1.2: T(out,t,'TESOURO?!',10,(255,214,64),520,TX3-.05,TX3+1.2)
-    if during(t,'F4') and t>b('F4')-1.4: T(out,t,'CAMERA 4  15:58',7,(255,255,255),1450,b('F4')-1.4,b('F4')+.2)
+    if during(t,'F4') and t>b('F4')-1.4: T(out,t,'CAMERA 4  15:58',6,(255,255,255),1420,b('F4')-1.4,b('F4')+.2)
     if during(t,'F5'): icon_cards(out,t)
+    else: small_icons(out,t,in_tape)
     if T_HIT1<=t<a('F8')-.1: stamp(out,'CULPADO!',(255,64,64),540,1180,T_HIT1,t,k=13,rot=-8)
     if T_HIT2<=t<a('X7')+.2: stamp(out,'CUMPLICE',(255,150,40),540,1180,T_HIT2,t,k=13,rot=7)
-    if t>=wt('F8','Três')-.05 and t<a('X7')+.3: T(out,t,'3 DIAS SEM GANCHO',6,(255,255,255),1450,wt('F8','Três')-.05,a('X7')+.3)
+    if t>=wt('F8','Três')-.05 and t<a('X7')+.3: T(out,t,'3 DIAS SEM GANCHO',5,(255,255,255),1420,wt('F8','Três')-.05,a('X7')+.3)
     # transições em glitch (para a fita / de volta)
     if b('F4')-.15<=t<TAPE0+.6 or TAPE1-.5<=t<TAPE1+.45: out=glitch(out,t,3)
     if t>=a('N2')-.05: end_card(out,t)

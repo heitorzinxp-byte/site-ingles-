@@ -155,6 +155,7 @@ def make(who,name,f=0,speak=None,arm=0,gz=(0,0)):
     if name=='vergonha':     jaw=0; tilt=-4; cr=3
     if name=='disposicao':   jaw=3; lean=3
     if name=='malevolente':  jaw=5; tilt=2; lean=1
+    if name=='serio':        jaw=0; tilt=0; lean=1
     if speak is not None: jaw=(7 if who=='freddy' else 9) if speak else (0 if who=='freddy' else 2)
     if vis is not None and who in('freddy','foxy'): jaw=((0,2,4,7) if who=='freddy' else (2,4,6,9))[vis]
     if who=='freddy' and normal: s=spr('freddy',arm=arm,mic=False,jaw=jaw,tilt=tilt)
@@ -205,6 +206,8 @@ def make(who,name,f=0,speak=None,arm=0,gz=(0,0)):
     elif name=='disposicao':
         brow(d,ex0,ey0-10,1); brow(d,ex1,ey1-10,-1); spark(d,ex0-6,ey0-6); spark(d,ex1+6,ey1-6,(255,255,255)); lines(d,mx,my-30,5,6,30,(255,230,100))
         pxtext(s,'!',L['ch'][1][0]+14,L['top']+2,1,(255,214,64))
+    elif name=='serio':
+        brow(d,ex0,ey0-9,2,13,3); brow(d,ex1,ey1-9,-2,13,3); lid(d,L,who,3)
     elif name=='malevolente':
         brow(d,ex0,ey0-9,4,13,3); brow(d,ex1,ey1-9,-4,13,3); lid(d,L,who,4); eyes_red(d,L,who)
         for k,(x0,x1) in enumerate(((mx-14,mx+14),)):

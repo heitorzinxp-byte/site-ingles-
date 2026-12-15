@@ -54,6 +54,7 @@ def polish(s,who,name):
     elif name=='se_contendo':squint(d,ex0,ey0,r,fur,5,3); squint(d,ex1,ey1,r,fur,5,3); tb(d,ex0,ey0-8,3); tb(d,ex1,ey1-8,-3)
     elif name=='vergonha':tb(d,ex0,ey0-13,-4,16); tb(d,ex1,ey1-13,4,16); squint(d,ex0,ey0,r,fur,4,0); squint(d,ex1,ey1,r,fur,4,0)
     elif name=='defensivo':widen(d,ex0,ey0,r); widen(d,ex1,ey1,r); tb(d,ex0,ey0-14,-6,17); tb(d,ex1,ey1-14,6,17); EX.sweat(d,L['ch'][1][0]+7,L['top']+6,1); EX.sweat(d,L['ch'][0][0]-8,L['top']+16,1)
+    elif name=='serio':   squint(d,ex0,ey0,r,fur,3,1); squint(d,ex1,ey1,r,fur,3,1); tb(d,ex0,ey0-10,2); tb(d,ex1,ey1-10,-2)
     elif name=='disposicao':tb(d,ex0,ey0-11,3); tb(d,ex1,ey1-11,-3)
     elif name=='malevolente':
         for x,y in ((ex0,ey0),(ex1,ey1)): d.ellipse([x-r+1,y-r+1,x+r-1,y+r-1],fill=(220,20,30)); d.ellipse([x-1,y-2,x+1,y+2],fill=(20,0,0))
