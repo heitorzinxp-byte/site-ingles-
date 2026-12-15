@@ -260,9 +260,18 @@ def look(x,y,tx,ty):
 import numpy as _np
 # --- peças próprias: balão do Balloon Boy (extraído do sprite 'hold') e o gancho do Foxy (arco branco separado do braço)
 def _bb_balloon():
-    a=_np.array(spr('bb',arms='hold',mouth='smile')); box=(6,10,50,52); sub=a[box[1]:box[3],box[0]:box[2]].copy()
-    m=(sub[...,3]>0); out=Image.fromarray(sub,'RGBA'); ys,xs=_np.nonzero(m)
-    return out,(box[0]+xs.mean(),box[1]+ys.mean()),(box[0]+xs.mean(),box[1]+ys.max())
+    a=_np.array(spr('bb',arms='hold',mouth='smile')); box=(2,6,52,56); sub=a[box[1]:box[3],box[0]:box[2]].copy()
+    r_,g_,b_,al=sub[...,0].astype(int),sub[...,1].astype(int),sub[...,2].astype(int),sub[...,3]
+    col=(al>0)&(((r_>150)&(g_<110)&(b_<110))|((r_>200)&(g_>150)&(b_<120)))
+    ys,xs=_np.nonzero(col); x0=xs.min(); col&=(_np.arange(sub.shape[1])[None,:]<=x0+34); ys,xs=_np.nonzero(col)
+    cx_,cy_=(xs.min()+xs.max())/2,(ys.min()+ys.max())/2; rx=(xs.max()-xs.min())/2+1.8; ry=(ys.max()-ys.min())/2+1.8
+    yy,xx=_np.mgrid[0:sub.shape[0],0:sub.shape[1]]; keep=(((xx-cx_)/rx)**2+((yy-cy_)/ry)**2<=1)&(al>0)&~(b_>r_+25)
+    keep&=~((xx>=40)&(yy>=28))&(xx<=41)&~((xx>=38)&(yy>=37)&(yy<=44))
+    # fio do balão: coluna fina abaixo da elipse
+    keep|=(al>0)&(_np.abs(xx-cx_)<=1.5)&(yy>cy_+ry-1)
+    out=_np.zeros_like(sub); out[keep]=sub[keep]
+    ys,xs=_np.nonzero(out[...,3]>0)
+    return Image.fromarray(out,'RGBA'),(box[0]+cx_,box[1]+cy_),(box[0]+cx_,box[1]+ys.max())
 BBAL,BBAL_C,BBAL_B=_bb_balloon()
 HOOKBOX={1:(13,36,38,55),2:(0,60,14,76)}; HOOKPIV={1:(27,56),2:(8,77)}; HOOKBELLY={1:(25,47),2:(7,69)}
 def hook_rig(spr_img,pose,ang,dx,dy):
