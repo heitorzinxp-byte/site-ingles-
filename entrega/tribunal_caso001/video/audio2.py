@@ -1,0 +1,119 @@
+import numpy as np,wave,sys
+sys.path.insert(0,'.')
+import sfxlib as S
+SR=S.SR; TEND=53.0; N=int(TEND*SR)
+voz=np.load('voz.npy'); 
+def add(buf,x,t,g=1.0):
+    i=int(t*SR); 
+    if i<0 or i>=len(buf): return
+    x=np.asarray(x)*g; e=min(len(buf)-i,len(x)); buf[i:i+e]+=x[:e]
+sfx=np.zeros(N); mus=np.zeros(N)
+A=lambda f,t,g=1.0: add(sfx,f,t,g)
+# martelo (madeira seca) + estalo
+def gav(g=1.0): return S.hit(.22,210,.9)*g+S.click(.04,1500,.5)[:int(.22*SR)].tolist().__len__()*0 if False else S.hit(.22,210,.9)*g
+for t,g in ((.65,.8),(9.30,.9),(42.0,1.0)): A(S.hit(.25,200,.9),t,g); A(S.click(.05,1800,.6),t,g*.7)
+A(S.bounce(.4),42.1,.5)
+# glacê: forma, gota, splat
+A(S.pop(.1,900,.35),1.0,.6); A(S.whoosh(.35,2500,900,.18),1.8,.5); A(S.thud(.18,130,.4),2.15,.7); A(S.flour(.25,.3),2.17,.6)
+# transições de câmera
+A(S.whoosh(.5,300,3500,.5),4.6,.6); A(S.whoosh(.5,300,3500,.5),7.3,.5)
+for t in (9.0,13.35,18.10): A(S.pop(.12,500,.4),t-.05,.5)
+A(S.whoosh(.35,400,2500,.4),12.95,.4); A(S.whoosh(.35,400,2500,.4),17.8,.4)
+# pergunta ao júri: respiro e glitch para gravação
+A(S.glitch(.6,.5),27.65,.8); A(S.static(.9,.35),27.7,.45); A(S.click(.05,2400,.6),28.35,.8)
+# gravação: gancho, fita, bolo desliza, BB, balões
+A(S.servo(.5,180,380,.3),29.6,.5); A(S.clink(.5,.5),30.9,.8); A(S.twang(260,.8,.4),31.0,.7); A(S.whoosh(.5,200,1200,.3),31.2,.6)
+for t in (32.35,32.7,33.0): A(S.step(.45),t,.7)
+A(S.balloon_pop(.5),33.25,.5); A(S.whoosh(1.4,500,2200,.3),33.35,.55); A(S.squeak(.35,700,.35),33.8,.5); A(S.squeak(.4,1000,.3),34.6,.4); A(S.twang(440,1.2,.35),35.2,.5)
+A(S.whoosh(.4,200,1800,.3),36.2,.4); A(S.squeak(.2,1300,.3),36.4,.4)
+# volta ao tribunal: tensão, estalo, queda, impacto
+A(S.riser(1.9,.5,150,3000),38.6,.6); A(S.heart(1.8,100,.45),38.6,.5)
+A(S.click(.03,3200,.9),40.45,1.0); A(S.twang(900,.35,.5),40.46,.5)
+A(S.whoosh(.45,2500,200,.3),40.62,.55)            # queda
+A(S.thud(.4,70,.9),41.05,1.0); A(S.boom(.7,60,.8),41.06,.7); A(S.flour(.5,.8),41.07,.9); A(S.pop(.2,260,.5),41.2,.5)
+A(S.bounce(.45),41.3,.6); A(S.stamp(.7),42.0,.35)
+# final
+A(S.whoosh(.4,500,3000,.4),49.35,.5); A(S.pop(.14,600,.45),49.9,.8); A(S.pop(.14,720,.45),50.3,.8); A(S.ding(990,1.0,.4),50.9,.5)
+# música por trechos
+def mix(f,a,b,g,**k):
+    d=b-a; x=f(d,g=g,**k) if k else f(d,g=g); add(mus,x,a)
+mix(S.mus_invest,0,27.7,.28); mix(S.mus_tension,28.4,40.3,.34); mix(S.mus_end,41.15,46.8,.30); mix(S.mus_invest,47.0,53.0,.22)
+
+import sys as _s; _s.argv=['x']
+from scipy.signal import lfilter
+rng=np.random.RandomState(7)
+def nz(d): return rng.randn(int(d*SR))
+def lpf(x,fc): a=np.exp(-2*np.pi*fc/SR); return lfilter([1-a],[1,-a],x)
+def hpf(x,fc): return x-lpf(x,fc)
+def bp(x,lo,hi): return lpf(hpf(x,lo),hi)
+def env_ad(n,a,r): 
+    e=np.ones(n); na=max(1,int(a*SR)); nr=max(1,int(r*SR)); e[:na]=np.linspace(0,1,na); e[-nr:]*=np.linspace(1,0,nr); return e
+def tone(f0,f1,d,wave='sin'):
+    n=int(d*SR); f=np.linspace(f0,f1,n); ph=2*np.pi*np.cumsum(f)/SR; return np.sin(ph) if wave=='sin' else np.sign(np.sin(ph))*.6
+amb=np.zeros(N)
+def AM(x,t,g=1.0): add(amb,x,t,g)
+def sg(x,t,g=1.0): add(sfx,x,t,g)
+# ---- ambiente do tribunal (0-28.4 e 41.9-49.4): sala grande + murmúrio distante + estalos de madeira + cadeira
+def roomtone(d): 
+    x=lpf(nz(d),380)*.5+hpf(lpf(nz(d),2400),900)*.04
+    n=len(x); lfo=.75+.25*np.sin(np.linspace(0,d*1.3,n)); return x*lfo*.8
+def murmur(d,lvl=1.0):
+    n=int(d*SR); x=bp(nz(d),180,950)*(.45+.55*np.abs(lpf(nz(d)*30,1.6))); return x*lvl*.8
+for a,b in ((0,28.4),(41.9,49.4)):
+    AM(roomtone(b-a)*.30,a); AM(murmur(b-a,.28),a)
+for t in (2.3,6.6,12.0,20.8,25.5,44.5,48.0): sg(lpf(nz(.28)*env_ad(int(.28*SR),.01,.2),700)*.7+tone(190,150,.28)*.15*env_ad(int(.28*SR),.01,.25),t,.35)   # rangidos de madeira/cadeira
+for t in (3.9,15.5,21.9): sg(bp(nz(.22),300,1100)*env_ad(int(.22*SR),.02,.15)*.6,t,.3)                                                          # tosse/pigarro distante
+# gaveta/papéis (farfalhar) quando o juiz cobra
+for t in (9.1,10.5,41.8): sg(hpf(nz(.35),2500)*env_ad(int(.35*SR),.04,.28)*.4,t,.25)
+# ---- pizzaria (28.4-41.9): zumbido de lâmpada, chiado de fita (só gravação), música de festa distante, balões rangendo
+d=41.9-28.4; AM((tone(120,120,d)*.5+tone(240,240,d)*.25)*(.8+.2*np.sin(np.linspace(0,d*40,int(d*SR)))),28.4,.05)
+AM(hpf(nz(37.75-28.4),3000)*.5,28.4,.07); AM(tone(60,60,9.35)*.5,28.4,.05)           # chiado + zumbido de câmera
+for k in range(14): 
+    t=29+k*.9+(k%3)*.15; f=(523,659,784,659,587)[k%5]; sg(tone(f,f,.12,'sq')*env_ad(int(.12*SR),.005,.1),t,.025)     # caixinha de música/arcade distante
+AM(murmur(d,.2),28.4)
+for t in (33.4,33.9,34.5,35.1): sg(hpf(nz(.3),3500)*env_ad(int(.3*SR),.02,.25)*np.sin(np.linspace(0,12,int(.3*SR)))*.5,t,.25)
+# ---- passos do Freddy chegando (37.85-38.7) + tecido
+for k in range(3): A(S.step(.5),37.9+.33*k,.8)
+sg(hpf(nz(.9),1800)*env_ad(int(.9*SR),.2,.5)*.3,37.9,.3)
+# ---- SFX por expressão (acompanha a troca de expressão de cada personagem)
+import json as _j
+def kindsfx(nm,t,who):
+    g=.8
+    if nm=='raiva': sg(lpf(nz(.7),500)*env_ad(int(.7*SR),.05,.5)*.9+tone(90,55,.7)*.5*env_ad(int(.7*SR),.05,.5),t,.5); sg(hpf(nz(.5),4000)*env_ad(int(.5*SR),.02,.4)*.5,t+.05,.25)
+    elif nm=='medo': sg(bp(nz(.35),600,2800)*np.linspace(0,1,int(.35*SR))*env_ad(int(.35*SR),.3,.04),t-.05,.6); sg(tone(1800,1800,.5)*np.sin(np.linspace(0,60,int(.5*SR)))*env_ad(int(.5*SR),.01,.4)*.2,t+.1,.25)
+    elif nm=='gritando': A(S.boom(.5,70,.8),t,.55); sg(lpf(nz(.8),900)*env_ad(int(.8*SR),.01,.7)*.6,t,.4)
+    elif nm=='alterado': sg(hpf(nz(.6),3000)*env_ad(int(.6*SR),.02,.5)*.5,t,.4); sg(tone(240,200,.25,'sq')*env_ad(int(.25*SR),.01,.2)*.5,t,.2)
+    elif nm=='revoltado': A(S.thud(.3,110,.7),t,.55); sg(bp(nz(.25),300,900)*env_ad(int(.25*SR),.02,.2),t,.4)
+    elif nm=='vergonha': sg(tone(520,180,.22)*env_ad(int(.22*SR),.005,.2)*.7,t,.55); sg(tone(1200,1500,.18)*env_ad(int(.18*SR),.01,.15)*.3,t+.12,.3)
+    elif nm=='disposicao': sg(tone(220,660,.25)*env_ad(int(.25*SR),.01,.2)*.6,t,.5); A(S.pop(.1,900,.35),t+.2,.5)
+    elif nm=='malevolente': sg((tone(110,110,1.0)+tone(116,116,1.0)+tone(165,165,1.0))*.3*env_ad(int(1.0*SR),.05,.8),t,.55)
+    elif nm=='se_contendo': sg(lpf(nz(.5),1200)*np.sin(np.linspace(0,14,int(.5*SR)))*env_ad(int(.5*SR),.1,.3)*.5,t,.35)
+    elif nm=='tremendo': sg(tone(130,130,.6)*np.sign(np.sin(np.linspace(0,150,int(.6*SR))))*env_ad(int(.6*SR),.01,.4)*.3,t,.3)
+
+import render2 as R2
+for who,ch,fn,g in (('f',R2.CHF,R2.expr_freddy,1.0),('x',R2.CHX,R2.expr_foxy,.9),('b',R2.CHB,R2.expr_bb,.9)):
+    for t in ch:
+        nm=fn(t+.01)
+        if t>.2 and nm not in('boca_fechada',): kindsfx(nm,t,who)
+# martelo: eco de tribunal (reverb simples)
+for t in (.65,9.30,42.0):
+    for k,(dl,gg) in enumerate(((.09,.45),(.19,.3),(.33,.18),(.5,.1))): sg(lpf(S.hit(.25,200,.9),1800),t+dl,gg*.5)
+# veredito: gasp + murmúrio de plateia + palmas curtas
+sg(bp(nz(.5),500,2600)*np.linspace(0,1,int(.5*SR))*env_ad(int(.5*SR),.4,.08),41.9,.5)
+sg(murmur(3.6,1.0)*env_ad(int(3.6*SR),.6,1.4),42.5,.55)
+for k in range(26): sg(bp(nz(.05),1500,5000)*env_ad(int(.05*SR),.002,.04),45.6+rng.rand()*1.2,.14*(1-k/40))
+# câmera: whoosh em cada movimento de zoom/corte
+for t in (4.2,5.6,7.8,9.4,13.6,18.3,24.2,27.0,34.0,38.5,40.55): A(S.whoosh(.35,300,2600,.3),t,.32)
+# fala: pequenos sons de personagem (Balloon Boy borracha, Foxy servo, Freddy madeira/cadeira)
+for t in (18.2,20.2,21.7): A(S.squeak(.12,1500,.3),t,.5)
+for t in (13.5,15.2): A(S.servo(.3,160,300,.25),t,.45)
+
+# ducking: reduz música/efeitos de fundo sob a voz (suavizado)
+env=np.abs(voz); k=int(.12*SR); env=np.convolve(env,np.ones(k)/k,'same'); env=np.clip(env/np.percentile(env[env>0],90),0,1)
+duck=1-.55*env
+out=voz*1.0+mus*duck*.9+amb*duck*1.0+sfx*(1-.25*env)
+# micro-pausa da música antes da queda
+i0=int(40.30*SR); i1=int(40.55*SR); out[i0:i1]-=mus[i0:i1]*duck[i0:i1]*.9
+out=np.tanh(out*.9)/np.tanh(.9)
+with wave.open('mix2.wav','wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(out,-1,1)*32767).astype('<i2').tobytes())
+print('ok',len(out)/SR)
