@@ -42,6 +42,84 @@ def pupils_shift(d,L,dx,dy):
 
 def base(who,**kw):
     if who=='freddy': return robe(0,**kw) if False else None
+
+SK=(236,196,160)
+def _circ_mask(size,c,r):
+    m=Image.new('L',size,0); ImageDraw.Draw(m).ellipse([c[0]-r+1,c[1]-r+1,c[0]+r-1,c[1]+r-1],fill=255); return m
+def bb_lid(s,c,r,p0,p1):                      # pálpebra: tudo acima da reta p0->p1 dentro do olho vira pele + linha preta
+    m=_circ_mask(s.size,c,r); h=Image.new('L',s.size,0); ImageDraw.Draw(h).polygon([p0,p1,(p1[0],0),(p0[0],0)],fill=255)
+    from PIL import ImageChops
+    mm=ImageChops.multiply(m,h); s.paste(Image.new('RGBA',s.size,SK+(255,)),(0,0),mm)
+    ImageDraw.Draw(s).line([p0,p1],fill=BK,width=2)
+def bb_pupils(s,dx,dy,small=False):
+    d=ImageDraw.Draw(s)
+    for c in ((59,60),(81,60)):
+        d.ellipse([c[0]-6,c[1]-6,c[0]+6,c[1]+6],fill=(255,255,255))
+        x,y=c[0]+dx,c[1]+dy; r=2 if small else 4
+        d.ellipse([x-r,y-r,x+r,y+r],fill=(60,140,230)); d.rectangle([x-1,y-1,x+1,y+1],fill=(0,0,0))
+def bb_mouth_clear(s):
+    d=ImageDraw.Draw(s)
+    for y in range(76,93):
+        w=int(18*math.sqrt(max(0,1-((y-70)/24)**2))) if y<94 else 0
+        d.line([71-w,y,71+w,y],fill=SK)
+def bb_mouth(s,kind):
+    bb_mouth_clear(s); d=ImageDraw.Draw(s)
+    if kind=='grit':                                   # dentes cerrados, cantos para baixo
+        d.rectangle([58,79,84,86],fill=(255,255,255),outline=BK); 
+        for x in range(62,84,5): d.line([x,79,x,86],fill=(160,160,170))
+        d.line([58,82,84,82],fill=(160,160,170)); d.line([56,86,58,88],fill=BK); d.line([84,86,86,88],fill=BK)
+    elif kind=='press':                                # lábios apertados
+        d.line([60,83,82,83],fill=BK,width=2)
+        for k,x in enumerate((60,66,72,78,82)): d.point((x,81+(k%2)*4),fill=(200,110,110))
+    elif kind=='wobble':
+        pts=[(58,84),(63,82),(68,85),(74,82),(79,85),(84,83)]; d.line(pts,fill=BK,width=2)
+    elif kind=='sneer':
+        d.line([58,86,70,84,84,79],fill=BK,width=2); d.polygon([(76,80),(80,79),(78,83)],fill=(255,255,255),outline=BK)
+    elif kind=='flat':
+        d.line([62,83,80,83],fill=BK,width=2)
+    elif kind=='evil':                                 # sorriso largo com presas
+        d.chord([54,70,88,92],0,180,fill=(60,6,18),outline=BK)
+        for x in range(58,86,6): d.polygon([(x,81),(x+4,81),(x+2,86)],fill=(255,255,255),outline=(180,180,190))
+        d.line([54,81,54,78],fill=BK); d.line([88,81,88,78],fill=BK)
+def bbx(name,s,f=0):
+    d=ImageDraw.Draw(s); L=LM['bb']
+    if name=='raiva':
+        bb_lid(s,(59,60),10,(47,52),(69,62)); bb_lid(s,(81,60),10,(93,52),(71,62)); bb_mouth(s,'grit'); anger(d,98,50,2); steam(d,40,48,-1); steam(d,102,50)
+    elif name=='medo':
+        bb_pupils(s,0,0,True); sweat(d,100,52); sweat(d,40,60)
+        for k in (-1,1): d.line([71+k*33,38,71+k*37,44],fill=(190,210,255)); d.line([71+k*35,50,71+k*39,56],fill=(190,210,255))
+    elif name=='gritando':
+        bb_lid(s,(59,60),10,(47,54),(69,61)); bb_lid(s,(81,60),10,(93,54),(71,61))
+        for k in (-1,1):
+            for j in range(3): d.line([71+k*(20+j*3),80+j*5,71+k*(32+j*5),78+j*8],fill=(255,255,255))
+        anger(d,98,50,2)
+    elif name=='alterado':
+        bb_lid(s,(59,60),10,(47,50),(69,63)); bb_lid(s,(81,60),10,(93,55),(71,58)); anger(d,43,50,2); steam(d,102,50); pxtext(s,'!',104,40,1,(255,70,70))
+        for (x,y) in ((47,72),(94,74)):
+            for dy in (0,2,4): d.line([x-6,y+dy-4,x+6,y+dy-4],fill=(255,150,150))
+    elif name=='tremendo':
+        sweat(d,100,54)
+        for k in (-1,1):
+            for j in range(3): d.line([71+k*40,52+j*7,71+k*44,54+j*7],fill=(200,200,215)); d.line([71+k*43,50+j*7,71+k*47,52+j*7],fill=(200,200,215))
+        bb_mouth(s,'wobble'); s2=Image.new('RGBA',s.size); s2.alpha_composite(s,([-2,2,-1][f%3],0)); return s2
+    elif name=='revoltado':
+        bb_lid(s,(59,60),10,(47,51),(69,63)); bb_lid(s,(81,60),10,(93,58),(71,57)); bb_mouth(s,'sneer'); anger(d,98,50,2); pxtext(s,'#!',36,40,1,(255,200,60))
+    elif name=='se_contendo':
+        bb_lid(s,(59,60),10,(47,55),(69,60)); bb_lid(s,(81,60),10,(93,55),(71,60)); bb_mouth(s,'press'); sweat(d,100,54); anger(d,42,50,2)
+    elif name=='vergonha':
+        bb_pupils(s,-3,4); sweat(d,100,54); bb_mouth(s,'wobble'); pxtext(s,'...',100,86,1,(220,220,230))
+        for (x,y) in ((47,74),(94,76)):
+            d.ellipse([x-9,y-5,x+9,y+7],fill=(255,110,140)); 
+    elif name=='disposicao':
+        spark(d,45,50); spark(d,97,48,(255,255,255)); lines(d,71,34,5,6,30,(255,230,100)); pxtext(s,'!',104,42,1,(255,214,64))
+    elif name=='malevolente':
+        bb_lid(s,(59,60),10,(47,51),(69,62)); bb_lid(s,(81,60),10,(93,51),(71,62))
+        for c in ((59,62),(81,62)): d.rectangle([c[0]-2,c[1]-2,c[0]+2,c[1]+2],fill=(230,20,30))
+        bb_mouth(s,'evil')
+        aura=Image.new('RGBA',s.size,(0,0,0,0)); ImageDraw.Draw(aura).ellipse([14,14,126,134],fill=(110,20,150,60)); out=Image.new('RGBA',s.size,(0,0,0,0)); out.alpha_composite(aura); out.alpha_composite(s); s=out
+    elif name=='boca_fechada': bb_mouth(s,'flat')
+    return s
+
 def make(who,name,f=0):
     """devolve sprite 140x200 com a expressão 'name' (f = quadro para animações: boca abrir/fechar, tremer)"""
     L=LM[who]
@@ -65,7 +143,9 @@ def make(who,name,f=0):
         m={'smile':'smile'}; mo='open' if jaw>=6 else 'smile' if name in('disposicao','malevolente') else 'o' if name in('medo',) else 'frown'
         if name in ('boca_fechada',): mo='frown'
         s=spr('bb',arms='none',mouth=mo,lean=lean)
-    s=s.copy(); d=ImageDraw.Draw(s); (ex0,ey0),(ex1,ey1)=L['eyes']; mx,my=L['mouth']
+    s=s.copy()
+    if who=='bb': return bbx(name,s,f)
+    d=ImageDraw.Draw(s); (ex0,ey0),(ex1,ey1)=L['eyes']; mx,my=L['mouth']
     if name=='raiva':
         brow(d,ex0,ey0-9,3); brow(d,ex1,ey1-9,-3); lid(d,L,who,3); anger(d,L['ch'][1][0]+8,L['top']+4,2); steam(d,L['ch'][0][0]-10,L['top']+10,-1); steam(d,L['ch'][1][0]+10,L['top']+10)
     elif name=='medo':
