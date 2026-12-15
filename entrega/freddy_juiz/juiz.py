@@ -13,15 +13,16 @@ def gavel(w=34,h=30):
     return g
 def wig(d):
     W=(240,240,246); L=(168,168,186)
-    d.ellipse([46,6,94,32],fill=W,outline=L)                                  # topo, atrás da cabeça
-    for x in (52,62,70,78,88): d.arc([x-6,5,x+6,18],200,340,fill=L)
-    for sx in (30,100):                                                        # rolos laterais atrás das orelhas
+    d.ellipse([42,12,98,46],fill=W,outline=L)                                  # topo, atrás da cabeça
+    for x in (52,62,70,78,88): d.arc([x-6,11,x+6,24],200,340,fill=L)
+    for sx in (34,96):                                                        # rolos laterais atrás das orelhas
         d.rectangle([sx,24,sx+10,66],fill=W,outline=L)
         for y in (28,38,48,58): d.ellipse([sx-1,y,sx+11,y+9],fill=W,outline=L)
 def robe(arm):
     s=spr('freddy',arm=arm,mic=False).copy(); a=np.array(s); H,W=a.shape[:2]
     # tira a cartola (acima da cabeça)
-    a[:30,:,3]=0
+    lum0=a[...,:3].astype(int).sum(2); a[:26,:,3]=np.where((lum0[:26]<200)|(np.arange(140)[None,:]<44)|(np.arange(140)[None,:]>96),0,a[:26,:,3]) if False else a[:26,:,3]
+    hatm=(lum0<200)&(a[...,3]>0); hatm[:, :46]=False; hatm[:,95:]=False; hatm[38:]=False; a[hatm,3]=0     # tira só a cartola (preta); orelhas ficam
     hands=HANDS.get(arm,[]); yy,xx=np.mgrid[0:H,0:W]
     robe_m=(yy>=74)&(a[...,3]>0)
     for (hx,hy) in hands: robe_m&=~(((xx-hx)**2+(yy-hy)**2)<=10**2)
