@@ -63,7 +63,7 @@ A(S.pop(.16,560,.7),tn+1.6,.26); A(S.ding(988,1.4,.5),tn+3.2,.34); A(S.ding(1318
 tt=np.arange(N)/SR
 def ramp(t,a_,b_,v0,v1): return np.clip((t-a_)/(b_-a_),0,1)*(v1-v0)+v0
 t_boss0=a('N1'); t_boss1=b('F5')+.1           # chefão cobre a discussão e a fita
-BO=B.boss(TEND-t_boss0)*.19; BOf=np.zeros(N); i0=int(t_boss0*SR); BOf[i0:i0+len(BO)]=BO[:N-i0]
+BO=B.boss(TEND-t_boss0)*.13; BOf=np.zeros(N); i0=int(t_boss0*SR); BOf[i0:i0+len(BO)]=BO[:N-i0]
 K=((t_boss0,.95),(a('X1'),.82),(a('F4'),.78),(TAPE0,.50),(TB3,.55),(TX3,.62),(TAPE1,.9),(a('X4'),1.12),(a('F5'),.95),(b('F5'),.55),(a('F6a'),.0),(a('F6b')+.6,.0),(a('F7')-.4,.0),(T_HIT1,1.05),(b('F8'),.95),(a('X7'),.8),(a('B6'),.85),(a('N2')-.2,.45),(a('N2'),.0))
 g=np.interp(tt,[k[0] for k in K],[k[1] for k in K])
 # fita: música abafada (alto-falante da câmera)
@@ -73,8 +73,8 @@ w_=np.clip((tt-TAPE0)/.25,0,1)*np.clip((TAPE1-tt)/.25,0,1)
 BOm=BOf*(1-w_)+muffle(BOf)*w_
 mus+=BOm*g
 # elevador no encerramento (callback da parte 1)
-EL=E.elev(TEND-a('N2')+1)*.20; i1=int(a('N2')*SR); eg=np.interp(tt[i1:i1+len(EL)],[a('N2'),a('N2')+1.0,TEND-.8,TEND],[0,1,1,0]); mus[i1:i1+len(EL)]+=EL[:N-i1]*eg[:N-i1] if len(EL)>N-i1 else EL*eg
-for k,n_ in enumerate((72,76,79,83,84)): add(mus,E.vibes(n_,1.3)*.20,TEND-1.7+k*.11)
+EL=E.elev(TEND-a("N2")+1)*.14; i1=int(a('N2')*SR); eg=np.interp(tt[i1:i1+len(EL)],[a('N2'),a('N2')+1.0,TEND-.8,TEND],[0,1,1,0]); mus[i1:i1+len(EL)]+=EL[:N-i1]*eg[:N-i1] if len(EL)>N-i1 else EL*eg
+for k,n_ in enumerate((72,76,79,83,84)): add(mus,E.vibes(n_,1.3)*.14,TEND-1.7+k*.11)
 # ---- mixagem com ducking sob a voz ----
 env=np.abs(voz); k=int(.12*SR); env=np.convolve(env,np.ones(k)/k,'same'); env=np.clip(env/np.percentile(env[env>0],90),0,1)
 duck=1-.55*env

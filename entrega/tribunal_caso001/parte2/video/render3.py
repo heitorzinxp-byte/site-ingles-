@@ -8,6 +8,7 @@ from PIL import Image,ImageDraw
 import render2 as R
 from render2 import spr_,sc_,cl,seg,lerp,FX,pxtext,FNT,FNS
 import blocks as BLK
+import decor as DEC
 FPS=30; W,H=270,480
 TL=json.load(open(P2V+'/tl3.json')); TEND=TL['TEND']; WORDS=TL['words']
 ENV=json.load(open(P2V+'/env3.json'))
@@ -33,6 +34,7 @@ RF={'X1':'se_contendo','B1':'se_contendo','X2':'se_contendo','B2':'raiva','X4':'
 RX={'F1':'medo','N1':'vergonha','B1':'raiva','B2':'raiva','F2':'medo','F3':'defensivo','F4':'medo','B5':'revoltado','F5':'medo','F6a':'medo','F7':'medo','F8':'vergonha','B6':'raiva'}
 RB={'N1':'vergonha','X1':'vergonha','X2':'raiva','F2':'medo','F3':'medo','F4':'medo','X4':'alterado','X5':'se_contendo','F5':'medo','F6a':'se_contendo','F7':'medo','X6':'disposicao','X7':'disposicao','F8':'medo'}
 def ex(who,t):
+    if t<LW['F1'][0]: return {'freddy':'gritando','foxy':'medo','bb':'medo'}[who]
     pref={'freddy':'F','foxy':'X','bb':'B'}[who]; i=cur(t,pref)
     if i and spoke(i,t): return {'F':EXF,'X':EXX,'B':EXB}[pref][i]
     if i and during(t,i): return {'F':EXF,'X':EXX,'B':EXB}[pref][i]
@@ -69,7 +71,7 @@ def tw(t,n=3,rate=22): return int(t*rate)%n
 CHERRY=Image.new('RGBA',(9,10),(0,0,0,0)); _d=ImageDraw.Draw(CHERRY); _d.line([4,0,5,3],fill=(60,130,40)); _d.ellipse([1,3,8,9],fill=(214,24,40),outline=(110,8,20)); _d.point([(3,5),(3,4)],fill=(255,170,170))
 # ---------- tribunal ----------
 def court3(t,zoomwig=False):
-    im=R.BG.copy(); hit=R.gavel_state(t) is not None and any(abs(t-hs)<.3 for hs,_ in R.HITS)
+    im=R.BG.copy(); DEC.back(im,t,R,FX); hit=R.gavel_state(t) is not None and any(abs(t-hs)<.3 for hs,_ in R.HITS)
     nm=ex('freddy',t); sp=spk('F',t); arm=2 if hit else arm_judge(t)
     fr=spr_('freddy',nm,sp,0,arm,R.blk('freddy',t),gz('freddy',t)); ox=oy=0
     if nm in R.SHOUT: ox=1 if int(t*30)%2 else -1
@@ -91,10 +93,11 @@ def court3(t,zoomwig=False):
     R.put(im,fx_,35+sx,352+bob(2.2,1)+tb_(spk('X',t)),True,R.KR*1.07*popf(CHX,t)); R.put(im,bb,230+sb,352+bob(2.7,1)+tb_(spk('B',t)),arm_bb(t)==3,R.KR*1.03*popf(CHB,t))
     im.alpha_composite(R.STL,(4,288)); im.alpha_composite(R.STR,(204,288))
     im.alpha_composite(R.FAIXA_G)
+    DEC.front(im,t,R,FX)
     return im
 def ramp(t,a,b,c,d): return float(np.clip((t-a)/(b-a),0,1)*np.clip((d-t)/(d-c),0,1))
 def fx_court3(im,t):
-    im.alpha_composite(FX.beams(t,[(17,50),(70,98),(172,200),(227,255)],dx=64,y0=98,y1=310,a=40))
+    im.alpha_composite(FX.beams(t,[(17,50),(70,98),(172,200),(227,255)],dx=64,y0=98,y1=310,a=58))
     m=np.zeros((H,W)); m[345:355,70:200]=np.linspace(.95,0,10)[:,None]; m[378:388,4:70]=np.linspace(.9,0,10)[:,None]; m[378:388,204:268]=np.linspace(.9,0,10)[:,None]
     im.alpha_composite(FX.stip(m,(6,2,10),170)); pulse=.85+.15*math.sin(t*3.1)
     for cx_ in (62,208): im.alpha_composite(FX.stip(FX.radial(cx_,36,40)*pulse*.8,(255,214,120),55))
@@ -103,7 +106,7 @@ def fx_court3(im,t):
     sf=ramp(t,LW['F7'][0]-.2,LW['F7'][0]+.3,LW['F8'][1]-.3,LW['F8'][1])
     if sf>0:
         r=FX.radial(135,165,200,.85); im.alpha_composite(FX.stip((1-np.clip(r*1.6,0,1))*.6*sf,(4,2,12),160)); im.alpha_composite(FX.stip(np.clip(r*1.2,0,1)*sf,(255,236,180),64))
-    im.alpha_composite(FX.vign(.6)); return im
+    DEC.floor_shine(im,t,FX); im.alpha_composite(FX.vign(.55)); return im
 # ---------- fita CAM 04 ----------
 TB3=LW['B3'][0]; TX3=LW['X3'][0]; TB4e=LW['B4'][1]
 TAPE0=LW['F4'][1]+.08; TAPE1=TB4e+.10
@@ -129,7 +132,7 @@ def fita(t):
 def cam3(t):
     """retorna (z,cx,cy)"""
     a=lambda i:LW[i][0]; b=lambda i:LW[i][1]
-    if t<a('N1')-.02: return (1.0,135,240)
+    if t<a('N1')-.02: return (seg(t,[(0,2.3),(1.3,2.3),(a('N1')-.02,1.0)]),135,seg(t,[(0,168),(1.3,168),(a('N1')-.02,240)]))
     if t<a('X1')-.05: return (seg(t,[(a('N1'),1.0),(a('N1')+1.6,1.0),(b('N1'),1.14)]),135,240)
     if t<a('B1')-.05: return (seg(t,[(a('X1')-.05,1.55),(a('X1')+.4,1.9),(b('X1'),1.95)]),55,250)
     if t<a('X2')-.05: return (seg(t,[(a('B1')-.05,1.55),(a('B1')+.4,1.9),(b('B1'),1.95)]),215,250)
@@ -235,9 +238,6 @@ def chip(out):
 # ---------- quadro ----------
 def frame(t):
     a=lambda i:LW[i][0]; b=lambda i:LW[i][1]
-    if t<a('N1')-.02:   # abertura: carimbo PARTE 2 + Freddy gritando
-        out=abertura_scene(t); out=out.resize((1080,1920),Image.NEAREST)
-        pxtext(out,'heitorzinxp',540,1850,3,(255,255,255),out=(0,0,0),alpha=170); draw_caps(out,t); return out.convert('RGB')
     in_tape=TAPE0<=t<TAPE1; in_split=b('B4')+1.0<=t<a('X5')-.05 or False
     in_split=(TAPE1<=t<a('X5')-.05)
     if in_tape: out=cam(fita(t),*cam3(t))
@@ -245,7 +245,9 @@ def frame(t):
     else:
         base=fx_court3(court3(t),t); out=cam(base,*cam3(t))
     # textos
-    T(out,t,'PARTE 2',14,(255,214,64),330,a('N1'),a('N1')+2.4); 
+    if t<a('N1')+1.6:
+        stamp(out,'PARTE 2',(255,214,64),540,430,0.0,t,k=15,rot=0)
+        if t>.35: T(out,t,'O BOLO CAIU. QUEM FOI?',6,(255,255,255),640,.35,2.9)
     if in_tape: T(out,t,'FITA INEDITA',8,(255,70,70),1560,TAPE0+.3,TAPE1-.2)
     if t>=TX3-.05 and t<TX3+1.2: T(out,t,'TESOURO?!',10,(255,214,64),520,TX3-.05,TX3+1.2)
     if during(t,'F4') and t>b('F4')-1.4: T(out,t,'CAMERA 4  15:58',7,(255,255,255),1450,b('F4')-1.4,b('F4')+.2)
