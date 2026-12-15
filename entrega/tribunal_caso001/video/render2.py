@@ -33,10 +33,10 @@ FAIXA=faixa(); FAIXA_G=faixa(True); GOTA=gota(); BOLO=bolo(); BAL=baloes(); CRM=
 def sc_(im,k): return im.resize((max(1,int(im.width*k)),max(1,int(im.height*k))),Image.NEAREST)
 BOLO7=sc_(BOLO,.7); BAL7=sc_(BAL,.8)
 _C={}
-def spr_(who,name,speak,f=0,arm=0,blink=False):
-    key=(who,name,speak,f,arm,blink)
+def spr_(who,name,speak,f=0,arm=0,blink=False,gz=(0,0)):
+    key=(who,name,speak,f,arm,blink,gz)
     if key not in _C:
-        b=EX.make(who,name,f,speak,arm); b=FX.polish(b,who,name)
+        b=EX.make(who,name,f,speak,arm,gz); b=FX.gaze(b,who,gz); b=FX.polish(b,who,name)
         if blink: b=FX.blink(b,who)
         _C[key]=FX.light_sprite(b)
     return _C[key]
@@ -75,8 +75,10 @@ def expr_foxy(t):
     if t<23.4: return 'raiva'
     if t<28.4: return 'se_contendo'
     if t<41.2: return 'boca_fechada'
-    if t<42.0: return 'tremendo'
-    if t<46.8: return 'se_contendo' if int(t*2.5)%2 else 'tremendo'
+    if t<42.7: return 'medo'
+    if t<44.4: return 'revoltado'
+    if t<46.0: return 'vergonha'
+    if t<46.8: return 'se_contendo'
     return 'revoltado'
 def expr_bb(t):
     if t<5: return 'se_contendo'
@@ -89,11 +91,33 @@ def expr_bb(t):
     if t<23.4: return 'revoltado'
     if t<28.4: return 'se_contendo'
     if t<41.2: return 'boca_fechada'
-    if t<42.0: return 'tremendo'
-    if t<46.8: return 'tremendo' if int(t*2.5)%2 else 'se_contendo'
+    if t<42.7: return 'medo'
+    if t<44.4: return 'revoltado'
+    if t<46.0: return 'coitado'
+    if t<46.8: return 'se_contendo'
     return 'revoltado'
-def arm_foxy(t): return 2 if 16.0<=t<17.5 else 1 if 14.9<=t<16.0 else 0
-def arm_bb(t): return 1 if 18.1<=t<19.7 else 2 if 20.1<=t<21.1 else 3 if 21.5<=t<23.0 else 0
+def arm_foxy(t): return 2 if 16.0<=t<17.5 or 42.7<=t<44.4 else 1 if 14.9<=t<16.0 or 41.9<=t<42.7 else 0
+def arm_bb(t): return 1 if 18.1<=t<19.7 else 2 if 20.1<=t<21.1 or 41.9<=t<42.7 else 3 if 21.5<=t<23.0 or 42.8<=t<44.4 else 0
+def arm_judge(t): return 1 if 41.9<=t<42.75 or 44.4<=t<46.2 else 2 if 42.75<=t<44.4 else 0
+def gz_court(who,t):
+    if who=='foxy':
+        if 9<=t<13.2 or 13.35<=t<15.0: return (-2,-1)
+        if 16.0<=t<18.0 or 18.1<=t<23.4: return (-2,0)
+        if 42.7<=t<46.0: return (-2,0)
+        if 46.0<=t<47.5: return (0,-1)
+        return (0,0)
+    if who=='bb':
+        if 13.35<=t<17.9: return (-2,0)
+        if 9<=t<13.2 or 18.1<=t<21.5: return (-2,-1)
+        if 21.5<=t<23.4 or 42.8<=t<44.4: return (2,0) if True else (0,0)
+        if 44.4<=t<46.0: return (-2,0)
+        if 46.0<=t<47.5: return (0,-1)
+        return (0,0)
+    if who=='freddy':
+        if 13.35<=t<15.9 or 42.7<=t<43.5: return (-2,0)
+        if 15.9<=t<23.4 or 43.5<=t<44.4: return (2,0)
+        return (0,0)
+    return (0,0)
 def sp_freddy(t): return speaking('F1',t) if 9<=t<13.2 else speaking('F2',t) if 41.9<=t<46.8 else 0
 def sp_foxy(t): return speaking('X',t)
 def sp_bb(t): return speaking('B',t)
@@ -134,7 +158,8 @@ def court(t,reus=True,banner='g'):
     hit=gavel_state(t) is not None and any(abs(t-hs)<.3 for hs,_ in HITS)
     arm=2 if hit else 0
     nm=expr_freddy(t); sp=sp_freddy(t)
-    fr=spr_('freddy',nm,sp,0,arm,blk('freddy',t))
+    if not hit: arm=arm_judge(t)
+    fr=spr_('freddy',nm,sp,0,arm,blk('freddy',t),gz_court('freddy',t))
     ox=oy=0
     if nm in SHOUT: ox=1 if int(t*30)%2 else -1
     if hit and abs(t-[hs for hs,_ in HITS if abs(t-hs)<.3][0])<.12: oy+=1
@@ -146,11 +171,11 @@ def court(t,reus=True,banner='g'):
     draw_gavel(im,t) if hit else None
     if reus:
         nx,nb=expr_foxy(t),expr_bb(t)
-        fx_=spr_('foxy',nx,sp_foxy(t),tw(t),arm_foxy(t),blk('foxy',t)); bb=spr_('bb',nb,sp_bb(t),tw(t),arm_bb(t),blk('bb',t))
+        fx_=spr_('foxy',nx,sp_foxy(t),tw(t),arm_foxy(t),blk('foxy',t),gz_court('foxy',t)); bb=spr_('bb',nb,sp_bb(t),tw(t),arm_bb(t),blk('bb',t),gz_court('bb',t))
         bob=lambda ph,a: int(round(a*math.sin(t*ph)))
         sx=(1 if int(t*30)%2 else -1) if nx in SHOUT else 0; sb=(1 if int(t*30)%2 else -1) if nb in SHOUT else 0
         tb_=lambda sp_: -1 if sp_ and int(t*13)%2==0 else 0
-        put(im,fx_,35+sx,352+bob(2.2,1)+tb_(sp_foxy(t)),True,KR*1.07*popf(CHX,t)); put(im,bb,230+sb,352+bob(2.7,1)+tb_(sp_bb(t)),arm_bb(t)==3,KR*1.03*popf(CHB,t))
+        put(im,fx_,35+sx+int(damp(t,41.95,-3.5,7,22)),352+bob(2.2,1)+tb_(sp_foxy(t)),True,KR*1.07*popf(CHX,t)); put(im,bb,230+sb+int(damp(t,41.95,3.5,7,22)),352+bob(2.7,1)+tb_(sp_bb(t)),arm_bb(t)==3,KR*1.03*popf(CHB,t))
         im.alpha_composite(STL,(4,288)); im.alpha_composite(STR,(204,288))
     return im
 def fx_court(im,t):
@@ -225,85 +250,107 @@ def cords(im,t):
     if 40.5<=t<41.0:
         im.alpha_composite(cordao(2),(135-20,40))
 # ---------- gravação de segurança ----------
+def damp(t,t0,amp=2.0,dec=7.0,fr=20.0):
+    return amp*math.exp(-dec*(t-t0))*math.sin(fr*(t-t0)) if t>=t0 else 0.0
+def put2(im,s,x,y,flip=False,kx=1.0,ky=1.0):
+    if flip: s=s.transpose(Image.FLIP_LEFT_RIGHT)
+    s=s.resize((max(1,int(s.width*kx)),max(1,int(s.height*ky))),Image.NEAREST); im.alpha_composite(s,(int(x-s.width/2),int(y-s.height)))
+def look(x,y,tx,ty):
+    dx,dy=tx-x,ty-y; return (int(np.sign(dx))*(2 if abs(dx)>60 else 1 if abs(dx)>10 else 0), int(np.sign(dy))*(1 if abs(dy)>14 else 0))
 def rec(t):
     im=PIZ.copy(); d=ImageDraw.Draw(im)
-    # mesa e chão
-    foxx=lerp(52,52,0); 
-    # estados do bolo
-    cx,cy=135,330; ang=0; up=0
-    ribbon=None
-    tf=t-28.4
-    # Foxy estica o gancho (29.7–30.9), prende a fita (30.9), puxa (30.9–31.9)
-    reach=cl((t-29.6)/1.2) if t<30.9 else 1.0
+    cx,cy,ang=135,330,0
     pull=cl((t-30.9)/1.0)
     if t>=30.9: cx=lerp(135,152,ease_(pull)); ang=-14*ease_(pull)
     if t>=31.9: cx,ang=152,-14
-    # BB solta os balões em 33.2; subida 33.3–36.0
     rise=cl((t-33.3)/2.7); er=rise*rise*(3-2*rise)
-    if t>=33.3:
-        cy=lerp(330,46,er); cx=lerp(152,135,er)+6*math.sin(rise*9)*(1-rise*.5); ang=lerp(-14,0,er)+7*math.sin(rise*9)
-    # balões presos ao bolo antes da soltura (ancorados ao BB)
-    bbx_,bby_=205,352
-    hold=(t<33.3)
-    if hold:
-        bx,by=lerp(176,176,0)+3*math.sin(t*2),270+3*math.sin(t*2.4)
-    else:
-        bx,by=cx+2,min(cy,46)-110
-    # desenhar
-    def draw_cake():
-        c=BOLO7 if True else BOLO
-        c2=c.rotate(ang,expand=True,resample=Image.NEAREST)
-        im.alpha_composite(c2,(int(cx-c2.width/2),int(cy-c2.height+(0 if t<33.3 else 0))))
-        return c2
+    if t>=33.3: cy=lerp(330,46,er); cx=lerp(152,135,er)+6*math.sin(rise*9)*(1-rise*.5); ang=lerp(-14,0,er)+7*math.sin(rise*9)
     fall=t>=40.5
-    c2=None if fall else draw_cake()
-    if c2 is None: c2=BOLO7
-    # fita
-    if t>=29.6: 
-        hx,hy=150-int(60*(1-reach)),300   # ponta do gancho
-    # balões + cordão
+    # ---------------- Foxy: olha, antecipa, estica o braço do gancho, puxa a fita (peso: inclina para trás), é erguido e cai
+    FXK=KR*1.07; fxx=52.0; fdy=0; fky=1.0
+    if 29.15<=t<29.6: u=ease_((t-29.15)/.45); fky=1-.045*u; fdy=int(2*u)            # antecipação: agacha antes de esticar
+    if 29.6<=t<30.0: fky=lerp(.955,1.03,ease_((t-29.6)/.4)); fdy=int(lerp(2,-1,ease_((t-29.6)/.4)))   # sobe esticando
+    if 30.9<=t<33.3: fxx-=3.5*ease_(pull); fky=1.0
+    lift=0
+    if 33.4<=t<34.35: lift=10*math.sin(math.pi*cl((t-33.4)/.95))*(1 if t<34.25 else 0)    # a fita puxa o Foxy para cima
+    if t>=34.25: fdy+=int(damp(t,34.25,3.2,6,24)); fky=1-max(0,damp(t,34.25,.07,7,22))          # cai e amortece no chão
+    if t<29.15: fgz=look(fxx,300,cx,330); fha=0
+    elif t<30.0: fgz=(2,0); fha=1
+    elif t<33.3: fgz=(2,1); fha=2
+    elif t<34.3: fgz=(1,-2); fha=2
+    elif t<36.3: fgz=(2,-2); fha=0
+    elif t<40.2: fgz=(0,-2); fha=0
+    else: fgz=(0,-2); fha=1
+    fexp='disposicao' if t<29.6 else 'raiva' if t<31.9 else 'alterado' if t<33.3 else 'medo' if t<34.3 else 'vergonha' if t<34.9 else 'se_contendo' if t<40.2 else 'medo'
+    # ---------------- Balloon Boy: acompanha o Foxy, caminha até o bolo, antecipa, solta os balões
+    bx_=205.0; bdy=0; bky=1.0
+    if 32.0<=t<32.9: u=ease_((t-32.0)/.9); bx_=lerp(205,170,u); bdy=-int(abs(math.sin((t-32.0)*11))*2)
+    elif 32.9<=t<36.8: bx_=170.0
+    elif 36.8<=t<37.6: u=ease_((t-36.8)/.8); bx_=lerp(170,205,u); bdy=-int(abs(math.sin((t-36.8)*11))*2)
+    elif t>=37.6: bx_=205.0
+    if 32.9<=t<33.25: u=ease_((t-32.9)/.35); bky=1-.06*u; bdy=int(2*u)                 # antecipa: agacha com os balões
+    if 33.25<=t<33.6: bky=lerp(.94,1.05,ease_((t-33.25)/.35))                            # solta e estica
+    if t>=33.6: bky=1+max(0,damp(t,33.6,-.05,6,20))*-1
+    if t>=40.5: bdy+=int(damp(t,40.5,-2.4,5,26)); bx_+=int(damp(t,40.5,3,7,18))          # pulinho de susto
+    bgz=look(bx_,340,52,340) if t<31.5 else look(bx_,340,152,330) if t<33.3 else (0,-3) if t<36.6 else (0,-3)
+    bexp='medo' if t<29.6 else 'se_contendo' if t<32.3 else 'vergonha' if t<33.3 else 'medo' if t<34.6 else 'vergonha' if t<36 else 'se_contendo' if t<40.5 else 'gritando'
+    bba=1 if t<33.3 else 2 if 33.3<=t<35.0 or t>=40.5 else 0
+    # ---------------- bolo / balões
+    c2=None
+    if not fall:
+        c=BOLO7; c2=c.rotate(ang,expand=True,resample=Image.NEAREST); im.alpha_composite(c2,(int(cx-c2.width/2),int(cy-c2.height)))
+    hold=t<33.3
+    bbx_pos=bx_-29
+    if hold: bx,by=bbx_pos+3*math.sin(t*2),270+3*math.sin(t*2.4)
+    else: bx,by=cx+2,min(cy,46)-110
     im.alpha_composite(BAL7,(int(bx-BAL7.width/2),int(by-BAL7.height+70)))
     knot=(int(bx),int(by-BAL7.height+70+BAL7.height-4))
-    if hold:
-        ImageDraw.Draw(im).line([knot,(205,345)],fill=(230,230,240)); ImageDraw.Draw(im).line([knot,(cx+8,cy-8)],fill=(230,230,240))
-    else:
-        ImageDraw.Draw(im).line([knot,(int(cx),int(cy-c2.height+6))],fill=(230,230,240))
-    # personagens
-    fexp='disposicao' if t<31 else 'alterado' if t<32.4 else 'medo' if t>=40.5 else 'se_contendo'
-    bexp='medo' if t>=40.5 else 'se_contendo' if t<32.3 else 'medo' if t<33.3 else 'alterado' if t<34.6 else 'vergonha' if t<36 else 'se_contendo'
-    fha=2 if 29.6<=t<32.0 else 1 if t>=40.5 else 0; bba=1 if t<33.3 else 2 if (33.3<=t<34.6 or t>=40.5) else 0
-    fx=spr_('foxy',fexp,0,0,fha,blk('foxy',t)); bbs=spr_('bb',bexp,0,0,bba,blk('bb',t)); shd(im,52,404,32,6); shd(im,205,404,32,6)
-    if 29.6<=t<31.0: fx=spr_('foxy',fexp,0,0)
-    fxp=52+int(lerp(0,0,0)); bbp=205-int(cl((t-32.3)/.6)*0)
-    put(im,fx,fxp,404+int(abs(math.sin(t*3))*1.5) if 28.4<t<29.6 else 404,True,KR*1.07)
-    # gancho: ribbon line do gancho até a fita do bolo
-    if 29.8<=t<31.9:
-        hxx=int(lerp(fxp+20,128,reach)); hyy=int(lerp(318,326,reach))
-        d=ImageDraw.Draw(im); d.line([(hxx,hyy),(int(cx-24),326)],fill=(60,120,220),width=2)
-        d.ellipse([hxx-4,hyy-4,hxx+4,hyy+4],outline=(240,240,250),width=2)
-    put(im,bbs,bbp,404,True,KR*1.03)
-    # Freddy (normal, na pizzaria) chega andando de fundo para a frente e leva o bolo na cabeça
+    dd=ImageDraw.Draw(im)
+    if hold: dd.line([knot,(int(bx_-6),330-bdy)],fill=(230,230,240))                      # fio até a mão do BB
+    elif not fall: dd.line([knot,(int(cx),int(cy-(c2.height if c2 else 40)+6))],fill=(230,230,240))
+    # sombras de contato
+    shd(im,52+int(fxx-52),404,32,6); shd(im,int(bx_),404,32,6)
+    fx=spr_('foxy',fexp,0,0,fha,blk('foxy',t),fgz); bbs=spr_('bb',bexp,0,0,bba,blk('bb',t),bgz)
+    fyy=404+fdy-int(lift)
+    put2(im,fx,fxx,fyy,True,FXK,FXK*fky)
+    # fita: a ponta do gancho (braço do próprio sprite) toca a fita do bolo
+    tipx=fxx+66*FXK/ (1.0); tipy=fyy-132*FXK*fky
+    if 29.9<=t<34.3 and fha==2:
+        ex=int(cx-24); ey=int(cy-6) if t>=33.3 else 326
+        if t<30.9: ex,ey=int(135-24),326; dd.line([(ex,ey),(ex-5,ey+12)],fill=(60,120,220),width=2)       # fita solta, ainda sem contato
+        else: dd.line([(ex,ey),(int(tipx),int(tipy))],fill=(60,120,220),width=2)
+        if t>=30.9: dd.ellipse([int(tipx)-2,int(tipy)-2,int(tipx)+2,int(tipy)+2],outline=(245,245,255))
+    elif t<29.9: dd.line([(int(cx-24),326),(int(cx-30),338)],fill=(60,120,220),width=2)
+    put2(im,bbs,bx_,404+bdy,True,KR*1.03,KR*1.03*bky)
+    if 33.3<=t<36.0 and hold is False and not fall:
+        pass
+    # SHHH
+    if 36.3<=t<37.6: pxtext(im,'SHHH',135,300,2,(255,255,255),out=(20,6,6))
+    # ---------------- Freddy (normal) chega pesado, procura o bolo, reage depois dos outros, leva o bolo na cabeça
+    FY=404
     if t>=37.8:
         u=cl((t-37.8)/.9); fy=lerp(352,404,ease_(u)); fk=lerp(.62,.9,ease_(u)); wb=int(abs(math.sin(t*9))*2) if u<1 else 0
-        fnm='disposicao' if t<40.5 else 'medo' if t<41.05 else 'gritando' if t<41.5 else 'alterado'
-        fsp=0
-        ff=spr_('freddyn',fnm,fsp,0,1 if 40.5<=t<41.5 else 0,blk('freddyn',t)); shd(im,135,int(fy),30*fk/.9+4,5)
-        dxs=(1 if int(t*30)%2 else -1) if t>=41.05 else 0
-        put(im,ff,135+dxs,fy-wb,False,fk)
-        hy=fy-wb-200*fk+8     # topo da cabeça/chapéu
+        sqf=1.0; ddx=0
+        if t>=38.7: sqf=1-max(0,-damp(t,38.7,.05,7,22))*-1 if False else 1+damp(t,38.7,-.05,7,22)
+        if 38.9<=t<40.4: fgz2=(2,0) if int((t-38.9)*1.6)%2==0 else (-2,0)
+        elif 40.4<=t<40.75: fgz2=(0,0)
+        else: fgz2=(0,-2)
+        fnm='disposicao' if t<40.4 else 'se_contendo' if t<40.75 else 'medo' if t<41.5 else 'alterado'
+        arm_f=1 if 40.75<=t<41.7 else 0
+        ff=spr_('freddyn',fnm,0,0,arm_f,blk('freddyn',t),fgz2); shd(im,135,int(fy),30*fk/.9+4,5)
+        if t>=41.05: ddx=int(damp(t,41.05,3,5,30)); sqf=1+damp(t,41.05,-.12,6,24)
+        put2(im,ff,135+ddx,fy-wb,False,fk,fk*sqf)
+        hy=fy-wb-200*fk*sqf+8
         if 40.5<=t<41.05:
             u2=(t-40.5)/.55; yb=lerp(46,hy+34,u2*u2); cb=BOLO7.rotate(-9*(1-u2),expand=True,resample=Image.NEAREST); im.alpha_composite(cb,(int(135-cb.width/2),int(yb-cb.height)))
         elif t>=41.05:
-            sq=1.0 if t>41.35 else 1.0-.35*(1-(t-41.05)/.3); cb=sc_(BOLO,.62).resize((int(sc_(BOLO,.62).width*(1+(1-sq)*.9)),int(sc_(BOLO,.62).height*sq)),Image.NEAREST)
-            im.alpha_composite(cb,(135-cb.width//2,int(hy+34-cb.height)))
-            im.alpha_composite(sc_(CRM,.4),(100,int(hy+4))); im.alpha_composite(sc_(CRM,.36).transpose(Image.FLIP_LEFT_RIGHT),(140,int(hy+8)))
+            sq=1.0 if t>41.35 else 1.0-.35*(1-(t-41.05)/.3); cb=sc_(BOLO,.62); cb=cb.resize((int(cb.width*(1+(1-sq)*.9)),int(cb.height*sq)),Image.NEAREST)
+            im.alpha_composite(cb,(135+ddx-cb.width//2,int(hy+34-cb.height)))
+            im.alpha_composite(sc_(CRM,.4),(100+ddx,int(hy+4))); im.alpha_composite(sc_(CRM,.36).transpose(Image.FLIP_LEFT_RIGHT),(140+ddx,int(hy+8)))
             if t<41.6:
-                dd=ImageDraw.Draw(im)
                 for i in range(7):
                     a_=i*.9; rr_=(t-41.05)*62; px=135+math.cos(a_)*rr_*1.5; py=hy+20+math.sin(a_)*rr_-8*(t-41.05); dd.rectangle([px,py,px+3,py+3],fill=(252,200,224))
-    im.alpha_composite(FAIXA_G if True else FAIXA)
-    # shh
-    if 36.3<=t<37.6: pxtext(im,'SHHH',135,300,2,(255,255,255),out=(20,6,6))
+    im.alpha_composite(FAIXA_G)
     cords(im,t)
     fx_piz(im,t)
     if t>=37.75: return im
@@ -407,7 +454,7 @@ def frame(t):
     elif t<28.4: z=seg(t,[(23.4,1.0),(24.1,1.75),(27.0,1.75),(27.6,1.0)]); cx=135; cy=seg(t,[(23.4,240),(24.1,150),(27.0,150),(27.6,240)])
     elif t<37.75: z=seg(t,[(28.4,1.0),(33.0,1.0),(34.0,1.15),(35.4,1.15),(36.3,1.0)]); cx=135; cy=seg(t,[(28.4,240),(34,240),(35.3,150),(36.3,240)])
     elif t<41.9: z=seg(t,[(37.75,1.0),(38.5,1.9),(40.4,2.4),(40.55,1.0),(41.3,1.35),(41.9,1.3)]); cx=135; cy=seg(t,[(37.75,240),(38.5,70),(40.4,85),(40.55,260),(41.3,262),(41.9,262)])
-    elif t<46.8: z=seg(t,[(41.9,1.5),(42.2,1.7),(46.8,1.6)]); cx=135; cy=190
+    elif t<46.8: z=seg(t,[(41.9,1.5),(42.2,1.7),(42.7,1.7),(43.1,1.12),(46.3,1.12),(46.8,1.0)]); cx=135; cy=seg(t,[(41.9,190),(42.7,190),(43.1,235),(46.8,240)])
     elif t<49.6: z=1.0; cx=135; cy=240
     out=cam(base,z,cx,cy)
     d=ImageDraw.Draw(out)

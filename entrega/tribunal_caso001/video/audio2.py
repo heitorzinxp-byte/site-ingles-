@@ -116,6 +116,21 @@ A(S.whoosh(.4,300,2600,.3),15.9,.4)
 # outro: like
 A(S.pop(.14,700,.5),53.1,.8); A(S.whoosh(.5,300,3000,.4),53.0,.6); A(S.ding(1046,1.3,.5),53.3,.6); A(S.ding(1568,1.6,.5),53.55,.6)
 for t in (54.0,54.7,55.3): A(S.pop(.1,900,.4),t,.4)
+# atuação 29-56: foley dos gestos
+A(S.servo(.35,150,420,.3),29.6,.5); A(S.servo(.45,420,200,.3),29.95,.4)                 # Foxy agacha e estica o braço
+sg(lpf(nz(.5),700)*np.sin(np.linspace(0,30,int(.5*SR)))*env_ad(int(.5*SR),.05,.4)*.5,31.1,.35); A(S.twang(180,.5,.3),31.4,.3)   # tensão da fita
+for t in (32.15,32.5,32.85): A(S.step(.4),t,.55)                                          # BB anda até o bolo
+A(S.squeak(.25,520,.3),33.0,.5); A(S.pop(.12,640,.4),33.28,.6)                              # agacha e solta
+A(S.whoosh(.5,300,1500,.3),33.5,.4); A(S.squeak(.2,1200,.3),33.8,.4)                       # Foxy é erguido
+A(S.thud(.3,110,.7),34.25,.6); A(S.bounce(.4),34.3,.4); A(S.squeak(.12,900,.3),34.45,.3)   # Foxy cai
+for t in (36.9,37.25): A(S.step(.4),t,.5)                                                  # BB volta
+A(S.thud(.3,90,.6),38.7,.5); sg(hpf(nz(.3),1800)*env_ad(int(.3*SR),.02,.25)*.3,38.7,.25)   # Freddy para pesado
+for t in (39.2,39.9): A(S.step(.3),t,.25)                                                  # passos curtos olhando em volta
+A(S.squeak(.12,1400,.3),40.25,.45); A(S.squeak(.12,1700,.3),40.3,.4)                       # Foxy e BB olham para cima
+A(S.pop(.1,500,.4),40.75,.5)                                                                # Freddy finalmente olha
+for t in (42.8,43.0): A(S.whoosh(.25,1800,500,.3),t,.4)                                     # acusações cruzadas
+A(S.squeak(.15,1300,.3),43.1,.45); A(S.servo(.3,300,500,.25),42.8,.4)
+A(S.thud(.2,100,.5),44.5,.35)                                                               # ombros caem
 # fala: pequenos sons de personagem (Balloon Boy borracha, Foxy servo, Freddy madeira/cadeira)
 for t in (18.2,20.2,21.7): A(S.squeak(.12,1500,.3),t,.5)
 for t in (13.5,15.2): A(S.servo(.3,160,300,.25),t,.45)

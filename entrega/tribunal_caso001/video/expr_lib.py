@@ -127,7 +127,7 @@ def bbx(name,s,f=0):
     elif name=='boca_fechada': bb_mouth(s,'flat')
     return s
 
-def make(who,name,f=0,speak=None,arm=0):
+def make(who,name,f=0,speak=None,arm=0,gz=(0,0)):
     """devolve sprite 140x200 com a expressão 'name' (f = quadro para animações: boca abrir/fechar, tremer)"""
     normal=(who=='freddyn'); who='freddy' if normal else who
     L=LM[who]
@@ -157,6 +157,7 @@ def make(who,name,f=0,speak=None,arm=0):
         s=spr('bb',arms=('none','hold','up','point')[arm],mouth=mo,lean=lean)
     s=s.copy()
     if who=='bb':
+        if gz!=(0,0): bb_pupils(s,gz[0],gz[1])
         global NOMOUTH; NOMOUTH=speak is not None
         try: return bbx(name,s,f)
         finally: NOMOUTH=False

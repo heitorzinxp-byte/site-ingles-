@@ -78,3 +78,14 @@ def beams(t,wins,dx=70,y0=70,y1=330,col=(255,226,160),a=46):
         inside=(xx>=xa+sh)&(xx<=xb+sh)&(yy>=y0)&(yy<=y1)
         m=np.maximum(m,inside*(1-u)**.8*.9)
     return stip(m*fl,col,a)
+
+def gaze(s,who,gz):
+    """direção do olhar: refaz as íris deslocadas (freddy/foxy); bb é tratado em expr_lib"""
+    if who=='bb' or gz==(0,0): return s
+    wk='freddy' if who=='freddyn' else who; L=EX.LM[wk]; s=s.copy(); d=ImageDraw.Draw(s); gx,gy=max(-2,min(2,gz[0])),max(-2,min(2,gz[1]))
+    for i,(x,y) in enumerate(L['eyes']):
+        if wk=='freddy':
+            d.ellipse([x-5,y-5,x+5,y+5],fill=(250,250,255)); d.ellipse([x-2+gx*1,y-2+gy,x+3+gx*1,y+3+gy],fill=(70,130,230)); d.rectangle([x+gx,y+gy,x+gx+1,y+gy+1],fill=(8,8,20)); d.point([x-1+gx,y-1+gy],fill=(255,255,255))
+        elif i==1:
+            d.ellipse([x-5,y-5,x+5,y+5],fill=(250,214,60),outline=(20,8,8)); d.rectangle([x+gx-1,y+gy-2,x+gx,y+gy+2],fill=(10,4,4))
+    return s
