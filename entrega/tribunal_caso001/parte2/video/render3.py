@@ -301,7 +301,7 @@ def frame(t):
     if t>=TX3-.05 and t<TX3+1.2: T(out,t,'TESOURO?!',10,(255,214,64),520,TX3-.05,TX3+1.2)
     if during(t,'F4') and t>b('F4')-1.4: T(out,t,'CAMERA 4  15:58',6,(255,255,255),1420,b('F4')-1.4,b('F4')+.2)
     if during(t,'F5'): icon_cards(out,t)
-    else: small_icons(out,t,in_tape)
+    pass  # ilustracoes pequenas removidas (v7)
     if T_HIT1<=t<a('F8')-.1: stamp(out,'CULPADO!',(255,64,64),540,1180,T_HIT1,t,k=13,rot=-8)
     if T_HIT2<=t<a('X7')+.2: stamp(out,'CUMPLICE',(255,150,40),540,1180,T_HIT2,t,k=13,rot=7)
     if t>=wt('F8','Três')-.05 and t<a('X7')+.3: T(out,t,'3 DIAS SEM GANCHO',5,(255,255,255),1420,wt('F8','Três')-.05,a('X7')+.3)
