@@ -159,6 +159,17 @@ def _cap_words(c):
     if m==0: st=[c[0]+(c[1]-c[0])*i/max(1,n) for i in range(n)]
     else: st=[ws[min(m-1,int(i*m/n))][0] for i in range(n)]
     _CWT[k]=st; return st
+CHAP=[(28.9,33.0,'TESTE 1 · FREDDY',(255,170,60)),(33.2,37.3,'TESTE 2 · BONNIE',(170,130,255)),(37.6,40.4,'TESTE 3 · FOXY',(255,90,70)),(40.6,47.0,'TESTE 4 · CHICA',(255,225,70))]
+def chapter(out,t):
+    """faixa de capítulo (para a história ficar fácil de entender): quem está sendo testado agora"""
+    c=next((c for c in CHAP if c[0]<=t<c[1]),None)
+    if not c: return
+    t0,t1,txt,col=c; txt=txt.replace('·','-'); m=_mask(txt,1); ps=4; tw=m.shape[1]*ps; th=m.shape[0]*ps
+    k=min(1,(t-t0)/.2,(t1-t)/.2); k=max(0,k)
+    L=Image.new('RGBA',(1080,1920),(0,0,0,0)); d=ImageDraw.Draw(L); cx=540; yt=312; pad=18
+    d.rectangle([cx-tw//2-pad,yt,cx+tw//2+pad,yt+th+2*pad],fill=(14,9,22,215)); d.rectangle([cx-tw//2-pad,yt,cx+tw//2+pad,yt+4],fill=(*col,255)); d.rectangle([cx-tw//2-pad,yt+th+2*pad-4,cx+tw//2+pad,yt+th+2*pad],fill=(*col,255))
+    tm=Image.fromarray((m*255).astype('uint8'),'L').resize((tw,th),Image.NEAREST); L.paste((0,0,0,255),(cx-tw//2+3,yt+pad+3),tm); L.paste((*col,255),(cx-tw//2,yt+pad),tm)
+    L.putalpha(L.getchannel('A').point(lambda v:int(v*k))); out.alpha_composite(L)
 def caption(out,t):
     """legenda em pixel art com caixa escura (85%), letra grande (escala 5) e etiqueta colorida do falante"""
     c=next((c for c in CAP if c[0]<=t<c[1]),None)

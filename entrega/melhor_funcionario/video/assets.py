@@ -122,13 +122,13 @@ def cam4_base():
             x0=14+j*5 if sx==0 else W-14-w-j*5; d.rectangle([x0,yy,x0+w,yy+w+10],fill=(120,60,70),outline=(60,30,36))
     d.rectangle([108,232,162,330],outline=(20,16,26)); pxtext(im,"SAIDA",135,226,1,(80,255,120))
     return im
-def cam_filter(im,t,label,rec=True,seed=0):
+def cam_filter(im,t,label,rec=True,seed=0,ox=0):
     """filtro de câmera de segurança: tom frio, scanlines, vinheta, REC, hora."""
     a=np.array(im.convert('RGB')).astype(float)
     g=(a[...,0]*.3+a[...,1]*.55+a[...,2]*.15)[...,None]; a=a*.55+g*np.array([.75,1.0,.9])*.45
     a[::3]*=.86
-    yy,xx=np.mgrid[0:H,0:W]; v=1-.5*(((xx-W/2)/(W/1.6))**2+((yy-H/2)/(H/1.6))**2); a*=np.clip(v,.4,1)[...,None]
+    Wi=a.shape[1]; yy,xx=np.mgrid[0:H,0:Wi]; v=1-.34*(((xx-ox-W/2)/(W/1.6))**2+((yy-H/2)/(H/1.6))**2); a*=np.clip(v,.62,1)[...,None]
     out=Image.fromarray(np.clip(a,0,255).astype(np.uint8)).convert('RGBA'); d=ImageDraw.Draw(out)
-    if label: pxtext(out,label,70,12,1,(235,235,235),out=(0,0,0))
-    if rec and int(t*2)%2==0: d.ellipse([W-22,8,W-14,16],fill=(235,30,30)); pxtext(out,"REC",W-40,12,1,(235,235,235),out=(0,0,0))
+    if label: pxtext(out,label,70+ox,12,1,(235,235,235),out=(0,0,0))
+    if rec and int(t*2)%2==0: d.ellipse([W-22+ox,8,W-14+ox,16],fill=(235,30,30)); pxtext(out,"REC",W-40+ox,12,1,(235,235,235),out=(0,0,0))
     return out

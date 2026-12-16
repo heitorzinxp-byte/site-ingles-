@@ -52,7 +52,11 @@ def kidd(im,x,fy,s=1.0,v=0,flip=False,**kw):
     sp=kidv(v,**kw)
     import expr as _e; sp=_e.apply(sp,'kid',warp.EXPR_AT('M',warp.CUR.get('t',0)))
     if flip: sp=sp.transpose(Image.FLIP_LEFT_RIGHT)
-    sp=sc(sp,s); warp.reg('kid',x,fy-sp.height*.8); im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height)))
+    sp=sc(sp,s); warp.reg('kid',x,fy-sp.height*.8); oy=int(fy-sp.height)
+    if 70<=x<=205 and fy>=270:                                   # menino ATRÁS da mesa: da cintura para baixo fica escondido pelo tampo
+        keep=max(1,254-oy)
+        if keep<sp.height: sp=sp.crop((0,0,sp.width,keep))
+    im.alpha_composite(sp,(int(x-sp.width/2),oy))
 # ------------------------------------------------ Golden sentado (erro 05)
 @functools.lru_cache(maxsize=600)
 def gold_sit(arm=0,jaw=0,tilt=0,blink=False,expr=None):

@@ -60,16 +60,18 @@ def frame(t,tn=None):
     seg_starts=[0,13.5,22.5,23.3,34.5,43.5,45.0,47.0,50.5]
     show=any(0<=t-s<.5 for s in seg_starts) or t<.5
     lab2=lab if show else ''
-    im=cam_filter(im,tn,lab2,rec=True)
+    PADX=100; _bases={1:sal,2:cam2_base,3:cam3_base,4:cam4_base}; _b=_bases[cam]()
+    _w=Image.new('RGBA',(W+2*PADX,H)); _w.paste(_b.crop((0,0,PADX,H)).transpose(Image.FLIP_LEFT_RIGHT),(0,0)); _w.paste(_b.crop((W-PADX,0,W,H)).transpose(Image.FLIP_LEFT_RIGHT),(W+PADX,0)); _w.paste(im,(PADX,0))
+    im=cam_filter(_w,tn,lab2,rec=True,ox=PADX)
     if lab2:                                                   # SALÃO / BALCÃO com til (guia 37)
         from pxfont import _mask
         w=_mask(lab2,1).shape[1]; st=70-w/2
         for i,ch in enumerate(lab2):
             if ch=='A' and lab2.endswith(('SALAO','BALCAO')) and i==len(lab2)-2:
-                cx=int(st+(_mask(lab2[:i],1).shape[1]+1)+1.5); dd=ImageDraw.Draw(im)
+                cx=int(st+(_mask(lab2[:i],1).shape[1]+1)+1.5)+PADX; dd=ImageDraw.Draw(im)
                 for p in ((cx-2,4),(cx-1,3),(cx,4),(cx+1,5),(cx+2,4)): dd.point(p,fill=(235,235,235))
     if 38.0<=t<38.5:                                           # luz REC piscando maior (no lugar da bola do teto)
-        dd=ImageDraw.Draw(im); r_=9 if int(t*10)%2==0 else 5; dd.ellipse([W-18-r_,12-r_,W-18+r_,12+r_],fill=(235,30,30))
+        dd=ImageDraw.Draw(im); r_=9 if int(t*10)%2==0 else 5; dd.ellipse([W-18-r_+PADX,12-r_,W-18+r_+PADX,12+r_],fill=(235,30,30))
     z,cx,cy=K(t,CZ); z*=dolly(tn)
     _p=[tn-c[0] for c in CAP if 0<=tn-c[0]<.3]
     if _p: z*=1+.055*math.exp(-_p[0]/.09)*(1-_p[0]/.3)                 # soco de zoom no início de cada fala (ritmo)
@@ -82,12 +84,14 @@ def frame(t,tn=None):
         top=min(py-26 for px,py in warp.POS.values()); sy=(top-cy)*z*4+960
         if sy<340: cy-=(340-sy)/(z*4)
     sh=(random.Random(int(t*30)).uniform(-5,5),random.Random(int(t*30)+3).uniform(-5,5)) if 45.0<=t<46.2 else (0,0)
-    out=vw(im,z,cx,cy,sh).convert('RGBA')
+    out=vw(im,z,cx,cy,sh,ox=PADX).convert('RGBA')
+    out=out.point(lambda v:min(255,int(255*((v/255)**.72)*1.06)) ) if False else out
+    _lut=[min(255,int(255*((v/255)**.74)*1.07)) for v in range(256)]; out=Image.merge('RGBA',[c.point(_lut) for c in out.split()[:3]]+[out.split()[3]])    # clareia o vídeo (estava escuro demais)
     for t0 in (1.5,13.5,22.5,23.3,34.5,45.0): stat(out,t,t0,.2,int(t0*3))
     flash(out,t,33.6,.2,(255,230,120)); flash(out,t,45.0,.15)
     if 14.5<=t<34.5: hudmeter(out,MS.get('n',0),MS.get('blink',0),t)
     note2(out,t,18.0,"3"); note2(out,t,22.0,"2"); note2(out,t,25.2,"1"); note2(out,t,33.6,"10",(70,170,255),(255,210,80),dur=.3,size=130)
-    caption(out,tn)
+    caption(out,tn); chapter(out,tn)
     if 51.4<=t:
         k=cl((t-51.4)/.3); L=Image.new('RGBA',(1080,1920),(0,0,0,0)); d=ImageDraw.Draw(L); f1=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',118); f2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',104)
         d.rounded_rectangle([40,1170,1040,1680],30,fill=(10,6,16,int(232*k)),outline=(255,215,80,int(255*k)),width=7)
@@ -98,7 +102,7 @@ if __name__=='__main__':
     if len(sys.argv)>1 and sys.argv[1]=='frames':
         for a in sys.argv[2:]: frame_new(float(a)).convert('RGB').save(f'g_{a}.png')
     else:
-        cmd=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','v11.mp4']
+        cmd=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','v12.mp4']
         p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
         for i in range(int(TEND*FPS)): p.stdin.write(frame_new(i/FPS).convert('RGB').tobytes())
         p.stdin.close(); p.wait(); print('ok')
