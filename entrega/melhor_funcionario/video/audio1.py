@@ -1,10 +1,13 @@
 import numpy as np,wave,sys
+sys.path.insert(0,'/tmp/claude-0/s/519464560504/scratchpad/fn7')
+import warp
+from warp import new_of_old
 sys.path.insert(0,'/tmp/claude-0/s/519464560504/scratchpad/caso')
 import sfxlib as S, elev as EL, gavel as GV
-SR=S.SR; TEND=52.5; N=int(TEND*SR)
+SR=S.SR; TEND=warp.TEND; N=int(TEND*SR)
 sfx=np.zeros(N); mus=np.zeros(N)
 def add(buf,x,t,g=1.0):
-    i=int(t*SR); x=np.asarray(x)*g
+    i=int(new_of_old(t)*SR); x=np.asarray(x)*g
     if i<0 or i>=len(buf): return
     e=min(len(buf)-i,len(x)); buf[i:i+e]+=x[:e]
 A=lambda f,t,g=1.0: add(sfx,f,t,g)
@@ -71,8 +74,8 @@ A(scream(1.8,.5),50.5,.7); A(S.step(.4),47.7,.4); A(S.whoosh(1.5,200,2000,.5),50
 # ===== música de fundo =====
 m=EL.elev(TEND,92,1.0); m=m[:N] if len(m)>=N else np.pad(m,(0,N-len(m)))
 def dip(a,b,lv): 
-    i,j=int(a*SR),int(b*SR); m[i:j]*=lv
-dip(14.4,18.6,.0); dip(19.0,21.6,.08); dip(37.9,41.2,.1); dip(43.5,52.5,.0); dip(24.0,24.5,.0)
+    i,j=int(new_of_old(a)*SR),int(new_of_old(b)*SR); m[i:j]*=lv
+dip(14.4,18.6,.0); dip(19.0,21.6,.08); dip(37.9,41.2,.1); dip(43.5,52.6,.0); dip(24.0,24.5,.0)
 for a,b in ((13.5,14.4),(18.6,19.0),(21.6,22.5)): pass
 dc=np.ones(N); 
 for a,b in ((43.4,44.0),): pass
@@ -81,7 +84,13 @@ add(tension,S.hum(14.0,55,.25),38.0,.6)
 mus=m*.55+tension
 # fade de entrada/saída
 mus*=np.minimum(1,np.arange(N)/(SR*.4))
-mix=mus+sfx
+# ===== vozes (do usuário) + abaixa música e efeitos enquanto alguém fala =====
+voz=np.zeros(N); duck=np.ones(N)
+for x,t0,w in warp.clips():
+    i=int(t0*SR); e=min(N,i+len(x)); voz[i:e]+=x[:e-i]*1.0
+    j0=max(0,i-int(.12*SR)); j1=min(N,e+int(.25*SR)); duck[j0:j1]=np.minimum(duck[j0:j1],.30)
+k=int(.12*SR); duck=np.convolve(duck,np.ones(k)/k,mode='same')
+mix=mus*duck+sfx*(.35+.65*duck)+voz*1.5
 mix=np.tanh(mix*1.1)*.92
 pk=np.abs(mix).max(); mix=mix/pk*.9
 with wave.open('mix1.wav','w') as w: w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((mix*32767).astype('<i2').tobytes())

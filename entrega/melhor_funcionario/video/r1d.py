@@ -49,7 +49,7 @@ def foxrun(step):
     d.ellipse([94,106,106,118],fill=(150,64,50),outline=(60,26,20))                                                                 # dedos por cima do copo
     return sp
 def cam4s(t):
-    im=cam4_base().copy(); sd=ImageDraw.Draw(im); sd.line([(127,221),(129,219)],fill=(150,255,200),width=1)      # acento em SAÍDA
+    im=cam4_base().copy(); sd=ImageDraw.Draw(im); sd.line([(134,221),(136,219)],fill=(150,255,200),width=1)      # acento em SAÍDA
     u=cl((t-22.5)/.9); s=lerp(.15,1.1,u*u*u); fy=lerp(300,470,u*u*u); x=135
     for i in range(1,5):
         uu=cl(u-i*.05); ss=lerp(.15,1.1,uu**3); ffy=lerp(300,470,uu**3)

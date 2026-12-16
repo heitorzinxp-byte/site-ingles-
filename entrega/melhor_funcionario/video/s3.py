@@ -12,17 +12,14 @@ def solo(t):
     im=sal().copy(); board2(im,5)
     fx=190; fy=FY; chair_high(im,135,FY); chair_front(im,135,FY)
     arm=0
-    if t>=35.0: arm=1
-    if t>=35.35: arm=2
+    if t>=35.0: arm=2
     if 35.5<=t<35.9: fx=lerp(190,160,(t-35.5)/.4)
     elif t>=35.9: fx=lerp(160,175,cl((t-35.9)/.5))
     ox,oy,sp=pos('freddy',fx,fy,S0,arm=arm)
     if t<35.8: clip_prop(im,135,FY-48,1.0)                       # prancheta pousada na cadeira até ser pega
     draw(im,'freddy',fx,fy,S0,arm=arm,tilt=-3 if t<35.5 else 0)
-    if 35.1<=t<35.4:                                             # caneta sobe de dentro do chapéu, em pé
-        u=ease((t-35.1)/.25); pen(im,fx,oy+8*S0-10*u,90,1.0)
-    if t>=35.4:
-        rx,ry=Hp('freddy',ox,oy,S0,(127,92)); pen(im,rx,ry,-50,1.0)     # caneta na mão direita
+    if t>=35.1:
+        rx,ry=Hp('freddy',ox,oy,S0,(127,92)); pen(im,rx,ry,-50,min(1.0,(t-35.1)/.3))     # caneta já presa na mão (guia 20)
     if t>=35.8:
         u=ease((t-35.8)/.3); hx,hy=Hp('freddy',ox,oy,S0,(70,95)); clip_prop(im,lerp(135,hx,u),lerp(FY-48,hy-8,u),1.0)
     return im
@@ -69,8 +66,9 @@ def shhh(t):
         u=ease((t-39.4)/.3); E=(lerp(S[0]+30,ox+150*s,u),lerp(S[1]+120,oy+140*s,u)); W=(lerp(mx+120,mx+12,u),lerp(my+160,my+44,u))
         if t>=39.85:                                             # a mão sobe até a aba do chapéu
             v=ease(cl((t-39.85)/.15)); hb=(135+110,oy+36*s+10); W=(lerp(mx+12,hb[0],v),lerp(my+44,hb[1],v)); E=(lerp(ox+150*s,ox+185*s,v),lerp(oy+140*s,oy+90*s,v))
-        capsule(im,[S,E,W],42)
-        d.ellipse([W[0]-26,W[1]-22,W[0]+26,W[1]+30],fill=FUR,outline=FURD,width=4)                         # punho
+        fc=tuple(int(c) for c in np.array(spr('freddy',arm=0))[95,24,:3]); fd=(34,22,12)
+        capsule(im,[S,E,W],42,fc,fd)
+        d.ellipse([W[0]-26,W[1]-22,W[0]+26,W[1]+30],fill=fc,outline=fd,width=4)                         # punho
         if t<39.85: d.rounded_rectangle([W[0]-9,W[1]-56,W[0]+9,W[1]-8],8,fill=FUR,outline=FURD,width=4)   # só o indicador esticado, encostado na boca
     if t>=40.0:
         u=ease((t-40.0)/.4); k=lerp(2.2,14,u); hy=lerp(oy+36*s,H*.45,u); hatprop(im,135,hy,k)
@@ -123,7 +121,9 @@ def counter(t,lit=False,press=0):
     return im
 def door(t):
     im=cam3_base().copy(); d=ImageDraw.Draw(im)
-    wall=im.getpixel((250,70)); d.rectangle([196,84,240,130],fill=wall); d.rectangle([196,97,232,119],fill=im.getpixel((190,108)))   # apaga o círculo escuro e refaz o fim da placa
+    for x_ in range(196,233):                                   # repete a coluna limpa da placa e do batente por cima do círculo (guia 25)
+        for y_ in range(84,140): im.putpixel((x_,y_),im.getpixel((190,y_)))
+    wl=im.getpixel((250,70)); d.rectangle([233,84,244,96],fill=wl)
     if t<45.0: return im
     d.rectangle([52,132,218,380],fill=(14,16,26))
     u=cl((t-45.0)/.6)
@@ -147,15 +147,16 @@ def final_scene(t):
     """50.5–52.5: os quatro abraçados no centro, bocas abertas e tremendo; a onda de crianças avança para o balcão; Golden calmo no tampo"""
     im=cam2_base().copy(); tt=min(t,52.0); u=cl((tt-50.5)/1.5)
     sp=sc(gold_sit(arm=0,jaw=0),.8); im.alpha_composite(sp,(-8,int(262-sp.height*188/200)))
-    hug=[('foxy',112),('freddy',140),('bonnie',166),('chica',194)]
+    hug=[('foxy',112),('bonnie',166),('chica',194),('freddy',140)]
+    tr=min(t,51.4)
     for k,(w,x0) in enumerate(hug):
-        kw=dict(jaw=8)
+        kw=dict(jaw=3)
         if w!='foxy': kw['arm']=1
-        draw(im,w,x0+int(math.sin(tt*28+k)*2),340,.66,**kw)
+        draw(im,w,x0+int(math.sin(tr*60+k*2)*2),340,.66,**kw)
     rs=random.Random(7)
     for rowi,(row_y,sc0) in enumerate(((360,.3),(380,.45),(405,.6),(430,.85))):
         for i in range(9):
             vv=1+((i+rowi)%4); xx=-20+i*36+rs.randint(-8,8)+rowi*9; k2=sc0+u*(1.1-sc0)*.9; yy=row_y+u*(60+rowi*20)
             if i==4 and rowi==3: vv=0
-            kidd(im,xx,yy,k2*1.0,v=vv,mouth=3,arms=1,eyes=1,cap=True,step=2 if int(tt*12+i)%2 else -2)
+            kidb(im,xx,yy-abs(math.sin(tt*12+i))*4,k2*1.0,v=vv)               # continuam de costas, olhando para os quatro (guia 26)
     return im

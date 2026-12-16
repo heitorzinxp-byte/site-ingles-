@@ -2,6 +2,8 @@
 import sys,os,math,json,subprocess,random
 from assets import *
 from pxfont import _mask
+import warp
+from warp import JAWF,new_of_old
 FPS=30; TEND=52.5
 cl=lambda v,a=0,b=1:max(a,min(b,v))
 def K(t,k): return kf(t,k)
@@ -39,23 +41,36 @@ def chair_front(im,x,fy,s=.72):
     d.rounded_rectangle([x-w-4,fy-int(52*s)-2,x+w+4,fy-int(40*s)],4,fill=(120,38,44),outline=(40,10,14),width=2)
     for sx in (-1,1): d.rectangle([x+sx*(w-2)-2,fy-int(40*s),x+sx*(w-2)+2,fy-4],fill=(50,30,16))
 def draw(im,who,x,fy,s=S0,flip=False,alpha=255,rot=0,sq=1.0,**kw):
+    _sp=kw.pop('_sp',None); _nohat=(kw.get('hat',True) is False)
+    _j=JAWF({'freddy':'F','bonnie':'B','chica':'C','foxy':'X'}.get(who,'?'))
+    if _j is not None: kw['jaw']=_j
     if who=='foxy':
         a=kw.pop('arm',0); kw['hook']={0:1,1:1,2:2}.get(a,1) if False else 1
         kw={k_:v for k_,v in kw.items() if k_ in ('lean','crouch','jaw','step','hook','eye','tilt','run')}
         sp=spr('foxy',**kw)
     elif who=='golden': sp=gold(**kw); s=s*1.12
-    elif who=='freddy': badge_on=kw.pop('badge',True); kw.setdefault('mic',False); sp=spr('freddy',**kw)
+    elif who=='freddy':
+        badge_on=kw.pop('badge',True); kw.setdefault('mic',False); sp=spr('freddy',**kw)
     else: sp=spr(who,**kw)
+    if _sp is not None: sp=_sp
+    if _nohat and who=='freddy':                                   # o parâmetro hat do sprite é ignorado: apaga o chapéu do desenho (guia 22)
+        sp=sp.copy(); ImageDraw.Draw(sp).rectangle([48,0,94,34],fill=(0,0,0,0))
     if flip: sp=sp.transpose(Image.FLIP_LEFT_RIGHT)
     sp=sc(sp,s)
+    if who=='freddy' and badge_on:
+        bl=Image.new('RGBA',sp.size,(0,0,0,0)); chest_badge(bl,70*s,106*s,s); sp=sp.copy(); sp.alpha_composite(bl)      # crachá colado no corpo (guia 07)
     if sq!=1.0: sp=sp.resize((int(sp.width/sq**.5),max(1,int(sp.height*sq))),Image.NEAREST)
     if rot: sp=sp.rotate(rot,expand=True,resample=Image.NEAREST,center=(sp.width//2,sp.height-2))
     if alpha<255: sp=sp.copy(); sp.putalpha(sp.getchannel('A').point(lambda v:v*alpha//255))
     im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height*(188/200))))
-    if who=='freddy' and badge_on and rot==0 and alpha==255: chest_badge(im,x-sp.width/2+70*s,fy-sp.height*(188/200)+106*s*sq,s)
+def bake_badge(sp):
+    """crachá JERENTE colado no desenho do corpo (guia 07): mesmo tamanho (metade da barriga) em todas as cenas, gira e inclina junto"""
+    sp=sp.copy(); tw=_mask("JERENTE",1).shape[1]; w=tw+4; h=9; cx,cy=70,106; d=ImageDraw.Draw(sp)
+    d.rectangle([cx-w/2,cy-h/2,cx+w/2,cy+h/2],fill=(244,240,226),outline=(120,100,80)); d.rectangle([cx-w/2,cy-h/2,cx+w/2,cy-h/2+1],fill=(200,30,30))
+    pxtext(sp,"JERENTE",int(cx),int(cy+1),1,(190,25,25)); return sp
 def chest_badge(im,cx,cy,s):
     """crachá JERENTE pequeno e fixo no peito do Freddy (peça única, copiada para todas as poses)"""
-    k=1 if s<1.4 else max(2,int(s/1.3)); tw=_mask("JERENTE",k).shape[1]; w=tw+4*k; h=9*k
+    k=max(1,int(round(s*1.0))); tw=_mask("JERENTE",k).shape[1]; w=tw+4*k; h=9*k
     d=ImageDraw.Draw(im); d.rectangle([cx-w/2,cy-h/2,cx+w/2,cy+h/2],fill=(244,240,226),outline=(120,100,80),width=max(1,k//2+1)); d.rectangle([cx-w/2,cy-h/2,cx+w/2,cy-h/2+max(1,k)],fill=(200,30,30))
     pxtext(im,"JERENTE",int(cx),int(cy+k),k,(190,25,25))
 def drawkid(im,x,fy,s=1.0,flip=False,**kw):
@@ -63,12 +78,15 @@ def drawkid(im,x,fy,s=1.0,flip=False,**kw):
     if flip: sp=sp.transpose(Image.FLIP_LEFT_RIGHT)
     sp=sc(sp,s); im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height)))
 # ------------------------------------------------ roteiro: legendas
-CAP=[(2.0,3.1,"","Quatro funcionários.",'G'),(3.1,4.3,"","Um troféu.",'G'),(4.3,5.5,"","Cliente chorou… perdeu.",'G'),
-(5.6,6.6,"","Quem merece?",'G'),(6.7,8.3,"","O gerente.",'F'),(8.6,10.0,"","O mais rápido.",'X'),
-(10.1,11.5,"","O MAIS ALTO!",'B'),(11.8,13.4,"","…É de comer?",'C'),(13.7,14.7,"","Atendam.",'G'),
-(14.7,18.4,"","Bem-vindo à família. Daqui ninguém vai embora.",'F'),(18.7,20.8,"","PARABÉNS PRA VOCÊ!",'B'),
-(21.0,22.4,"","Não é meu aniversário.",'M'),(23.9,24.9,"","Entregue.",'X'),(45.0,47.0,"","É AQUI, GENTE!",'M'),
-(47.2,50.4,"","Se um chorar… os quatro perdem.",'G')]
+_OLD=[(14.7,18.4,"","Bem-vindo à família. Daqui ninguém vai embora.",'F'),(18.7,20.8,"","PARABÉNS PRA VOCÊ!",'B'),
+(21.0,22.4,"","Não é meu aniversário.",'M'),(23.9,24.9,"","Entregue.",'X'),(45.0,47.0,"","É AQUI, GENTE!",'M')]
+CAP=[(2.0,3.3,"","Quatro funcionários,",'G'),(3.55,4.3,"","um troféu,",'G'),(4.6,5.5,"","uma regra.",'G'),
+(5.65,8.1,"","Não assustem o cliente até a morte.",'G'),(8.35,9.3,"","Quem merece?",'G'),
+(9.5,12.0,"","Eu tenho postura de gerente,",'F'),(12.4,14.9,"","na Fazbear você é família.",'F'),
+(15.1,17.1,"","Postura não entrega pedido.",'X'),(17.4,19.0,"","Velocidade entrega.",'X'),
+(19.35,21.95,"","Eu cuido da trilha sonora!",'B'),(22.3,24.5,"","Eu só quero que a criança saia viva…",'C'),(25.0,26.6,"","…e de barriga cheia.",'C'),
+(26.95,28.8,"","Atendam um por um.",'G'),(61.6,63.5,"","Teste final, todos juntos.",'G'),(63.9,66.3,"","Se um sair chorando, todos perdem.",'G')]
+CAP+= [(new_of_old(a_),new_of_old(b_),c_,d_,e_) for a_,b_,c_,d_,e_ in _OLD]
 TAGC={'G':('GOLDEN FREDDY',(255,205,70)),'F':('FREDDY',(200,130,70)),'B':('BONNIE',(150,120,230)),'C':('CHICA',(250,225,80)),'X':('FOXY',(230,90,70)),'M':('MENINO',(110,220,130))}
 def caption(out,t):
     c=next((c for c in CAP if c[0]<=t<c[1]),None)

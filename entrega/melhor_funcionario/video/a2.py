@@ -56,6 +56,8 @@ def tip(sp,side=1):
     x=xs.max() if side>0 else xs.min(); sel=ys[np.abs(xs-x)<=2]; return int(x),int(sel.mean())
 def gdraw(im,x,fy,s,sit=True,**kw):
     """desenha Golden (sentado ou em pé) e devolve a ponta da mão direita em coordenadas de tela"""
+    _j=JAWF('G')
+    if _j is not None: kw['jaw']=_j
     sp=gold_sit(**kw) if sit else gold(**kw); s2=s*1.12; big=sc(sp,s2); ox=int(x-big.width/2); oy=int(fy-big.height*(188/200))
     im.alpha_composite(big,(ox,oy)); tx,ty=tip(sp,1); return ox+tx*s2,oy+ty*s2
 # ------------------------------------------------ adereços

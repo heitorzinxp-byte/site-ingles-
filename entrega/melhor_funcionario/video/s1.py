@@ -32,16 +32,20 @@ def salao(t):
         if t<1.5: return dict(F=(44,0),B=(100,0),C=(158,0),X=(214,0))
         if t<2.0:
             u=ease((t-1.5)/.45); j=-math.sin(u*math.pi)*26
-            return dict(F=(lerp(44,34,u),j),B=(lerp(100,84,u),j),C=(lerp(158,200,u),j),X=(lerp(214,246,u),j))
-        p=dict(F=(34,0),B=(84,0),C=(200,0),X=(246,0))
+            return dict(F=(lerp(44,34,u),j),B=(lerp(100,84,u),j),C=(lerp(158,228,u),j),X=(lerp(214,258,u),j))
+        p=dict(F=(34,0),B=(84,0),C=(228,0),X=(258,0))
         if t>=6.6:
-            u=ease((t-6.6)/.25); p['B']=(lerp(84,96,u),0)                    # Freddy empurra, Bonnie recua
+            u=ease((t-6.6)/.25); p['B']=(lerp(84,64,u),0); p['F']=(lerp(34,22,u),0)    # Bonnie recua para a esquerda, longe do Golden (guia 05)
+        if 8.5<=t<10.55:
+            u1=ease((t-8.5)/.25); p['C']=(lerp(228,345,u1),0)                       # Chica sai do quadro enquanto Foxy chega (guia 04)
+        if t>=10.55:
+            u1=ease((t-10.55)/.35); p['C']=(lerp(345,228,u1),0)
         if t>=8.5:
-            u=ease((t-8.5)/.45); p['X']=(lerp(246,XH,u),0)
+            u=ease((t-8.5)/.45); p['X']=(lerp(258,XH,u),0)
         if 9.3<=t<9.9:
             u=math.sin((t-9.3)/.6*math.pi); p['X']=(XH+7*u,0)                  # puxão no troféu
         if t>=10.2:
-            u=cl((t-10.2)/.55); p['X']=(lerp(XH,340,u),-math.sin(u*math.pi)*60)
+            u=cl((t-10.2)/.55); p['X']=(lerp(XH,345,u),-math.sin(u*math.pi)*60)
         return p
     p=P()
     if t<1.4:
@@ -59,14 +63,14 @@ def salao(t):
         x,dy=p[w]; args={}; yy=FY+dy
         if t<1.5: args=dict(tilt=-3,crouch=2) if w!='X' else dict(tilt=-3,crouch=2)
         elif point:
-            args={'F':dict(arm=2),'B':dict(arm=1,tilt=-4),'C':dict(arm=1,tilt=4),'X':dict(hook=1,lean=3)}[w]
-        if w=='F' and 6.5<=t<6.85: args=dict(arm=2)
+            args={'F':dict(tilt=4),'B':dict(tilt=-4),'C':dict(tilt=4),'X':dict(hook=1,lean=3)}[w]
+        if w=='F' and 6.5<=t<8.4: args=dict(arm=2)                    # mão esquerda no próprio peito; braço esticado fica fora do quadro (espelhado)
         if w=='X' and 8.6<=t<10.2: args=dict(hook=0,lean=2)
         if w=='B' and 10.0<=t<11.3: args=dict(arm=1,lean=4)
         if w=='C' and t>=11.5: args=dict(arm=0,tilt=3)
         sq=1.0
         if w=='C' and 12.4<=t<13.4: sq=1+.04*math.sin((t-12.4)*22)
-        flip=(w=='X') and not (4.95<=t<5.6 or 8.45<=t<10.25)
+        flip=((w=='X') and not (8.45<=t<10.25)) or (w=='F' and 6.5<=t<8.4)
         def f(w=w,k=k,x=x,yy=yy,args=args,sq=sq,flip=flip):
             draw(im,k,x,yy,S0,sq=sq,flip=flip,**args)
             if w=='B' and 10.0<=t<11.3:                                    # guitarra nas mãos (mãos por cima)
@@ -77,7 +81,7 @@ def salao(t):
                 sqc=sq; sh=200*S0*sqc; oy2=yy-sh*(188/200); wf=1/sqc**.5; ox2=x-140*S0*wf/2; d=ImageDraw.Draw(im)
                 for ex in (60,82):
                     px=ox2+ex*S0*wf; py=oy2+36*S0*sqc
-                    d.polygon([(px-1.5,py-1.5),(px+1.5,py-1.5),(px,py+1.5)],fill=(255,205,60))
+                    d.polygon([(px-2,py-2),(px+2,py-2),(px,py+2.2)],fill=(255,205,60)); d.rectangle([px-.5,py-1,px+.5,py],fill=(210,40,30)); d.point((int(px-1),int(py-3)),fill=(255,255,255))
         A(yy+(2 if w=='X' else (1 if w=='F' else 0)),f)
         if w=='B':                                                         # guitarra: nas costas (pescoço acima do ombro) fora do solo
             def fgb(x=x,yy=yy):
