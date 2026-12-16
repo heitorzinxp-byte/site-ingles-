@@ -55,3 +55,48 @@ POS={}
 LET={'freddy':'F','bonnie':'B','chica':'C','foxy':'X','golden':'G','kid':'M'}
 def reg(who,x,head_y):
     POS[LET.get(who,who)]=(x,head_y)
+
+# ================= visemas por palavra (V8) =================
+import json as _json,unicodedata as _ud
+_VW=[]
+def _vis_load():
+    if _VW: return
+    for c in _json.load(open('/tmp/claude-0/s/519464560504/scratchpad/fn7/words_v8.json')):
+        for w,a,b in c['words']:
+            s=''.join(ch for ch in _ud.normalize('NFD',w.lower()) if ch.isalpha() and _ud.category(ch)!='Mn')
+            if not s: continue
+            seq=[]; last='e'
+            for ch in s:
+                if ch in 'a': last='a'; seq.append('a')
+                elif ch in 'e': last='e'; seq.append('e')
+                elif ch in 'i': last='i'; seq.append('i')
+                elif ch in 'o': last='o'; seq.append('o')
+                elif ch in 'u': last='u'; seq.append('u')
+                elif ch in 'mbp': seq.append('m')
+                elif ch in 'fv': seq.append('f')
+                else: seq.append('c'+last)      # consoante: segura o formato da vogal anterior, mais fechada
+            _VW.append((c['who'],float(a),float(b),seq))
+def VISF(who,t):
+    """(forma, nível 0-4) da boca no instante t (tempo novo) para quem fala"""
+    lv=JAWF(who,t)
+    if lv is None: return None
+    _vis_load()
+    for w,a,b,seq in _VW:
+        if w==who and a-.03<=t<=b+.03:
+            k=min(len(seq)-1,max(0,int((t-a)/max(.05,b-a)*len(seq)))); sh=seq[k]
+            if sh=='m': return ('m',0)
+            if sh=='f': return ('e',min(lv,1) if lv else 0)
+            if sh[0]=='c': return (sh[1],max(0,min(lv,2)-(0 if lv>1 else 0)))
+            return (sh,lv)
+    return ('a',lv)
+
+# ================= expressão por fala (V8): (quem, ini, fim, nome) no tempo NOVO =================
+EXPR=[('G',2.0,5.4,'malicioso'),('G',5.65,8.2,'raiva'),('G',8.35,9.3,'malicioso'),
+ ('F',9.5,14.9,'feliz'),('X',15.1,17.1,'malicioso'),('X',17.26,19.0,'raiva'),('B',19.35,21.0,'feliz'),
+ ('C',22.2,24.9,'medo'),('C',24.9,26.6,'triste'),('G',26.95,28.7,'desconfiado'),
+ ('F',29.2,30.5,'feliz'),('F',30.7,33.0,'malicioso'),('B',33.2,34.5,'gritando'),('M',35.5,37.2,'medo'),
+ ('X',38.4,39.4,'feliz'),('M',59.5,60.7,'gritando'),('G',61.6,64.0,'malicioso'),('G',64.0,66.4,'raiva')]
+def EXPR_AT(who,t):
+    for w,a,b,n in EXPR:
+        if w==who and a-.05<=t<=b+.25: return n
+    return None

@@ -3,7 +3,8 @@ import r1 as _r1
 _g0=_r1.gold
 def _gold_clean(**kw):
     from mouth import open_mouth
-    _jl=kw.pop('jaw',0); sp=_g0(jaw=0,**kw)
+    _jl=kw.pop('jaw',0); _ex=kw.pop('expr',None); sp=_g0(jaw=0,**kw)
+    import expr as _e; sp=_e.apply(sp,'gold',_ex)
     if kw.get('arm',0) in (1,4):
         A=np.array(sp)
         for y in range(112,138):
@@ -49,13 +50,14 @@ def kidd(im,x,fy,s=1.0,v=0,flip=False,**kw):
     _j=warp.JAWF('M')
     if _j is not None: kw['mouth']=min(4,_j+1)
     sp=kidv(v,**kw)
+    import expr as _e; sp=_e.apply(sp,'kid',warp.EXPR_AT('M',warp.CUR.get('t',0)))
     if flip: sp=sp.transpose(Image.FLIP_LEFT_RIGHT)
     sp=sc(sp,s); warp.reg('kid',x,fy-sp.height*.8); im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height)))
 # ------------------------------------------------ Golden sentado (erro 05)
-@functools.lru_cache(maxsize=40)
-def gold_sit(arm=0,jaw=0,tilt=0,blink=False):
+@functools.lru_cache(maxsize=600)
+def gold_sit(arm=0,jaw=0,tilt=0,blink=False,expr=None):
     """Golden sentado (peça única): barriga inteira e redonda, SEM coxa; dois joelhos pequenos e separados com contorno preto; canelas curtas até o pé"""
-    sp=gold(arm=arm,jaw=jaw,tilt=tilt,blink=blink); a=np.array(sp); off=22
+    sp=gold(arm=arm,jaw=jaw,tilt=tilt,blink=blink,expr=expr); a=np.array(sp); off=22
     body=tuple(int(v) for v in a[128,44,:3]); patch=tuple(int(v) for v in a[135,62,:3]); leg=tuple(int(v) for v in np.median(a[155:178,50:62][a[155:178,50:62,3]>0][:,:3],axis=0)) if (a[155:178,50:62,3]>0).any() else (190,160,60)
     dk=(20,14,8); legd=tuple(max(0,c-45) for c in leg); hi=tuple(min(255,c+40) for c in leg)
     L=Image.new('RGBA',(140,200),(0,0,0,0)); d=ImageDraw.Draw(L)
@@ -76,8 +78,9 @@ def tip(sp,side=1):
     x=xs.max() if side>0 else xs.min(); sel=ys[np.abs(xs-x)<=2]; return int(x),int(sel.mean())
 def gdraw(im,x,fy,s,sit=True,**kw):
     """desenha Golden (sentado ou em pé) e devolve a ponta da mão direita em coordenadas de tela"""
-    _j=JAWF('G')
+    _j=VISF('G',warp.CUR.get('t',0))
     if _j is not None: kw['jaw']=_j
+    kw['expr']=warp.EXPR_AT('G',warp.CUR.get('t',0))
     sp=gold_sit(**kw) if sit else gold(**kw); s2=s*(1.25 if sit else 1.0); big=sc(sp,s2); ox=int(x-big.width/2); oy=int(fy-big.height*(188/200))
     warp.reg('golden',x,oy+big.height*.2); im.alpha_composite(big,(ox,oy)); tx,ty=tip(sp,1); return ox+tx*s2,oy+ty*s2
 # ------------------------------------------------ adereços

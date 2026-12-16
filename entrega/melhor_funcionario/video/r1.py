@@ -3,8 +3,9 @@ import sys,os,math,json,subprocess,random
 from assets import *
 from pxfont import _mask
 from mouth import open_mouth
+import expr as _expr
 import warp
-from warp import JAWF,new_of_old
+from warp import JAWF,new_of_old,VISF
 FPS=30; TEND=52.5
 cl=lambda v,a=0,b=1:max(a,min(b,v))
 def K(t,k): return kf(t,k)
@@ -56,7 +57,7 @@ def _small_badge():
     return _SB[0]
 def draw(im,who,x,fy,s=S0,flip=False,alpha=255,rot=0,sq=1.0,**kw):
     _sp=kw.pop('_sp',None); _nohat=(kw.get('hat',True) is False)
-    _j=JAWF({'freddy':'F','bonnie':'B','chica':'C','foxy':'X'}.get(who,'?'))
+    _j=VISF({'freddy':'F','bonnie':'B','chica':'C','foxy':'X'}.get(who,'?'),warp.CUR.get('t',0))
     _lv=_j or 0
     if _j is not None: kw['jaw']=0
     if who=='foxy':
@@ -70,10 +71,12 @@ def draw(im,who,x,fy,s=S0,flip=False,alpha=255,rot=0,sq=1.0,**kw):
     if _sp is not None: sp=_sp
     _tn=warp.CUR.get('t',0)                                      # vida: respiração leve sempre; quem fala balança e salta nas sílabas fortes
     if sq==1.0 and who in ('freddy','bonnie','chica','foxy','golden'): sq=1+.010*math.sin(_tn*5.0+len(who)*1.7)
-    if _lv:
-        fy=fy-min(_lv,3)*.55*s
+    if _j is not None and _j[1]:
+        fy=fy-min(_j[1],3)*.55*s
         if rot==0: rot=1.3*math.sin(_tn*16.0+len(who))
-    if _lv and who in ('freddy','bonnie','chica','foxy'): sp=open_mouth(sp,who,_lv)
+    _ex=kw_expr if False else warp.EXPR_AT({'freddy':'F','bonnie':'B','chica':'C','foxy':'X'}.get(who,'?'),warp.CUR.get('t',0))
+    if _ex and who in ('freddy','bonnie','chica','foxy'): sp=_expr.apply(sp,who,_ex)
+    if _j is not None and who in ('freddy','bonnie','chica','foxy'): sp=open_mouth(sp,who,_j)
     if _nohat and who=='freddy':                                   # o parâmetro hat do sprite é ignorado: apaga o chapéu do desenho (guia 22)
         sp=sp.copy(); _d=ImageDraw.Draw(sp)
         _d.rectangle([59,5,82,28],fill=(0,0,0,0)); _d.rectangle([52,29,89,34],fill=(0,0,0,0))     # tira só a copa e a aba (orelhas ficam inteiras)
