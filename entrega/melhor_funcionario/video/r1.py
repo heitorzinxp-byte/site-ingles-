@@ -79,7 +79,7 @@ def drawkid(im,x,fy,s=1.0,flip=False,**kw):
     sp=sc(sp,s); im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height)))
 # ------------------------------------------------ roteiro: legendas
 _OLD=[(14.7,18.4,"","Bem-vindo à família. Daqui ninguém vai embora.",'F'),(18.7,20.8,"","PARABÉNS PRA VOCÊ!",'B'),
-(21.0,22.4,"","Não é meu aniversário.",'M'),(23.9,24.9,"","Entregue.",'X'),(45.0,47.0,"","É AQUI, GENTE!",'M')]
+(21.0,22.7,"","Não é meu aniversário.",'M'),(23.9,25.2,"","Está entregue.",'X'),(45.0,46.4,"","É AQUI, GENTE!",'M')]
 CAP=[(2.0,3.3,"","Quatro funcionários,",'G'),(3.55,4.3,"","um troféu,",'G'),(4.6,5.5,"","uma regra.",'G'),
 (5.65,8.1,"","Não assustem o cliente até a morte.",'G'),(8.35,9.3,"","Quem merece?",'G'),
 (9.5,12.0,"","Eu tenho postura de gerente,",'F'),(12.4,14.9,"","na Fazbear você é família.",'F'),

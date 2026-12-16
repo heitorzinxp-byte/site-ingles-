@@ -14,7 +14,9 @@ V='/tmp/claude-0/s/519464560504/scratchpad/fn7/voz/'
 # (arquivo, corte ini, corte fim, início no vídeo novo, quem)
 VOZ=[('gold.mp3',0,3.5,2.0,'G'),('gold.mp3',3.75,6.2,5.65,'G'),('gold.mp3',6.6,7.5,8.35,'G'),
  ('freddy.mp3',0,5.4,9.5,'F'),('foxy.mp3',0,3.97,15.1,'X'),('bonnie.mp3',0,2.6,19.35,'B'),('chica.mp3',0,4.36,22.2,'C'),
- ('gold.mp3',7.98,9.7,26.95,'G'),('gold.mp3',10.1,14.75,61.6,'G')]
+ ('gold.mp3',7.98,9.7,26.95,'G'),('gold.mp3',10.1,14.75,61.6,'G'),
+ ('freddy2.mp3',0,3.55,29.2,'F'),('bonnie2.mp3',0,1.65,33.2,'B'),('crianca2.mp3',0,1.8,35.5,'M'),
+ ('foxy2.mp3',0,1.31,38.4,'X'),('crianca2.mp3',1.85,3.1,59.5,'M')]
 SR=44100
 def _load(f,a,b):
     r=subprocess.run(['ffmpeg','-v','error','-ss',str(a),'-t',str(b-a),'-i',V+f,'-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True).stdout
