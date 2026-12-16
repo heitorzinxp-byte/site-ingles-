@@ -24,7 +24,7 @@ def hat_black(t):
             y=330+(i%4)*6; d.line([60+i*14,y,66+i*14,y+3],fill=(180,30,30),width=1)
     return im
 def hatprop(im,x,y,k=1.0,rot=0):
-    d=ImageDraw.Draw(im); d.rectangle([x-8*k,y-18*k,x+8*k,y],fill=(24,22,30),outline=(70,70,80)); d.ellipse([x-14*k,y-4*k,x+14*k,y+4*k],fill=(24,22,30),outline=(70,70,80)); d.rectangle([x-8*k,y-6*k,x+8*k,y-3*k],fill=(70,40,40))
+    d=ImageDraw.Draw(im); d.rectangle([x-8*k,y-18*k,x+8*k,y],fill=(40,36,48),outline=(88,82,100)); d.ellipse([x-14*k,y-4*k,x+14*k,y+4*k],fill=(40,36,48),outline=(88,82,100)); d.rectangle([x-8*k,y-6*k,x+8*k,y-3*k],fill=(70,40,40))
 def golden_face(t):
     """41–43.5: rosto do Golden Freddy ocupando a tela; Freddy escondendo a caneta atrás"""
     im=Image.new('RGBA',(W,H),(6,5,8,255)); d=ImageDraw.Draw(im)

@@ -1,7 +1,13 @@
 from r1 import *
 import random
 def vw(im,z,cx,cy,shake=(0,0)):
-    cw,ch=W/z,H/z; x0=cl(cx-cw/2,0,W-cw)+shake[0]/z; y0=cl(cy-ch/2,0,H-ch)+shake[1]/z
+    """câmera: a TELA vai até o falante (pode passar da borda do cenário; o excedente repete a borda, mais escuro)"""
+    cw,ch=W/z,H/z; x0=cx-cw/2+shake[0]/z; y0=cl(cy-ch/2,0,H-ch)+shake[1]/z
+    pad=int(cw)+4
+    if x0<0 or x0+cw>W:
+        a=np.array(im.convert('RGBA')); a=np.pad(a,((0,0),(pad,pad),(0,0)),mode='edge').astype(float)
+        k=np.ones(a.shape[1]); ramp=np.linspace(.78,.42,pad); k[:pad]=ramp[::-1]; k[-pad:]=ramp
+        a[...,:3]*=k[None,:,None]; im=Image.fromarray(a.astype(np.uint8),'RGBA'); x0+=pad
     return im.crop((int(x0),int(y0),int(x0+cw),int(y0+ch))).resize((1080,1920),Image.NEAREST)
 def stat(out,t,t0,dur,seed=0):
     if not (t0<=t<t0+dur): return

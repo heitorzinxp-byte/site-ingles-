@@ -5,7 +5,7 @@ def _gold_clean(**kw):
     from mouth import open_mouth
     _jl=kw.pop('jaw',0); _ex=kw.pop('expr',None); sp=_g0(jaw=0,**kw)
     import expr as _e; sp=_e.apply(sp,'gold',_ex)
-    if kw.get('arm',0) in (1,4):
+    if False:
         A=np.array(sp)
         for y in range(112,138):
             row=A[y,:,3]>0; run=False; gap=0
@@ -56,21 +56,16 @@ def kidd(im,x,fy,s=1.0,v=0,flip=False,**kw):
 # ------------------------------------------------ Golden sentado (erro 05)
 @functools.lru_cache(maxsize=600)
 def gold_sit(arm=0,jaw=0,tilt=0,blink=False,expr=None):
-    """Golden sentado (peça única): barriga inteira e redonda, SEM coxa; dois joelhos pequenos e separados com contorno preto; canelas curtas até o pé"""
-    sp=gold(arm=arm,jaw=jaw,tilt=tilt,blink=blink,expr=expr); a=np.array(sp); off=22
-    body=tuple(int(v) for v in a[128,44,:3]); patch=tuple(int(v) for v in a[135,62,:3]); leg=tuple(int(v) for v in np.median(a[155:178,50:62][a[155:178,50:62,3]>0][:,:3],axis=0)) if (a[155:178,50:62,3]>0).any() else (190,160,60)
-    dk=(20,14,8); legd=tuple(max(0,c-45) for c in leg); hi=tuple(min(255,c+40) for c in leg)
+    """Golden V2 sentado: tronco/cabeça/braços do sprite novo (descidos 22 px), dois joelhos redondos e grandes, canelas curtas, pés do próprio sprite"""
+    sp=gold(arm=arm,jaw=jaw,tilt=tilt,blink=blink,expr=expr); off=22
+    leg=(166,138,18,255); legd=(110,90,10,255); hi=(210,182,60,255); dk=(18,12,4,255)
     L=Image.new('RGBA',(140,200),(0,0,0,0)); d=ImageDraw.Draw(L)
-    d.ellipse([47,95+off,93,150+off],fill=body)                                   # fundo da barriga (a parte de cima vem do sprite)
-    d.ellipse([57,111+off,83,146+off],fill=patch)
-    L.alpha_composite(sp.crop((0,0,140,92)),(0,off)); L.alpha_composite(sp.crop((0,92,140,148)).resize((112,50),Image.NEAREST),(14,92+off))                              # tronco, cabeça, chapéu, braços: iguais ao sprite
-    o=Image.new('RGBA',(140,200),(0,0,0,0)); od=ImageDraw.Draw(o); od.ellipse([47,95+off,93,150+off],outline=dk,width=2); od.ellipse([57,111+off,83,146+off],outline=dk,width=1)
-    ob=np.array(o); ob[:143+off]=0; L.alpha_composite(Image.fromarray(ob))          # contorno só da parte de baixo da barriga
+    L.alpha_composite(sp.crop((0,0,140,150)),(0,off))
     d=ImageDraw.Draw(L)
-    for cx in (59,81):                                                             # joelhos grandes que se encostam (guia 01), sem canela fininha
-        d.rectangle([cx-7,178,cx+7,188],fill=legd,outline=dk)
-        d.ellipse([cx-11,160,cx+11,182],fill=leg,outline=dk,width=2); d.ellipse([cx-6,163,cx-2,167],fill=hi)
-    feet=sp.crop((38,181,94,191)).resize((72,13),Image.NEAREST); L.alpha_composite(feet,(34,186))   # pés grandes, encostados
+    for cx in (58,82):
+        d.rectangle([cx-7,180,cx+7,190],fill=legd,outline=dk)
+        d.ellipse([cx-12,160,cx+12,184],fill=leg,outline=dk,width=2); d.ellipse([cx-7,164,cx-3,168],fill=hi)
+    feet=sp.crop((44,181,96,192)).resize((72,13),Image.NEAREST); L.alpha_composite(feet,(34,187))
     return L
 def tip(sp,side=1):
     """ponta (x,y) do ponto mais à direita (side=1) ou esquerda (-1) do sprite"""

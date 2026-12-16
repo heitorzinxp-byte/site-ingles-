@@ -27,12 +27,8 @@ def _g(n):
         col=np.median(ref[m][:,:3],axis=0).astype(np.uint8); sub[dark,:3]=col; sub[dark,3]=255
     return Image.fromarray(a)
 def gold(arm=0,jaw=0,lean=0,crouch=0,tilt=0,blink=False):
-    """arm 0 neutro, 1 aponta, 2 mão no peito, 3 aponta longe, 4 acena, 5 braço baixo; jaw>0 boca/olhos abertos; tilt cabeça inclinada"""
-    n={0:'C0',1:'D2',2:'D1',3:'D3',4:'B0',5:'D5'}[arm]
-    if arm==0 and tilt: n='E2'
-    if arm==0 and jaw: n='E3'
-    if arm==0 and blink: n='C2'
-    return _g(n)
+    """Golden Freddy V2 (redesenhado da referência): arm 0 neutro, 1 oferece, 2 mão no peito, 3 aponta longe, 4 acena, 5 braço baixo"""
+    import goldnew; return goldnew.golden(arm,tilt,bool(blink))
 # ---------------- Menino do Boné Verde (56x84) ----------------
 SK=(238,190,150); CAPG=((20,90,40),(40,150,70),(90,210,110)); SH=((170,70,20),(230,120,40),(255,170,80)); PN=((24,40,92),(40,70,150),(70,110,200))
 @functools.lru_cache(maxsize=800)
