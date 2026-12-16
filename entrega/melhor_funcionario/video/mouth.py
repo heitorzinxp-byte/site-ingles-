@@ -1,29 +1,52 @@
-"""Boca por visema: A (aberta), E (larga), I (fina), O/U (redonda), M (lábios fechados). Mandíbula desce com a voz."""
+"""Boca V10 — desenhada DENTRO do rosto, medida pixel a pixel em cada sprite.
+Freddy/Bonnie/Golden: cavidade dentro do focinho (dentes de cima ficam). Chica/Foxy: a mandíbula real desce.
+Visemas: a e i o u m (+ nível 0-4 pela voz)."""
 from PIL import Image,ImageDraw
-BOX={'freddy':(54,88,63,74),'bonnie':(55,86,62,67),'chica':(56,86,57,68),'foxy':(52,86,66,76),'gold':(54,88,84,92)}
-DROP=[0,2,4,6,9]
-DARK=(26,8,12,255); TONG=(168,52,66,255)
-def _jaw(sp,box,d,who,tongue=True,narrow=0):
-    x0,x1,ym,yc=box; strip=sp.crop((x0,ym,x1,yc+1)); dk=ImageDraw.Draw(sp)
-    dk.rectangle([x0+3+narrow,ym,x1-4-narrow,ym+d-1],fill=DARK); sp.alpha_composite(strip,(x0,ym+d))
-    if tongue and d>=4: cx=(x0+x1)//2; dk.ellipse([cx-7+narrow//2,ym+d-3,cx+6-narrow//2,ym+d+1],fill=TONG)
+DARK=(30,9,14,255); TONG=(190,72,88,255); WHITE=(244,240,226,255); LINE=(70,40,24,255)
+# ---- cavidade no focinho: (x_esq,x_dir,y_topo,y_max, cor_do_focinho, cor_contorno)
+CAV={'freddy':(56,82,60,72,(216,166,118,255),(88,52,28,255)),
+     'bonnie':(57,83,51,62,(156,146,204,255),(60,44,104,255)),
+     'gold':(60,84,84,92,(143,109,31,255),(20,13,6,255))}
+H_A=[0,3,5,8,10]; H_E=[0,2,3,4,4]; H_I=[0,1,2,3,3]; H_O=[0,3,5,7,8]; H_U=[0,2,4,5,6]
+def _cav(sp,who,sh,lv):
+    xa,xb,yt,ym,fill,ol=CAV[who]; cx=(xa+xb)//2; maxh=ym-yt
+    d=ImageDraw.Draw(sp)
+    if sh=='m':                                  # lábios fechados: apaga os dentes e marca a boca
+        d.rectangle([xa-1,yt-1,xb,yt+3],fill=fill); d.line([cx-9,yt+1,cx+9,yt+1],fill=ol,width=1)
+        d.point((cx-10,yt),fill=ol); d.point((cx+10,yt),fill=ol); return
+    hw,H={'a':(11,H_A),'e':(13,H_E),'i':(12,H_I),'o':(5,H_O),'u':(4,H_U)}[sh]
+    h=min(maxh,H[min(4,lv)])
+    if h<=0: return
+    d.rectangle([xa-1,yt-1,xb,yt+maxh],fill=fill)               # apaga os dentes originais
+    box=[cx-hw,yt,cx+hw,yt+h]
+    if sh in 'ou':
+        d.ellipse([box[0]-1,box[1]-1,box[2]+1,box[3]+1],fill=ol); d.ellipse(box,fill=DARK)
+    else:
+        d.rounded_rectangle([box[0]-1,box[1]-1,box[2]+1,box[3]+1],3,fill=ol); d.rounded_rectangle(box,2,fill=DARK)
+        if h>=2:                                                # dentes de cima, com os vãos de sempre
+            d.rectangle([box[0]+1,box[1],box[2]-1,box[1]+min(2,h-1)],fill=WHITE)
+            for gx in range(box[0]+5,box[2]-2,5): d.line([gx,box[1],gx,box[1]+min(2,h-1)],fill=(150,140,120,255))
+    if h>=6 and sh in 'aoe': d.ellipse([cx-hw+3,yt+h-3,cx+hw-3,yt+h+1],fill=TONG)
+# ---- mandíbula real: (x_esq,x_dir,y_inicio_da_tira,y_fim_da_tira,dmax)
+JAW={'chica':(59,82,59,65,5),'foxy':(57,83,67,74,6)}
+def _jaw(sp,who,sh,lv):
+    xa,xb,ys,ye,dm=JAW[who]; cx=(xa+xb)//2
+    d=ImageDraw.Draw(sp)
+    if sh=='m':
+        d.line([xa+3,ys,xb-3,ys],fill=DARK,width=1); return
+    k={'a':1.0,'e':.55,'i':.4,'o':.8,'u':.6}[sh]; d_=max(0,min(dm,int(round([0,2,3.5,5,6][min(4,lv)]*k))))
+    if d_<=0: return
+    strip=sp.crop((xa,ys,xb+1,ye+1)); d.rectangle([xa+2,ys,xb-2,ys+d_-1],fill=DARK)
+    sp.alpha_composite(strip,(xa,ys+d_))
+    if d_>=3: d.ellipse([cx-6,ys+d_-2,cx+5,ys+d_+1],fill=TONG)
 def open_mouth(sp,who,lv):
     sh='a'
     if isinstance(lv,tuple): sh,lv=lv
-    if who not in BOX: return sp
-    if sh=='m' or (not lv and sh=='a'):
-        if sh!='m': return sp
-    x0,x1,ym,yc=BOX[who]; cx=(x0+x1)//2; sp=sp.copy(); dk=ImageDraw.Draw(sp)
-    d=DROP[min(4,lv)]
-    if who=='bonnie': d=min(d,5)
-    if sh=='m':                                   # B/M/P: lábios apertados
-        dk.rectangle([cx-9,ym+2,cx+8,ym+3],fill=DARK); return sp
-    if sh in ('o','u'):                           # boca redonda
-        r=4 if sh=='u' else 5; h=max(4,d+1)
-        dk.ellipse([cx-r-1,ym-1,cx+r,ym+h+1],fill=(10,3,5,255)); dk.ellipse([cx-r,ym,cx+r-1,ym+h],fill=DARK)
-        if h>=5: dk.ellipse([cx-r+2,ym+h-2,cx+r-3,ym+h],fill=TONG)
-        return sp
-    if sh=='i': _jaw(sp,BOX[who],max(1,int(d*.45)),who,tongue=False); return sp
-    if sh=='e': _jaw(sp,BOX[who],max(1,int(d*.6)),who,tongue=False); return sp
-    if d: _jaw(sp,BOX[who],d,who)
+    if who in CAV: need=(sh=='m') or lv>0
+    elif who in JAW: need=(sh=='m') or lv>0
+    else: return sp
+    if not need: return sp
+    sp=sp.copy()
+    if who in CAV: _cav(sp,who,sh,lv)
+    else: _jaw(sp,who,sh,lv)
     return sp

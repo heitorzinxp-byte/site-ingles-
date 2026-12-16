@@ -147,6 +147,18 @@ def speaker(tn):
         if link_n and tn<nxt[0]-.1:
             return w,nxt[2],sm((tn-end)/.35),1.0
     return None,None,0.0,0.0
+_CWT={}
+def _cap_words(c):
+    """tempos (início) de cada palavra da legenda, alinhados às palavras transcritas da fala"""
+    k=(c[0],c[3])
+    if k in _CWT: return _CWT[k]
+    toks=c[3].split(); who=c[4]
+    warp._vis_load()
+    ws=[(a,b) for w,a,b,seq in warp._VW if w==who and c[0]-.15<=a<=c[1]+.15]
+    n=len(toks); m=len(ws)
+    if m==0: st=[c[0]+(c[1]-c[0])*i/max(1,n) for i in range(n)]
+    else: st=[ws[min(m-1,int(i*m/n))][0] for i in range(n)]
+    _CWT[k]=st; return st
 def caption(out,t):
     """legenda em pixel art com caixa escura (85%), letra grande (escala 5) e etiqueta colorida do falante"""
     c=next((c for c in CAP if c[0]<=t<c[1]),None)
@@ -159,7 +171,14 @@ def caption(out,t):
     for (a,b,c_,e_) in ((xl+q,yt,xr-q,yb),(xl,yt+q,xr,yb-q)): d.rectangle([a,b,c_,e_],fill=(14,9,22,217))
     d.rectangle([xl+q,yt,xr-q,yt+3],fill=(*tc,255)); d.rectangle([xl+q,yb-3,xr-q,yb],fill=(*tc,255)); d.rectangle([xl,yt+q,xl+3,yb-q],fill=(*tc,255)); d.rectangle([xr-3,yt+q,xr,yb-q],fill=(*tc,255))
     tm=Image.fromarray((m*255).astype('uint8'),'L').resize((tw,th),Image.NEAREST); tx0=cx-tw//2; ty0=yt+pady
-    L.paste((0,0,0,255),(tx0+ps//2+1,ty0+ps//2+1),tm); L.paste((255,244,214,255),(tx0,ty0),tm)
+    L.paste((0,0,0,255),(tx0+ps//2+1,ty0+ps//2+1),tm); L.paste((150,140,128,255),(tx0,ty0),tm)       # letras que ainda não foram ditas, apagadas
+    st=_cap_words(c); toks=tx.split(); cur=max([i for i,a in enumerate(st) if a<=t+.02] or [0]); pos=0
+    for i,wd in enumerate(toks):
+        xs=_mask(tx[:pos],1).shape[1]+(1 if pos else 0) if pos else 0; xe=xs+_mask(wd,1).shape[1]
+        if i<=cur:
+            sub=Image.fromarray((m[:,xs:xe]*255).astype('uint8'),'L').resize(((xe-xs)*ps,th),Image.NEAREST)
+            L.paste((255,214,64,255) if i==cur else (255,244,214,255),(tx0+xs*ps,ty0),sub)
+        pos+=len(wd)+1
     for i_,ch_ in enumerate(txt):                                       # cedilha desenhada à mão (a fonte pixel não tem Ç)
         if ch_ in 'Çç':
             xc=tx0+(_mask(tx[:i_],1).shape[1]+(1 if i_ else 0)+2)*ps; yc=ty0+(h0-2)*ps

@@ -32,6 +32,9 @@ def apply(sp,who,name):
     g=G[who]; sp=sp.copy(); d=ImageDraw.Draw(sp); L,R=g['e']; fur=g['fur']+(255,); br=g['br']+(255,); cx,my,hw=g['m']; DK=mouth.DARK
     big=who!='kid'; th=3 if big else 2; lf={'freddy':0,'bonnie':2,'chica':2,'foxy':2,'gold':1,'kid':-2}[who]
     def mouth_line(curve,w=hw,thick=2):
+        nonlocal sp,d
+        if who!='kid':
+            sp=mouth.open_mouth(sp,who,('e',3) if curve>0 else ('m',0)); d=ImageDraw.Draw(sp); return
         if curve>0: d.arc([cx-w,my-curve-2,cx+w,my+curve+2],25,155,fill=DK,width=thick)
         elif curve<0: d.arc([cx-w,my+curve,cx+w,my-curve+6],205,335,fill=DK,width=thick)
         else: d.rectangle([cx-w,my,cx+w,my+thick-1],fill=DK)
@@ -56,10 +59,12 @@ def apply(sp,who,name):
     elif name=='malicioso':
         for e in (L,R): _lid(d,e,fur,br,.46)
         _brow(d,L,br,-2,2,1,th,lf); _brow(d,R,br,-2,2,-1,th,lf)
-        d.arc([cx-hw-1,my-5,cx+hw+1,my+7],15,165,fill=DK,width=2); d.rectangle([cx+hw-2,my-1,cx+hw,my+1],fill=DK)
+        if who!='kid': sp=mouth.open_mouth(sp,who,('e',2)); d=ImageDraw.Draw(sp)
+        else: d.arc([cx-hw-1,my-5,cx+hw+1,my+7],15,165,fill=DK,width=2); d.rectangle([cx+hw-2,my-1,cx+hw,my+1],fill=DK)
     elif name=='desconfiado':
         _lid(d,L,fur,br,.5); _lid(d,R,fur,br,.4); _brow(d,L,br,0,0,1,th,lf); _brow(d,R,br,-3,-4,-1,th,lf+2)
-        d.line([cx-hw+2,my+1,cx+hw-4,my],fill=DK,width=2)
+        if who!='kid': sp=mouth.open_mouth(sp,who,('m',0)); d=ImageDraw.Draw(sp)
+        else: d.line([cx-hw+2,my+1,cx+hw-4,my],fill=DK,width=2)
     elif name=='vergonha':
         for e in (L,R): _lid(d,e,fur,br,.22); _blush(d,e)
         _brow(d,L,br,2,-2,1,th,lf+2); _brow(d,R,br,2,-2,-1,th,lf+2); d.arc([cx-hw+3,my-1,cx+hw-3,my+5],200,340,fill=DK,width=1) if False else mouth_line(-1,hw-4,1)

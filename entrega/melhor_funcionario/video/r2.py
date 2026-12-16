@@ -71,6 +71,8 @@ def frame(t,tn=None):
     if 38.0<=t<38.5:                                           # luz REC piscando maior (no lugar da bola do teto)
         dd=ImageDraw.Draw(im); r_=9 if int(t*10)%2==0 else 5; dd.ellipse([W-18-r_,12-r_,W-18+r_,12+r_],fill=(235,30,30))
     z,cx,cy=K(t,CZ); z*=dolly(tn)
+    _p=[tn-c[0] for c in CAP if 0<=tn-c[0]<.3]
+    if _p: z*=1+.055*math.exp(-_p[0]/.09)*(1-_p[0]/.3)                 # soco de zoom no início de cada fala (ritmo)
     if cam in (1,2) and not (44.0<=t<44.35):
         wa,wb,mx,sk=speaker(tn)
         if sk>0 and wa in warp.POS and wb in warp.POS:
@@ -96,7 +98,7 @@ if __name__=='__main__':
     if len(sys.argv)>1 and sys.argv[1]=='frames':
         for a in sys.argv[2:]: frame_new(float(a)).convert('RGB').save(f'g_{a}.png')
     else:
-        cmd=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','v8.mp4']
+        cmd=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','v10.mp4']
         p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
         for i in range(int(TEND*FPS)): p.stdin.write(frame_new(i/FPS).convert('RGB').tobytes())
         p.stdin.close(); p.wait(); print('ok')
