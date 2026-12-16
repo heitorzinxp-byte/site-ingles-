@@ -29,19 +29,19 @@ def salao(t):
     GTX,GTY=gtip(); TRX,TRY=GTX-3,GTY-8
     XH=TRX+32*S0+3                                              # x do Foxy com a ponta do gancho sobre o troféu
     def P():
-        if t<1.5: return dict(F=(44,0),B=(100,0),C=(158,0),X=(214,0))
-        if t<2.0:
-            u=ease((t-1.5)/.45); j=-math.sin(u*math.pi)*26
-            return dict(F=(lerp(44,30,u),j),B=(lerp(100,72,u),j),C=(lerp(158,238,u),j),X=(lerp(214,284,u),j))
-        p=dict(F=(30,0),B=(72,0),C=(238,0),X=(284,0))
+        if t<1.0: return dict(F=(44,0),B=(100,0),C=(158,0),X=(214,0))
+        if t<1.6:
+            u=ease((t-1.0)/.55); j=-math.sin(u*math.pi)*26
+            return dict(F=(lerp(44,34,u),j),B=(lerp(100,80,u),j),C=(lerp(158,200,u),j),X=(lerp(214,250,u),j))
+        p=dict(F=(34,0),B=(80,0),C=(200,0),X=(250,0))
         if t>=6.6:
-            u=ease((t-6.6)/.25); p['B']=(lerp(72,56,u),0); p['F']=(lerp(30,20,u),0)    # Bonnie recua para a esquerda, longe do Golden (guia 05)
+            u=ease((t-6.6)/.25); p['B']=(lerp(80,64,u),0); p['F']=(lerp(34,30,u),0)    # Bonnie recua para a esquerda, longe do Golden (guia 05)
         if 8.0<=t<10.55:
-            u1=ease((t-8.0)/.3); p['C']=(lerp(238,345,u1),0)                        # Chica sai do quadro ANTES de a câmera chegar no Foxy (guia 05)
+            u1=ease((t-8.0)/.3); p['C']=(lerp(200,345,u1),0)                        # Chica sai do quadro ANTES de a câmera chegar no Foxy (guia 05)
         if t>=10.55:
-            u1=ease((t-10.55)/.35); p['C']=(lerp(345,238,u1),0)
+            u1=ease((t-10.55)/.35); p['C']=(lerp(345,200,u1),0)
         if t>=8.5:
-            u=ease((t-8.5)/.45); p['X']=(lerp(284,XH,u),0)
+            u=ease((t-8.5)/.45); p['X']=(lerp(250,XH,u),0)
         if 9.3<=t<9.9:
             u=math.sin((t-9.3)/.6*math.pi); p['X']=(XH+7*u,0)                  # puxão no troféu
         if t>=10.2:
@@ -61,7 +61,7 @@ def salao(t):
     point=4.95<=t<5.55
     for w,k in (('F','freddy'),('B','bonnie'),('C','chica'),('X','foxy')):
         x,dy=p[w]; args={}; yy=FY+dy
-        if t<1.5: args=dict(tilt=-3,crouch=2) if w!='X' else dict(tilt=-3,crouch=2)
+        if t<1.6: args=dict(tilt=-3,crouch=2)
         elif point:
             args={'F':dict(tilt=4),'B':dict(tilt=-4),'C':dict(tilt=4),'X':dict(hook=1,lean=3)}[w]
         if w=='F' and 6.5<=t<8.4: args=dict(arm=2)                    # mão esquerda no próprio peito; braço esticado fica fora do quadro (espelhado)
