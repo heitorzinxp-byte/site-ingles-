@@ -66,7 +66,7 @@ def shhh(t):
         u=ease((t-39.4)/.3); E=(lerp(S[0]+30,ox+150*s,u),lerp(S[1]+120,oy+140*s,u)); W=(lerp(mx+120,mx+12,u),lerp(my+160,my+44,u))
         if t>=39.85:                                             # a mão sobe até a aba do chapéu
             v=ease(cl((t-39.85)/.15)); hb=(135+110,oy+36*s+10); W=(lerp(mx+12,hb[0],v),lerp(my+44,hb[1],v)); E=(lerp(ox+150*s,ox+185*s,v),lerp(oy+140*s,oy+90*s,v))
-        fc=tuple(int(c) for c in np.array(spr('freddy',arm=0))[95,24,:3]); fd=(34,22,12)
+        fc=(138,82,38); fd=(30,18,10)
         capsule(im,[S,E,W],42,fc,fd)
         d.ellipse([W[0]-26,W[1]-22,W[0]+26,W[1]+30],fill=fc,outline=fd,width=4)                         # punho
         if t<39.85: d.rounded_rectangle([W[0]-9,W[1]-56,W[0]+9,W[1]-8],8,fill=FUR,outline=FURD,width=4)   # só o indicador esticado, encostado na boca
@@ -92,13 +92,13 @@ def golden_face(t):
         u=ease(cl((t-41.0)/.5)); hatprop(im,135,lerp(150,-120,u),8.0)
         return im
     chair_high(im,225,FY)
-    dark_over=Image.new('RGBA',(W,H),(0,0,0,70)); k=2.0; gx=88; gfy=520
+    dark_over=Image.new('RGBA',(W,H),(0,0,0,70)); k=.95; gx=88; gfy=448
     arm=1 if t<42.5 else 0
     draw(im,'freddy',225,448,.95,hat=(t>=42.4),tilt=-3)
     tx,ty=gdraw(im,gx,gfy,k,sit=False,arm=arm,jaw=(3 if t>=42.6 else 0))
-    if t<42.0: hatprop(im,tx-8,ty+2,2.2)
+    if t<42.0: hatprop(im,tx-8,ty+2,1.05)
     elif t<42.4:
-        u=ease((t-42.0)/.4); hatprop(im,lerp(tx-8,225,u),lerp(ty+2,448-188*.95+20,u),lerp(2.2,1.5,u))
+        u=ease((t-42.0)/.4); hatprop(im,lerp(tx-8,225,u),lerp(ty+2,448-188*.95+20,u),lerp(1.05,1.5,u))
     im.alpha_composite(dark_over)
     return im
 # ------------------------------------------------ 43.5–52: balcão, porta, multidão
@@ -124,6 +124,8 @@ def door(t):
     for x_ in range(196,233):                                   # repete a coluna limpa da placa e do batente por cima do círculo (guia 25)
         for y_ in range(84,140): im.putpixel((x_,y_),im.getpixel((190,y_)))
     wl=im.getpixel((250,70)); d.rectangle([233,84,244,96],fill=wl)
+    for x_ in range(212,236):                                   # peça azul no topo do batente (guia 24): refaz a madeira copiando a coluna logo abaixo
+        for y_ in range(130,142): im.putpixel((x_,y_),im.getpixel((x_,143)) if x_>=219 else im.getpixel((x_,129)) if y_<132 else im.getpixel((x_,143)))
     if t<45.0: return im
     d.rectangle([52,132,218,380],fill=(14,16,26))
     u=cl((t-45.0)/.6)
@@ -146,11 +148,11 @@ def door(t):
 def final_scene(t):
     """50.5–52.5: os quatro abraçados no centro, bocas abertas e tremendo; a onda de crianças avança para o balcão; Golden calmo no tampo"""
     im=cam2_base().copy(); tt=min(t,52.0); u=cl((tt-50.5)/1.5)
-    sp=sc(gold_sit(arm=0,jaw=0),.8); im.alpha_composite(sp,(-8,int(262-sp.height*188/200)))
+    sp=sc(gold_sit(arm=0,jaw=0),1.0); im.alpha_composite(sp,(-14,int(262-sp.height*188/200)))
     hug=[('foxy',112),('bonnie',166),('chica',194),('freddy',140)]
     tr=min(t,51.4)
     for k,(w,x0) in enumerate(hug):
-        kw=dict(jaw=3)
+        kw=dict(jaw=7)
         if w!='foxy': kw['arm']=1
         draw(im,w,x0+int(math.sin(tr*60+k*2)*2),340,.66,**kw)
     rs=random.Random(7)

@@ -44,9 +44,10 @@ def tiptoe(t):
     return im
 @functools.lru_cache(maxsize=4)
 def foxrun(step):
-    sp=spr('foxy',run=True,lean=14,step=step,crouch=5).copy(); d=ImageDraw.Draw(sp)
-    d.polygon([(95,96),(105,96),(104,112),(97,112)],fill=(220,60,50),outline=(110,20,20)); d.line([95,96,105,96],fill=(255,255,255))      # copo na mão sem gancho
-    d.ellipse([94,106,106,118],fill=(150,64,50),outline=(60,26,20))                                                                 # dedos por cima do copo
+    """Foxy correndo com o copo NA MÃO do braço livre (copo e mão crescem junto com ele — guia 12)"""
+    sp=spr('foxy',run=True,lean=14,step=step,crouch=5,handsf=(104,112)).copy(); d=ImageDraw.Draw(sp); hx,hy=104+14,112+5
+    d.polygon([(hx-5,hy-15),(hx+5,hy-15),(hx+3,hy+1),(hx-3,hy+1)],fill=(220,60,50),outline=(110,20,20)); d.line([hx-5,hy-15,hx+5,hy-15],fill=(255,255,255))
+    for k in range(3): d.ellipse([hx-5+k*3,hy-4,hx-2+k*3,hy+3],fill=(160,168,180),outline=(70,74,82))                               # dedos metálicos por cima do copo
     return sp
 def cam4s(t):
     im=cam4_base().copy(); sd=ImageDraw.Draw(im); sd.line([(134,221),(136,219)],fill=(150,255,200),width=1)      # acento em SAÍDA

@@ -5,22 +5,18 @@ FPS=30; TEND=warp.TEND
 CZ=[(0,(1.0,135,250)),(1.5,(1.05,135,255)),(2.0,(1.3,135,290)),(2.6,(1.6,135,330)),(3.1,(1.7,135,335)),(3.4,(2.6,165,330)),(4.3,(2.6,165,330)),(4.7,(1.2,135,262)),(5.5,(1.2,135,262)),(5.6,(1.6,135,330)),(6.6,(1.4,110,330)),(7.2,(3.2,46,352)),(7.9,(3.2,46,352)),(8.3,(1.4,135,335)),(10.0,(1.5,120,335)),(11.7,(1.4,150,335)),(12.0,(3.2,230,330)),(13.4,(3.0,230,330)),
 (13.5,(1.5,150,285)),(18.8,(1.5,150,285)),(19.2,(1.5,150,250)),(23.4,(1.5,150,250)),(23.9,(1.5,150,285)),(24.3,(1.9,185,275)),(25.8,(1.9,185,275)),(26.3,(1.5,150,285)),(29.0,(2.0,175,275)),(31.5,(2.0,175,275)),(31.55,(3.2,205,258)),(31.95,(3.2,205,258)),(32.0,(2.0,175,275)),(32.5,(2.0,175,275)),(33.0,(1.6,160,280)),(34.4,(1.6,160,280)),
 (34.5,(1.3,190,350)),(36.0,(1.3,190,350)),(36.55,(1.3,190,350)),(36.6,(1.0,135,240)),(43.4,(1.0,135,240)),(43.5,(1.3,150,290)),(44.0,(1.3,150,290)),(44.35,(1.25,135,120)),(45.0,(1.25,135,120)),(45.1,(1.2,135,300)),(47.0,(1.2,135,300)),(47.1,(1.5,150,300)),(50.4,(1.5,150,300)),(50.5,(1.0,135,240)),(52.5,(1.0,135,240))]
-def note2(out,t,t0,txt,col=(70,170,255),glow=(8,20,50),dur=.65,x=830,y=500):
+def note2(out,t,t0,txt,col=(70,170,255),glow=(8,20,50),dur=.65,x=905,y=250,size=130):
     if not (t0<=t<t0+dur): return
     k=cl((t-t0)/.1); s=1+.5*(1-k)**2; a=1 if t<t0+dur-.12 else (t0+dur-t)/.12
-    L=Image.new('RGBA',(1080,1920),(0,0,0,0)); d=ImageDraw.Draw(L); f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',int(190*s))
+    L=Image.new('RGBA',(1080,1920),(0,0,0,0)); d=ImageDraw.Draw(L); f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',int(size*s))
     d.text((x,y),txt,font=f,fill=(*col,int(255*a)),anchor='mm',stroke_width=9,stroke_fill=(*glow,int(255*a))); out.alpha_composite(L)
 def flash2(out,t,t0,dur,col,amax):
     if t0<=t<t0+dur: out.alpha_composite(Image.new('RGBA',(1080,1920),(*col,int(amax*(1-(t-t0)/dur)))))
 def counter_scene(t):
-    """43.5–45: Golden aperta o botão: a mão desce de cima e o botão achata (guia 32)"""
+    """43.5–45: Golden aperta o botão com o corpo parado (pés no piso xadrez); só o braço sobe e desce (guia 23)"""
     pr=43.65<=t<43.95
     im=counter(t,lit=t>=44.1,press=pr)
-    sp=gold(arm=1); tx,ty=tip(sp,1); s2=.86
-    dy=-14*(1-ease(cl((t-43.5)/.2))) if t<43.7 else 0
-    tgx,tgy=131,247+dy+(3 if pr else 0)
-    x=tgx-tx*s2+70*s2; fy=tgy-ty*s2+188*s2
-    gdraw(im,x,fy,.86,sit=False,arm=1)
+    gdraw(im,88,356,.86,sit=False,arm=(1 if pr else 4))
     return im
 def counter2(t):
     """47–50.4: Freddy segura o papel 10 (inteiro, na altura do peito); crianças chegam em fila e param de costas (guias 20,34,35)"""
@@ -76,16 +72,19 @@ def frame(t,tn=None):
         dd=ImageDraw.Draw(im); r_=9 if int(t*10)%2==0 else 5; dd.ellipse([W-18-r_,12-r_,W-18+r_,12+r_],fill=(235,30,30))
     z,cx,cy=K(t,CZ); z*=dolly(tn)
     if cam in (1,2) and not (44.0<=t<44.35):
-        sw,sk=speaker(tn)
-        if sw in warp.POS and sk>0:
-            px,py=warp.POS[sw]; zt=max(1.85,z); z=z+(zt-z)*sk; cx=cx+(px-cx)*sk; cy=cy+((py+30)-cy)*sk
-    if 44.0<=t<44.35 : z,cx,cy=CZ[34][1]
+        wa,wb,mx,sk=speaker(tn)
+        if sk>0 and wa in warp.POS and wb in warp.POS:
+            pa,pb=warp.POS[wa],warp.POS[wb]; px=pa[0]+(pb[0]-pa[0])*mx; py=pa[1]+(pb[1]-pa[1])*mx
+            zt=max(1.85,z); z=z+(zt-z)*sk; cx=cx+(px-cx)*sk; cy=cy+((py+30)-cy)*sk
+    if 14.5<=t<34.5 and warp.POS:                                    # faixa do alto livre para o medidor: nenhuma cabeça entra nela (guia 10)
+        top=min(py-26 for px,py in warp.POS.values()); sy=(top-cy)*z*4+960
+        if sy<340: cy-=(340-sy)/(z*4)
     sh=(random.Random(int(t*30)).uniform(-5,5),random.Random(int(t*30)+3).uniform(-5,5)) if 45.0<=t<46.2 else (0,0)
     out=vw(im,z,cx,cy,sh).convert('RGBA')
     for t0 in (1.5,13.5,22.5,23.3,34.5,45.0): stat(out,t,t0,.2,int(t0*3))
     flash(out,t,33.6,.2,(255,230,120)); flash(out,t,45.0,.15)
     if 14.5<=t<34.5: hudmeter(out,MS.get('n',0),MS.get('blink',0),t)
-    note2(out,t,18.0,"3"); note2(out,t,22.0,"2"); note2(out,t,25.2,"1"); note2(out,t,33.6,"10",(70,170,255),(255,210,80),dur=.3)
+    note2(out,t,18.0,"3"); note2(out,t,22.0,"2"); note2(out,t,25.2,"1"); note2(out,t,33.6,"10",(70,170,255),(255,210,80),dur=.3,size=130)
     caption(out,tn)
     if 51.4<=t:
         k=cl((t-51.4)/.3); L=Image.new('RGBA',(1080,1920),(0,0,0,0)); d=ImageDraw.Draw(L); f1=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',118); f2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',104)
@@ -97,7 +96,7 @@ if __name__=='__main__':
     if len(sys.argv)>1 and sys.argv[1]=='frames':
         for a in sys.argv[2:]: frame_new(float(a)).convert('RGB').save(f'g_{a}.png')
     else:
-        cmd=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','v6.mp4']
+        cmd=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','v7.mp4']
         p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
         for i in range(int(TEND*FPS)): p.stdin.write(frame_new(i/FPS).convert('RGB').tobytes())
         p.stdin.close(); p.wait(); print('ok')

@@ -32,16 +32,16 @@ def salao(t):
         if t<1.5: return dict(F=(44,0),B=(100,0),C=(158,0),X=(214,0))
         if t<2.0:
             u=ease((t-1.5)/.45); j=-math.sin(u*math.pi)*26
-            return dict(F=(lerp(44,34,u),j),B=(lerp(100,84,u),j),C=(lerp(158,228,u),j),X=(lerp(214,258,u),j))
-        p=dict(F=(34,0),B=(84,0),C=(228,0),X=(258,0))
+            return dict(F=(lerp(44,30,u),j),B=(lerp(100,72,u),j),C=(lerp(158,238,u),j),X=(lerp(214,284,u),j))
+        p=dict(F=(30,0),B=(72,0),C=(238,0),X=(284,0))
         if t>=6.6:
-            u=ease((t-6.6)/.25); p['B']=(lerp(84,64,u),0); p['F']=(lerp(34,22,u),0)    # Bonnie recua para a esquerda, longe do Golden (guia 05)
-        if 8.5<=t<10.55:
-            u1=ease((t-8.5)/.25); p['C']=(lerp(228,345,u1),0)                       # Chica sai do quadro enquanto Foxy chega (guia 04)
+            u=ease((t-6.6)/.25); p['B']=(lerp(72,56,u),0); p['F']=(lerp(30,20,u),0)    # Bonnie recua para a esquerda, longe do Golden (guia 05)
+        if 8.0<=t<10.55:
+            u1=ease((t-8.0)/.3); p['C']=(lerp(238,345,u1),0)                        # Chica sai do quadro ANTES de a câmera chegar no Foxy (guia 05)
         if t>=10.55:
-            u1=ease((t-10.55)/.35); p['C']=(lerp(345,228,u1),0)
+            u1=ease((t-10.55)/.35); p['C']=(lerp(345,238,u1),0)
         if t>=8.5:
-            u=ease((t-8.5)/.45); p['X']=(lerp(258,XH,u),0)
+            u=ease((t-8.5)/.45); p['X']=(lerp(284,XH,u),0)
         if 9.3<=t<9.9:
             u=math.sin((t-9.3)/.6*math.pi); p['X']=(XH+7*u,0)                  # puxão no troféu
         if t>=10.2:
@@ -55,7 +55,7 @@ def salao(t):
         pose=1 if 5.5<=t<6.6 else 4
         def fG():
             tx,ty=gdraw(im,gx,FY,S0,sit=True,arm=pose,jaw=0)
-            if 2.0<=t<13.5: G['tip']=(tx,ty)
+            if 1.5<=t<13.5: G['tip']=(tx,ty)
         A(FY-1,fG)
     G={}
     point=4.95<=t<5.55
@@ -92,7 +92,7 @@ def salao(t):
                 else: guitar_back(im,ox+86*S0,oy+100*S0,k)
             A(yy-.5,fgb)
     def fT():
-        if t<2.0 or t>=13.5 or 'tip' not in G: return
+        if t<1.5 or t>=13.5 or 'tip' not in G: return
         tx,ty=G['tip']; px,py=tx-3,ty-8
         if 8.9<=t<10.2:                                                    # gancho toca o troféu (brilho); a pegada fica na mão do Golden
             if 8.95<=t<9.3 or 9.3<=t<9.9:

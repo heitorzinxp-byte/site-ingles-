@@ -1,6 +1,12 @@
 from s1 import *
 KX,KY=165,283           # menino sentado atrás da mesa (pés em KY; a mesa cobre da cintura para baixo)
 MS={}                   # estado exportado p/ HUD (medidor)
+def kid_arm(im,sh,el,ha):
+    """braço do menino: manga laranja curta no ombro, antebraço de pele reto até UMA mão (guias 09/18)"""
+    d=ImageDraw.Draw(im); m=(sh[0]+(el[0]-sh[0])*.45,sh[1]+(el[1]-sh[1])*.45)
+    d.line([sh,m],fill=SH[0],width=8); d.line([sh,m],fill=SH[1],width=6)
+    d.line([m,el,ha],fill=(150,100,70),width=6,joint='curve'); d.line([m,el,ha],fill=SK,width=4,joint='curve')
+    d.ellipse([ha[0]-4,ha[1]-4,ha[0]+4,ha[1]+4],fill=SK,outline=(150,100,70))
 def table_over(im):
     b=sal(); im.alpha_composite(b.crop((60,246,210,318)),(60,246))
 def dark(im,mask=None,k=.10):
@@ -8,15 +14,24 @@ def dark(im,mask=None,k=.10):
     if mask is not None:
         m=mask[...,None]; a[...,:3]=a[...,:3]*(1-m)+base[...,:3]*m
     return Image.fromarray(np.clip(a,0,255).astype(np.uint8),'RGBA')
-def soda_arc(im,a,b,u,n=24):
-    """jato contínuo e grosso de refrigerante, em arco, da boca do copo até o rosto (guia 12)"""
+def soda_arc(im,a,b,u,n=60):
+    """jato marrom liso saindo da boca do copo em curva até o rosto: fino na saída, mais largo na ponta, com gotas soltas (guia 13)"""
     d=ImageDraw.Draw(im); pts=[]
     for i in range(n+1):
-        s=i/n
-        if s>u: break
-        pts.append((lerp(a[0],b[0],s),lerp(a[1],b[1],s)-math.sin(s*math.pi)*30))
-    if len(pts)>1:
-        d.line(pts,fill=(110,44,12),width=7,joint='curve'); d.line(pts,fill=(170,70,20),width=5,joint='curve'); d.line(pts,fill=(215,120,50),width=2,joint='curve')
+        s_=i/n
+        if s_>u: break
+        if s_<u-.38: continue          # só o trecho da frente: um esguicho em voo, não uma corda
+        pts.append((lerp(a[0],b[0],s_),lerp(a[1],b[1],s_)-4*s_*(1-s_)*(14+max(0,a[1]-b[1])*.18),s_))
+    for x,y,s_ in pts:
+        r=.8+1.4*s_; d.ellipse([x-r-1,y-r-1,x+r+1,y+r+1],fill=(100,40,10))
+    for x,y,s_ in pts:
+        r=.8+1.4*s_; d.ellipse([x-r,y-r,x+r,y+r],fill=(150,66,18))
+    for x,y,s_ in pts[::3]: d.ellipse([x-1.2,y-1.6,x+.2,y-.2],fill=(205,110,44))
+    if pts and u>.25:
+        x,y,_=pts[-1]; rs=random.Random(5)
+        for i in range(6):
+            ang=rs.uniform(0,6.28); rr=rs.uniform(5,11)*min(1,u*1.2); gx=x+math.cos(ang)*rr; gy=y+math.sin(ang)*rr-2
+            d.ellipse([gx-1.2,gy-1.2,gx+1.2,gy+1.2],fill=(150,66,18))
 def reach(im,hand,tgt,col=(228,214,96),dk=(120,100,30),w=7):
     """antebraço que prolonga a mão do sprite até o objeto (pano, boné, prato): peça única ligada à mão"""
     d=ImageDraw.Draw(im); mx=(hand[0]+tgt[0])/2; my=(hand[1]+tgt[1])/2+3
@@ -51,7 +66,7 @@ def mesa(t):
         kw.update(cap=False,hair=1,mouth=(4 if t>=24.6 else 0),eyes=(1 if t>=24.2 else 0),tears=(1 if t>=25.2 else 0))
         if t<24.4: n=4
     elif t<29.0:
-        n=5 if t<27.0 else 3; kw.update(cap=t>=28.3,hair=0 if t>=28.3 else 1,mouth=4 if t<26.7 else 0,eyes=1 if t<27.0 else 0,tears=1 if t<27.4 else 0)
+        n=5 if t<27.0 else 3; kw.update(cap=t>=28.5,hair=0 if t>=28.5 else 1,mouth=4 if t<26.7 else 0,eyes=1 if t<27.0 else 0,tears=1 if t<27.4 else 0)
         blink=1 if t<27.0 else 0
         if 26.6<=t<27.0: n=5
     elif t<32.5:
@@ -77,9 +92,9 @@ def mesa(t):
     table_over(im)
     d=ImageDraw.Draw(im)
     if t<33.9:
-        if kw.get('arms',0)==0:                                       # manga laranja descendo do ombro, antebraço reto e UMA mão apoiada na mesa (guia 09)
+        if kw.get('arms',0)==0:                                       # uma manga curta, antebraço reto e UMA mão apoiada na mesa (guia 09)
             for sx in ((-1,) if 32.5<=t<34.4 else (-1,1)):
-                d.line([kx+sx*10,ky-44,kx+sx*17,245],fill=SH[1],width=6); d.ellipse([kx+sx*17-4,241,kx+sx*17+4,249],fill=SK,outline=(150,100,70))
+                kid_arm(im,(kx+sx*10,ky-44),(kx+sx*15,ky-38),(kx+sx*19,247))
         if t<31.7 and not (29.0<=t) : pass
     d=None
     # ---- boné
@@ -110,7 +125,6 @@ def mesa(t):
             if brot==0:
                 ox,oy,sp=pos('bonnie',bx,by,bs,arm=1,lean=bl); wob=math.sin(t*45)*5 if 19.5<=t<23.0 else 0
                 guitar(im,ox+72*bs,oy+108*bs,14+wob,1.15*bs/.72); hand_paste(im,sp,ox,oy,bs,[(38,80,62,104),(84,80,108,104)])
-                if 19.5<=t<20.4: wv.append((ox,oy,bs))                    # ondas desenhadas por cima do menino (guia 10)
         (F if t<19.5 else A)(by,fB)
     def waves():
         for ox,oy,bs in wv:
@@ -128,41 +142,53 @@ def mesa(t):
         else: u=cl((t-26.1)/.27); fx=lerp(205,-70,ease(u)); fy=FYX; rot=-16*math.sin(min(1,u)*math.pi) if u<1 else 0
         flipf=flipf and t>=23.85
         def fX():
+            hf=(103,126)                                                      # mão livre em repouso (coords do sprite sem espelhar)
+            if 24.25<=t<24.55: u=ease((t-24.25)/.3); hf=(lerp(103,112,u),lerp(126,80,u))
+            elif 24.55<=t<24.95: hf=(112,80)
+            elif 24.95<=t<25.3: u=ease((t-24.95)/.35); hf=(lerp(112,103,u),lerp(80,126,u))
             if run and not flipf: draw(im,'foxy',fx,fy,.7,run=True,lean=14,step=st,crouch=5)
-            else: draw(im,'foxy',fx,fy,.7,flip=flipf,hook=1,step=st,rot=-rot if rot else 0)
+            else: draw(im,'foxy',fx,fy,.7,flip=flipf,hook=1,step=st,rot=-rot if rot else 0,handsf=hf if t>=23.85 else None)
             if t>=23.85 and not rot:
-                ox,oy,sp=pos('foxy',fx,fy,.7,flip=True,hook=1)
-                cx,cy=Hp('foxy',ox,oy,.7,(103,126),True); tl=0
+                ox,oy,sp=pos('foxy',fx,fy,.7,flip=True,hook=1,handsf=hf)
+                cx,cy=Hp('foxy',ox,oy,.7,hf,True); tl=0
                 if t>=24.5: tl=70*ease(cl((t-24.5)/.2))
-                cup2(im,cx,cy-9,1.15,tilt=tl); hand_paste(im,sp,ox,oy,.7,[(95,118,114,136)],flip=True)
-                if 24.6<=t<24.84: soda_arc(im,(cx-6,cy-14),(kx+2,ky-52),cl((t-24.6)/.18))
+                if t>=25.1: tl=70*(1-ease(cl((t-25.1)/.2)))
+                cup2(im,cx,cy-6,1.15,tilt=tl); hand_paste(im,sp,ox,oy,.7,[(int(hf[0])-9,int(hf[1])-3,int(hf[0])+9,int(hf[1])+9)],flip=True)
+                if 24.6<=t<24.95: soda_arc(im,(cx-15,cy-8),(kx+2,ky-44),cl((t-24.6)/.2))
         F(fy-(10 if t>=26.1 else 0),fX)
-    # ---- Chica
-    if 25.7<=t<34.6:
-        cxx=200; cfy=FYC; s=.74; arm=2; fl_=False
-        if t<26.0: cxx=lerp(340,230,ease((t-25.7)/.3)); arm=0; fl_=True
-        elif t<26.5: cxx=lerp(230,200,ease((t-26.0)/.5)); arm=0
-        if 32.0<=t: cxx=lerp(205,340,cl((t-32.2)/.7)); arm=0
-        elif 29.0<=t: cxx=205; arm=1
-        elif 28.6<=t: arm=0
+    # ---- Chica (guias 14–17): ela chega perto da mesa e usa os dois braços do próprio sprite (ombro-cotovelo-mão)
+    if 26.1<=t<34.6:
+        s_c=.74; cxx=212; cfy=FYC
+        if t<26.4: cxx=lerp(340,230,ease((t-26.1)/.3))
+        elif t<26.8: cxx=lerp(230,212,ease((t-26.4)/.4)); cfy=lerp(FYC,332,ease((t-26.4)/.4))
+        else: cfy=332
+        if 32.0<=t: cxx=lerp(212,340,cl((t-32.2)/.7)); cfy=lerp(332,FYC,cl((t-32.0)/.5))
         sqc=1+.05*math.sin(t*25) if 30.0<=t<32.0 else 1.0
-        wip=26.6<=t<28.0; cap_=28.0<=t<28.55
+        wip=26.8<=t<28.0; cap_=27.9<=t<28.55; plate_on=28.85<=t<31.55
         def fC():
-            draw(im,'chica',cxx,cfy,s,arm=arm,sq=sqc,flip=fl_,**(dict(_sp=chica_one()) if (arm==2 and 26.5<=t<28.6) else {}))
-            ox,oy,sp=pos('chica',cxx,cfy,s,arm=arm)
-            hl=Hp('chica',ox,oy,s,(36,62)); 
-            if wip and arm==2:                                           # pano na mão estendida até a bochecha; três esfregadas
-                w_=math.sin((t-26.6)*17)*5; tg=(CHEEK[0]+w_,CHEEK[1]+3); reach(im,hl,tg,col=chica_col(),dk=(14,10,6),w=9); dd=ImageDraw.Draw(im); dd.rectangle([tg[0]-8,tg[1]-6,tg[0]+7,tg[1]+6],fill=(245,245,250),outline=(150,150,165))
-            if cap_ and arm in (0,2):                                    # mão pega o boné na mesa, leva à cabeça (mesmo boné, tamanho final)
-                u=ease(cl((t-28.0)/.35)); hl2=Hp('chica',ox,oy,s,(36,62)); tg=((lerp(183,192,u/.5) if u<.5 else lerp(192,kx,(u-.5)/.5)),(lerp(254,ky-100,u/.5) if u<.5 else lerp(ky-100,ky-84,(u-.5)/.5)))
-                reach(im,hl2,(tg[0],tg[1]+4),col=chica_col(),dk=(14,10,6),w=9); dd=ImageDraw.Draw(im); cap_prop(dd,tg[0],tg[1])
-            if 29.0<=t<31.55:                                            # prato nas duas mãos; vai e volta 2x; um prato só
-                plx,ply=pl_pos(t,cxx,cfy,s,ox,oy); 
-                lh=Hp('chica',ox,oy,s,(52,92)); rh=Hp('chica',ox,oy,s,(96,92))
-                if plx<cxx-12: reach(im,lh,(plx-9,ply)); reach(im,rh,(plx+9,ply))
-                plate(im,plx,ply,1.1,pizza=1.0); hand_paste(im,sp,ox,oy,s,[(42,82,66,104),(78,82,102,104)]) if plx>=cxx-12 else None
+            ox,oy,_sp=pos('chica',cxx,cfy,s_c)
+            S2=lambda p:((p[0]-ox)/s_c,(p[1]-oy)/s_c)                    # tela -> coordenadas do sprite
+            rest=(106,126); lh=(34,126); rh=rest; cloth=None; capp=None; plx=ply=None
+            if wip:
+                w_=math.sin((t-26.8)*19)*4; tgt=(CHEEK[0]+w_*.8,CHEEK[1]+14+abs(w_)*.4); lh=S2(tgt); cloth=tgt         # mão esquerda esfrega a bochecha 3x com o pano
+            if cap_:
+                u=cl((t-27.9)/.65)
+                if u<.3: tgt=(lerp(cxx-30,183,u/.3),lerp(cfy-84,254,u/.3)); lh=S2(tgt); capp=tgt                          # mão desce até o boné na mesa
+                else:
+                    v=(u-.3)/.7; tgt=(lerp(183,CHEEK[0]+6,ease(v)),lerp(254,ky-100,ease(v)) if v<.75 else ky-100); lh=S2(tgt); capp=tgt
+                    if v>=.75:                                                                                          # arremessa: o boné voa e encaixa na cabeça
+                        w2=(v-.75)/.25; capp=(lerp(CHEEK[0]+6,kx,w2),lerp(ky-100,ky-84,w2)-math.sin(w2*math.pi)*12)
+            if plate_on:
+                plx,ply=pl_pos(t,cxx,cfy,s_c,ox,oy); lh=S2((plx-10,ply+1)); rh=S2((plx+10,ply+1))
+            draw(im,'chica',cxx,cfy,s_c,sq=sqc,hands=(lh,rh))
+            dd=ImageDraw.Draw(im)
+            if cloth: dd.rectangle([cloth[0]-6,cloth[1]-9,cloth[0]+6,cloth[1]+4],fill=(245,245,250),outline=(150,150,165)); dd.line([cloth[0]-5,cloth[1]-4,cloth[0]+5,cloth[1]-4],fill=(205,205,220))
+            if capp: cap_prop(dd,capp[0],capp[1])
+            if plate_on:
+                plate(im,plx,ply,1.1,pizza=1.0)
+                hand_paste(im,spr('chica',hands=(lh,rh)),ox,oy,s_c,[(int(lh[0])-8,int(lh[1])-7,int(lh[0])+8,int(lh[1])+8),(int(rh[0])-8,int(rh[1])-7,int(rh[0])+8,int(rh[1])+8)])
             if 31.6<=t<32.2:                                             # uma lágrima
-                ex=ox+60*s; ey=oy+40*s; dd=ImageDraw.Draw(im); dd.polygon([(ex,ey),(ex+1.5,ey+3),(ex,ey+5),(ex-1.5,ey+3)],fill=(140,200,255))
+                ex=ox+60*s_c; ey=oy+40*s_c; dd.polygon([(ex,ey),(ex+1.5,ey+3),(ex,ey+5),(ex-1.5,ey+3)],fill=(140,200,255))
         F(cfy,fC)
     def plz():
         pass
@@ -176,7 +202,7 @@ def mesa(t):
                 elif t<33.1: px_,py_=kx+3,ky-48; pizza_slice(im,px_,py_,.935)
                 else:
                     u=ease(cl((t-33.1)/.3)); px_,py_=lerp(kx+3,kx+16,u),lerp(ky-48,ky-36,u); pizza_bitten(im,px_,py_,.935)
-                dh=ImageDraw.Draw(im); dh.line([kx+10,ky-44,px_+1,py_+11],fill=SH[1],width=6); dh.ellipse([px_-3,py_+8,px_+5,py_+16],fill=SK,outline=(150,100,70))      # uma mão segura a fatia pela borda (guia 19)
+                kid_arm(im,(kx+10,ky-44),(kx+24,ky-34-max(0,(260-py_))*.3),(px_+1,py_+11))      # o braço que já existe sobe dobrado e leva a fatia até a boca (guia 18)
         F(266,fP)
     for fy_,fn in sorted(ops,key=lambda o:o[0]): fn()
     for fy_,fn in sorted(front,key=lambda o:o[0]): fn()

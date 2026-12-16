@@ -1,4 +1,20 @@
 import warp
+import r1 as _r1
+_g0=_r1.gold
+def _gold_clean(**kw):
+    sp=_g0(**kw)
+    if kw.get('arm',0) in (1,4):
+        A=np.array(sp)
+        for y in range(112,138):
+            row=A[y,:,3]>0; run=False; gap=0
+            for x in range(70,125):
+                if row[x]: 
+                    if gap>0 and run: A[y,x:,3]=0; break
+                    run=True; gap=0
+                elif run: gap+=1
+        sp=Image.fromarray(A)
+    return sp
+_r1.gold=_gold_clean; gold=_gold_clean
 """Assets v2: base do salão limpa, menino com variantes, Golden sentado, mãos/adereços."""
 from r1 import *
 from r1b import vw,stat,flash,note
@@ -48,10 +64,10 @@ def gold_sit(arm=0,jaw=0,tilt=0,blink=False):
     o=Image.new('RGBA',(140,200),(0,0,0,0)); od=ImageDraw.Draw(o); od.ellipse([47,95+off,93,150+off],outline=dk,width=2); od.ellipse([57,111+off,83,146+off],outline=dk,width=1)
     ob=np.array(o); ob[:143+off]=0; L.alpha_composite(Image.fromarray(ob))          # contorno só da parte de baixo da barriga
     d=ImageDraw.Draw(L)
-    for cx in (59,80):                                                             # dois joelhos redondos e separados (sem coxa)
-        d.rectangle([cx-3,184,cx+3,193],fill=legd,outline=dk)                       # canela curta e reta
-        d.ellipse([cx-8,170,cx+8,186],fill=leg,outline=dk,width=2); d.ellipse([cx-4,172,cx-1,175],fill=hi)
-    feet=sp.crop((38,181,94,191)); L.alpha_composite(feet,(38,191))                 # pés (do sprite)
+    for cx in (59,81):                                                             # joelhos grandes que se encostam (guia 01), sem canela fininha
+        d.rectangle([cx-7,178,cx+7,188],fill=legd,outline=dk)
+        d.ellipse([cx-11,160,cx+11,182],fill=leg,outline=dk,width=2); d.ellipse([cx-6,163,cx-2,167],fill=hi)
+    feet=sp.crop((38,181,94,191)).resize((72,13),Image.NEAREST); L.alpha_composite(feet,(34,186))   # pés grandes, encostados
     return L
 def tip(sp,side=1):
     """ponta (x,y) do ponto mais à direita (side=1) ou esquerda (-1) do sprite"""
@@ -61,7 +77,7 @@ def gdraw(im,x,fy,s,sit=True,**kw):
     """desenha Golden (sentado ou em pé) e devolve a ponta da mão direita em coordenadas de tela"""
     _j=JAWF('G')
     if _j is not None: kw['jaw']=_j
-    sp=gold_sit(**kw) if sit else gold(**kw); s2=s; big=sc(sp,s2); ox=int(x-big.width/2); oy=int(fy-big.height*(188/200))
+    sp=gold_sit(**kw) if sit else gold(**kw); s2=s*(1.25 if sit else 1.0); big=sc(sp,s2); ox=int(x-big.width/2); oy=int(fy-big.height*(188/200))
     warp.reg('golden',x,oy+big.height*.2); im.alpha_composite(big,(ox,oy)); tx,ty=tip(sp,1); return ox+tx*s2,oy+ty*s2
 # ------------------------------------------------ adereços
 def acute(im,cx,y,col):
@@ -74,7 +90,7 @@ def hand_paste(im,sp,ox,oy,s,boxes,flip=False):
 def pos(who,x,fy,s,flip=False,**kw):
     """(ox,oy,sprite escalado) para o sprite colocado em (x,fy)"""
     if who=='foxy':
-        kw={k:v for k,v in kw.items() if k in ('lean','crouch','jaw','step','hook','eye','tilt','run')}; sp=spr('foxy',**kw)
+        kw={k:v for k,v in kw.items() if k in ('lean','crouch','jaw','step','hook','eye','tilt','run','handsf')}; sp=spr('foxy',**kw)
     elif who=='freddy': kw.setdefault('mic',False); sp=spr('freddy',**kw)
     else: sp=spr(who,**kw)
     if flip: sp=sp.transpose(Image.FLIP_LEFT_RIGHT)
