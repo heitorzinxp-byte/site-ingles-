@@ -1,3 +1,4 @@
+import warp
 """Assets v2: base do salão limpa, menino com variantes, Golden sentado, mãos/adereços."""
 from r1 import *
 from r1b import vw,stat,flash,note
@@ -28,9 +29,11 @@ def kidv(v=0,**kw):
         m=(a[...,0]==s_[0])&(a[...,1]==s_[1])&(a[...,2]==s_[2])&(a[...,3]>0); o[m,:3]=t_
     return Image.fromarray(o)
 def kidd(im,x,fy,s=1.0,v=0,flip=False,**kw):
+    _j=warp.JAWF('M')
+    if _j is not None: kw['mouth']=min(4,_j+1)
     sp=kidv(v,**kw)
     if flip: sp=sp.transpose(Image.FLIP_LEFT_RIGHT)
-    sp=sc(sp,s); im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height)))
+    sp=sc(sp,s); warp.reg('kid',x,fy-sp.height*.8); im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height)))
 # ------------------------------------------------ Golden sentado (erro 05)
 @functools.lru_cache(maxsize=40)
 def gold_sit(arm=0,jaw=0,tilt=0,blink=False):
@@ -58,8 +61,8 @@ def gdraw(im,x,fy,s,sit=True,**kw):
     """desenha Golden (sentado ou em pé) e devolve a ponta da mão direita em coordenadas de tela"""
     _j=JAWF('G')
     if _j is not None: kw['jaw']=_j
-    sp=gold_sit(**kw) if sit else gold(**kw); s2=s*1.12; big=sc(sp,s2); ox=int(x-big.width/2); oy=int(fy-big.height*(188/200))
-    im.alpha_composite(big,(ox,oy)); tx,ty=tip(sp,1); return ox+tx*s2,oy+ty*s2
+    sp=gold_sit(**kw) if sit else gold(**kw); s2=s; big=sc(sp,s2); ox=int(x-big.width/2); oy=int(fy-big.height*(188/200))
+    warp.reg('golden',x,oy+big.height*.2); im.alpha_composite(big,(ox,oy)); tx,ty=tip(sp,1); return ox+tx*s2,oy+ty*s2
 # ------------------------------------------------ adereços
 def acute(im,cx,y,col):
     d=ImageDraw.Draw(im); d.polygon([(cx+3,y),(cx+9,y),(cx+3,y+7),(cx-2,y+7)],fill=col)

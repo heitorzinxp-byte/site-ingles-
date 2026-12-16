@@ -48,7 +48,7 @@ def draw(im,who,x,fy,s=S0,flip=False,alpha=255,rot=0,sq=1.0,**kw):
         a=kw.pop('arm',0); kw['hook']={0:1,1:1,2:2}.get(a,1) if False else 1
         kw={k_:v for k_,v in kw.items() if k_ in ('lean','crouch','jaw','step','hook','eye','tilt','run')}
         sp=spr('foxy',**kw)
-    elif who=='golden': sp=gold(**kw); s=s*1.12
+    elif who=='golden': sp=gold(**kw)
     elif who=='freddy':
         badge_on=kw.pop('badge',True); kw.setdefault('mic',False); sp=spr('freddy',**kw)
     else: sp=spr(who,**kw)
@@ -62,6 +62,7 @@ def draw(im,who,x,fy,s=S0,flip=False,alpha=255,rot=0,sq=1.0,**kw):
     if sq!=1.0: sp=sp.resize((int(sp.width/sq**.5),max(1,int(sp.height*sq))),Image.NEAREST)
     if rot: sp=sp.rotate(rot,expand=True,resample=Image.NEAREST,center=(sp.width//2,sp.height-2))
     if alpha<255: sp=sp.copy(); sp.putalpha(sp.getchannel('A').point(lambda v:v*alpha//255))
+    warp.reg(who,x,fy-sp.height*(188/200)+sp.height*.2)
     im.alpha_composite(sp,(int(x-sp.width/2),int(fy-sp.height*(188/200))))
 def bake_badge(sp):
     """crachá JERENTE colado no desenho do corpo (guia 07): mesmo tamanho (metade da barriga) em todas as cenas, gira e inclina junto"""
@@ -88,16 +89,28 @@ CAP=[(2.0,3.3,"","Quatro funcionários,",'G'),(3.55,4.3,"","um troféu,",'G'),(4
 (26.95,28.8,"","Atendam um por um.",'G'),(61.6,63.5,"","Teste final, todos juntos.",'G'),(63.9,66.3,"","Se um sair chorando, todos perdem.",'G')]
 CAP+= [(new_of_old(a_),new_of_old(b_),c_,d_,e_) for a_,b_,c_,d_,e_ in _OLD]
 TAGC={'G':('GOLDEN FREDDY',(255,205,70)),'F':('FREDDY',(200,130,70)),'B':('BONNIE',(150,120,230)),'C':('CHICA',(250,225,80)),'X':('FOXY',(230,90,70)),'M':('MENINO',(110,220,130))}
+def speaker(tn):
+    """quem está falando agora e quanto (0..1) a câmera já deve estar nele"""
+    for t0,t1,_,txt,who in CAP:
+        if t0-.2<=tn<t1+.25:
+            w=min(1,(tn-(t0-.2))/.25,((t1+.25)-tn)/.25); w=max(0,w); return who,w*w*(3-2*w)
+    return None,0
 def caption(out,t):
+    """legenda em pixel art: texto creme com contorno escuro, etiqueta colorida do falante (tudo em 270x480 e ampliado 4x)"""
     c=next((c for c in CAP if c[0]<=t<c[1]),None)
     if not c: return
-    t0,t1,_,txt,who=c; L=Image.new('RGBA',(1080,1920),(0,0,0,0)); d=ImageDraw.Draw(L)
-    f=SERIF; 
-    if f.getlength(txt)>920: f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',32)
-    tw=f.getlength(txt); pw=tw+84; yb=1780; yt=yb-84; xl=540-pw/2; xr=540+pw/2; k=cl((t-t0)/.10)
-    d.rounded_rectangle([xl+3,yt+5,xr+3,yb+5],14,fill=(0,0,0,110)); d.rounded_rectangle([xl,yt,xr,yb],14,fill=(18,11,26,226),outline=(214,176,84),width=3); d.rounded_rectangle([xl+8,yt+8,xr-8,yb-8],9,outline=(150,118,52),width=1)
-    for ox in (xl+22,xr-22): d.polygon([(ox,yt+36),(ox+5,yt+42),(ox,yt+48),(ox-5,yt+42)],fill=(214,176,84))
-    d.text((540,yt+44),txt,font=f,fill=(250,240,214),anchor='mm')
-    lab,tc=TAGC[who]; wl=TAGF.getlength(lab)+40; tyt=yt-30
-    d.rounded_rectangle([540-wl/2,tyt,540+wl/2,tyt+34],9,fill=(*tc,255),outline=(18,11,26),width=3); d.text((540,tyt+18),lab,font=TAGF,fill=(20,12,24),anchor='mm')
+    t0,t1,_,txt,who=c; lab,tc=TAGC[who]; lab=lab.title() if False else lab
+    L=Image.new('RGBA',(270,480),(0,0,0,0)); d=ImageDraw.Draw(L); cx=135; y=441
+    m=_mask(txt,1); tw=m.shape[1]
+    txt=txt.replace('…','...'); tx=txt.replace('Ç','C').replace('ç','c'); tw=_mask(tx,1).shape[1]
+    pxtext(L,tx,cx,y,1,(255,244,214),out=(16,10,24),shadow=(0,0,0))
+    for i_,ch_ in enumerate(txt):                                   # cedilha desenhada à mão (a fonte pixel não tem Ç)
+        if ch_ in 'Çç':
+            xl_=cx-tw//2+_mask(tx[:i_],1).shape[1]+(1 if i_ else 0)+2; d.point((xl_,y+5),fill=(255,244,214)); d.point((xl_-1,y+6),fill=(255,244,214))
+    lw=_mask(lab,1).shape[1]+8; ly=y-15
+    d.rectangle([cx-lw//2,ly-5,cx+lw//2,ly+5],fill=(16,10,24)); d.rectangle([cx-lw//2+1,ly-4,cx+lw//2-1,ly+4],fill=tc)
+    pxtext(L,lab,cx,ly+1,1,(16,10,24))
+    for sx in (-1,1):                                             # setinhas laterais, detalhe pixel
+        px=cx+sx*(max(tw,lw)//2+7); d.rectangle([px,y-1,px,y+1],fill=tc); d.point((px+sx,y),fill=tc)
+    k=cl((t-t0)/.10); L=L.resize((1080,1920),Image.NEAREST)
     L.putalpha(L.getchannel('A').point(lambda v:int(v*k))); out.alpha_composite(L)

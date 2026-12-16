@@ -1,4 +1,5 @@
 from s3 import *
+import warp
 from r1d import cam4s
 FPS=30; TEND=warp.TEND
 CZ=[(0,(1.0,135,250)),(1.5,(1.05,135,255)),(2.0,(1.3,135,290)),(2.6,(1.6,135,330)),(3.1,(1.7,135,335)),(3.4,(2.6,165,330)),(4.3,(2.6,165,330)),(4.7,(1.2,135,262)),(5.5,(1.2,135,262)),(5.6,(1.6,135,330)),(6.6,(1.4,110,330)),(7.2,(3.2,46,352)),(7.9,(3.2,46,352)),(8.3,(1.4,135,335)),(10.0,(1.5,120,335)),(11.7,(1.4,150,335)),(12.0,(3.2,230,330)),(13.4,(3.0,230,330)),
@@ -15,7 +16,7 @@ def counter_scene(t):
     """43.5–45: Golden aperta o botão: a mão desce de cima e o botão achata (guia 32)"""
     pr=43.65<=t<43.95
     im=counter(t,lit=t>=44.1,press=pr)
-    sp=gold(arm=1); tx,ty=tip(sp,1); s2=.86*1.12
+    sp=gold(arm=1); tx,ty=tip(sp,1); s2=.86
     dy=-14*(1-ease(cl((t-43.5)/.2))) if t<43.7 else 0
     tgx,tgy=131,247+dy+(3 if pr else 0)
     x=tgx-tx*s2+70*s2; fy=tgy-ty*s2+188*s2
@@ -44,7 +45,7 @@ def frame_new(tn):
     warp.CUR['t']=tn; return frame(warp.old_of_new(tn),tn)
 def frame(t,tn=None):
     tn=t if tn is None else tn
-    cam=1; shake=(0,0)
+    cam=1; shake=(0,0); warp.POS.clear(); warp.CUR['t']=tn
     if t<13.5: im=salao(t)
     elif t<22.5: im=mesa(t)
     elif t<23.3: im=cam4s(t); cam=4; mesa(t)
@@ -74,6 +75,10 @@ def frame(t,tn=None):
     if 38.0<=t<38.5:                                           # luz REC piscando maior (no lugar da bola do teto)
         dd=ImageDraw.Draw(im); r_=9 if int(t*10)%2==0 else 5; dd.ellipse([W-18-r_,12-r_,W-18+r_,12+r_],fill=(235,30,30))
     z,cx,cy=K(t,CZ); z*=dolly(tn)
+    if cam in (1,2) and not (44.0<=t<44.35):
+        sw,sk=speaker(tn)
+        if sw in warp.POS and sk>0:
+            px,py=warp.POS[sw]; zt=max(1.85,z); z=z+(zt-z)*sk; cx=cx+(px-cx)*sk; cy=cy+((py+30)-cy)*sk
     if 44.0<=t<44.35 : z,cx,cy=CZ[34][1]
     sh=(random.Random(int(t*30)).uniform(-5,5),random.Random(int(t*30)+3).uniform(-5,5)) if 45.0<=t<46.2 else (0,0)
     out=vw(im,z,cx,cy,sh).convert('RGBA')
@@ -92,7 +97,7 @@ if __name__=='__main__':
     if len(sys.argv)>1 and sys.argv[1]=='frames':
         for a in sys.argv[2:]: frame_new(float(a)).convert('RGB').save(f'g_{a}.png')
     else:
-        cmd=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','v5.mp4']
+        cmd=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','v6.mp4']
         p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
         for i in range(int(TEND*FPS)): p.stdin.write(frame_new(i/FPS).convert('RGB').tobytes())
         p.stdin.close(); p.wait(); print('ok')

@@ -33,7 +33,8 @@ def envs():
     if 'e' not in _cache:
         E={}
         for x,t0,w in clips():
-            hop=SR//60; n=len(x)//hop; e=np.array([np.sqrt(np.mean(x[i*hop:(i+1)*hop]**2)) for i in range(n)]); e=e/(e.max()+1e-9)
+            hop=SR//60; n=len(x)//hop; e=np.array([np.sqrt(np.mean(x[i*hop:(i+1)*hop]**2)) for i in range(n)])
+            e=np.convolve(np.pad(e,(2,2),mode='edge'),np.ones(5)/5,mode='valid'); e=e/(np.percentile(e,96)+1e-9); e=np.clip(e,0,1.3)
             E.setdefault(w,[]).append((t0,e))
         _cache['e']=E
     return _cache['e']
@@ -45,6 +46,12 @@ def amp(who,t=None):
         if 0<=i<len(e): return float(e[i])
     return None
 def JAWF(who,t=None):
-    a=amp(who,t)
+    t=CUR['t'] if t is None else t
+    a=amp(who,int(t*20)/20.0+.025)
     if a is None: return None
-    return 0 if a<.16 else (1 if a<.34 else (2 if a<.6 else 3))
+    return 0 if a<.10 else (1 if a<.30 else (2 if a<.58 else 3))
+
+POS={}
+LET={'freddy':'F','bonnie':'B','chica':'C','foxy':'X','golden':'G','kid':'M'}
+def reg(who,x,head_y):
+    POS[LET.get(who,who)]=(x,head_y)

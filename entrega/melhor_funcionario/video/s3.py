@@ -95,7 +95,7 @@ def golden_face(t):
     dark_over=Image.new('RGBA',(W,H),(0,0,0,70)); k=2.0; gx=88; gfy=520
     arm=1 if t<42.5 else 0
     draw(im,'freddy',225,448,.95,hat=(t>=42.4),tilt=-3)
-    tx,ty=gdraw(im,gx,gfy,k/1.12,sit=False,arm=arm,jaw=(3 if t>=42.6 else 0))
+    tx,ty=gdraw(im,gx,gfy,k,sit=False,arm=arm,jaw=(3 if t>=42.6 else 0))
     if t<42.0: hatprop(im,tx-8,ty+2,2.2)
     elif t<42.4:
         u=ease((t-42.0)/.4); hatprop(im,lerp(tx-8,225,u),lerp(ty+2,448-188*.95+20,u),lerp(2.2,1.5,u))
