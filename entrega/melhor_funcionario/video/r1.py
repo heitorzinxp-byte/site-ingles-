@@ -2,6 +2,7 @@
 import sys,os,math,json,subprocess,random
 from assets import *
 from pxfont import _mask
+from mouth import open_mouth
 import warp
 from warp import JAWF,new_of_old
 FPS=30; TEND=52.5
@@ -56,7 +57,8 @@ def _small_badge():
 def draw(im,who,x,fy,s=S0,flip=False,alpha=255,rot=0,sq=1.0,**kw):
     _sp=kw.pop('_sp',None); _nohat=(kw.get('hat',True) is False)
     _j=JAWF({'freddy':'F','bonnie':'B','chica':'C','foxy':'X'}.get(who,'?'))
-    if _j is not None: kw['jaw']=_j
+    _lv=_j or 0
+    if _j is not None: kw['jaw']=0
     if who=='foxy':
         a=kw.pop('arm',0); kw['hook']={0:1,1:1,2:2}.get(a,1) if False else 1
         kw={k_:v for k_,v in kw.items() if k_ in ('lean','crouch','jaw','step','hook','eye','tilt','run','handsf')}
@@ -66,6 +68,12 @@ def draw(im,who,x,fy,s=S0,flip=False,alpha=255,rot=0,sq=1.0,**kw):
         badge_on=kw.pop('badge',True); kw.setdefault('mic',False); sp=spr('freddy',**kw)
     else: sp=spr(who,**kw)
     if _sp is not None: sp=_sp
+    _tn=warp.CUR.get('t',0)                                      # vida: respiração leve sempre; quem fala balança e salta nas sílabas fortes
+    if sq==1.0 and who in ('freddy','bonnie','chica','foxy','golden'): sq=1+.010*math.sin(_tn*5.0+len(who)*1.7)
+    if _lv:
+        fy=fy-min(_lv,3)*.55*s
+        if rot==0: rot=1.3*math.sin(_tn*16.0+len(who))
+    if _lv and who in ('freddy','bonnie','chica','foxy'): sp=open_mouth(sp,who,_lv)
     if _nohat and who=='freddy':                                   # o parâmetro hat do sprite é ignorado: apaga o chapéu do desenho (guia 22)
         sp=sp.copy(); _d=ImageDraw.Draw(sp)
         _d.rectangle([59,5,82,28],fill=(0,0,0,0)); _d.rectangle([52,29,89,34],fill=(0,0,0,0))     # tira só a copa e a aba (orelhas ficam inteiras)

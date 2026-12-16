@@ -71,6 +71,70 @@ A(S.static(.2,.5),45.0,.6); A(S.balloon_pop(.5),45.0,.7); A(S.clatter(.8,.6),45.
 A(crowd(7.5,.5),45.1,.8); A(rumble(7.0,.6),46.0,.6)
 A(S.heart(3.4,120,.5),47.0,.5)
 A(scream(1.8,.5),50.5,.7); A(S.step(.4),47.7,.4); A(S.whoosh(1.5,200,2000,.5),50.6,.6); A(S.boom(1.2,50,.95),52.0,.9)
+
+# ===== V8: camada nova de som (tempos NOVOS) =====
+import r1 as _r1
+def AN(f,tn,g=1.0): 
+    i=int(tn*SR); x=np.asarray(f)*g
+    if i<0 or i>=N: return
+    e=min(N-i,len(x)); sfx[i:i+e]+=x[:e]
+def nz(d): return S.noise(d)
+def swell(d,lo,hi,rate,g=.4):
+    n=S.bp(nz(d),lo,hi); t=S.t_(d); return S.norm(n*(.5+.5*np.sin(2*np.pi*rate*t))**1.5,g)*S.env(len(n),.04,.08)
+def crunch(g=.5):
+    d=.07; n=S.bp(nz(d),1200,7000)*np.exp(-S.t_(d)*45); return S.norm(n,g)
+def gulp(g=.5): d=.16; t=S.t_(d); return S.norm(np.sin(2*np.pi*np.cumsum(np.linspace(320,110,len(t)))/SR)*np.exp(-t*12),g)
+def splash(d=.3,g=.5): n=S.lp(nz(d),5000)*np.exp(-S.t_(d)*9); return S.norm(n,g)
+def scratch(g=.55):
+    d=.42; t=S.t_(d); ph=np.cumsum(np.linspace(1600,180,len(t)))/SR; y=(np.sign(np.sin(2*np.pi*ph))*.5+S.bp(nz(d),800,5000)*.4)*np.exp(-t*3.5); return S.norm(y,g)
+def horn(d=.7,g=.45):
+    t=S.t_(d); f=420+25*np.sin(2*np.pi*12*t); ph=np.cumsum(f)/SR; y=S.lp(np.sign(np.sin(2*np.pi*ph))*.6+np.sin(2*np.pi*ph*2)*.3,3200)*S.env(len(t),.02,.12); return S.norm(y,g)
+def trombone(g=.45):
+    out=[]
+    for f,d in ((311,.45),(294,.45),(277,.45),(233,1.1)):
+        t=S.t_(d); fv=f*(1+.012*np.sin(2*np.pi*5.5*t))*(np.linspace(1,.97,len(t)) if d>1 else 1); ph=np.cumsum(fv)/SR
+        out.append(S.lp(2*((ph)%1)-1,1100)*S.env(len(t),.03,.12))
+    return S.norm(np.concatenate(out),g)
+def crickets(g=.3):
+    y=np.zeros(int(1.6*SR))
+    for k in range(6):
+        i=int((.0+k*.22+(.5 if k>=3 else 0)*0)*SR); d=.07; t=S.t_(d); y[i:i+len(t)]+=np.sin(2*np.pi*4300*t)*np.sin(np.pi*t/d)
+    return S.norm(y,g)
+def cashreg(g=.5): return S.norm(np.concatenate([S.click(.05,2400,1),np.zeros(int(.05*SR)),(S.ding(2093,.9,.6)+S.ding(2637,.8,.4)[:int(.9*SR)] if False else S.ding(2093,.9,.6))])[:int(1.0*SR)],g)
+def slide(d=.4,g=.35): return S.norm(S.lp(S.noise(d),1800)*S.env(int(d*SR),.1,.1),g)
+def bellshake(g=.3): return S.norm(sum(S.ding(f,.5,.5)*np.exp(-S.t_(.5)*4) for f in (2400,3100)),g)
+# --- ambiente contínuo (nunca silêncio): zumbido de lâmpada, murmúrio do salão, fliperama distante
+t_all=np.arange(N)/SR
+amb=S.norm(S.lp(S.noise(TEND),140),.5)*(.9+.1*np.sin(t_all*2*np.pi*.25))*.10
+amb+=np.sin(2*np.pi*120*t_all)*.012+np.sin(2*np.pi*240*t_all)*.006
+mur=S.bp(S.noise(TEND),350,1700); mur=mur*(.55+.45*np.sin(2*np.pi*.13*t_all+1))*(.6+.4*np.sin(2*np.pi*.41*t_all)); amb+=S.norm(mur,.10)
+for k in range(int(TEND*1.3)):                                      # pios e blips de fliperama ao longe
+    tt=np.random.RandomState(k).uniform(0,TEND-1); f=np.random.RandomState(k+99).choice([523,659,784,880,988,1175]); AN(S.blip(f,.06,.07),tt,1.0)
+# --- cada fala: marcador de legenda + whoosh curto na troca de câmera
+for (a,b,_,txt,*who) in _r1.CAP:
+    AN(S.pop(.08,700+hash(txt)%5*90,.3),a-.02,.5); AN(S.whoosh(.22,500,2600,.25),max(0,a-.18),.45)
+# --- piadas e ações (tempos novos)
+AN(scratch(),8.3,.8); AN(S.ding(1760,.6,.3),8.8,.4)                       # "Quem merece?"
+AN(S.stamp(.5),9.45,.6); AN(S.whoosh(.3,400,2500,.3),14.9,.5)
+AN(horn(),34.6,.9); AN(S.pop(.2,500,.5),34.55,.6)                           # parabéns: apito de festa
+AN(crickets(),37.35,.9); AN(S.squeak(.3,300,.4),37.2,.5)                    # "não é meu aniversário"
+AN(S.stir(.6,.3),37.8,.5)
+for k,tt in enumerate((40.6,40.85,41.1,41.3)): AN(S.step(.45),tt,.8)       # Chica chegando
+for k in range(3): AN(swell(.28,700,3200,3.5,.5),41.2+k*.38,.9)             # pano esfregando 3x
+AN(S.pop(.25,350,.5),42.9,.8); AN(S.thud(.2,200,.4),43.05,.6)               # boné na cabeça
+for tt in (43.5,44.7): AN(slide(.45,.4),tt,.8); AN(S.clink(.3,.45),tt+.4,.7)  # prato vai e volta
+AN(splash(.35,.5),39.32,.9); AN(S.squeak(.2,1500,.3),39.3,.5)               # refrigerante
+for k in range(7): AN(crunch(.5),47.35+k*.2,.9)                              # menino mastiga
+AN(gulp(),48.9,.9)
+AN(S.coin(.4),39.75,.6); AN(S.heart(2.0,110,.5),49.4,.6)                    # tensão da prancheta
+for tt in (50.2,50.5,51.1,51.6): AN(S.scribble if False else scribble(.12,.3),tt,.7)
+AN(cashreg(),51.9,.8) if False else None
+for tt in (57.95,58.6,59.2): AN(S.click(.05,900,.7),tt,.9)
+AN(bellshake(),58.8,.9); AN(S.stamp(.5),58.9,.7); AN(S.hit(.3,100,.8),59.6,.9)
+AN(S.ding(1400,.7,.4),61.5,.6)
+for tt in (62.5,62.8,63.1): AN(S.step(.4),tt,.5)
+sfx_amb=amb
+
 # ===== música de fundo =====
 m=EL.elev(TEND,92,1.0); m=m[:N] if len(m)>=N else np.pad(m,(0,N-len(m)))
 def dip(a,b,lv): 
@@ -90,7 +154,7 @@ for x,t0,w in warp.clips():
     i=int(t0*SR); e=min(N,i+len(x)); voz[i:e]+=x[:e-i]*1.0
     j0=max(0,i-int(.12*SR)); j1=min(N,e+int(.25*SR)); duck[j0:j1]=np.minimum(duck[j0:j1],.30)
 k=int(.12*SR); duck=np.convolve(duck,np.ones(k)/k,mode='same')
-mix=mus*duck+sfx*(.35+.65*duck)+voz*1.5
+mix=mus*duck+amb*(.55+.45*duck)+sfx*(.55+.45*duck)*1.7+voz*1.5
 mix=np.tanh(mix*1.1)*.92
 pk=np.abs(mix).max(); mix=mix/pk*.9
 with wave.open('mix1.wav','w') as w: w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((mix*32767).astype('<i2').tobytes())

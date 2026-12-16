@@ -2,7 +2,8 @@ import warp
 import r1 as _r1
 _g0=_r1.gold
 def _gold_clean(**kw):
-    sp=_g0(**kw)
+    from mouth import open_mouth
+    _jl=kw.pop('jaw',0); sp=_g0(jaw=0,**kw)
     if kw.get('arm',0) in (1,4):
         A=np.array(sp)
         for y in range(112,138):
@@ -13,7 +14,7 @@ def _gold_clean(**kw):
                     run=True; gap=0
                 elif run: gap+=1
         sp=Image.fromarray(A)
-    return sp
+    return open_mouth(sp,'gold',_jl)
 _r1.gold=_gold_clean; gold=_gold_clean
 """Assets v2: base do salão limpa, menino com variantes, Golden sentado, mãos/adereços."""
 from r1 import *

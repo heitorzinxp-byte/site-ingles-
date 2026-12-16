@@ -47,9 +47,9 @@ def amp(who,t=None):
     return None
 def JAWF(who,t=None):
     t=CUR['t'] if t is None else t
-    a=amp(who,int(t*20)/20.0+.025)
+    a=amp(who,t+.02)
     if a is None: return None
-    return 0 if a<.10 else (1 if a<.30 else (2 if a<.58 else 3))
+    return 0 if a<.07 else (1 if a<.18 else (2 if a<.34 else (3 if a<.56 else 4)))
 
 POS={}
 LET={'freddy':'F','bonnie':'B','chica':'C','foxy':'X','golden':'G','kid':'M'}
