@@ -1,0 +1,69 @@
+  0.00   0.90 0.90s  gancho: placa 3, menino cruza, porta bate
+  0.90   1.50 0.60s  gancho: o 3 cai e vira 0 (parado e legivel)
+  1.50   2.00 0.50s  gancho: chiado; Golden ja sentado; os quatro olham
+  2.00   2.80 0.80s  quatro funcionarios
+  2.80   3.65 0.85s  um trofeu
+  3.65   4.53 0.88s  uma regra: rosto dele
+  4.53   6.49 1.96s  nao assustem o cliente ate a morte
+  6.49   7.27 0.78s  quem merece?
+  7.27   8.62 1.35s  Freddy: postura de gerente
+  8.62   9.40 0.78s  Freddy: zoom no cracha JERENTE
+  9.40  10.77 1.37s  Freddy: na Fazbear voce e familia
+ 10.77  12.17 1.40s  Foxy: postura nao entrega pedido
+ 12.17  13.51 1.34s  Foxy: velocidade entrega
+ 13.51  15.11 1.60s  Bonnie: trilha sonora
+ 15.11  16.01 0.90s  Chica: so quero que a crianca saia viva
+ 16.01  17.00 0.99s  Chica: pausa, rosto
+ 17.00  18.68 1.68s  Chica: e de barriga cheia
+ 18.68  18.79 0.11s  Chica: e de barriga cheia
+ 18.79  19.81 1.02s  Golden: Atendam um por um
+ 19.81  21.64 1.82s  corte automatico
+ 21.64  23.46 1.82s  corte automatico
+ 23.46  23.96 0.50s  nota 0
+ 23.96  25.63 1.67s  corte automatico
+ 25.63  27.30 1.67s  corte automatico
+ 27.30  27.80 0.50s  nota 1
+ 27.81  28.61 0.80s  corte automatico
+ 28.61  28.91 0.30s  Foxy cruza (camera parada no menino)
+ 28.91  30.03 1.12s  corte automatico
+ 30.03  30.50 0.47s  respingo no rosto do menino
+ 30.51  31.00 0.49s  nota 2
+ 31.00  31.30 0.30s  corte automatico
+ 31.30  32.10 0.80s  Chica empurra o Foxy
+ 32.10  33.90 1.80s  corte automatico
+ 33.90  35.71 1.80s  corte automatico
+ 35.71  37.51 1.80s  corte automatico
+ 37.51  39.31 1.80s  corte automatico
+ 39.31  39.70 0.39s  nota 3
+ 39.70  40.60 0.90s  olhar trofeu
+ 40.60  41.65 1.05s  corte automatico
+ 41.65  42.70 1.05s  corte automatico
+ 42.70  44.10 1.40s  corte automatico
+ 44.10  45.40 1.30s  corte automatico
+ 45.40  46.50 1.10s  corte automatico
+ 46.50  47.10 0.60s  corte automatico
+ 47.10  48.35 1.25s  corte automatico
+ 48.35  49.60 1.25s  corte automatico
+ 49.60  51.10 1.50s  corte automatico
+ 51.10  52.10 1.00s  corte automatico
+ 52.10  53.10 1.00s  corte automatico
+ 53.10  53.80 0.70s  final: Golden de frente (Teste final)
+ 53.80  54.40 0.60s  final: os quatro com medo SEM criancas (todos juntos)
+ 54.40  55.45 1.05s  final: os bones chegando (Se um sair chorando)
+ 55.45  56.05 0.60s  final: close nos olhos (todos perdem)
+ 56.05  57.05 1.00s  multidao avanca 1
+ 57.05  57.55 0.50s  panico: close B
+ 57.55  58.00 0.45s  multidao avanca 2
+ 58.00  58.55 0.55s  multidao avanca 2
+ 58.55  59.05 0.50s  panico: close X
+ 59.05  60.05 1.00s  multidao avanca 3
+ 60.05  60.55 0.50s  panico: close C
+ 60.55  61.55 1.00s  multidao avanca 4
+ 61.55  62.05 0.50s  panico: close F
+ 62.05  63.20 1.15s  multidao avanca 5
+ 63.20  63.55 0.35s  panico: close B
+ 63.55  63.90 0.35s  panico: close X
+ 63.90  64.25 0.35s  panico: close C
+ 64.25  64.60 0.35s  panico: close F
+ 64.60  66.60 2.00s  cartela da Parte 2  <-- ACIMA DO LIMITE (1.2 s)
+68 planos; 1 acima do limite
