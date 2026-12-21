@@ -440,6 +440,34 @@ def fadecut(out,t):
     if k>=1: return out
     return Image.blend(Image.new('RGBA',out.size,(0,0,0,255)),out,max(0,k))
 TAGF=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',30)
+import order
+_ORD=[('pizza','PIZZA','pizza'),('bolo','ANIVERSÁRIO','aniver'),('queijo','+ QUEIJO','extraqueijo'),('cebola','SEM CEBOLA','cebola'),('refri','2 REFRIS','refrigerantes'),('musica','MÚSICA CURTA','música')]
+_OT=None
+def _ordt():
+    global _OT
+    if _OT is None:
+        L=[l for l in LINES if l['n']==7][0]; _OT={}
+        for wd,a,b in L['words']:
+            w=wd.lower()
+            for k,lab,key in _ORD:
+                if w.startswith(key) or w.replace('-','').startswith(key): _OT.setdefault(k,L['t0']+a-.08)
+        _OT['_in']=L['t0']-.05; _OT['_out']=L['t1']+.2
+    return _OT
+def pedido(out,t):
+    T=_ordt()
+    if T['_in']<=t<T['_out']:                                    # comanda do pedido: um item por palavra falada
+        order.panel(out,(60,60,1020,560),'PEDIDO DA MESA 5')
+        for i,(k,lab,key) in enumerate(_ORD):
+            cx=60+160+(i%3)*320; cy=200+(i//3)*220; sc=order.pop(t-T.get(k,1e9))
+            d=ImageDraw.Draw(out,'RGBA'); d.rounded_rectangle([cx-140,cy-80,cx+140,cy+125],14,outline=(120,100,150,160),width=3)
+            order.put(out,k,cx,cy,sc*.78,t)
+            if sc>0: d.text((cx,cy+100),lab,font=order.FONT,fill=(255,255,255,255),anchor='mm')
+        return
+    for L in LINES:                                              # animatronicos cumprindo o pedido: selo com o item
+        n=L['n']; a=L['t0']-.2; b=L['t1']
+        item={8:('pizza','PIZZA'),10:('pizza','PIZZA'),11:('pizza','ENTREGA'),12:('refri','REFRIS'),9:('musica','MÚSICA')}.get(n)
+        if item and a<=t<b and not (48.5<=t<56.5):
+            order.panel(out,(770,60,1030,350),item[1]); order.put(out,item[0],900,230,order.pop(t-a)*.92,t); return
 def frame(t):
     warp.CUR['t']=t; warp.POS.clear(); im=world(t)
     w,z,lt=shot(t); cx=_CP.get(w,135); cy=FY-98 if z>1.6 else FY-110
@@ -448,7 +476,7 @@ def frame(t):
     out=vwK(im,pz,cx,cy).convert('RGBA'); out=Image.merge('RGBA',[c.point(_lut) for c in out.split()[:3]]+[out.split()[3]])
     if PLC[0]<=t<PLC[1]: out=placar_cut(out,t)
     if FLASH[0]<=t<FLASH[1]: out=flashtint(out)
-    medidor(out,t)
+    medidor(out,t); pedido(out,t)
     inset(out,t); titlecard(out,t); out=fadecut(out,t); caption(out,t); d=ImageDraw.Draw(out); d.text((1060,1900),"heitorzinxp",font=TAGF,fill=(255,255,255,120),anchor='rd'); return out
 def render(a,b,fn):
     p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p',fn],stdin=subprocess.PIPE)
