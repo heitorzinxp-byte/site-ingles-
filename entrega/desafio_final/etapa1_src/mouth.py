@@ -29,6 +29,7 @@ def _cav(sp,who,sh,lv):
     if h>=6 and sh in 'aoe': d.ellipse([cx-hw+3,yt+h-3,cx+hw-3,yt+h+1],fill=TONG)
 # ---- mandíbula real: (x_esq,x_dir,y_inicio_da_tira,y_fim_da_tira,dmax)
 JAW={'chica':(59,82,59,65,5),'foxy':(57,83,67,74,6)}
+BEAK_D=(150,70,16,255); BEAK_L=(236,150,50,255)
 def _jaw(sp,who,sh,lv):
     xa,xb,ys,ye,dm=JAW[who]; cx=(xa+xb)//2
     d=ImageDraw.Draw(sp)
@@ -36,15 +37,21 @@ def _jaw(sp,who,sh,lv):
         d.line([xa+3,ys,xb-3,ys],fill=DARK,width=1); return
     k={'a':1.0,'e':.55,'i':.4,'o':.8,'u':.6}[sh]; d_=max(0,min(dm,int(round([0,2,3.5,5,6][min(4,lv)]*k))))
     if d_<=0: return
+    if who=='chica':                                   # bico: abre no lugar (sem peca solta) - interior escuro, dentes finos em cima, lingua embaixo
+        yt=58; h=min(5,d_); x0=xa+3; x1=xb-3
+        d.rectangle([x0,yt,x1,yt+h],fill=DARK)
+        d.line([x0+1,yt-1,x1-1,yt-1],fill=BEAK_D)                       # labio de cima
+        d.line([x0+1,yt+h+1,x1-1,yt+h+1],fill=BEAK_D)                   # labio de baixo
+        d.line([x0,yt+h+2,x1,yt+h+2],fill=BEAK_L) if h>=3 else None
+        d.point((x0-1,yt),fill=BEAK_D); d.point((x1+1,yt),fill=BEAK_D); d.point((x0-1,yt+h),fill=BEAK_D); d.point((x1+1,yt+h),fill=BEAK_D)
+        for gx in range(x0+2,x1-1,4): d.rectangle([gx,yt,gx+1,yt],fill=WHITE)    # dentinhos de cima
+        if h>=3: d.ellipse([cx-5,yt+h-2,cx+5,yt+h],fill=TONG)
+        return
     strip=sp.crop((xa,ys,xb+1,ye+1)); d.rectangle([xa+2,ys,xb-2,ys+d_-1],fill=DARK)
     sp.alpha_composite(strip,(xa,ys+d_))
-    if d_>=2:                                                  # dentes de cima e de baixo + lingua maior (mais pixels na boca)
-        for gx in range(xa+3,xb-2,3): d.rectangle([gx,ys,gx+1,ys+(1 if d_<4 else 2)],fill=WHITE)
-        for gx in range(xa+4,xb-3,4): d.point((gx,ys+d_-1),fill=WHITE)
-        d.rectangle([xa+1,ys+d_//2,xa+2,ys+d_-1],fill=DARK); d.rectangle([xb-2,ys+d_//2,xb-1,ys+d_-1],fill=DARK)
-    if d_>=3:
-        d.ellipse([cx-7,ys+d_-3,cx+6,ys+d_+1],fill=TONG); d.line([cx-4,ys+d_-1,cx+3,ys+d_-1],fill=(150,50,66,255))
-        d.ellipse([cx-3,ys+d_-3,cx+1,ys+d_-2],fill=(222,110,124,255))
+    d.line([xa+2,ys+d_+(ye-ys)+1,xb-2,ys+d_+(ye-ys)+1],fill=(60,12,10,255))                                  # contorno do queixo fecha embaixo
+    if d_>=3: d.ellipse([cx-6,ys+d_-2,cx+5,ys+d_+1],fill=TONG)
+
 def open_mouth(sp,who,lv):
     sh='a'
     if isinstance(lv,tuple): sh,lv=lv

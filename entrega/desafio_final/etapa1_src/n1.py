@@ -8,7 +8,7 @@ FPS=30
 LINES=json.load(open(P2+'/lines2.json'))
 TEXT={1:"Último teste. Vocês vão atender juntos um único pedido.",2:"Se uma criança chorar… todos perdem.",3:"Tranquilo. Comigo no comando, ninguém chora.",4:"Eu entrego tão rápido que a criança nem dá tempo de chorar.",5:"Eu toco tão bem que ela vai chorar de emoção!",6:"…Isso não é o objetivo.",7:"Pedido da mesa cinco: pizza de aniversário, extra queijo, sem cebola, dois refrigerantes e uma música curta.",8:"Bonnie, música baixa e curta!",9:"Relaxa, é só o solo de abertura!",10:"SAI DAQUI! Ela nem assou!",11:"Entrega expressa não espera!",12:"Um verdadeiro líder não precisa de ajuda.",13:"Tá sim, gerente.",14:"Foxy, leva andando. Andando!",15:"É aqui!!",16:"Eu estava só testando a velocidade da pista.",17:"Você quase matou o aniversariante de susto!",18:"",19:"É artístico!",20:"CHEGA! Vocês querem ganhar ou querem zerar o placar de novo?!",21:"Bonnie… música baixa e só o refrão. Foxy… anda. Se correr, eu te transformo em nugget. Freddy… segura os refrigerantes com as duas mãos e fica quieto. Eu levo a pizza.",22:"Desde quando você—",23:"Desde agora.",24:"Resultado final…",25:"A vencedora é… Chica.",26:"Espera… a galinha?",27:"Ela nem correu uma vez sequer!",28:"Eu toquei! Eu senti a música na alma!",29:"Chica foi a única que impediu o choro, organizou os desastres e ainda salvou a pizza no ar. Isso se chama competência.",30:"Mas eu sou o gerente!",31:"Exato. E o gerente ficou só segurando refrigerante.",32:"Então é oficial… a Chica ganhou porque a gente é um desastre andando.",33:"Desastre com trilha sonora!",34:"Podem continuar brigando. Eu vou comer pizza.",35:"E aí… Chica mereceu ou a gente foi roubado?"}
 GAP=.07; XGAP={2:.2,7:.15,17:.15,19:.15,20:.25,21:.2,23:.2,24:.4,25:.55,29:.1,31:.15,34:.15}
-OFF=1.8
+OFF=.4
 t=.12+OFF
 for L in LINES:
     L['t0']=round(t,3); L['t1']=round(t+L['dur'],3); t=L['t1']+GAP+XGAP.get(L['n'],0)
@@ -148,6 +148,13 @@ def world(t):
     else:
         m=len(cast); xs=[135] if m==1 else [135+int((i-(m-1)/2)*(190/(m-1))) for i in range(m)]
         pos={w:xs[i] for i,w in enumerate(cast)}
+    if k=='sal':                                              # criancas sentadas nas mesas (atras dos animatronics)
+        from a2 import kidv
+        for i,(kx,ky,kv) in enumerate(((18,292,1),(62,298,2),(112,302,0),(160,302,3),(208,298,1),(254,292,2))):
+            sp=kidv(kv%len(a2.VAR)); sp=sc(sp,.78*KK); oy=int(ky*KK-sp.height); keep=int((ky-40)*KK-oy)
+            bob=int(1.5*KK*math.sin(t*4+i*1.9)); 
+            if 0<keep<sp.height: sp=sp.crop((0,0,sp.width,keep))
+            im.alpha_composite(sp,(int(kx*KK-sp.width/2),oy+bob))
     kid_on=(k=='cam4' and n>=15); 
     if kid_on:
         pos['X']=80; pos['M']=KX
@@ -206,8 +213,8 @@ def _pt(L,txt,cy,col,ps):
     m=_mask(txt,1); tm=Image.fromarray((m*255).astype('uint8'),'L').resize((m.shape[1]*ps,m.shape[0]*ps),Image.NEAREST)
     x=540-tm.width//2; y=cy-tm.height//2; L.paste((0,0,0,255),(x+ps//2,y+ps//2),tm); L.paste(col,(x,y),tm)
 def titlecard(out,t):
-    if t>=OFF+.35: return
-    a=min(1,t/.25)*min(1,(OFF+.35-t)/.3); L=Image.new('RGBA',(1080,1920),(0,0,0,0)); d=ImageDraw.Draw(L); GL=(255,215,80,255); q=20
+    if t>=OFF: return
+    a=1.0; L=Image.new('RGBA',(1080,1920),(0,0,0,0)); d=ImageDraw.Draw(L); GL=(255,215,80,255); q=20
     bx0,by0,bx1,by1=60,330,1020,880
     for (a_,b_,c_,e_) in ((bx0+q,by0,bx1-q,by1),(bx0,by0+q,bx1,by1-q)): d.rectangle([a_,b_,c_,e_],fill=(10,6,16,236))
     d.rectangle([bx0+q,by0,bx1-q,by0+8],fill=GL); d.rectangle([bx0+q,by1-8,bx1-q,by1],fill=GL)
@@ -225,7 +232,12 @@ def inset(out,t):
             d=ImageDraw.Draw(fr); d.rectangle([0,P.height+24,fr.width,fr.height],fill=(244,240,226,255)); d.text((fr.width//2,P.height+48),'PARTE 1',font=TAGF,fill=(60,40,30),anchor='mm')
             fr=fr.rotate(-4,expand=True,resample=Image.NEAREST,fillcolor=(0,0,0,0)); sz=(int(fr.width*(.5+.5*u)),int(fr.height*(.5+.5*u))); fr=fr.resize(sz,Image.NEAREST)
             out.alpha_composite(fr,(1080-fr.width-30,110))
-def _tf(): pass
+def fadecut(out,t):
+    k=1.0
+    if t<OFF: k=min(1,max(0,(OFF-t)/.12))*min(1,t/.06+.35)
+    elif t<OFF+.12: k=(t-OFF)/.12
+    if k>=1: return out
+    return Image.blend(Image.new('RGBA',out.size,(0,0,0,255)),out,max(0,k))
 TAGF=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',30)
 def frame(t):
     warp.CUR['t']=t; warp.POS.clear(); im=world(t)
@@ -233,7 +245,7 @@ def frame(t):
     if z<1.6: cx=135; cy=FY-130
     pz=z*(1+.07*max(0,1-lt/.12))*(1+.03*min(lt,3.0) if z>1.5 else 1); cx=min(max(cx,W/(2*pz)),W-W/(2*pz)); cy=min(max(cy,H/(2*pz)),H-H/(2*pz))
     out=vwK(im,pz,cx,cy).convert('RGBA'); out=Image.merge('RGBA',[c.point(_lut) for c in out.split()[:3]]+[out.split()[3]])
-    inset(out,t); titlecard(out,t); caption(out,t); d=ImageDraw.Draw(out); d.text((1060,1900),"heitorzinxp",font=TAGF,fill=(255,255,255,120),anchor='rd'); return out
+    inset(out,t); titlecard(out,t); out=fadecut(out,t); caption(out,t); d=ImageDraw.Draw(out); d.text((1060,1900),"heitorzinxp",font=TAGF,fill=(255,255,255,120),anchor='rd'); return out
 def render(a,b,fn):
     p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p',fn],stdin=subprocess.PIPE)
     for i in range(a,b): p.stdin.write(frame(i/FPS).convert('RGB').tobytes())
