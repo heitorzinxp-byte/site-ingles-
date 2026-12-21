@@ -9,7 +9,8 @@ def _spr_bib(who,*a,**kw):
     sp=_spr0(who,*a,**kw)
     if who!='chica': return sp
     k=(tuple(sorted((x,str(y)) for x,y in kw.items())),sp.tobytes()[:0],sp.size,hash(sp.tobytes()))
-    if k not in _bfc: _bfc[k]=_bf.fix(sp)
+    if k not in _bfc:
+        kr={x:y for x,y in kw.items() if x!='arm'}; _bfc[k]=_bf.fix(sp,_spr0(who,*a,**kr))
     return _bfc[k].copy()
 r1.spr=_spr_bib
 from r1b import stat,flash
