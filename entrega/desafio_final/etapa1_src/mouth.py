@@ -55,7 +55,11 @@ def _jaw(sp,who,sh,lv):
 def _gold3(sp,sh,lv):
     """B1: Golden com UM ponto fixo (centro 69, topo 60) e so 3 formatos de mesma largura: fechada (linha), meio aberta (dentes) e aberta (O)"""
     xa,xb,yt,ym,fill,ol=CAV['gold']; cx=69; d=ImageDraw.Draw(sp)
-    d.rectangle([xa-1,yt-1,xb,yt+ym-yt],fill=fill)
+    A=_np.array(sp); fr=(fill[0],fill[1],fill[2],255)
+    for yy in range(yt-1,ym+2):
+        for xx in range(xa-1,xb+1):
+            if A[yy,xx,3]>0 and A[yy,xx,0]>215 and A[yy,xx,1]>205 and A[yy,xx,2]>170: A[yy,xx]=fr
+    sp.paste(Image.fromarray(A),(0,0))
     shape=0 if (sh=='m' or lv<=0) else (1 if lv<=2 else 2)
     if shape==0:
         d.line([cx-9,yt+1,cx+9,yt+1],fill=ol,width=1); d.point((cx-10,yt),fill=ol); d.point((cx+10,yt),fill=ol); return sp
@@ -86,6 +90,9 @@ def _canon(who):
         _CANON[who]=_teeth(sp,who)
     return _CANON[who]
 def open_mouth(sp,who,lv):
+    if who=='chica' and (isinstance(lv,tuple) or (lv or 0)>0) and not getattr(sp,'_nochica',False):
+        try: return _chica(sp,lv)
+        except Exception: pass
     # a boca acompanha a cabeca: mede onde estao os dentes FECHADOS deste sprite (tilt/lean/crouch deslocam ate 8 px) e desloca o desenho
     if who in CAV and (isinstance(lv,tuple) or (lv or 0)>0):
         try:
@@ -96,6 +103,33 @@ def open_mouth(sp,who,lv):
             tmp=Image.new('RGBA',sp.size,(0,0,0,0)); tmp.alpha_composite(sp,(-dx,-dy))
             r=_open0(tmp,who,lv); out=Image.new('RGBA',sp.size,(0,0,0,0)); out.alpha_composite(r,(dx,dy)); return out
     return _open0(sp,who,lv)
+def _beak(sp):
+    a=_np.array(sp.convert('RGBA')).astype(int)
+    m=(a[...,3]>0)&(a[...,0]>190)&(a[...,1]>90)&(a[...,1]<190)&(a[...,2]<110)
+    m[:44]=False; m[78:]=False; m[:,:46]=False; m[:,96:]=False
+    rows=[y for y in range(m.shape[0]) if m[y].sum()>=14]
+    if not rows: return None,m
+    yb=max(rows); xs=_np.where(m[yb-3:yb+1].any(0))[0]
+    return ((xs.min()+xs.max())//2, yb), m
+_BC=[None]
+def _chica(sp,lv):
+    t,m=_beak(sp)
+    if _BC[0] is None:
+        import r1 as _r1; _BC[0]=_beak(_r1.spr('chica'))[0]
+    c=_BC[0]
+    dx,dy=(t[0]-c[0],t[1]-c[1]) if (t and c) else (0,0)
+    tmp=Image.new('RGBA',sp.size,(0,0,0,0)); tmp.alpha_composite(sp,(-dx,-dy))
+    r=_open0(tmp,'chica',lv)
+    # recorta: so muda pixels que estao dentro do bico (nada atravessa)
+    _a=_np.array(tmp).astype(int); mb=(_a[...,3]>0)&(_a[...,0]>110)&(_a[...,1]>50)&(_a[...,1]<200)&(_a[...,2]<100)&(_a[...,0]>_a[...,1]+35)
+    mb[:44]=False; mb[80:]=False; mb[:,:46]=False; mb[:,96:]=False; k=_np.zeros_like(mb)
+    for yy in range(-1,2):
+        for xx in range(-1,2): k|=_np.roll(_np.roll(mb,yy,0),xx,1)
+    # interior do bico: preenche buracos entre linhas do bico
+    ra=_np.array(r); ta=_np.array(tmp); ch=(_np.abs(ra.astype(int)-ta.astype(int)).max(2)>0)
+    ra[ch&~k]=ta[ch&~k]
+    r=Image.fromarray(ra)
+    out=Image.new('RGBA',sp.size,(0,0,0,0)); out.alpha_composite(r,(dx,dy)); return out
 def _open0(sp,who,lv):
     sh='a'
     if isinstance(lv,tuple): sh,lv=lv
