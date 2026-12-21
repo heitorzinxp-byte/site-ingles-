@@ -53,6 +53,42 @@ def fix(sp):
     ys_,xs_=np.where(pur)
     for yy,xx in zip(ys_,xs_):
         if y0<=yy<=y1: a[yy,xx,:3]=(246,244,238)
+    # caimento: recorta o babador em formato de babador (alcas no pescoco, laterais e base arredondada) e devolve o corpo amarelo fora dele
+    F=np.zeros((h,w),bool)
+    for y in range(y0,y1+1):
+        for x in range(w):
+            if a[y,x,3]>0 and tuple(a[y,x,:3])[0]>=200 and abs(int(a[y,x,0])-int(a[y,x,2]))<20: F[y,x]=True
+    xs_=np.where(F.any(0))[0]; xl,xr=xs_.min(),xs_.max(); cxb=(xl+xr)/2; hw=(xr-xl)/2; Hb=y1-y0
+    S=np.zeros((h,w),bool)
+    for y in range(y0,y1+1):
+        t=(y-y0)/max(Hb,1)
+        if t<.22:
+            half=hw*(0.80+.2*t/.22)                      # alcas
+            for x in range(w):
+                d=abs(x-cxb)
+                if d<=half and d>=hw*.30*(1-t/.22)+1: S[y,x]=True   # recorte do pescoco
+        else:
+            u=max(0.0,(t-.55)/.45)
+            half=hw*(1.0-.03*(t-.22))*np.sqrt(max(0.0,1-u*u))*(1.0 if u<1 else 0)
+            half=max(half,hw*.0)
+            for x in range(w):
+                if abs(x-cxb)<=half: S[y,x]=True
+    yl=[(x,y) for y in range(y0,y1+1) for x in list(range(max(0,xl-8),xl-1))+list(range(xr+2,min(w,xr+9))) if a[y,x,3]>0 and a[y,x,0]>170 and a[y,x,1]>140 and a[y,x,2]<110]
+    import random as _q; rq=_q.Random(3)
+    for y,x in zip(*np.where(F&~S)):
+        if yl: px,py=rq.choice(yl); a[y,x,:3]=a[py,px,:3]; a[y,x,3]=255
+        else: a[y,x,:3]=(226,196,40)
+    # contorno suave + dobra na base
+    Fn=S&F
+    for y,x in zip(*np.where(Fn)):
+        edge=False
+        for dy,dx in ((-1,0),(1,0),(0,-1),(0,1)):
+            yy,xx=y+dy,x+dx
+            if not(0<=yy<h and 0<=xx<w) or not Fn[yy,xx]: edge=True
+        if edge and y>y0+2: a[y,x,:3]=(168,160,170)
+    for y,x in zip(*np.where(Fn)):
+        if y>=y1-4 and a[y,x,0]>200 and a[y,x,2]>200: a[y,x,:3]=(226,222,224) if y<y1-1 else (206,202,208)
+    wh=np.zeros((h,w),bool); wh[Fn&(a[...,0]>=200)&(abs(a[...,0].astype(int)-a[...,2].astype(int))<20)]=True
     # confete + texto (estilo bib oficial: fundo branco, confete colorido, letras amarelas com contorno roxo)
     def rows4(txt):
         rr=[""]*5
