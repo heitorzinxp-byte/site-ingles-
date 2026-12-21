@@ -3,6 +3,15 @@ FN='/tmp/claude-0/s/519464560504/scratchpad/fn7'; P2='/tmp/claude-0/s/5194645605
 sys.path.insert(0,FN); os.chdir(FN)
 from s1 import *
 import warp, r1, a2, unicodedata
+import bibfix as _bf
+_spr0=r1.spr; _bfc={}
+def _spr_bib(who,*a,**kw):
+    sp=_spr0(who,*a,**kw)
+    if who!='chica': return sp
+    k=(tuple(sorted((x,str(y)) for x,y in kw.items())),sp.tobytes()[:0],sp.size,hash(sp.tobytes()))
+    if k not in _bfc: _bfc[k]=_bf.fix(sp)
+    return _bfc[k].copy()
+r1.spr=_spr_bib
 from r1b import stat,flash
 FPS=30
 LINES=json.load(open(P2+'/lines2.json'))
@@ -311,7 +320,7 @@ def world(t):
                 dd=ImageDraw.Draw(im,'RGBA'); sgn=-1 if fxs[1] else 1
                 for yy in range(30,118,14):
                     L0=int((pos['X']-sgn*30)*KK); L1=int((pos['X']-sgn*(70+yy%28))*KK); dd.line([L0,int((FY-yy)*KK),L1,int((FY-yy)*KK)],fill=(255,255,255,150),width=KK)
-        if w=='C' and TROF[0]<=t<TROF[1]: a['arm']=2
+        if w=='C' and TROF[0]<=t<TROF[1]: a['arm']=1
         if w=='C' and BITE[0]<=t<BITE[1]: a['arm']=1
         if w=='C' and fxs and 43.3<=t<44.5: a['lean']=2
         draw(im,KEY[w],(pos[w]+xo)*KK,FY*KK,S0*KK,**a,**ex)
@@ -321,7 +330,7 @@ def world(t):
             elif t<43.45:
                 u=(t-42.55)/.9; bx0=pos['X']+sg*27; px=(bx0+(pos['C']-bx0)*u)*KK; py=((FY-58)+((FY-99)-(FY-58))*u-130*4*u*(1-u))*KK; pizza_top(im,px,py,KK*.8,spin=t*22)
         if w=='C' and fxs and 43.45<=t<44.4: pizza_top(im,pos['C']*KK,(FY-96)*KK,KK*.7)
-        if w=='C' and TROF[0]<=t<TROF[1]: trophy_hold(im,pos["C"]*KK,(FY-120)*KK,KK*.88)
+        if w=='C' and TROF[0]<=t<TROF[1]: trophy_hold(im,pos["C"]*KK,(FY-80)*KK,KK*.7)
         if w=='C' and BITE[0]<=t<BITE[1]:
             L=Image.new('RGBA',(60,60),(0,0,0,0)); (pizza_bitten if t>=111.9 else a2.__dict__.get('pizza_slice',None) or pizza_bitten)(L,30,28,1.0); L=L.resize((60*KK//2*2//2*1,60*KK//2*2//2*1),Image.NEAREST) if False else L.resize((int(60*KK*.9),int(60*KK*.9)),Image.NEAREST)
             im.alpha_composite(L,(int(pos['C']*KK-L.width/2),int((FY-96)*KK-L.height/2)))
@@ -441,3 +450,4 @@ if __name__=='__main__':
         subprocess.run(['ffmpeg','-loglevel','error','-y','-f','concat','-safe','0','-i',P2+'/segs.txt','-c','copy',P2+'/video.mp4']); print('ok',TEND)
     elif sys.argv[1]=='tl': json.dump({'TEND':TEND,'lines':[{k:L[k] for k in ('n','who','wav','t0','t1','dur')} for L in LINES]},open(P2+'/timeline.json','w'))
     elif sys.argv[1]=='info': print(TEND,[(L['n'],L['who'],L['t0'],L['t1']) for L in LINES][:6]); print(len(CAPL),'legendas')
+
