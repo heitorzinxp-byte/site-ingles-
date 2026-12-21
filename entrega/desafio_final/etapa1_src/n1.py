@@ -339,7 +339,7 @@ def world(t):
             if fxs['run']:
                 anim39.speed(im,pos['X'],FY,KK,sg,t)
                 for j,al in ((2,55),(1,110)):
-                    g=anim39.fox(t-j*.045); draw(im,'foxy',g['x']*KK,(FY-g['hop'])*KK,S0*KK,alpha=al,flip=g['flip'],sq=g['sq'],step=g['step'],lean=g['lean'],hook=1)
+                    g=anim39.fox(t-j*.045); draw(im,'foxy',g['x']*KK,(FY-g['hop'])*KK,S0*KK,alpha=al,flip=g['flip'],sq=g['sq'],_sp=foxy_hold(t-j*.045,g)[0])
                 for j in range(3): anim39.dust(im,pos['X']-sg*(26+22*j),FY-2,KK,.06+.11*j,int(t*12)+j)
         if w=='C' and TROF[0]<=t<TROF[1]: a['arm']=1
         if w=='C' and BITE[0]<=t<BITE[1]: a['arm']=1
@@ -347,10 +347,12 @@ def world(t):
         if w=='C' and fxs and 43.45<=t<44.2: ex['sq']=1-.10*math.sin((t-43.45)/.75*math.pi*2)*max(0,1-(t-43.45)/.75); foot=FY
         if solo_on and w=='B':
             sq,rot,hop,_,_=anim39.solo(t); a['tilt']=0; blay=Image.new('RGBA',im.size,(0,0,0,0))
-            draw(blay,'bonnie',pos['B']*KK,(FY-hop)*KK,S0*KK,sq=sq,rot=rot,**a); im.alpha_composite(blay); continue
+            bonnie_solo(im,t,pos['B']); continue
+        if fxs and w=='X' and t<43.9: ex['_sp']=foxy_hold(t,fxs)[0]
         draw(im,KEY[w],(pos[w]+xo)*KK,(foot if (fxs and w=='X') else FY)*KK,S0*KK,**a,**ex)
         if fxs and w=='X':
-            sg=-1 if fxs['flip'] else 1; tx=(pos['X']+sg*27)*KK; ty=(foot-54)*KK; wob=math.sin(t*26)*(2.2 if fxs['run'] else .6)
+            sg=-1 if fxs['flip'] else 1; _,HD=foxy_hold(t,fxs)
+            hx=pos['X']+sg*(HD[0]-70)*S0; hy=foot-(190-HD[1])*S0*fxs['sq']; tx=(hx+sg*3)*KK; ty=(hy-5)*KK; wob=math.sin(t*26)*(2.2 if fxs['run'] else .6)
             if fxs['tray']:
                 tray(im,tx,ty,KK*.9)
                 if t<42.55:
@@ -360,9 +362,9 @@ def world(t):
                         for j in range(3):
                             ph=(t*1.3+j*.33)%1; sx=tx/KK-7+j*7+2*math.sin(t*6+j); sy=ty/KK-9-18*ph; dd.line([sx*KK,sy*KK,(sx+2*math.sin(t*5+j))*KK,(sy-6)*KK],fill=(255,255,255,int(150*(1-ph))),width=KK)
             if 42.55<=t<43.45:
-                bx0=pos['X']+sg*27
+                rx=pos['X']+sg*(foxy_hold(42.55,anim39.fox(42.55))[1][0]-70)*S0; ry=FY-(190-foxy_hold(42.55,anim39.fox(42.55))[1][1])*S0-9; bx0=rx
                 for j,al in ((3,60),(2,110),(1,170),(0,255)):
-                    u=max(0,(t-j*.04-42.55)/.9); px=bx0+(pos['C']-bx0)*u; py=(FY-58)+((FY-99)-(FY-58))*u-150*4*u*(1-u)
+                    u=max(0,(t-j*.04-42.55)/.9); px=bx0+(pos['C']-bx0)*u; py=ry+((FY-99)-ry)*u-150*4*u*(1-u)
                     L=Image.new('RGBA',(44*KK,44*KK),(0,0,0,0)); pizza_top(L,22*KK,22*KK,KK*(.8+.35*math.sin(u*math.pi)),spin=(t-j*.04)*22)
                     if al<255: L.putalpha(L.getchannel('A').point(lambda v:v*al//255))
                     im.alpha_composite(L,(int(px*KK-22*KK),int(py*KK-22*KK)))
@@ -381,15 +383,7 @@ def world(t):
     if n in (8,9,18,19) and 'B' in cast:                         # guitarra horizontal na frente do corpo: mao esquerda no braco, direita nas cordas, alca no ombro
         if solo_on:
             sq,rot,hop,ang,strum=anim39.solo(t); bx=pos['B']
-            gl=Image.new('RGBA',im.size,(0,0,0,0)); guitar(gl,int((bx-5)*KK),int((FY-78)*KK),-5,KK*1.0)
-            gd=ImageDraw.Draw(gl); gd.line([int((bx+25)*KK),int((FY-98)*KK),int((bx-17)*KK),int((FY-81)*KK)],fill=(96,56,26),width=max(2,KK))
-            gl=gl.rotate(ang+5,resample=Image.NEAREST,center=(bx*KK,(FY-76)*KK))
-            off=(0,int(((1-sq)*78-hop)*KK)); im.alpha_composite(gl,(0,max(0,off[1])) if off[1]>=0 else (0,0),(0,0) if off[1]>=0 else (0,-off[1]))
-            pd=ImageDraw.Draw(im); px,py=bx+5,FY-75-hop+strum*1.6                 # palheta sobe e desce nas cordas, cordas tremem
-            for j in (-2,1,4):
-                yy=FY-77-hop+j+pulse_w(t,j); pd.line([(bx-16)*KK,yy*KK,(bx+8)*KK,(yy+.6)*KK],fill=(250,246,230),width=1)
-            pd.polygon([((px-3)*KK,(py-4)*KK),((px+4)*KK,(py-3)*KK),(px*KK,(py+5)*KK)],fill=(255,226,90),outline=(90,60,10))
-            anim39.strumfx(im,bx+6,FY-72-hop,KK,t); anim39.notes(im,bx,FY-92-hop,KK,t)
+            anim39.strumfx(im,bx+11,FY-64-hop,KK,t); anim39.notes(im,bx,FY-92-hop,KK,t)
         else:
             bx=pos['B']+ (round(math.sin(t*5+PH['B'])) if (cur and cur['who']=='B') else 0); jig=1.6*math.sin(t*(30*math.pi/4)*1.0)
             guitar(im,int((bx-5)*KK),int((FY-78+jig)*KK),-5,KK*1.0)
@@ -475,7 +469,15 @@ def fadecut(out,t):
     if k>=1: return out
     return Image.blend(Image.new('RGBA',out.size,(0,0,0,255)),out,max(0,k))
 TAGF=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',30)
-import order, anim39
+import math, order, anim39, armrig as arms
+def foxy_hold_theta(t):
+    k=[(0,48),(41.15,48),(41.4,36),(41.6,58),(42.3,58),(42.45,30),(42.6,112),(42.8,95),(43.1,70),(43.45,62),(43.9,0),(99,0)]
+    for (a,va),(b,vb) in zip(k,k[1:]):
+        if a<=t<b: return va+(vb-va)*anim39.ease((t-a)/(b-a))
+    return 0
+def foxy_hold(t,fx):
+    lean=fx['lean']; sp=r1.spr('foxy',hook=1 if fx['run'] else 0,step=fx['step'],lean=lean,jaw=0)
+    return arms.foxy(sp,foxy_hold_theta(t),lean)
 _ORD=[('pizza','PIZZA','pizza'),('bolo','ANIVERSÁRIO','aniver'),('queijo','+ QUEIJO','extraqueijo'),('cebola','SEM CEBOLA','cebola'),('refri','2 REFRIS','refrigerantes'),('musica','MÚSICA CURTA','música')]
 _OT=None
 def _ordt():
@@ -504,6 +506,35 @@ def pedido(out,t):
         if item and a<=t<b and not (48.5<=t<56.5):
             order.panel(out,(770,60,1030,350),item[1]); order.put(out,item[0],900,230,order.pop(t-a)*.92,t); return
 def pulse_w(t,j): return math.sin(t*55+j*2)*1.1*anim39.pulse(t)
+_BS={}
+def bonnie_solo(im,t,bx):
+    sq,rot,hop,ang,strum=anim39.solo(t); s=S0*KK
+    base=r1.spr('bonnie',arm=0,jaw=0)
+    body,src=arms.bonnie_split(base)
+    lay=Image.new('RGBA',im.size,(0,0,0,0))
+    draw(lay,'bonnie',bx*KK,FY*KK,s,_sp=body)
+    gl=Image.new('RGBA',im.size,(0,0,0,0)); C=(bx*KK,(FY-66)*KK); A=ang+5
+    guitar(gl,int((bx-5)*KK),int((FY-68)*KK),-5,KK*1.0)
+    gd=ImageDraw.Draw(gl); gd.line([int((bx+25)*KK),int((FY-94)*KK),int((bx-17)*KK),int((FY-71)*KK)],fill=(96,56,26),width=max(2,KK))
+    for j in (-2,1,4):
+        yy=FY-67+j+pulse_w(t,j); gd.line([(bx-18)*KK,yy*KK,(bx+9)*KK,(yy+.6)*KK],fill=(250,246,230),width=1)
+    lay.alpha_composite(gl.rotate(A,resample=Image.NEAREST,center=C))
+    def on_guitar(wx,wy):                                  # ponto do violao (ja girado) em coordenadas do sprite
+        dx,dy=wx*KK-C[0],wy*KK-C[1]; c,sn=math.cos(math.radians(A)),math.sin(math.radians(A))
+        x=C[0]+dx*c+dy*sn; y=C[1]-dx*sn+dy*c
+        return (70+(x-bx*KK)/s, 190-(FY*KK-y)/s)
+    neck=on_guitar(bx-20+(2.5 if int(anim39.beat(t))%4 in (2,3) else 0),FY-69)      # mao esquerda troca de casa
+    pick=on_guitar(bx+7,FY-66+strum*1.25)                                            # mao direita palheta
+    hands=arms.reach(src[-1],-1,neck); hands.alpha_composite(arms.reach(src[1],1,pick))
+    big=hands.resize((int(140*s),int(200*s)),Image.NEAREST)
+    lay.alpha_composite(big,(int(bx*KK-70*s),int(FY*KK-190*s)))
+    px,py=(bx+6)*KK,(FY-63+strum*1.25)*KK; pd=ImageDraw.Draw(lay)
+    pd.polygon([(px-2*KK,py-2*KK),(px+3*KK,py-1*KK),(px,py+4*KK)],fill=(255,226,90),outline=(90,60,10))
+    fy=FY*KK; W0,H0=lay.size                                  # achata e inclina o conjunto a partir dos pes
+    L2=lay.crop((0,0,W0,fy+8*KK)).resize((W0,int((fy+8*KK)*sq)),Image.NEAREST)
+    lay=Image.new('RGBA',(W0,H0),(0,0,0,0)); lay.paste(L2,(0,fy+8*KK-L2.height))
+    lay=lay.rotate(rot,resample=Image.NEAREST,center=(bx*KK,fy))
+    out=Image.new('RGBA',(W0,H0),(0,0,0,0)); out.paste(lay,(0,-int(hop*KK))); im.alpha_composite(out)
 def frame(t):
     warp.CUR['t']=t; warp.POS.clear(); im=world(t)
     w,z,lt=shot(t); cx=_CP.get(w,135); cy=FY-98 if z>1.6 else FY-110
