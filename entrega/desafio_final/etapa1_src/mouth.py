@@ -52,9 +52,54 @@ def _jaw(sp,who,sh,lv):
     d.line([xa+2,ys+d_+(ye-ys)+1,xb-2,ys+d_+(ye-ys)+1],fill=(60,12,10,255))                                  # contorno do queixo fecha embaixo
     if d_>=3: d.ellipse([cx-6,ys+d_-2,cx+5,ys+d_+1],fill=TONG)
 
+def _gold3(sp,sh,lv):
+    """B1: Golden com UM ponto fixo (centro 69, topo 60) e so 3 formatos de mesma largura: fechada (linha), meio aberta (dentes) e aberta (O)"""
+    xa,xb,yt,ym,fill,ol=CAV['gold']; cx=69; d=ImageDraw.Draw(sp)
+    d.rectangle([xa-1,yt-1,xb,yt+ym-yt],fill=fill)
+    shape=0 if (sh=='m' or lv<=0) else (1 if lv<=2 else 2)
+    if shape==0:
+        d.line([cx-9,yt+1,cx+9,yt+1],fill=ol,width=1); d.point((cx-10,yt),fill=ol); d.point((cx+10,yt),fill=ol); return sp
+    h=3 if shape==1 else 8; box=[cx-9,yt,cx+9,yt+h]
+    d.rounded_rectangle([box[0]-1,box[1]-1,box[2]+1,box[3]+1],3,fill=ol); d.rounded_rectangle(box,2,fill=DARK)
+    d.rectangle([box[0]+1,box[1],box[2]-1,box[1]+1],fill=WHITE)
+    for gx in range(box[0]+4,box[2]-1,4): d.line([gx,box[1],gx,box[1]+1],fill=(150,140,120,255))
+    if shape==2: d.ellipse([cx-6,yt+h-3,cx+6,yt+h+1],fill=TONG)
+    return sp
+import numpy as _np
+def _teeth(sp,who):
+    xa,xb,yt,ym,_,_=CAV[who]; a=_np.array(sp.convert('RGBA')).astype(int)
+    y0,y1,x0,x1=yt-4,yt+14,xa-16,xb+16
+    reg=a[y0:y1,x0:x1]; m=(reg[...,3]>0)&(reg[...,0]>225)&(reg[...,1]>215)&(reg[...,2]>185)
+    rows=[y for y in range(m.shape[0]) if m[y].sum()>=8]
+    if not rows: return None
+    g=[rows[-1]]
+    for y in reversed(rows[:-1]):
+        if g[-1]-y==1: g.append(y)
+        else: break
+    ya,yb=min(g),max(g); xs=_np.where(m[ya:yb+1].any(0))[0]
+    return xs.min()+x0, ya+y0
+_CANON={}
+def _canon(who):
+    if who not in _CANON:
+        import r1 as _r1
+        sp=_r1.gold() if who=='gold' else _r1.spr(who)
+        _CANON[who]=_teeth(sp,who)
+    return _CANON[who]
 def open_mouth(sp,who,lv):
+    # a boca acompanha a cabeca: mede onde estao os dentes FECHADOS deste sprite (tilt/lean/crouch deslocam ate 8 px) e desloca o desenho
+    if who in CAV and (isinstance(lv,tuple) or (lv or 0)>0):
+        try:
+            t=_teeth(sp,who); c=_canon(who)
+        except Exception: t=c=None
+        if t and c and (t[0]-c[0] or t[1]-c[1]):
+            dx,dy=t[0]-c[0],t[1]-c[1]
+            tmp=Image.new('RGBA',sp.size,(0,0,0,0)); tmp.alpha_composite(sp,(-dx,-dy))
+            r=_open0(tmp,who,lv); out=Image.new('RGBA',sp.size,(0,0,0,0)); out.alpha_composite(r,(dx,dy)); return out
+    return _open0(sp,who,lv)
+def _open0(sp,who,lv):
     sh='a'
     if isinstance(lv,tuple): sh,lv=lv
+    if who=='gold': return _gold3(sp.copy(),sh,lv or 0)
     if who in CAV: need=(sh=='m') or lv>0
     elif who in JAW: need=(sh=='m') or lv>0
     else: return sp

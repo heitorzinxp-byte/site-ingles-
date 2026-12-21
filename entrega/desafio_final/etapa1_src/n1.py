@@ -82,6 +82,12 @@ def VISF2(who,t):
             if r is None or (isinstance(r,tuple) and r[1]==0 and r[0]!='m'): return ('a',1)   # som: boca abre
             return r
     return r
+_V1=VISF2
+def VISF2(who,t):
+    r=_V1(who,t)
+    if r is None and who in ('F','B','G'): return ('m',0)      # boca fechada de verdade (labios), sem os dentes do sprite
+    if isinstance(r,tuple) and who in ('F','B','G') and r[1]<=0: return ('m',0)
+    return r
 r1.VISF=VISF2; a2.VISF=VISF2; r1.CAP=CAPL; r1._SEG=None; r1._CWT.clear(); r1.NEWCAP=[]
 # ---------- cena (estagio 1: fila no salao, camera no falante)
 POSX={'F':38,'B':84,'G':132,'C':190,'X':242}
