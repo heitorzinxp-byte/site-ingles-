@@ -167,8 +167,8 @@ def kids_draw(im,t,only=None):
         cx,cy,w,h=RIM[tb]; rim=cy-h*math.sqrt(max(0,1-((kx-cx)/w)**2))+1
         mood,arms=kid_mood(i,t); bl=((t*1.0+off*.7)%(2.3+.5*off))<.13
         sp=kids.sprite(var,mood,bl,arms); u=1.5*KK
-        ox=int(kx*KK-sp.width/2*u); oy=int(rim*KK-(8+28)*u)
-        vis=sp.crop((0,0,sp.width,8+28)); vis=vis.resize((int(vis.width*u),int(vis.height*u)),Image.NEAREST)
+        ox=int(kx*KK-sp.width/2*u); oy=int(rim*KK-(8+23)*u)
+        vis=sp.crop((0,0,sp.width,8+23)); vis=vis.resize((int(vis.width*u),int(vis.height*u)),Image.NEAREST)
         im.alpha_composite(vis,(ox,oy))
 def world(t):
     k,cast,cur=scene_at(t); im=base('cam2' if k=='stage' else k); n=cur['n'] if cur else 0
@@ -277,7 +277,7 @@ def fadecut(out,t):
 TAGF=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',30)
 def frame(t):
     warp.CUR['t']=t; warp.POS.clear(); im=world(t)
-    w,z,lt=shot(t); cx=_CP.get(w,135); cy=FY-88 if z>1.6 else FY-110
+    w,z,lt=shot(t); cx=_CP.get(w,135); cy=FY-98 if z>1.6 else FY-110
     if z<1.6: cx=135; cy=FY-130
     pz=z*(1+.07*max(0,1-lt/.12))*(1+.03*min(lt,3.0) if z>1.5 else 1); cx=min(max(cx,W/(2*pz)),W-W/(2*pz)); cy=min(max(cy,H/(2*pz)),H-H/(2*pz))
     out=vwK(im,pz,cx,cy).convert('RGBA'); out=Image.merge('RGBA',[c.point(_lut) for c in out.split()[:3]]+[out.split()[3]])
