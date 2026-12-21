@@ -57,7 +57,19 @@ for L in LINES:
         CAPL.append((s,e,'',' '.join(ch),L['who']))
 for i in range(len(CAPL)-1):
     if CAPL[i][1]>CAPL[i+1][0]-.02: CAPL[i]=(CAPL[i][0],CAPL[i+1][0]-.02)+CAPL[i][2:]
-warp._cache.clear(); warp.clips=lambda:CLIPS; warp.EXTRA=[]; warp._VW[:]=VW; warp.EXPR=[('M',45.0,48.4,'medo'),('C',89.2,97.5,'feliz'),('X',114.3,119.3,'malicioso')]
+warp._cache.clear(); warp.clips=lambda:CLIPS; warp.EXTRA=[]; warp._VW[:]=VW; warp.EXPR=[
+ # Golden: desconfiado, raiva, feliz, surpresa, malicioso
+ ('G',0.5,4.1,'desconfiado'),('G',4.3,7.7,'raiva'),('G',19.2,25.8,'feliz'),('G',76.1,78.0,'surpresa'),('G',78.7,81.8,'malicioso'),('G',89.8,97.5,'feliz'),('G',99.5,103.0,'malicioso'),
+ # Freddy: feliz, malicioso, surpresa, raiva, vergonha
+ ('F',8.0,11.1,'feliz'),('F',34.7,37.4,'malicioso'),('F',68.2,71.4,'vergonha'),('F',73.4,74.7,'surpresa'),('F',82.6,84.4,'raiva'),('F',97.9,99.3,'raiva'),('F',99.6,103.0,'vergonha'),
+ # Bonnie: feliz, malicioso, surpresa, desconfiado, triste
+ ('B',14.4,16.8,'feliz'),('B',26.2,28.4,'surpresa'),('B',28.7,30.6,'malicioso'),('B',30.9,32.7,'surpresa'),('B',48.6,56.1,'feliz'),('B',60.6,65.0,'desconfiado'),('B',86.7,89.5,'triste'),('B',108.7,110.6,'malicioso'),
+ # Chica: desconfiado, raiva, surpresa, malicioso, feliz
+ ('C',17.0,18.9,'desconfiado'),('C',26.2,28.4,'raiva'),('C',30.9,32.7,'raiva'),('C',39.0,41.3,'raiva'),('C',45.6,48.2,'surpresa'),('C',56.5,60.0,'raiva'),('C',60.6,73.0,'desconfiado'),('C',74.9,75.8,'malicioso'),('C',89.2,97.5,'feliz'),('C',110.9,114.0,'feliz'),
+ # Foxy: malicioso, feliz, vergonha, desconfiado, triste
+ ('X',11.3,14.1,'malicioso'),('X',37.7,38.7,'feliz'),('X',42.4,45.3,'vergonha'),('X',84.6,86.4,'desconfiado'),('X',103.4,108.4,'triste'),('X',114.3,119.3,'malicioso'),
+ # menino
+ ('M',41.4,42.3,'surpresa'),('M',45.0,48.4,'medo')]
 def VISF2(who,t):
     lv=warp.JAWF(who,t)
     if lv is None: return None
@@ -261,13 +273,19 @@ def put_cup(sp,cx,cy,ang):
 def freddy_cups_up(t,amp=10,f=7.0):
     sp=spr('freddy',arm=1).copy(); a=amp*math.sin(t*f); put_cup(sp,18,72,a); put_cup(sp,122,72,-a); return sp
 def freddy_belly(t):
-    sp=spr('freddy',arm=0).copy(); d=ImageDraw.Draw(sp); B=(138,86,40,255); O=(52,28,12,255)
-    d.rectangle([12,78,49,140],fill=(0,0,0,0)); d.rectangle([97,78,126,142],fill=(0,0,0,0))
-    for (x0,y0,x1,y1) in ((55,86,67,112),(92,86,80,112)):
-        d.line([x0,y0,x1,y1],fill=O,width=10); d.line([x0,y0,x1,y1],fill=B,width=7)
-    for hx in (66,80): d.ellipse([hx-5,106,hx+5,116],fill=B,outline=O)
-    w=2*math.sin(t*6); put_cup(sp,63,106,w); put_cup(sp,83,106,-w)
-    return sp
+    """bracos do proprio sprite (sem microfone) girados no ombro: as maos levam os copos para a frente da barriga"""
+    import armrig
+    body=spr('freddy',arm=0,mic=False).copy()
+    L=[(37,81),(47,84),(47,91),(42,102),(40,108),(41,120),(46,123),(46,139),(23,139),(23,104),(27,102)]
+    arms=[]
+    for side,poly,P,H in ((-1,L,(39,88),(34,127)),(1,[(140-x,y) for x,y in L],(101,88),(106,127))):
+        a,body=armrig.cut(body,poly); th=(38+2*math.sin(t*6))*side   # gira a mao para o centro
+        arms.append((armrig.move(a,P,P,th),P,H,th))
+    for a,P,H,th in arms:
+        body.alpha_composite(a)
+        d=math.dist(P,H); r=math.radians(armrig.ang(P,H)+th)
+        put_cup(body,P[0]+d*math.cos(r),P[1]+d*math.sin(r)+1,th*.1)
+    return body
 def kitchen_back(im,t):
     d=ImageDraw.Draw(im); d.rectangle([196,262,268,352],fill=(60,62,72),outline=(26,26,34)); d.rectangle([200,266,264,280],fill=(86,88,100))
     for i in range(4): d.ellipse([206+i*14,269,214+i*14,277],fill=(40,40,48),outline=(20,20,26))
