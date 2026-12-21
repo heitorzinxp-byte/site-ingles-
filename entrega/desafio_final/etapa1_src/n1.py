@@ -61,7 +61,7 @@ def VISF2(who,t):
     return ('a',lv)
 r1.VISF=VISF2; a2.VISF=VISF2; r1.CAP=CAPL; r1._SEG=None; r1._CWT.clear(); r1.NEWCAP=[]
 # ---------- cena (estagio 1: fila no salao, camera no falante)
-POSX={'F':40,'B':88,'G':135,'C':182,'X':230}
+POSX={'F':38,'B':84,'G':132,'C':190,'X':242}
 KEY={'F':'freddy','B':'bonnie','C':'chica','X':'foxy'}
 rs=random.Random(7); CONF=[(rs.uniform(0,270),rs.uniform(0,480),rs.uniform(14,34),rs.choice([(240,90,120),(250,210,60),(80,190,250),(90,220,120)])) for _ in range(46)]
 def confetti(im,t):
@@ -76,6 +76,7 @@ def who_speaking(t):
 def pose(w,t,cur):
     """animacao de corpo: parados respiram e balancam de leve; quem fala se inclina, balanca a cabeca e gesticula no ritmo"""
     ph=PH[w]; a=dict(tilt=int(round(1.4*math.sin(t*1.1+ph))))
+    if w=='X': a['hook']=0
     if cur is not None and cur['who']==w:
         e=min(1.0,warp.amp(w,t) or 0); lt=t-cur['t0']; a['tilt']=int(round(3*math.sin(t*4.3+ph)*(.4+e)))
         if w=='X': a.update(lean=int(round(3*e)),hook=(0 if (int(lt*1.6)%3==1 and cur['dur']>1.6) else 1))
@@ -90,9 +91,19 @@ def shadow(im,x,fy,rx=26,K=1):
     im.alpha_composite(L)
 SC=[(1,2,'sal','FBCXG'),(3,6,'cam3','FBCX'),(7,7,'sal','FBCXG'),(8,11,'cam2','CX'),(12,13,'cam3','F'),(14,17,'cam4','X'),(18,19,'cam2','B'),(20,23,'cam2','FBCX'),(24,99,'sal','FBCXG')]
 _BASE={}
+def fix_sal(im):
+    im=im.copy(); a=np.array(im.convert('RGB')).astype(int)
+    for (dx,sx,w) in ((0,52,50),(224,172,46)):                      # tira as cadeiras da frente (parecia que Foxy/Freddy pisavam nelas)
+        im.paste(im.crop((sx,372,sx+w,476)),(dx,372))
+    for x0,x1 in ((13,23),(254,264)):                              # barbante do balao: so ate o encosto da cadeira (y<=262)
+        for y in range(262,318):
+            for x in range(x0,x1):
+                if a[y,x].sum()>330: im.putpixel((x,y),im.getpixel((x1+3 if x0<100 else x0-3,y)))
+    return im
 def base(k):
     if k not in _BASE:
         _BASE[k]={'sal':sal,'cam2':cam2_base,'cam3':cam3_base,'cam4':cam4_base}[k]()
+        if k=='sal': _BASE[k]=fix_sal(_BASE[k])
     return _BASE[k].copy()
 def scene_at(t):
     cur=None
@@ -159,14 +170,17 @@ def world(t):
     if kid_on:
         pos['X']=80; pos['M']=KX
     global _CP; _CP=pos
-    for w in cast: shadow(im,pos[w],FY-1+(-4 if w=='G' else 0),26 if w!='G' else 28,KK)
-    for w in cast:
+    if t>=OFF:                                                 # regra 3: nada pela metade - quem so aparece como pedaco na borda do quadro some
+        sw,sz,_=shot(t); scx=pos.get(sw,135); half=W/(2*sz)
+        if sz>=1.6: cast=[c for c in cast if c==sw or min(pos[c]+50,scx+half)-max(pos[c]-50,scx-half)>=55 or min(pos[c]+50,scx+half)-max(pos[c]-50,scx-half)<=0]
+    for w in cast: shadow(im,pos[w],FY-1,26 if w!='G' else 28,KK)
+    for w in sorted(cast,key=lambda c:(c!='X',c)):
         if w=='G': continue
         a=pose(w,t,cur); draw(im,KEY[w],(pos[w]+(round(math.sin(t*5+PH[w])) if (cur and cur['who']==w) else 0))*KK,FY*KK,S0*KK,**a)
     if 'G' in cast:
         ga=pose('G',t,cur); gk=dict(tilt=ga['tilt'],lean=ga.get('lean',0))
         if 'arm' in ga: gk['arm']=1 if (cur and cur['n'] in EXC) else 3
-        gdraw(im,pos['G']*KK,(FY-4)*KK,S0*KK,sit=False,**gk)
+        gdraw(im,pos['G']*KK,FY*KK-int(round(2*S0*KK)),S0*KK,sit=False,**gk)
     if kid_on:
         shadow(im,KX,FY-1,20,KK); kidd(im,KX*KK,FY*KK,S0*KK*.9,0)
     if n in (8,9,18,19) and 'B' in cast:                         # Bonnie toca guitarra de verdade
