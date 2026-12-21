@@ -514,7 +514,7 @@ def bonnie_solo(im,t,bx):
     lay=Image.new('RGBA',im.size,(0,0,0,0))
     draw(lay,'bonnie',bx*KK,FY*KK,s,_sp=body)
     gl=Image.new('RGBA',im.size,(0,0,0,0)); C=(bx*KK,(FY-66)*KK); A=ang+5
-    guitar(gl,int((bx-5)*KK),int((FY-68)*KK),-5,KK*1.0)
+    guitar(gl,int((bx-5)*KK),int((FY-68)*KK),-5,KK*1.22)
     gd=ImageDraw.Draw(gl); gd.line([int((bx+25)*KK),int((FY-94)*KK),int((bx-17)*KK),int((FY-71)*KK)],fill=(96,56,26),width=max(2,KK))
     for j in (-2,1,4):
         yy=FY-67+j+pulse_w(t,j); gd.line([(bx-18)*KK,yy*KK,(bx+9)*KK,(yy+.6)*KK],fill=(250,246,230),width=1)
@@ -523,13 +523,11 @@ def bonnie_solo(im,t,bx):
         dx,dy=wx*KK-C[0],wy*KK-C[1]; c,sn=math.cos(math.radians(A)),math.sin(math.radians(A))
         x=C[0]+dx*c+dy*sn; y=C[1]-dx*sn+dy*c
         return (70+(x-bx*KK)/s, 190-(FY*KK-y)/s)
-    neck=on_guitar(bx-20+(2.5 if int(anim39.beat(t))%4 in (2,3) else 0),FY-69)      # mao esquerda troca de casa
-    pick=on_guitar(bx+7,FY-66+strum*1.25)                                            # mao direita palheta
+    neck=on_guitar(bx-15+(2.0 if int(anim39.beat(t))%4 in (2,3) else 0),FY-69)      # mao esquerda troca de casa
+    pick=on_guitar(bx+9,FY-67+strum*1.5)                                            # mao direita palheta
     hands=arms.reach(src[-1],-1,neck); hands.alpha_composite(arms.reach(src[1],1,pick))
     big=hands.resize((int(140*s),int(200*s)),Image.NEAREST)
     lay.alpha_composite(big,(int(bx*KK-70*s),int(FY*KK-190*s)))
-    px,py=(bx+6)*KK,(FY-63+strum*1.25)*KK; pd=ImageDraw.Draw(lay)
-    pd.polygon([(px-2*KK,py-2*KK),(px+3*KK,py-1*KK),(px,py+4*KK)],fill=(255,226,90),outline=(90,60,10))
     fy=FY*KK; W0,H0=lay.size                                  # achata e inclina o conjunto a partir dos pes
     L2=lay.crop((0,0,W0,fy+8*KK)).resize((W0,int((fy+8*KK)*sq)),Image.NEAREST)
     lay=Image.new('RGBA',(W0,H0),(0,0,0,0)); lay.paste(L2,(0,fy+8*KK-L2.height))
