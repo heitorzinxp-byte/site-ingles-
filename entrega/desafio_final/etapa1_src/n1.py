@@ -5,13 +5,13 @@ from s1 import *
 import warp, r1, a2, unicodedata
 from r1b import stat,flash
 FPS=30
-LINES=json.load(open(P2+'/lines.json'))
+LINES=json.load(open(P2+'/lines2.json'))
 TEXT={1:"Último teste. Vocês vão atender juntos um único pedido.",2:"Se uma criança chorar… todos perdem.",3:"Tranquilo. Comigo no comando, ninguém chora.",4:"Eu entrego tão rápido que a criança nem dá tempo de chorar.",5:"Eu toco tão bem que ela vai chorar de emoção!",6:"…Isso não é o objetivo.",7:"Pedido da mesa cinco: pizza de aniversário, extra queijo, sem cebola, dois refrigerantes e uma música curta.",8:"Bonnie, música baixa e curta!",9:"Relaxa, é só o solo de abertura!",10:"SAI DAQUI! Ela nem assou!",11:"Entrega expressa não espera!",12:"Um verdadeiro líder não precisa de ajuda.",13:"Tá sim, gerente.",14:"Foxy, leva andando. Andando!",15:"É aqui!!",16:"Eu estava só testando a velocidade da pista.",17:"Você quase matou o aniversariante de susto!",18:"",19:"É artístico!",20:"CHEGA! Vocês querem ganhar ou querem zerar o placar de novo?!",21:"Bonnie… música baixa e só o refrão. Foxy… anda. Se correr, eu te transformo em nugget. Freddy… segura os refrigerantes com as duas mãos e fica quieto. Eu levo a pizza.",22:"Desde quando você—",23:"Desde agora.",24:"Resultado final…",25:"A vencedora é… Chica.",26:"Espera… a galinha?",27:"Ela nem correu uma vez sequer!",28:"Eu toquei! Eu senti a música na alma!",29:"Chica foi a única que impediu o choro, organizou os desastres e ainda salvou a pizza no ar. Isso se chama competência.",30:"Mas eu sou o gerente!",31:"Exato. E o gerente ficou só segurando refrigerante.",32:"Então é oficial… a Chica ganhou porque a gente é um desastre andando.",33:"Desastre com trilha sonora!",34:"Podem continuar brigando. Eu vou comer pizza.",35:"E aí… Chica mereceu ou a gente foi roubado?"}
-GAP=.28; XGAP={2:.55,7:.5,17:.45,19:.5,20:.7,21:.5,23:.55,24:.8,25:1.0,29:.4,31:.45,34:.5}
-t=.25
+GAP=.07; XGAP={2:.2,7:.15,17:.15,19:.15,20:.25,21:.2,23:.2,24:.4,25:.55,29:.1,31:.15,34:.15}
+t=.12
 for L in LINES:
     L['t0']=round(t,3); L['t1']=round(t+L['dur'],3); t=L['t1']+GAP+XGAP.get(L['n'],0)
-TEND=round(LINES[-1]['t1']+1.4,2)
+TEND=round(LINES[-1]['t1']+1.2,2)
 # ---------- vozes/visemas/legendas no sistema da Parte 1
 def _seq(w):
     s=''.join(ch for ch in unicodedata.normalize('NFD',w.lower()) if ch.isalpha() and unicodedata.category(ch)!='Mn'); seq=[]; last='e'
@@ -71,36 +71,40 @@ def world(t):
         draw(im,KEY[w],POSX[w],FY,S0)
     gdraw(im,POSX['G'],FY-4,S0,sit=False)
     confetti(im,t); return im
+PATZ=[2.35,1.75,2.9,1.95]
 def shot(t):
-    """(personagem em foco, z) com cortes secos; falas longas alternam enquadramentos"""
+    """(personagem em foco, z, tempo desde o corte) - cortes secos a cada ~1,7 s; imagem do proximo falante entra 0,2 s antes da voz"""
     cur=None
     for L in LINES:
-        if L['t0']-.0<=t<=L['t1']+.45: cur=L
-        if L['t0']>t: break
-    if cur is None: return 'G',1.5,0
-    w=cur['who']; lt=t-cur['t0']
-    if cur['n']==1 and lt<cur['dur']: return 'G',1.0,lt
-    if cur['n']==15: return 'M',1.2,lt
-    if cur['n']==21:
-        ws=cur['words']; w2='C'
-        for wd,a,b in ws:
-            if lt>=a-.05:
+        if L['t0']-.2<=t: cur=L
+        else: break
+    if cur is None: return 'G',1.0,t
+    n=cur['n']; w=cur['who']; lt=t-cur['t0']
+    if n==1: return 'G',(1.0 if lt<2.2 else 2.3),(0 if lt<2.2 else lt-2.2)
+    if n==15: return 'M',1.2,lt+.2
+    if w=='M': w='C'
+    cuts=[-.2]
+    for wd,a,b in cur['words']:
+        if a-cuts[-1]>=1.55 and cur['dur']-a>.7: cuts.append(a-.05)
+    k=max(i for i,c in enumerate(cuts) if lt>=c); st=lt-cuts[k]
+    if n==21:
+        w2='C'
+        for wd,a,b in cur['words']:
+            if lt>=a-.08:
                 tk=wd.lower()
                 if tk.startswith('bonnie'): w2='B'
                 elif tk.startswith('foxy'): w2='X'
                 elif tk.startswith('freddy'): w2='F'
                 elif tk.startswith('eu'): w2='C'
-        return w2,2.2,lt
-    if w=='M': w='C'
-    z=[2.2,1.75,2.4][int(lt//3.0)%3] if cur['dur']>4.5 else 2.2
-    return w,z,lt
+        return w2,PATZ[k%4],st
+    return w,PATZ[(k+n)%4],st
 _lut=[min(255,int(255*((v/255)**.74)*1.07)) for v in range(256)]
 TAGF=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',30)
 def frame(t):
     warp.CUR['t']=t; warp.POS.clear(); im=world(t)
     w,z,lt=shot(t); cx=POSX.get(w,135); cy=FY-72 if z>1.6 else FY-110
     if z<1.6: cx=135; cy=FY-130
-    pz=z*(1+.07*max(0,1-lt/.12)); cx=min(max(cx,W/(2*pz)),W-W/(2*pz)); cy=min(max(cy,H/(2*pz)),H-H/(2*pz))
+    pz=z*(1+.07*max(0,1-lt/.12))*(1+.03*min(lt,3.0) if z>1.5 else 1); cx=min(max(cx,W/(2*pz)),W-W/(2*pz)); cy=min(max(cy,H/(2*pz)),H-H/(2*pz))
     out=vw(im,pz,cx,cy).convert('RGBA'); out=Image.merge('RGBA',[c.point(_lut) for c in out.split()[:3]]+[out.split()[3]])
     caption(out,t); d=ImageDraw.Draw(out); d.text((1060,1900),"heitorzinxp",font=TAGF,fill=(255,255,255,120),anchor='rd'); return out
 def render(a,b,fn):

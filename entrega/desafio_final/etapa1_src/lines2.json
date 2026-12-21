@@ -1,0 +1,1641 @@
+[
+ {
+  "n": 1,
+  "who": "G",
+  "name": "01_Golden_Ultimo_teste",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_01.wav",
+  "dur": 3.652,
+  "words": [
+   [
+    "Último",
+    0.0,
+    0.333
+   ],
+   [
+    "teste.",
+    0.333,
+    0.685
+   ],
+   [
+    "Vocês",
+    1.111,
+    1.444
+   ],
+   [
+    "vão",
+    1.444,
+    1.63
+   ],
+   [
+    "atender",
+    1.63,
+    1.963
+   ],
+   [
+    "juntos",
+    1.963,
+    2.407
+   ],
+   [
+    "um",
+    2.407,
+    2.704
+   ],
+   [
+    "único",
+    2.704,
+    3.056
+   ],
+   [
+    "pedido.",
+    3.056,
+    3.574
+   ]
+  ],
+  "text": "Último teste. Vocês vão atender juntos um único pedido."
+ },
+ {
+  "n": 2,
+  "who": "G",
+  "name": "02_Golden_Se_uma_crianca_chorar",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_02.wav",
+  "dur": 3.49,
+  "words": [
+   [
+    "Se",
+    0.0,
+    0.241
+   ],
+   [
+    "uma",
+    0.241,
+    0.407
+   ],
+   [
+    "criança",
+    0.407,
+    0.926
+   ],
+   [
+    "chorar,",
+    0.926,
+    1.648
+   ],
+   [
+    "todos",
+    2.13,
+    2.704
+   ],
+   [
+    "perdem.",
+    2.704,
+    3.37
+   ]
+  ],
+  "text": "Se uma criança chorar, todos perdem."
+ },
+ {
+  "n": 3,
+  "who": "F",
+  "name": "03_Freddy_Tranquilo_ninguem_chora",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_03.wav",
+  "dur": 3.158,
+  "words": [
+   [
+    "Tranquilo.",
+    0.0,
+    0.5
+   ],
+   [
+    "Comigo",
+    0.87,
+    1.296
+   ],
+   [
+    "no",
+    1.296,
+    1.407
+   ],
+   [
+    "comando,",
+    1.407,
+    1.889
+   ],
+   [
+    "ninguém",
+    2.056,
+    2.5
+   ],
+   [
+    "chora.",
+    2.5,
+    3.037
+   ]
+  ],
+  "text": "Tranquilo. Comigo no comando, ninguém chora."
+ },
+ {
+  "n": 4,
+  "who": "X",
+  "name": "04_Foxy_Eu_entrego_tao_rapido",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_04.wav",
+  "dur": 2.98,
+  "words": [
+   [
+    "Eu",
+    0.0,
+    0.111
+   ],
+   [
+    "entrego",
+    0.111,
+    0.444
+   ],
+   [
+    "tão",
+    0.444,
+    0.685
+   ],
+   [
+    "rápido",
+    0.685,
+    1.167
+   ],
+   [
+    "que",
+    1.167,
+    1.352
+   ],
+   [
+    "a",
+    1.352,
+    1.426
+   ],
+   [
+    "criança",
+    1.426,
+    1.63
+   ],
+   [
+    "nem",
+    1.63,
+    1.963
+   ],
+   [
+    "dá",
+    1.963,
+    2.111
+   ],
+   [
+    "tempo",
+    2.111,
+    2.389
+   ],
+   [
+    "de",
+    2.389,
+    2.519
+   ],
+   [
+    "chorar.",
+    2.519,
+    2.833
+   ]
+  ],
+  "text": "Eu entrego tão rápido que a criança nem dá tempo de chorar."
+ },
+ {
+  "n": 5,
+  "who": "B",
+  "name": "05_Bonnie_Eu_toco_tao_bem",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_05.wav",
+  "dur": 2.591,
+  "words": [
+   [
+    "Eu",
+    0.0,
+    0.111
+   ],
+   [
+    "toco",
+    0.111,
+    0.407
+   ],
+   [
+    "tão",
+    0.407,
+    0.704
+   ],
+   [
+    "bem",
+    0.704,
+    0.981
+   ],
+   [
+    "que",
+    0.981,
+    1.148
+   ],
+   [
+    "ela",
+    1.148,
+    1.241
+   ],
+   [
+    "vai",
+    1.241,
+    1.389
+   ],
+   [
+    "chorar",
+    1.389,
+    1.907
+   ],
+   [
+    "de",
+    1.907,
+    2.056
+   ],
+   [
+    "emoção!",
+    2.056,
+    2.426
+   ]
+  ],
+  "text": "Eu toco tão bem que ela vai chorar de emoção!"
+ },
+ {
+  "n": 6,
+  "who": "C",
+  "name": "06_Chica_Isso_nao_e_o_objetivo",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_06.wav",
+  "dur": 2.042,
+  "words": [
+   [
+    "Isso",
+    0.0,
+    0.722
+   ],
+   [
+    "não",
+    0.722,
+    0.963
+   ],
+   [
+    "é",
+    0.963,
+    1.185
+   ],
+   [
+    "o",
+    1.185,
+    1.296
+   ],
+   [
+    "objetivo.",
+    1.296,
+    1.574
+   ]
+  ],
+  "text": "Isso não é o objetivo."
+ },
+ {
+  "n": 7,
+  "who": "G",
+  "name": "07_Golden_Pedido_mesa_cinco",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_07.wav",
+  "dur": 6.808,
+  "words": [
+   [
+    "Pedido",
+    0.0,
+    0.333
+   ],
+   [
+    "da",
+    0.333,
+    0.463
+   ],
+   [
+    "mesa",
+    0.463,
+    0.648
+   ],
+   [
+    "5,",
+    0.648,
+    1.093
+   ],
+   [
+    "pizza",
+    1.426,
+    1.722
+   ],
+   [
+    "de",
+    1.722,
+    1.87
+   ],
+   [
+    "aniversário,",
+    1.87,
+    2.519
+   ],
+   [
+    "extraqueijo,",
+    2.778,
+    3.5
+   ],
+   [
+    "sem",
+    3.722,
+    3.87
+   ],
+   [
+    "cebola,",
+    3.87,
+    4.37
+   ],
+   [
+    "dois",
+    4.704,
+    4.87
+   ],
+   [
+    "refrigerantes",
+    4.87,
+    5.593
+   ],
+   [
+    "e",
+    5.593,
+    5.87
+   ],
+   [
+    "uma",
+    5.87,
+    6.0
+   ],
+   [
+    "música",
+    6.0,
+    6.315
+   ],
+   [
+    "curta.",
+    6.315,
+    6.759
+   ]
+  ],
+  "text": "Pedido da mesa 5, pizza de aniversário, extraqueijo, sem cebola, dois refrigerantes e uma música curta."
+ },
+ {
+  "n": 8,
+  "who": "C",
+  "name": "08_Chica_Bonnie_musica_baixa",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_08.wav",
+  "dur": 2.406,
+  "words": [
+   [
+    "Bonnie,",
+    0.0,
+    0.352
+   ],
+   [
+    "música,",
+    0.704,
+    1.185
+   ],
+   [
+    "baixa",
+    1.333,
+    1.778
+   ],
+   [
+    "e",
+    1.778,
+    1.889
+   ],
+   [
+    "curta!",
+    1.889,
+    2.296
+   ]
+  ],
+  "text": "Bonnie, música, baixa e curta!"
+ },
+ {
+  "n": 9,
+  "who": "B",
+  "name": "09_Bonnie_Relaxa_solo",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_09.wav",
+  "dur": 2.124,
+  "words": [
+   [
+    "Relaxa,",
+    0.5,
+    0.722
+   ],
+   [
+    "é",
+    0.833,
+    0.981
+   ],
+   [
+    "só",
+    0.981,
+    1.093
+   ],
+   [
+    "o",
+    1.093,
+    1.185
+   ],
+   [
+    "solo",
+    1.185,
+    1.389
+   ],
+   [
+    "de",
+    1.389,
+    1.5
+   ],
+   [
+    "abertura!",
+    1.5,
+    2.0
+   ]
+  ],
+  "text": "Relaxa, é só o solo de abertura!"
+ },
+ {
+  "n": 10,
+  "who": "C",
+  "name": "10_Chica_Sai_daqui",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_10.wav",
+  "dur": 2.032,
+  "words": [
+   [
+    "Sai",
+    0.0,
+    0.259
+   ],
+   [
+    "daqui!",
+    0.259,
+    0.574
+   ],
+   [
+    "Ela",
+    1.0,
+    1.13
+   ],
+   [
+    "nem",
+    1.13,
+    1.426
+   ],
+   [
+    "é",
+    1.426,
+    1.556
+   ],
+   [
+    "só!",
+    1.556,
+    1.833
+   ]
+  ],
+  "text": "Sai daqui! Ela nem é só!"
+ },
+ {
+  "n": 11,
+  "who": "X",
+  "name": "11_Foxy_Entrega_expressa",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_11.wav",
+  "dur": 1.679,
+  "words": [
+   [
+    "Entregue",
+    0.0,
+    0.389
+   ],
+   [
+    "a",
+    0.389,
+    0.389
+   ],
+   [
+    "expressa,",
+    0.389,
+    0.833
+   ],
+   [
+    "não",
+    0.926,
+    1.056
+   ],
+   [
+    "espera!",
+    1.056,
+    1.333
+   ]
+  ],
+  "text": "Entregue a expressa, não espera!"
+ },
+ {
+  "n": 12,
+  "who": "F",
+  "name": "12_Freddy_Verdadeiro_lider",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_12.wav",
+  "dur": 2.924,
+  "words": [
+   [
+    "Um",
+    0.0,
+    0.148
+   ],
+   [
+    "verdadeiro",
+    0.148,
+    0.852
+   ],
+   [
+    "líder",
+    0.852,
+    1.222
+   ],
+   [
+    "não",
+    1.222,
+    1.63
+   ],
+   [
+    "precisa",
+    1.63,
+    2.13
+   ],
+   [
+    "de",
+    2.13,
+    2.352
+   ],
+   [
+    "ajuda.",
+    2.352,
+    2.648
+   ]
+  ],
+  "text": "Um verdadeiro líder não precisa de ajuda."
+ },
+ {
+  "n": 13,
+  "who": "X",
+  "name": "13_Foxy_Ta_sim_gerente",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_13.wav",
+  "dur": 1.228,
+  "words": [
+   [
+    "Está",
+    0.0,
+    0.093
+   ],
+   [
+    "sim,",
+    0.093,
+    0.389
+   ],
+   [
+    "gerente.",
+    0.593,
+    0.981
+   ]
+  ],
+  "text": "Está sim, gerente."
+ },
+ {
+  "n": 14,
+  "who": "C",
+  "name": "14_Chica_Foxy_leva_andando",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_14.wav",
+  "dur": 2.47,
+  "words": [
+   [
+    "Foxy!",
+    0.0,
+    0.444
+   ],
+   [
+    "Leva",
+    0.63,
+    0.907
+   ],
+   [
+    "andando!",
+    0.907,
+    1.333
+   ],
+   [
+    "Andando!",
+    1.667,
+    2.241
+   ]
+  ],
+  "text": "Foxy! Leva andando! Andando!"
+ },
+ {
+  "n": 15,
+  "who": "M",
+  "name": "15_Crianca_E_aqui",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_15.wav",
+  "dur": 0.843,
+  "words": [
+   [
+    "É",
+    0.0,
+    0.167
+   ],
+   [
+    "aqui!",
+    0.167,
+    0.5
+   ]
+  ],
+  "text": "É aqui!"
+ },
+ {
+  "n": 16,
+  "who": "X",
+  "name": "16_Foxy_Testando_a_pista",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_16.wav",
+  "dur": 3.033,
+  "words": [
+   [
+    "Eu",
+    0.0,
+    0.259
+   ],
+   [
+    "estava",
+    0.259,
+    0.667
+   ],
+   [
+    "só",
+    0.667,
+    1.037
+   ],
+   [
+    "testando",
+    1.037,
+    1.741
+   ],
+   [
+    "a",
+    1.741,
+    1.815
+   ],
+   [
+    "velocidade",
+    1.815,
+    2.167
+   ],
+   [
+    "da",
+    2.167,
+    2.407
+   ],
+   [
+    "pista.",
+    2.407,
+    2.685
+   ]
+  ],
+  "text": "Eu estava só testando a velocidade da pista."
+ },
+ {
+  "n": 17,
+  "who": "C",
+  "name": "17_Chica_Quase_matou_aniversariante",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_17.wav",
+  "dur": 2.813,
+  "words": [
+   [
+    "Você",
+    0.0,
+    0.204
+   ],
+   [
+    "quase",
+    0.204,
+    0.593
+   ],
+   [
+    "matou",
+    0.593,
+    1.148
+   ],
+   [
+    "o",
+    1.148,
+    1.315
+   ],
+   [
+    "aniversariante",
+    1.315,
+    1.963
+   ],
+   [
+    "de",
+    1.963,
+    2.111
+   ],
+   [
+    "susto!",
+    2.111,
+    2.704
+   ]
+  ],
+  "text": "Você quase matou o aniversariante de susto!"
+ },
+ {
+  "n": 18,
+  "who": "B",
+  "name": "18_Bonnie_GUITARRA_Parabens",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/t_18.wav",
+  "dur": 6.44,
+  "words": [],
+  "text": ""
+ },
+ {
+  "n": 19,
+  "who": "B",
+  "name": "19_Bonnie_E_artistico",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_19.wav",
+  "dur": 1.158,
+  "words": [
+   [
+    "É",
+    0.0,
+    0.148
+   ],
+   [
+    "artístico!",
+    0.148,
+    0.963
+   ]
+  ],
+  "text": "É artístico!"
+ },
+ {
+  "n": 20,
+  "who": "C",
+  "name": "20_Chica_CHEGA",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_20.wav",
+  "dur": 3.775,
+  "words": [
+   [
+    "Chega!",
+    0.0,
+    0.574
+   ],
+   [
+    "Vocês",
+    0.944,
+    1.204
+   ],
+   [
+    "querem",
+    1.204,
+    1.5
+   ],
+   [
+    "ganhar",
+    1.5,
+    1.889
+   ],
+   [
+    "ou",
+    1.889,
+    2.13
+   ],
+   [
+    "querem",
+    2.13,
+    2.352
+   ],
+   [
+    "zerar",
+    2.352,
+    2.796
+   ],
+   [
+    "o",
+    2.796,
+    2.852
+   ],
+   [
+    "placar",
+    2.852,
+    3.167
+   ],
+   [
+    "de",
+    3.167,
+    3.296
+   ],
+   [
+    "novo?",
+    3.296,
+    3.519
+   ]
+  ],
+  "text": "Chega! Vocês querem ganhar ou querem zerar o placar de novo?"
+ },
+ {
+  "n": 21,
+  "who": "C",
+  "name": "21_Chica_Ordens_aos_tres",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_21.wav",
+  "dur": 12.596,
+  "words": [
+   [
+    "Bonnie.",
+    0.0,
+    0.343
+   ],
+   [
+    "Música",
+    0.762,
+    1.257
+   ],
+   [
+    "baixa",
+    1.257,
+    1.81
+   ],
+   [
+    "e",
+    1.81,
+    2.038
+   ],
+   [
+    "sol",
+    2.038,
+    2.362
+   ],
+   [
+    "refrão.",
+    2.362,
+    2.876
+   ],
+   [
+    "Foxy.",
+    3.371,
+    3.962
+   ],
+   [
+    "Anda.",
+    4.248,
+    4.495
+   ],
+   [
+    "Se",
+    4.933,
+    5.105
+   ],
+   [
+    "correr,",
+    5.105,
+    5.448
+   ],
+   [
+    "eu",
+    5.752,
+    5.79
+   ],
+   [
+    "te",
+    5.79,
+    5.905
+   ],
+   [
+    "transformo",
+    5.905,
+    6.438
+   ],
+   [
+    "em",
+    6.438,
+    6.495
+   ],
+   [
+    "Nugget.",
+    6.495,
+    6.857
+   ],
+   [
+    "Freddy.",
+    7.448,
+    7.829
+   ],
+   [
+    "Segura",
+    8.324,
+    8.705
+   ],
+   [
+    "os",
+    8.705,
+    8.8
+   ],
+   [
+    "refrigerantes",
+    8.8,
+    9.39
+   ],
+   [
+    "com",
+    9.39,
+    9.6
+   ],
+   [
+    "as",
+    9.6,
+    9.752
+   ],
+   [
+    "duas",
+    9.752,
+    9.962
+   ],
+   [
+    "mãos",
+    9.962,
+    10.438
+   ],
+   [
+    "e",
+    10.438,
+    10.514
+   ],
+   [
+    "fica",
+    10.514,
+    10.762
+   ],
+   [
+    "quieto.",
+    10.762,
+    11.276
+   ],
+   [
+    "Eu",
+    11.695,
+    11.79
+   ],
+   [
+    "levo",
+    11.79,
+    12.057
+   ],
+   [
+    "a",
+    12.057,
+    12.133
+   ],
+   [
+    "pizza.",
+    12.133,
+    12.381
+   ]
+  ],
+  "text": "Bonnie. Música baixa e sol refrão. Foxy. Anda. Se correr, eu te transformo em Nugget. Freddy. Segura os refrigerantes com as duas mãos e fica quieto. Eu levo a pizza."
+ },
+ {
+  "n": 22,
+  "who": "F",
+  "name": "22_Freddy_Desde_quando",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_22.wav",
+  "dur": 1.389,
+  "words": [
+   [
+    "Desde",
+    0.0,
+    0.278
+   ],
+   [
+    "quando",
+    0.278,
+    0.611
+   ],
+   [
+    "você...",
+    0.611,
+    1.259
+   ]
+  ],
+  "text": "Desde quando você..."
+ },
+ {
+  "n": 23,
+  "who": "C",
+  "name": "23_Chica_Desde_agora",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_23.wav",
+  "dur": 0.962,
+  "words": [
+   [
+    "desde",
+    0.0,
+    0.315
+   ],
+   [
+    "agora.",
+    0.315,
+    0.63
+   ]
+  ],
+  "text": "desde agora."
+ },
+ {
+  "n": 24,
+  "who": "G",
+  "name": "24_Golden_Resultado_final",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/t_24.wav",
+  "dur": 2.062,
+  "words": [
+   [
+    "Resultato",
+    0.0,
+    0.94
+   ],
+   [
+    "final.",
+    0.94,
+    1.5
+   ]
+  ],
+  "text": "Resultato final."
+ },
+ {
+  "n": 25,
+  "who": "G",
+  "name": "25_Golden_A_vencedora_e_Chica",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/t_25.wav",
+  "dur": 3.314,
+  "words": [
+   [
+    "A",
+    0.0,
+    0.14
+   ],
+   [
+    "vencedora",
+    0.14,
+    0.9
+   ],
+   [
+    "é",
+    0.9,
+    1.28
+   ],
+   [
+    "Tica.",
+    1.28,
+    3.14
+   ]
+  ],
+  "text": "A vencedora é Tica."
+ },
+ {
+  "n": 26,
+  "who": "F",
+  "name": "26_Freddy_Espera_a_galinha",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_26.wav",
+  "dur": 1.989,
+  "words": [
+   [
+    "Espera!",
+    0.0,
+    0.519
+   ],
+   [
+    "A",
+    1.019,
+    1.185
+   ],
+   [
+    "galinha?",
+    1.185,
+    1.741
+   ]
+  ],
+  "text": "Espera! A galinha?"
+ },
+ {
+  "n": 27,
+  "who": "X",
+  "name": "27_Foxy_Nem_correu",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_27.wav",
+  "dur": 1.96,
+  "words": [
+   [
+    "Ela",
+    0.0,
+    0.148
+   ],
+   [
+    "nem",
+    0.148,
+    0.352
+   ],
+   [
+    "correu",
+    0.352,
+    0.778
+   ],
+   [
+    "uma",
+    0.778,
+    0.963
+   ],
+   [
+    "vez",
+    0.963,
+    1.333
+   ],
+   [
+    "sequer.",
+    1.333,
+    1.815
+   ]
+  ],
+  "text": "Ela nem correu uma vez sequer."
+ },
+ {
+  "n": 28,
+  "who": "B",
+  "name": "28_Bonnie_Eu_toquei",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_28.wav",
+  "dur": 3.034,
+  "words": [
+   [
+    "Eu",
+    0.0,
+    0.13
+   ],
+   [
+    "toquei!",
+    0.13,
+    0.796
+   ],
+   [
+    "Eu",
+    1.148,
+    1.241
+   ],
+   [
+    "senti",
+    1.241,
+    1.722
+   ],
+   [
+    "a",
+    1.722,
+    1.778
+   ],
+   [
+    "música",
+    1.778,
+    2.13
+   ],
+   [
+    "na",
+    2.13,
+    2.37
+   ],
+   [
+    "alma!",
+    2.37,
+    2.759
+   ]
+  ],
+  "text": "Eu toquei! Eu senti a música na alma!"
+ },
+ {
+  "n": 29,
+  "who": "G",
+  "name": "29_Golden_Competencia",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_29.wav",
+  "dur": 7.93,
+  "words": [
+   [
+    "Chica",
+    0.0,
+    0.333
+   ],
+   [
+    "foi",
+    0.333,
+    0.519
+   ],
+   [
+    "a",
+    0.519,
+    0.63
+   ],
+   [
+    "única",
+    0.63,
+    0.981
+   ],
+   [
+    "que",
+    0.981,
+    1.241
+   ],
+   [
+    "impidiu",
+    1.241,
+    1.611
+   ],
+   [
+    "o",
+    1.611,
+    1.759
+   ],
+   [
+    "choro,",
+    1.759,
+    2.056
+   ],
+   [
+    "organizou",
+    2.259,
+    2.815
+   ],
+   [
+    "os",
+    2.815,
+    2.889
+   ],
+   [
+    "desastres",
+    2.889,
+    3.537
+   ],
+   [
+    "e",
+    3.537,
+    3.852
+   ],
+   [
+    "ainda",
+    3.852,
+    4.019
+   ],
+   [
+    "salvou",
+    4.019,
+    4.574
+   ],
+   [
+    "a",
+    4.574,
+    4.648
+   ],
+   [
+    "pizza",
+    4.648,
+    4.963
+   ],
+   [
+    "no",
+    4.963,
+    5.185
+   ],
+   [
+    "ar.",
+    5.185,
+    5.389
+   ],
+   [
+    "Isso",
+    5.815,
+    6.185
+   ],
+   [
+    "se",
+    6.185,
+    6.63
+   ],
+   [
+    "chama",
+    6.63,
+    6.852
+   ],
+   [
+    "competência.",
+    6.852,
+    7.815
+   ]
+  ],
+  "text": "Chica foi a única que impidiu o choro, organizou os desastres e ainda salvou a pizza no ar. Isso se chama competência."
+ },
+ {
+  "n": 30,
+  "who": "F",
+  "name": "30_Freddy_Eu_sou_o_gerente",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_30.wav",
+  "dur": 1.546,
+  "words": [
+   [
+    "Mas",
+    0.0,
+    0.185
+   ],
+   [
+    "eu",
+    0.185,
+    0.5
+   ],
+   [
+    "sou",
+    0.5,
+    0.704
+   ],
+   [
+    "o",
+    0.704,
+    0.833
+   ],
+   [
+    "gerente!",
+    0.833,
+    1.296
+   ]
+  ],
+  "text": "Mas eu sou o gerente!"
+ },
+ {
+  "n": 31,
+  "who": "G",
+  "name": "31_Golden_Exato",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_31.wav",
+  "dur": 3.683,
+  "words": [
+   [
+    "Exato.",
+    0.0,
+    0.574
+   ],
+   [
+    "E",
+    1.074,
+    1.333
+   ],
+   [
+    "o",
+    1.333,
+    1.37
+   ],
+   [
+    "gerente",
+    1.37,
+    1.722
+   ],
+   [
+    "ficou",
+    1.722,
+    2.019
+   ],
+   [
+    "só",
+    2.019,
+    2.333
+   ],
+   [
+    "segurando",
+    2.333,
+    2.833
+   ],
+   [
+    "o",
+    2.833,
+    2.889
+   ],
+   [
+    "refrigerante.",
+    2.889,
+    3.5
+   ]
+  ],
+  "text": "Exato. E o gerente ficou só segurando o refrigerante."
+ },
+ {
+  "n": 32,
+  "who": "X",
+  "name": "32_Foxy_Entao_e_oficial",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_32.wav",
+  "dur": 5.234,
+  "words": [
+   [
+    "Então",
+    0.0,
+    0.667
+   ],
+   [
+    "é",
+    0.667,
+    0.889
+   ],
+   [
+    "oficial.",
+    0.889,
+    1.352
+   ],
+   [
+    "A",
+    2.37,
+    2.556
+   ],
+   [
+    "Chica",
+    2.556,
+    2.944
+   ],
+   [
+    "ganhou",
+    2.944,
+    3.296
+   ],
+   [
+    "porque",
+    3.296,
+    3.611
+   ],
+   [
+    "a",
+    3.611,
+    3.722
+   ],
+   [
+    "gente",
+    3.722,
+    3.87
+   ],
+   [
+    "é",
+    3.87,
+    4.0
+   ],
+   [
+    "um",
+    4.0,
+    4.074
+   ],
+   [
+    "desastre",
+    4.074,
+    4.741
+   ],
+   [
+    "andando.",
+    4.741,
+    5.13
+   ]
+  ],
+  "text": "Então é oficial. A Chica ganhou porque a gente é um desastre andando."
+ },
+ {
+  "n": 33,
+  "who": "B",
+  "name": "33_Bonnie_Desastre_com_trilha",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_33.wav",
+  "dur": 2.085,
+  "words": [
+   [
+    "Desastre",
+    0.0,
+    0.781
+   ],
+   [
+    "com",
+    0.781,
+    1.01
+   ],
+   [
+    "trilha",
+    1.01,
+    1.429
+   ],
+   [
+    "sonora!",
+    1.429,
+    1.924
+   ]
+  ],
+  "text": "Desastre com trilha sonora!"
+ },
+ {
+  "n": 34,
+  "who": "C",
+  "name": "34_Chica_Podem_continuar_brigando",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/ts_34.wav",
+  "dur": 3.29,
+  "words": [
+   [
+    "Podem",
+    0.0,
+    0.296
+   ],
+   [
+    "continuar",
+    0.296,
+    0.778
+   ],
+   [
+    "brigando.",
+    0.778,
+    1.389
+   ],
+   [
+    "Eu",
+    1.981,
+    2.222
+   ],
+   [
+    "vou",
+    2.222,
+    2.407
+   ],
+   [
+    "comer",
+    2.407,
+    2.685
+   ],
+   [
+    "pizza.",
+    2.685,
+    3.074
+   ]
+  ],
+  "text": "Podem continuar brigando. Eu vou comer pizza."
+ },
+ {
+  "n": 35,
+  "who": "X",
+  "name": "35_Foxy_E_ai_Chica_mereceu",
+  "wav": "/tmp/claude-0/s/519464560504/scratchpad/p2n/aud/t_35.wav",
+  "dur": 4.991,
+  "words": [
+   [
+    "E",
+    0.0,
+    0.66
+   ],
+   [
+    "aí,",
+    0.66,
+    0.94
+   ],
+   [
+    "tica",
+    1.7,
+    2.26
+   ],
+   [
+    "mereceu",
+    2.26,
+    2.94
+   ],
+   [
+    "ou",
+    2.94,
+    3.78
+   ],
+   [
+    "a",
+    3.78,
+    3.9
+   ],
+   [
+    "gente",
+    3.9,
+    4.08
+   ],
+   [
+    "foi",
+    4.08,
+    4.3
+   ],
+   [
+    "roubado?",
+    4.3,
+    4.8
+   ]
+  ],
+  "text": "E aí, tica mereceu ou a gente foi roubado?"
+ }
+]
