@@ -85,16 +85,41 @@ def shadow(im,x,fy,rx=26):
     L=Image.new('RGBA',im.size,(0,0,0,0)); d=ImageDraw.Draw(L)
     d.ellipse([x-rx-6,fy-5,x+rx+6,fy+6],fill=(0,0,0,90)); d.ellipse([x-rx,fy-4,x+rx,fy+4],fill=(0,0,0,150)); d.ellipse([x-rx+8,fy-3,x+rx-8,fy+2],fill=(0,0,0,130))
     im.alpha_composite(L)
+SC=[(1,2,'sal','FBCXG'),(3,6,'cam3','FBCX'),(7,7,'sal','FBCXG'),(8,11,'cam2','CX'),(12,13,'cam3','F'),(14,17,'cam4','X'),(18,19,'cam2','B'),(20,23,'cam2','FBCX'),(24,99,'sal','FBCXG')]
+_BASE={}
+def base(k):
+    if k not in _BASE:
+        _BASE[k]={'sal':sal,'cam2':cam2_base,'cam3':cam3_base,'cam4':cam4_base}[k]()
+    return _BASE[k].copy()
+def scene_at(t):
+    cur=None
+    for L in LINES:
+        if L['t0']-.2<=t: cur=L
+        else: break
+    n=cur['n'] if cur else 1
+    for a,b,k,c in SC:
+        if a<=n<=b: return k,c,cur
 def world(t):
-    im=sal().copy(); board2(im,5.0); cur=who_speaking(t)
-    for w in 'FBCXG': shadow(im,POSX[w],FY-1+(-4 if w=='G' else 0),26 if w!='G' else 28)
-    for w in 'FBCX':
-        a=pose(w,t,cur); draw(im,KEY[w],POSX[w]+(round(math.sin(t*5+PH[w])) if (cur and cur['who']==w) else 0),FY,S0,**a)
-    ga=pose('G',t,cur)
-    gk=dict(tilt=ga['tilt'],lean=ga.get('lean',0))
-    if 'arm' in ga: gk['arm']=1 if (cur and cur['n'] in EXC) else 3
-    gdraw(im,POSX['G'],FY-4,S0,sit=False,**gk)
-    confetti(im,t); return im
+    k,cast,cur=scene_at(t); im=base(k)
+    if k=='sal': board2(im,5.0)
+    if k=='cam3': board2(im,5.0) if False else None
+    cast=list(cast)
+    if cur and cur['who'] in 'FBCXG' and cur['who'] not in cast: cast.append(cur['who'])
+    if k=='sal': pos=POSX
+    else:
+        n=len(cast); xs=[135] if n==1 else [135+int((i-(n-1)/2)*(190/(n-1)) if n>1 else 0) for i in range(n)]
+        pos={w:xs[i] for i,w in enumerate(cast)}
+    global _CP; _CP=pos
+    for w in cast: shadow(im,pos[w],FY-1+(-4 if w=='G' else 0),26 if w!='G' else 28)
+    for w in cast:
+        if w=='G': continue
+        a=pose(w,t,cur); draw(im,KEY[w],pos[w]+(round(math.sin(t*5+PH[w])) if (cur and cur['who']==w) else 0),FY,S0,**a)
+    if 'G' in cast:
+        ga=pose('G',t,cur); gk=dict(tilt=ga['tilt'],lean=ga.get('lean',0))
+        if 'arm' in ga: gk['arm']=1 if (cur and cur['n'] in EXC) else 3
+        gdraw(im,pos['G'],FY-4,S0,sit=False,**gk)
+    if k=='sal': confetti(im,t)
+    return im
 PATZ=[2.35,1.75,2.9,1.95]
 def shot(t):
     """(personagem em foco, z, tempo desde o corte) - cortes secos a cada ~1,7 s; imagem do proximo falante entra 0,2 s antes da voz"""
@@ -126,7 +151,7 @@ _lut=[min(255,int(255*((v/255)**.74)*1.07)) for v in range(256)]
 TAGF=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',30)
 def frame(t):
     warp.CUR['t']=t; warp.POS.clear(); im=world(t)
-    w,z,lt=shot(t); cx=POSX.get(w,135); cy=FY-72 if z>1.6 else FY-110
+    w,z,lt=shot(t); cx=_CP.get(w,135); cy=FY-72 if z>1.6 else FY-110
     if z<1.6: cx=135; cy=FY-130
     pz=z*(1+.07*max(0,1-lt/.12))*(1+.03*min(lt,3.0) if z>1.5 else 1); cx=min(max(cx,W/(2*pz)),W-W/(2*pz)); cy=min(max(cy,H/(2*pz)),H-H/(2*pz))
     out=vw(im,pz,cx,cy).convert('RGBA'); out=Image.merge('RGBA',[c.point(_lut) for c in out.split()[:3]]+[out.split()[3]])
