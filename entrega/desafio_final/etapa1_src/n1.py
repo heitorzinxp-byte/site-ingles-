@@ -309,7 +309,7 @@ def world(t):
     kid_on=(k=='cam4' and n>=15)
     if k=='cam4' and n==14: pos['X']=48; pos['C']=135
     fxs=None
-    if k=='sal' and 14<=n<=17: fxs=fox_state(t); pos={'C':205,'X':fxs[0],'M':135}
+    if k=='sal' and 14<=n<=17: fxs=anim39.fox(t); pos={'C':205,'X':fxs['x'],'M':135}
     if kit: pos.update({'B':26,'C':86,'X':158})
     if k=='cam2' and n in (18,19): pos['B']=135
     
@@ -319,6 +319,8 @@ def world(t):
     if t>=OFF:                                                 # regra 3: nada pela metade - quem so aparece como pedaco na borda do quadro some
         sw,sz,_=shot(t); scx=pos.get(sw,135); half=W/(2*sz)
         if sz>=1.6: cast=[c for c in cast if c==sw or min(pos[c]+50,scx+half)-max(pos[c]-50,scx-half)>=55 or min(pos[c]+50,scx+half)-max(pos[c]-50,scx-half)<=0]
+    solo_on=(48.5<=t<55.0 and 'B' in cast)
+    if solo_on: anim39.stage(im,KK,t)
     for w in cast: shadow(im,pos[w],FY-1,26 if w!='G' else 28,KK)
     for w in sorted(cast,key=lambda c:(c!='X',c)):
         if w=='G': continue
@@ -329,22 +331,43 @@ def world(t):
         if kit and w=='X' and t>=32.4: ex['flip']=True; a['hook']=2; xo+=-int(10*max(0,min(1,(t-33.2)/.25))) if t>=33.2 else 0
         if w=='F' and (n in (12,13) or SIPS[0]<=t<SIPS[1] or FLASH[0]<=t<FLASH[1]): a['arm']=0; ex['_sp']=freddy_cups_up(t,14 if t>=FLASH[0] else 9)
         if w=='F' and BELLY[0]<=t<BELLY[1]: a['arm']=0; ex['_sp']=freddy_belly(t)
+        foot=FY
         if fxs and w=='X':
-            ex['flip']=fxs[1]; a['step']=fxs[2]; a['lean']=fxs[3]; a['hook']=1 if fxs[4] else 0
-            if fxs[4]:
-                dd=ImageDraw.Draw(im,'RGBA'); sgn=-1 if fxs[1] else 1
-                for yy in range(30,118,14):
-                    L0=int((pos['X']-sgn*30)*KK); L1=int((pos['X']-sgn*(70+yy%28))*KK); dd.line([L0,int((FY-yy)*KK),L1,int((FY-yy)*KK)],fill=(255,255,255,150),width=KK)
+            ex.update(flip=fxs['flip'],sq=fxs['sq']); a['step']=fxs['step']; a['lean']=fxs['lean']; a['hook']=1 if fxs['run'] else 0; foot=FY-fxs['hop']
+            sg=-1 if fxs['flip'] else 1
+            anim39.dust(im,44-6,FY-2,KK,t-41.43,1); anim39.dust(im,150+sg*-18,FY-2,KK,t-42.50,2)
+            if fxs['run']:
+                anim39.speed(im,pos['X'],FY,KK,sg,t)
+                for j,al in ((2,55),(1,110)):
+                    g=anim39.fox(t-j*.045); draw(im,'foxy',g['x']*KK,(FY-g['hop'])*KK,S0*KK,alpha=al,flip=g['flip'],sq=g['sq'],step=g['step'],lean=g['lean'],hook=1)
+                for j in range(3): anim39.dust(im,pos['X']-sg*(26+22*j),FY-2,KK,.06+.11*j,int(t*12)+j)
         if w=='C' and TROF[0]<=t<TROF[1]: a['arm']=1
         if w=='C' and BITE[0]<=t<BITE[1]: a['arm']=1
         if w=='C' and fxs and 43.3<=t<44.5: a['lean']=2
-        draw(im,KEY[w],(pos[w]+xo)*KK,FY*KK,S0*KK,**a,**ex)
+        if w=='C' and fxs and 43.45<=t<44.2: ex['sq']=1-.10*math.sin((t-43.45)/.75*math.pi*2)*max(0,1-(t-43.45)/.75); foot=FY
+        if solo_on and w=='B':
+            sq,rot,hop,_,_=anim39.solo(t); a['tilt']=0; blay=Image.new('RGBA',im.size,(0,0,0,0))
+            draw(blay,'bonnie',pos['B']*KK,(FY-hop)*KK,S0*KK,sq=sq,rot=rot,**a); im.alpha_composite(blay); continue
+        draw(im,KEY[w],(pos[w]+xo)*KK,(foot if (fxs and w=='X') else FY)*KK,S0*KK,**a,**ex)
         if fxs and w=='X':
-            sg=-1 if fxs[1] else 1; tx=(pos['X']+sg*27)*KK; ty=(FY-54)*KK; tray(im,tx,ty,KK*.9)
-            if t<42.55: pizza_top(im,tx,ty-4*KK,KK*.8)
-            elif t<43.45:
-                u=(t-42.55)/.9; bx0=pos['X']+sg*27; px=(bx0+(pos['C']-bx0)*u)*KK; py=((FY-58)+((FY-99)-(FY-58))*u-130*4*u*(1-u))*KK; pizza_top(im,px,py,KK*.8,spin=t*22)
-        if w=='C' and fxs and 43.45<=t<44.4: pizza_top(im,pos['C']*KK,(FY-96)*KK,KK*.7)
+            sg=-1 if fxs['flip'] else 1; tx=(pos['X']+sg*27)*KK; ty=(foot-54)*KK; wob=math.sin(t*26)*(2.2 if fxs['run'] else .6)
+            if fxs['tray']:
+                tray(im,tx,ty,KK*.9)
+                if t<42.55:
+                    pizza_top(im,tx+wob*KK,ty-4*KK-abs(wob)*KK,KK*.8)
+                    if not fxs['run']:
+                        dd=ImageDraw.Draw(im,'RGBA')
+                        for j in range(3):
+                            ph=(t*1.3+j*.33)%1; sx=tx/KK-7+j*7+2*math.sin(t*6+j); sy=ty/KK-9-18*ph; dd.line([sx*KK,sy*KK,(sx+2*math.sin(t*5+j))*KK,(sy-6)*KK],fill=(255,255,255,int(150*(1-ph))),width=KK)
+            if 42.55<=t<43.45:
+                bx0=pos['X']+sg*27
+                for j,al in ((3,60),(2,110),(1,170),(0,255)):
+                    u=max(0,(t-j*.04-42.55)/.9); px=bx0+(pos['C']-bx0)*u; py=(FY-58)+((FY-99)-(FY-58))*u-150*4*u*(1-u)
+                    L=Image.new('RGBA',(44*KK,44*KK),(0,0,0,0)); pizza_top(L,22*KK,22*KK,KK*(.8+.35*math.sin(u*math.pi)),spin=(t-j*.04)*22)
+                    if al<255: L.putalpha(L.getchannel('A').point(lambda v:v*al//255))
+                    im.alpha_composite(L,(int(px*KK-22*KK),int(py*KK-22*KK)))
+        if w=='C' and fxs and 43.45<=t<44.4:
+            pizza_top(im,pos['C']*KK,(FY-96+1.5*math.sin(t*24))*KK,KK*.7); anim39.burst(im,pos['C'],FY-96,KK,t-43.45,'NHAC!',order.FONT)
         if w=='C' and TROF[0]<=t<TROF[1]: trophy_hold(im,pos["C"]*KK,(FY-80)*KK,KK*.7)
         if w=='C' and BITE[0]<=t<BITE[1]:
             L=Image.new('RGBA',(60,60),(0,0,0,0)); (pizza_bitten if t>=111.9 else a2.__dict__.get('pizza_slice',None) or pizza_bitten)(L,30,28,1.0); L=L.resize((60*KK//2*2//2*1,60*KK//2*2//2*1),Image.NEAREST) if False else L.resize((int(60*KK*.9),int(60*KK*.9)),Image.NEAREST)
@@ -356,9 +379,21 @@ def world(t):
     if kid_on:
         shadow(im,KX,FY-1,20,KK); kidd(im,KX*KK,FY*KK,S0*KK*.9,0,flip=True)
     if n in (8,9,18,19) and 'B' in cast:                         # guitarra horizontal na frente do corpo: mao esquerda no braco, direita nas cordas, alca no ombro
-        bx=pos['B']+ (round(math.sin(t*5+PH['B'])) if (cur and cur['who']=='B') else 0); jig=1.6*math.sin(t*(30*math.pi/4)*1.0)
-        guitar(im,int((bx-5)*KK),int((FY-78+jig)*KK),-5,KK*1.0)
-        d2=ImageDraw.Draw(im); d2.line([int((bx+25)*KK),int((FY-98)*KK),int((bx-17)*KK),int((FY-81)*KK)],fill=(96,56,26),width=max(2,KK)); d2.line([int((bx+25)*KK),int((FY-98)*KK),int((bx+17)*KK),int((FY-90)*KK)],fill=(96,56,26),width=max(2,KK))
+        if solo_on:
+            sq,rot,hop,ang,strum=anim39.solo(t); bx=pos['B']
+            gl=Image.new('RGBA',im.size,(0,0,0,0)); guitar(gl,int((bx-5)*KK),int((FY-78)*KK),-5,KK*1.0)
+            gd=ImageDraw.Draw(gl); gd.line([int((bx+25)*KK),int((FY-98)*KK),int((bx-17)*KK),int((FY-81)*KK)],fill=(96,56,26),width=max(2,KK))
+            gl=gl.rotate(ang+5,resample=Image.NEAREST,center=(bx*KK,(FY-76)*KK))
+            off=(0,int(((1-sq)*78-hop)*KK)); im.alpha_composite(gl,(0,max(0,off[1])) if off[1]>=0 else (0,0),(0,0) if off[1]>=0 else (0,-off[1]))
+            pd=ImageDraw.Draw(im); px,py=bx+5,FY-75-hop+strum*1.6                 # palheta sobe e desce nas cordas, cordas tremem
+            for j in (-2,1,4):
+                yy=FY-77-hop+j+pulse_w(t,j); pd.line([(bx-16)*KK,yy*KK,(bx+8)*KK,(yy+.6)*KK],fill=(250,246,230),width=1)
+            pd.polygon([((px-3)*KK,(py-4)*KK),((px+4)*KK,(py-3)*KK),(px*KK,(py+5)*KK)],fill=(255,226,90),outline=(90,60,10))
+            anim39.strumfx(im,bx+6,FY-72-hop,KK,t); anim39.notes(im,bx,FY-92-hop,KK,t)
+        else:
+            bx=pos['B']+ (round(math.sin(t*5+PH['B'])) if (cur and cur['who']=='B') else 0); jig=1.6*math.sin(t*(30*math.pi/4)*1.0)
+            guitar(im,int((bx-5)*KK),int((FY-78+jig)*KK),-5,KK*1.0)
+            d2=ImageDraw.Draw(im); d2.line([int((bx+25)*KK),int((FY-98)*KK),int((bx-17)*KK),int((FY-81)*KK)],fill=(96,56,26),width=max(2,KK)); d2.line([int((bx+25)*KK),int((FY-98)*KK),int((bx+17)*KK),int((FY-90)*KK)],fill=(96,56,26),width=max(2,KK))
     if kit: kitchen_front(im,t,pos['C'])
     if k=='sal' and 44.4<=t<56 and 14<=n<=20: pizza_top(im,135*KK,268*KK,KK*.8)
     if k=='stage':
@@ -440,7 +475,7 @@ def fadecut(out,t):
     if k>=1: return out
     return Image.blend(Image.new('RGBA',out.size,(0,0,0,255)),out,max(0,k))
 TAGF=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',30)
-import order
+import order, anim39
 _ORD=[('pizza','PIZZA','pizza'),('bolo','ANIVERSÁRIO','aniver'),('queijo','+ QUEIJO','extraqueijo'),('cebola','SEM CEBOLA','cebola'),('refri','2 REFRIS','refrigerantes'),('musica','MÚSICA CURTA','música')]
 _OT=None
 def _ordt():
@@ -468,11 +503,18 @@ def pedido(out,t):
         item={8:('pizza','PIZZA'),10:('pizza','PIZZA'),11:('pizza','ENTREGA'),12:('refri','REFRIS'),9:('musica','MÚSICA')}.get(n)
         if item and a<=t<b and not (48.5<=t<56.5):
             order.panel(out,(770,60,1030,350),item[1]); order.put(out,item[0],900,230,order.pop(t-a)*.92,t); return
+def pulse_w(t,j): return math.sin(t*55+j*2)*1.1*anim39.pulse(t)
 def frame(t):
     warp.CUR['t']=t; warp.POS.clear(); im=world(t)
     w,z,lt=shot(t); cx=_CP.get(w,135); cy=FY-98 if z>1.6 else FY-110
     if z<1.6: cx=135; cy=FY-130
     pz=z*(1+.07*max(0,1-lt/.12))*(1+.03*min(lt,3.0) if z>1.5 else 1); cx=min(max(cx,W/(2*pz)),W-W/(2*pz)); cy=min(max(cy,H/(2*pz)),H-H/(2*pz))
+    if 48.5<=t<55.0:
+        if in_cut(t): cx+=2.2*math.sin(t*75); cy+=1.6*math.cos(t*63)                      # o volume sacode a mesa das criancas
+        else:
+            pz*=1+.035*anim39.pulse(t)
+            if 53.1<=t<54.2: cx+=2.5*math.sin(t*70); cy+=2*math.cos(t*58)
+        cx=min(max(cx,W/(2*pz)),W-W/(2*pz)); cy=min(max(cy,H/(2*pz)),H-H/(2*pz))
     out=vwK(im,pz,cx,cy).convert('RGBA'); out=Image.merge('RGBA',[c.point(_lut) for c in out.split()[:3]]+[out.split()[3]])
     if PLC[0]<=t<PLC[1]: out=placar_cut(out,t)
     if FLASH[0]<=t<FLASH[1]: out=flashtint(out)
