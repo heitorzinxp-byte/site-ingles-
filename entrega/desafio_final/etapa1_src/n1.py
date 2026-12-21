@@ -229,14 +229,20 @@ def kid_mood(i,t):
         ar='cheer' if (78.4<=t<82.5 or 111<=t<114.5 or t>=117.5) and (i+int(t*3))%4!=0 else 'down'
         return 'happy',ar
     return 'smile','down'
+import kids2
+KID2=[((0,0,False)),((1,1,False)),((2,2,False)),((3,3,True)),((1,4,True)),((0,3,True)),((2,1,False))]
 def kids_draw(im,t,only=None):
     for i,(kx,tb,var,off) in enumerate(KIDS):
         if only is not None and i not in only: continue
         cx,cy,w,h=RIM[tb]; rim=cy-h*math.sqrt(max(0,1-((kx-cx)/w)**2))+1
         mood,arms=kid_mood(i,t); bl=((t*1.0+off*.7)%(2.3+.5*off))<.13
-        sp=kids.sprite(var,mood,bl,arms); u=1.5*KK
-        ox=int(kx*KK-sp.width/2*u); oy=int(rim*KK-(8+23)*u)
-        vis=sp.crop((0,0,sp.width,8+23)); vis=vis.resize((int(vis.width*u),int(vis.height*u)),Image.NEAREST)
+        sp=kids2.sprite(KID2[i%len(KID2)],mood,bl,arms); u=(.8 if tb=='M' else .55)*KK
+        vis=sp.crop((0,0,56,65)); vis=vis.resize((int(56*u),int(65*u)),Image.NEAREST)
+        ox=int(kx*KK-vis.width/2); oy=int(rim*KK+3*u-vis.height)
+        # nada passa por cima do tampo da mesa: esconde o que cai dentro da elipse do tampo e abaixo dela
+        yy,xx=np.mgrid[0:vis.height,0:vis.width]; wx=(xx+ox)/KK; wy=(yy+oy)/KK
+        hid=((((wx-cx)/w)**2+((wy-cy)/h)**2)<1)|((abs(wx-cx)<=w)&(wy>=cy))
+        A=np.array(vis); A[hid,3]=0; vis=Image.fromarray(A)
         im.alpha_composite(vis,(ox,oy))
 
 # ---------------- etapa 4: cozinha, copos, guitarra ----------------
