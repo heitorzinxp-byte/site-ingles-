@@ -19,6 +19,8 @@ def sprite(v,mood='smile',blink=False,arms='down'):
         R(ox+0,y0+20,ox+3,y0+33,s1); R(ox+16,y0+20,ox+19,y0+33,s1); R(ox+0,y0+33,ox+3,y0+35,sk); R(ox+16,y0+33,ox+19,y0+35,sk)
     elif arms=='cheer':
         R(ox+0,y0+4,ox+2,y0+21,s1); R(ox+17,y0+4,ox+19,y0+21,s1); R(ox-1,y0+1,ox+3,y0+5,sk); R(ox+16,y0+1,ox+20,y0+5,sk)
+    elif arms=='up1':
+        R(ox+0,y0+20,ox+3,y0+33,s1); R(ox+16,y0+4,ox+18,y0+21,s1); R(ox+15,y0+0,ox+19,y0+4,sk); R(ox+0,y0+33,ox+3,y0+35,sk)
     elif arms=='ears':
         R(ox+0,y0+13,ox+2,y0+21,s1); R(ox+17,y0+13,ox+19,y0+21,s1); R(ox+1,y0+8,ox+4,y0+14,sk); R(ox+15,y0+8,ox+18,y0+14,sk)
     R(ox+4,y0+3,ox+15,y0+17,sk); R(ox+3,y0+5,ox+16,y0+15,sk); R(ox+4,y0+15,ox+15,y0+17,sh) if False else None         # cabeca
@@ -38,5 +40,6 @@ def sprite(v,mood='smile',blink=False,arms='down'):
     mx,my=ox+9,y0+13                                                                                   # boca: ponto fixo
     if mood=='smile': R(mx-1,my,mx+2,my,(120,40,40)); R(mx-2,my-1,mx-2,my-1,(120,40,40)); R(mx+3,my-1,mx+3,my-1,(120,40,40))
     elif mood=='happy': R(mx-1,my-1,mx+2,my+1,(60,16,20)); R(mx,my+1,mx+1,my+1,(230,100,110))
+    elif mood=='shout': R(mx-1,my-1,mx+1,my+1,(60,16,20)); R(mx-1,my+1,mx+1,my+1,(60,16,20)); R(mx,my+1,mx,my+1,(230,100,110)); R(mx-2,my-1,mx-2,my+1,(120,40,40)); R(mx+2,my-1,mx+2,my+1,(120,40,40))
     elif mood=='scare': R(mx,my-1,mx+1,my+1,(60,16,20)); R(mx-1,my,mx-1,my,(120,40,40)); R(mx+2,my,mx+2,my,(120,40,40))
     _C[key]=im; return im

@@ -47,7 +47,7 @@ for L in LINES:
         CAPL.append((s,e,'',' '.join(ch),L['who']))
 for i in range(len(CAPL)-1):
     if CAPL[i][1]>CAPL[i+1][0]-.02: CAPL[i]=(CAPL[i][0],CAPL[i+1][0]-.02)+CAPL[i][2:]
-warp._cache.clear(); warp.clips=lambda:CLIPS; warp.EXTRA=[]; warp._VW[:]=VW; warp.EXPR=[('M',45.0,48.4,'medo'),('C',89.2,97.5,'feliz')]
+warp._cache.clear(); warp.clips=lambda:CLIPS; warp.EXTRA=[]; warp._VW[:]=VW; warp.EXPR=[('M',45.0,48.4,'medo'),('C',89.2,97.5,'feliz'),('X',114.3,119.3,'malicioso')]
 def VISF2(who,t):
     lv=warp.JAWF(who,t)
     if lv is None: return None
@@ -81,6 +81,39 @@ def confetti(im,t):
     d=ImageDraw.Draw(im)
     for x,y0,v,c in CONF: d.rectangle([int(x+math.sin(t*2+y0)*4),int((y0+t*v)%480),int(x+math.sin(t*2+y0)*4)+1,int((y0+t*v)%480)+1],fill=c)
 SIPS=(34.5,37.3); BELLY=(68.0,71.5); FLASH=(102.5,103.5)
+
+# ---------------- etapa 5: entrega, susto, final ----------------
+CUTS=[(49.5,50.0),(50.9,51.4),(52.6,53.1),(54.2,54.7),(55.8,56.3)]; PLC=(113.25,114.25); TROF=(104.0,107.0); BITE=(110.9,113.2); DING=113.7
+def in_cut(t): return any(a<=t<b for a,b in CUTS)
+def fox_state(t):
+    """(x, flip, step, lean, dash, tray_on) do Foxy na entrega"""
+    if t<41.43: return 44,False,0,0,False,True
+    if t<41.95: u=(t-41.43)/.52; return int(44+300*u*u*(3-2*u)),False,int(t*16)%2,3,True,True
+    if t<42.50: u=(t-41.95)/.55; return int(344-190*(1-(1-u)**2)),True,int(t*16)%2,3,True,True
+    if t<42.75: return 154,True,0,-3,False,True
+    return 154,False,0,0,False,False
+def pizza_top(im,x,y,k,spin=0.0):
+    d=ImageDraw.Draw(im); ry=max(1.5,5*abs(math.cos(spin)))*k; rx=14*k
+    d.ellipse([x-rx,y-ry,x+rx,y+ry],fill=(236,170,84),outline=(150,90,30),width=max(1,KK)); d.ellipse([x-rx*.78,y-ry*.78,x+rx*.78,y+ry*.78],fill=(250,206,70))
+    for ox in (-.45,0,.45): d.ellipse([x+ox*rx-2*k,y-ry*.3-1.5*k,x+ox*rx+2*k,y-ry*.3+1.5*k],fill=(196,48,40))
+def tray(im,x,y,k):
+    d=ImageDraw.Draw(im); d.ellipse([x-17*k,y-3*k,x+17*k,y+3*k],fill=(200,204,214),outline=(100,104,120),width=max(1,KK)); d.ellipse([x-12*k,y-2*k,x+12*k,y+1.5*k],fill=(228,232,240))
+def trophy_hold(im,x,y,k):
+    d=ImageDraw.Draw(im); d.rectangle([x-34*k,y-2*k,x+34*k,y+2*k],fill=(214,170,40),outline=(120,86,10),width=max(1,KK))
+    d.polygon([(x-11*k,y-24*k),(x+11*k,y-24*k),(x+8*k,y-10*k),(x-8*k,y-10*k)],fill=(250,206,70),outline=(150,106,10)); d.rectangle([x-3*k,y-10*k,x+3*k,y-2*k],fill=(214,170,40)); d.rectangle([x-9*k,y-4*k,x+9*k,y-1*k],fill=(214,170,40))
+    d.arc([x-18*k,y-24*k,x-8*k,y-12*k],90,270,fill=(214,170,40),width=KK); d.arc([x+8*k,y-24*k,x+18*k,y-12*k],270,90,fill=(214,170,40),width=KK)
+def medidor(out,t):
+    if not (48.5<=t<56.5): return
+    lv=2 if t<50.2 else (3 if t<53.0 else 4); col=[(80,200,100)]*2+[(240,210,60)]+[(240,140,40)]*2
+    d=ImageDraw.Draw(out,'RGBA'); d.rectangle([40,70,520,170],fill=(10,6,16,230),outline=(244,220,120,255),width=4); d.text((280,92),'MEDIDOR DE SUSTO',font=TAGF,fill=(255,255,255,255),anchor='mm')
+    for i in range(5):
+        on=i<lv; c=(80,200,100) if i<2 else ((240,210,60) if i==2 else (240,140,40))
+        if i==lv-1 and int(t*6)%2: c=tuple(min(255,v+40) for v in c)
+        d.rectangle([56+i*90,114,56+i*90+80,150],fill=c+(255,) if on else (50,44,60,255),outline=(0,0,0,255),width=3)
+def placar_cut(out,t):
+    im=base('sal'); val=1 if t>=DING else 0; placar(im,val,flash=1 if DING<=t<DING+.2 else 0)
+    u=min(1,(t-PLC[0])/.15); z=2.4-.4*u; return vw(im,z,70,127).convert('RGBA')
+
 EXC={5,9,10,19,20,28,30,33}
 PH={'F':0.3,'B':1.7,'C':2.9,'X':4.1,'G':5.3}
 def who_speaking(t):
@@ -103,7 +136,7 @@ def shadow(im,x,fy,rx=26,K=1):
     L=Image.new('RGBA',im.size,(0,0,0,0)); d=ImageDraw.Draw(L)
     d.ellipse([x-rx-6*K,fy-5*K,x+rx+6*K,fy+6*K],fill=(0,0,0,90)); d.ellipse([x-rx,fy-4*K,x+rx,fy+4*K],fill=(0,0,0,150)); d.ellipse([x-rx+8*K,fy-3*K,x+rx-8*K,fy+2*K],fill=(0,0,0,130))
     im.alpha_composite(L)
-SC=[(1,2,'sal','FBCXG'),(3,6,'cam3','FBCX'),(7,7,'sal','FBCXG'),(8,11,'cam2','CX'),(12,13,'cam3','F'),(14,17,'cam4','X'),(18,19,'cam2','B'),(20,23,'cam2','FBCX'),(24,99,'sal','FBCXG')]
+SC=[(1,2,'sal','FBCXG'),(3,6,'cam3','FBCX'),(7,7,'sal','FBCXG'),(8,11,'cam2','CX'),(12,13,'cam3','F'),(14,17,'sal','CX'),(18,19,'cam2','B'),(20,23,'cam2','FBCX'),(24,99,'sal','FBCXG')]
 _BASE={}
 def fix_sal(im):
     im=im.copy(); a=np.array(im.convert('RGB')).astype(int)
@@ -160,6 +193,7 @@ KX=232
 def scene_at(t):
     if t<OFF: return 'stage','FBCXG',None
     if FLASH[0]<=t<FLASH[1]: return 'cam3','F',None
+    if in_cut(t): return 'sal','',None
     cur=None
     for L in LINES:
         if L['t0']-.2<=t: cur=L
@@ -167,11 +201,12 @@ def scene_at(t):
     n=cur['n'] if cur else 1
     for a,b,k,c in SC:
         if a<=n<=b: return k,c,cur
-DING=[L for L in LINES if L['n']==23][0]['t1']+.1
 PREV=[Image.open(f'{P2}/pt1_{x}.png').convert('RGB') for x in (36,44,'p3')] if False else None
 KIDS=[(100,'M',0,1),(135,'M',1,4),(170,'M',2,5),(32,'L',3,0),(60,'L',4,2),(208,'R',5,3),(240,'R',2,1)]
 RIM={'M':(135,262,66,15),'L':(46,236,36,8),'R':(224,236,36,8)}
 def kid_mood(i,t):
+    if i==1 and 41.43<=t<42.28: return 'shout','up1'
+    if in_cut(t): return 'scare','ears'
     if 48.5<=t<57.2: return 'scare','ears' if (int(t*2)+i)%3==0 else 'down'
     if 41.4<=t<45.2: return 'scare','down'
     if t<8 or t>=76: 
@@ -249,6 +284,8 @@ def world(t):
     if k=='sal': kids_draw(im,t)
     kid_on=(k=='cam4' and n>=15)
     if k=='cam4' and n==14: pos['X']=48; pos['C']=135
+    fxs=None
+    if k=='sal' and 14<=n<=17: fxs=fox_state(t); pos={'C':205,'X':fxs[0],'M':135}
     if kit: pos.update({'B':26,'C':86,'X':158})
     if k=='cam2' and n in (18,19): pos['B']=135
     
@@ -268,7 +305,26 @@ def world(t):
         if kit and w=='X' and t>=32.4: ex['flip']=True; a['hook']=2; xo+=-int(10*max(0,min(1,(t-33.2)/.25))) if t>=33.2 else 0
         if w=='F' and (n in (12,13) or SIPS[0]<=t<SIPS[1] or FLASH[0]<=t<FLASH[1]): a['arm']=0; ex['_sp']=freddy_cups_up(t,14 if t>=FLASH[0] else 9)
         if w=='F' and BELLY[0]<=t<BELLY[1]: a['arm']=0; ex['_sp']=freddy_belly(t)
+        if fxs and w=='X':
+            ex['flip']=fxs[1]; a['step']=fxs[2]; a['lean']=fxs[3]; a['hook']=1 if fxs[4] else 0
+            if fxs[4]:
+                dd=ImageDraw.Draw(im,'RGBA'); sgn=-1 if fxs[1] else 1
+                for yy in range(30,118,14):
+                    L0=int((pos['X']-sgn*30)*KK); L1=int((pos['X']-sgn*(70+yy%28))*KK); dd.line([L0,int((FY-yy)*KK),L1,int((FY-yy)*KK)],fill=(255,255,255,150),width=KK)
+        if w=='C' and TROF[0]<=t<TROF[1]: a['arm']=2
+        if w=='C' and BITE[0]<=t<BITE[1]: a['arm']=1
+        if w=='C' and fxs and 43.3<=t<44.5: a['lean']=2
         draw(im,KEY[w],(pos[w]+xo)*KK,FY*KK,S0*KK,**a,**ex)
+        if fxs and w=='X':
+            sg=-1 if fxs[1] else 1; tx=(pos['X']+sg*27)*KK; ty=(FY-54)*KK; tray(im,tx,ty,KK*.9)
+            if t<42.55: pizza_top(im,tx,ty-4*KK,KK*.8)
+            elif t<43.45:
+                u=(t-42.55)/.9; bx0=pos['X']+sg*27; px=(bx0+(pos['C']-bx0)*u)*KK; py=((FY-58)+((FY-99)-(FY-58))*u-130*4*u*(1-u))*KK; pizza_top(im,px,py,KK*.8,spin=t*22)
+        if w=='C' and fxs and 43.45<=t<44.4: pizza_top(im,pos['C']*KK,(FY-96)*KK,KK*.7)
+        if w=='C' and TROF[0]<=t<TROF[1]: trophy_hold(im,pos["C"]*KK,(FY-120)*KK,KK*.88)
+        if w=='C' and BITE[0]<=t<BITE[1]:
+            L=Image.new('RGBA',(60,60),(0,0,0,0)); (pizza_bitten if t>=111.9 else a2.__dict__.get('pizza_slice',None) or pizza_bitten)(L,30,28,1.0); L=L.resize((60*KK//2*2//2*1,60*KK//2*2//2*1),Image.NEAREST) if False else L.resize((int(60*KK*.9),int(60*KK*.9)),Image.NEAREST)
+            im.alpha_composite(L,(int(pos['C']*KK-L.width/2),int((FY-96)*KK-L.height/2)))
     if 'G' in cast:
         ga=pose('G',t,cur); gk=dict(tilt=ga['tilt'],lean=ga.get('lean',0))
         if 'arm' in ga: gk['arm']=1 if (cur and cur['n'] in EXC) else 3
@@ -280,6 +336,7 @@ def world(t):
         guitar(im,int((bx-5)*KK),int((FY-78+jig)*KK),-5,KK*1.0)
         d2=ImageDraw.Draw(im); d2.line([int((bx+25)*KK),int((FY-98)*KK),int((bx-17)*KK),int((FY-81)*KK)],fill=(96,56,26),width=max(2,KK)); d2.line([int((bx+25)*KK),int((FY-98)*KK),int((bx+17)*KK),int((FY-90)*KK)],fill=(96,56,26),width=max(2,KK))
     if kit: kitchen_front(im,t,pos['C'])
+    if k=='sal' and 44.4<=t<56 and 14<=n<=20: pizza_top(im,135*KK,268*KK,KK*.8)
     if k=='stage':
         lay=Image.new('RGBA',(W,H),(0,0,0,0)); crowd(lay,t,y0=392,rows=3); im.alpha_composite(lay.resize((W*KK,H*KK),Image.NEAREST))
     if t<OFF: pass
@@ -292,6 +349,15 @@ def shot(t):
         if L['t0']-.2<=t: cur=L
         else: break
     if FLASH[0]<=t<FLASH[1]: return 'F',2.0,t-FLASH[0]
+    if in_cut(t): return 'K',2.4,t-[a for a,b in CUTS if a<=t<b][0]
+    if TROF[0]<=t<TROF[1]: return 'C',1.9,t-TROF[0]
+    if BITE[0]<=t<BITE[1]: return 'C',2.0,t-BITE[0]
+    if 39.9<=t<45.0:
+        if t<41.43: return 'W',1.35,t-39.9
+        if t<42.0: return 'M',2.1,t-41.43
+        if t<43.0: return 'W',1.35,t-42.0
+        if t<43.9: return 'C',2.0,t-43.0
+        return 'W',1.35,t-43.9
     if cur is None or t<OFF: return 'G',1.0,t
     n=cur['n']; w=cur['who']; lt=t-cur['t0']
     if n==1: return 'G',(1.0 if lt<2.2 else 2.3),(0 if lt<2.2 else lt-2.2)
@@ -356,7 +422,9 @@ def frame(t):
     if z<1.6: cx=135; cy=FY-130
     pz=z*(1+.07*max(0,1-lt/.12))*(1+.03*min(lt,3.0) if z>1.5 else 1); cx=min(max(cx,W/(2*pz)),W-W/(2*pz)); cy=min(max(cy,H/(2*pz)),H-H/(2*pz))
     out=vwK(im,pz,cx,cy).convert('RGBA'); out=Image.merge('RGBA',[c.point(_lut) for c in out.split()[:3]]+[out.split()[3]])
+    if PLC[0]<=t<PLC[1]: out=placar_cut(out,t)
     if FLASH[0]<=t<FLASH[1]: out=flashtint(out)
+    medidor(out,t)
     inset(out,t); titlecard(out,t); out=fadecut(out,t); caption(out,t); d=ImageDraw.Draw(out); d.text((1060,1900),"heitorzinxp",font=TAGF,fill=(255,255,255,120),anchor='rd'); return out
 def render(a,b,fn):
     p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p',fn],stdin=subprocess.PIPE)
