@@ -81,9 +81,10 @@ def pose(w,t,cur):
             a['lean']=int(round(3*e)); g=lt/.85
             if cur['dur']>1.3 and g>.6 and (g%1.0)<.55: a['arm']=2 if cur['n'] in EXC else 1
     return a
-def shadow(im,x,fy,rx=26):
+def shadow(im,x,fy,rx=26,K=1):
+    x*=K; fy*=K; rx*=K
     L=Image.new('RGBA',im.size,(0,0,0,0)); d=ImageDraw.Draw(L)
-    d.ellipse([x-rx-6,fy-5,x+rx+6,fy+6],fill=(0,0,0,90)); d.ellipse([x-rx,fy-4,x+rx,fy+4],fill=(0,0,0,150)); d.ellipse([x-rx+8,fy-3,x+rx-8,fy+2],fill=(0,0,0,130))
+    d.ellipse([x-rx-6*K,fy-5*K,x+rx+6*K,fy+6*K],fill=(0,0,0,90)); d.ellipse([x-rx,fy-4*K,x+rx,fy+4*K],fill=(0,0,0,150)); d.ellipse([x-rx+8*K,fy-3*K,x+rx-8*K,fy+2*K],fill=(0,0,0,130))
     im.alpha_composite(L)
 SC=[(1,2,'sal','FBCXG'),(3,6,'cam3','FBCX'),(7,7,'sal','FBCXG'),(8,11,'cam2','CX'),(12,13,'cam3','F'),(14,17,'cam4','X'),(18,19,'cam2','B'),(20,23,'cam2','FBCX'),(24,99,'sal','FBCXG')]
 _BASE={}
@@ -99,10 +100,11 @@ def scene_at(t):
     n=cur['n'] if cur else 1
     for a,b,k,c in SC:
         if a<=n<=b: return k,c,cur
+KK=3
 def world(t):
     k,cast,cur=scene_at(t); im=base(k)
-    if k=='sal': board2(im,5.0)
-    if k=='cam3': board2(im,5.0) if False else None
+    if k=='sal': board2(im,5.0); confetti(im,t)
+    im=im.resize((W*KK,H*KK),Image.NEAREST)
     cast=list(cast)
     if cur and cur['who'] in 'FBCXG' and cur['who'] not in cast: cast.append(cur['who'])
     if k=='sal': pos=POSX
@@ -110,15 +112,14 @@ def world(t):
         n=len(cast); xs=[135] if n==1 else [135+int((i-(n-1)/2)*(190/(n-1)) if n>1 else 0) for i in range(n)]
         pos={w:xs[i] for i,w in enumerate(cast)}
     global _CP; _CP=pos
-    for w in cast: shadow(im,pos[w],FY-1+(-4 if w=='G' else 0),26 if w!='G' else 28)
+    for w in cast: shadow(im,pos[w],FY-1+(-4 if w=='G' else 0),26 if w!='G' else 28,KK)
     for w in cast:
         if w=='G': continue
-        a=pose(w,t,cur); draw(im,KEY[w],pos[w]+(round(math.sin(t*5+PH[w])) if (cur and cur['who']==w) else 0),FY,S0,**a)
+        a=pose(w,t,cur); draw(im,KEY[w],(pos[w]+(round(math.sin(t*5+PH[w])) if (cur and cur['who']==w) else 0))*KK,FY*KK,S0*KK,**a)
     if 'G' in cast:
         ga=pose('G',t,cur); gk=dict(tilt=ga['tilt'],lean=ga.get('lean',0))
         if 'arm' in ga: gk['arm']=1 if (cur and cur['n'] in EXC) else 3
-        gdraw(im,pos['G'],FY-4,S0,sit=False,**gk)
-    if k=='sal': confetti(im,t)
+        gdraw(im,pos['G']*KK,(FY-4)*KK,S0*KK,sit=False,**gk)
     return im
 PATZ=[2.35,1.75,2.9,1.95]
 def shot(t):
@@ -147,6 +148,9 @@ def shot(t):
                 elif tk.startswith('eu'): w2='C'
         return w2,PATZ[k%4],st
     return w,PATZ[(k+n)%4],st
+def vwK(im,z,cx,cy):
+    cw,ch=W/z,H/z; x0=min(max(cx-cw/2,0),W-cw); y0=min(max(cy-ch/2,0),H-ch)
+    return im.crop((int(x0*KK),int(y0*KK),int((x0+cw)*KK),int((y0+ch)*KK))).resize((1080,1920),Image.LANCZOS if False else Image.NEAREST)
 _lut=[min(255,int(255*((v/255)**.74)*1.07)) for v in range(256)]
 TAGF=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',30)
 def frame(t):
@@ -154,7 +158,7 @@ def frame(t):
     w,z,lt=shot(t); cx=_CP.get(w,135); cy=FY-72 if z>1.6 else FY-110
     if z<1.6: cx=135; cy=FY-130
     pz=z*(1+.07*max(0,1-lt/.12))*(1+.03*min(lt,3.0) if z>1.5 else 1); cx=min(max(cx,W/(2*pz)),W-W/(2*pz)); cy=min(max(cy,H/(2*pz)),H-H/(2*pz))
-    out=vw(im,pz,cx,cy).convert('RGBA'); out=Image.merge('RGBA',[c.point(_lut) for c in out.split()[:3]]+[out.split()[3]])
+    out=vwK(im,pz,cx,cy).convert('RGBA'); out=Image.merge('RGBA',[c.point(_lut) for c in out.split()[:3]]+[out.split()[3]])
     caption(out,t); d=ImageDraw.Draw(out); d.text((1060,1900),"heitorzinxp",font=TAGF,fill=(255,255,255,120),anchor='rd'); return out
 def render(a,b,fn):
     p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p',fn],stdin=subprocess.PIPE)
