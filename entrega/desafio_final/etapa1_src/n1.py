@@ -298,7 +298,9 @@ def world(t):
     im=im.resize((W*KK,H*KK),Image.NEAREST)
     cast=list(cast)
     if cur and cur['who'] in 'FBCXG' and cur['who'] not in cast: cast.append(cur['who'])
-    if k=='sal': pos=POSX
+    if k=='sal':
+        pos=POSX
+        if cur and cur['who']=='X' and cur['t0']-.2<=t: pos={'F':20,'B':66,'G':112,'C':158,'X':204}      # Foxy fala: sai da borda e fica no centro do enquadramento
     elif k=='stage': pos={'G':40,'X':110,'F':150,'B':190,'C':232}
     else:
         m=len(cast); xs=[135] if m==1 else [135+int((i-(m-1)/2)*(190/(m-1))) for i in range(m)]
