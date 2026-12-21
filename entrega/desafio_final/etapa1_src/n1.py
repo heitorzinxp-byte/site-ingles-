@@ -65,11 +65,35 @@ rs=random.Random(7); CONF=[(rs.uniform(0,270),rs.uniform(0,480),rs.uniform(14,34
 def confetti(im,t):
     d=ImageDraw.Draw(im)
     for x,y0,v,c in CONF: d.rectangle([int(x+math.sin(t*2+y0)*4),int((y0+t*v)%480),int(x+math.sin(t*2+y0)*4)+1,int((y0+t*v)%480)+1],fill=c)
+EXC={5,9,10,19,20,28,30,33}
+PH={'F':0.3,'B':1.7,'C':2.9,'X':4.1,'G':5.3}
+def who_speaking(t):
+    for L in LINES:
+        if L['t0']-.05<=t<=L['t1']+.1: return L
+    return None
+def pose(w,t,cur):
+    """animacao de corpo: parados respiram e balancam de leve; quem fala se inclina, balanca a cabeca e gesticula no ritmo"""
+    ph=PH[w]; a=dict(tilt=int(round(1.4*math.sin(t*1.1+ph))))
+    if cur is not None and cur['who']==w:
+        e=min(1.0,warp.amp(w,t) or 0); lt=t-cur['t0']; a['tilt']=int(round(3*math.sin(t*4.3+ph)*(.4+e)))
+        if w=='X': a.update(lean=int(round(3*e)),hook=(0 if (int(lt*1.6)%3==1 and cur['dur']>1.6) else 1))
+        else:
+            a['lean']=int(round(3*e)); g=lt/.85
+            if cur['dur']>1.3 and g>.6 and (g%1.0)<.55: a['arm']=2 if cur['n'] in EXC else 1
+    return a
+def shadow(im,x,fy,rx=26):
+    L=Image.new('RGBA',im.size,(0,0,0,0)); d=ImageDraw.Draw(L)
+    d.ellipse([x-rx-6,fy-5,x+rx+6,fy+6],fill=(0,0,0,90)); d.ellipse([x-rx,fy-4,x+rx,fy+4],fill=(0,0,0,150)); d.ellipse([x-rx+8,fy-3,x+rx-8,fy+2],fill=(0,0,0,130))
+    im.alpha_composite(L)
 def world(t):
-    im=sal().copy(); board2(im,5.0)
+    im=sal().copy(); board2(im,5.0); cur=who_speaking(t)
+    for w in 'FBCXG': shadow(im,POSX[w],FY-1+(-4 if w=='G' else 0),26 if w!='G' else 28)
     for w in 'FBCX':
-        draw(im,KEY[w],POSX[w],FY,S0)
-    gdraw(im,POSX['G'],FY-4,S0,sit=False)
+        a=pose(w,t,cur); draw(im,KEY[w],POSX[w]+(round(math.sin(t*5+PH[w])) if (cur and cur['who']==w) else 0),FY,S0,**a)
+    ga=pose('G',t,cur)
+    gk=dict(tilt=ga['tilt'],lean=ga.get('lean',0))
+    if 'arm' in ga: gk['arm']=1 if (cur and cur['n'] in EXC) else 3
+    gdraw(im,POSX['G'],FY-4,S0,sit=False,**gk)
     confetti(im,t); return im
 PATZ=[2.35,1.75,2.9,1.95]
 def shot(t):
