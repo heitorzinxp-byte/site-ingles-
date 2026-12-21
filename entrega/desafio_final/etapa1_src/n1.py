@@ -47,7 +47,7 @@ for L in LINES:
         CAPL.append((s,e,'',' '.join(ch),L['who']))
 for i in range(len(CAPL)-1):
     if CAPL[i][1]>CAPL[i+1][0]-.02: CAPL[i]=(CAPL[i][0],CAPL[i+1][0]-.02)+CAPL[i][2:]
-warp._cache.clear(); warp.clips=lambda:CLIPS; warp.EXTRA=[]; warp._VW[:]=VW; warp.EXPR=[]
+warp._cache.clear(); warp.clips=lambda:CLIPS; warp.EXTRA=[]; warp._VW[:]=VW; warp.EXPR=[('M',45.0,48.4,'medo')]
 def VISF2(who,t):
     lv=warp.JAWF(who,t)
     if lv is None: return None
@@ -100,10 +100,18 @@ def fix_sal(im):
             for x in range(x0,x1):
                 if a[y,x].sum()>330: im.putpixel((x,y),im.getpixel((x1+3 if x0<100 else x0-3,y)))
     return im
+import dining_df, kids
+def sal2():
+    im=dining_df.dining(cam=True).copy(); d=ImageDraw.Draw(im)
+    d.rectangle([128,90,246,110],fill=(30,24,42)); d.rectangle([128,90,246,110],outline=(90,70,110))
+    for i,c in enumerate(((240,90,120),(250,210,60),(80,190,250),(90,220,120),(240,90,120),(250,210,60))): d.rectangle([132+i*18,93,144+i*18,97],fill=c)
+    pxtext(im,"FESTA!",187,103,1,(250,240,200))
+    ex=im.getpixel((170,135)); d.rectangle([178,112,216,128],fill=ex); pxtext(im,"SAÍDA",197,120,1,(90,255,120))
+    return im
 def base(k):
     if k not in _BASE:
-        _BASE[k]={'sal':sal,'cam2':cam2_base,'cam3':cam3_base,'cam4':cam4_base}[k]()
-        if k=='sal': _BASE[k]=fix_sal(_BASE[k])
+        _BASE[k]={'sal':sal2,'cam2':cam2_base,'cam3':cam3_base,'cam4':cam4_base}[k]()
+
     return _BASE[k].copy()
 def scene_at(t):
     cur=None
@@ -144,6 +152,24 @@ def scene_at(t):
         if a<=n<=b: return k,c,cur
 DING=[L for L in LINES if L['n']==23][0]['t1']+.1
 PREV=[Image.open(f'{P2}/pt1_{x}.png').convert('RGB') for x in (36,44,'p3')] if False else None
+KIDS=[(100,'M',0,1),(135,'M',1,4),(170,'M',2,5),(32,'L',3,0),(60,'L',4,2),(208,'R',5,3),(240,'R',2,1)]
+RIM={'M':(135,262,66,15),'L':(46,236,36,8),'R':(224,236,36,8)}
+def kid_mood(i,t):
+    if 48.5<=t<57.2: return 'scare','ears' if (int(t*2)+i)%3==0 else 'down'
+    if 41.4<=t<45.2: return 'scare','down'
+    if t<8 or t>=76: 
+        ar='cheer' if (78.4<=t<82.5 or 111<=t<114.5 or t>=117.5) and (i+int(t*3))%4!=0 else 'down'
+        return 'happy',ar
+    return 'smile','down'
+def kids_draw(im,t,only=None):
+    for i,(kx,tb,var,off) in enumerate(KIDS):
+        if only is not None and i not in only: continue
+        cx,cy,w,h=RIM[tb]; rim=cy-h*math.sqrt(max(0,1-((kx-cx)/w)**2))+1
+        mood,arms=kid_mood(i,t); bl=((t*1.0+off*.7)%(2.3+.5*off))<.13
+        sp=kids.sprite(var,mood,bl,arms); u=1.5*KK
+        ox=int(kx*KK-sp.width/2*u); oy=int(rim*KK-(8+28)*u)
+        vis=sp.crop((0,0,sp.width,8+28)); vis=vis.resize((int(vis.width*u),int(vis.height*u)),Image.NEAREST)
+        im.alpha_composite(vis,(ox,oy))
 def world(t):
     k,cast,cur=scene_at(t); im=base('cam2' if k=='stage' else k); n=cur['n'] if cur else 0
     if k=='sal':
@@ -159,16 +185,10 @@ def world(t):
     else:
         m=len(cast); xs=[135] if m==1 else [135+int((i-(m-1)/2)*(190/(m-1))) for i in range(m)]
         pos={w:xs[i] for i,w in enumerate(cast)}
-    if k=='sal':                                              # criancas sentadas nas mesas (atras dos animatronics)
-        from a2 import kidv
-        for i,(kx,ky,kv) in enumerate(((18,292,1),(62,298,2),(112,302,0),(160,302,3),(208,298,1),(254,292,2))):
-            sp=kidv(kv%len(a2.VAR)); sp=sc(sp,.78*KK); oy=int(ky*KK-sp.height); keep=int((ky-40)*KK-oy)
-            bob=int(1.5*KK*math.sin(t*4+i*1.9)); 
-            if 0<keep<sp.height: sp=sp.crop((0,0,sp.width,keep))
-            im.alpha_composite(sp,(int(kx*KK-sp.width/2),oy+bob))
+    if k=='sal': kids_draw(im,t)
     kid_on=(k=='cam4' and n>=15); 
     if kid_on:
-        pos['X']=80; pos['M']=KX
+        pos['X']=48; pos['M']=KX; pos['C']=135
     global _CP; _CP=pos
     if t>=OFF:                                                 # regra 3: nada pela metade - quem so aparece como pedaco na borda do quadro some
         sw,sz,_=shot(t); scx=pos.get(sw,135); half=W/(2*sz)
@@ -176,13 +196,15 @@ def world(t):
     for w in cast: shadow(im,pos[w],FY-1,26 if w!='G' else 28,KK)
     for w in sorted(cast,key=lambda c:(c!='X',c)):
         if w=='G': continue
-        a=pose(w,t,cur); draw(im,KEY[w],(pos[w]+(round(math.sin(t*5+PH[w])) if (cur and cur['who']==w) else 0))*KK,FY*KK,S0*KK,**a)
+        a=pose(w,t,cur)
+        if w=='C' and n==17: a['arm']=1
+        draw(im,KEY[w],(pos[w]+(round(math.sin(t*5+PH[w])) if (cur and cur['who']==w) else 0))*KK,FY*KK,S0*KK,**a)
     if 'G' in cast:
         ga=pose('G',t,cur); gk=dict(tilt=ga['tilt'],lean=ga.get('lean',0))
         if 'arm' in ga: gk['arm']=1 if (cur and cur['n'] in EXC) else 3
         gdraw(im,pos['G']*KK,FY*KK-int(round(2*S0*KK)),S0*KK,sit=False,**gk)
     if kid_on:
-        shadow(im,KX,FY-1,20,KK); kidd(im,KX*KK,FY*KK,S0*KK*.9,0)
+        shadow(im,KX,FY-1,20,KK); kidd(im,KX*KK,FY*KK,S0*KK*.9,0,flip=True)
     if n in (8,9,18,19) and 'B' in cast:                         # Bonnie toca guitarra de verdade
         bx=pos['B']*KK; wob=7*math.sin(t*18)
         guitar(im,bx+8*KK,(FY-58)*KK,-28+wob*.5,KK*1.15)
@@ -255,7 +277,7 @@ def fadecut(out,t):
 TAGF=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',30)
 def frame(t):
     warp.CUR['t']=t; warp.POS.clear(); im=world(t)
-    w,z,lt=shot(t); cx=_CP.get(w,135); cy=FY-72 if z>1.6 else FY-110
+    w,z,lt=shot(t); cx=_CP.get(w,135); cy=FY-88 if z>1.6 else FY-110
     if z<1.6: cx=135; cy=FY-130
     pz=z*(1+.07*max(0,1-lt/.12))*(1+.03*min(lt,3.0) if z>1.5 else 1); cx=min(max(cx,W/(2*pz)),W-W/(2*pz)); cy=min(max(cy,H/(2*pz)),H-H/(2*pz))
     out=vwK(im,pz,cx,cy).convert('RGBA'); out=Image.merge('RGBA',[c.point(_lut) for c in out.split()[:3]]+[out.split()[3]])
