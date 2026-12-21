@@ -100,7 +100,7 @@
    ]
   ],
   "mouth": true,
-  "boost_db": 0,
+  "boost_db": 2,
   "speed": 1.15,
   "trim": [
    0.309,

@@ -1,3 +1,4 @@
+import sys
 import numpy as np,wave,sys
 sys.path.insert(0,'/tmp/claude-0/s/519464560504/scratchpad/fn7')
 import warp
@@ -173,8 +174,12 @@ for x,t0,w in warp.clips():
     x=np.clip(x,-.97,.97)
     _e6=_EX.get(round(t0,3))
     if _e6 is not None:                                          # Etapa 6: mesmo nivel das falas existentes (+3 dB nos sussurros f1-f3); so a musica abaixa (-8 dB), volta em 0,2 s
-        x=np.clip(x*10**(_e6['boost_db']/20),-.97,.97)
+        _rm=np.sqrt(np.mean(x**2))+1e-9; x=x*(10**((-10.5+_e6['boost_db'])/20)/1.5)/_rm       # mesmo nivel do menino/Golden do final (-10,5 dB na trilha de voz); sussurros +3 dB
+        _ax=np.abs(x); x=np.where(_ax>.8,np.sign(x)*(.8+.17*np.tanh((_ax-.8)/.17)),x)         # limitador suave, sem estourar
         i=int(t0*SR); e=min(N,i+len(x)); voz[i:e]+=x[:e-i]
+        _r2=int(.15*SR); _j0=max(0,i-int(.05*SR)); sd[_j0:e]=np.minimum(sd[_j0:e],.5)      # efeitos e ambiente -6 dB so durante a fala (nada e removido)
+        for q_ in range(_r2):
+            if e+q_<N: sd[e+q_]=min(sd[e+q_],.5+.5*q_/_r2)
         r_=int(.2*SR); j0=max(0,i-int(.05*SR)); mduck[j0:e]=np.minimum(mduck[j0:e],.398)
         for q_ in range(r_): 
             if e+q_<N: mduck[e+q_]=min(mduck[e+q_],.398+(1-.398)*q_/r_)
@@ -188,6 +193,12 @@ mix=np.tanh(mix*1.1)*.92
 pk=np.abs(mix).max(); mix=mix/pk*.9
 with wave.open('mix1.wav','w') as w: w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((mix*32767).astype('<i2').tobytes())
 print('audio ok',round(pk,2))
+if 'dbg2' in sys.argv:
+    rr=lambda sg,a,b:round(20*np.log10(np.sqrt(np.mean(sg[int(a*SR):int(b*SR)]**2))+1e-9),1)
+    vz=voz*1.5; mu=mus*duck*mduck; sf=sfx*(.55+.45*duck)*1.7*sd; am=amb*(.55+.45*duck)*sd
+    for e_ in warp.EXTRA:
+        a,b=e_['s'],e_['s']+e_['dur']; print(e_['name'],'voz',rr(vz,a,b),'mus',rr(mu,a,b),'sfx',rr(sf,a,b),'amb',rr(am,a,b))
+    for nm,a,b in (('menino',51.1,52.0),('golden',53.2,56.1)): print(nm,'voz',rr(vz,a,b),'sfx',rr(sf,a,b),'mus',rr(mu,a,b))
 import sys
 if 'dbg' in sys.argv:
     for nm,sg in (('mus',mus*duck),('sfx',sfx*(.55+.45*duck)*1.7*sd),('amb',amb*(.55+.45*duck)),('voz',voz*1.5)):
