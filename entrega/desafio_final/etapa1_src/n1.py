@@ -47,7 +47,7 @@ for L in LINES:
         CAPL.append((s,e,'',' '.join(ch),L['who']))
 for i in range(len(CAPL)-1):
     if CAPL[i][1]>CAPL[i+1][0]-.02: CAPL[i]=(CAPL[i][0],CAPL[i+1][0]-.02)+CAPL[i][2:]
-warp._cache.clear(); warp.clips=lambda:CLIPS; warp.EXTRA=[]; warp._VW[:]=VW; warp.EXPR=[('M',45.0,48.4,'medo')]
+warp._cache.clear(); warp.clips=lambda:CLIPS; warp.EXTRA=[]; warp._VW[:]=VW; warp.EXPR=[('M',45.0,48.4,'medo'),('C',89.2,97.5,'feliz')]
 def VISF2(who,t):
     lv=warp.JAWF(who,t)
     if lv is None: return None
@@ -59,6 +59,19 @@ def VISF2(who,t):
             if sh[0]=='c': return (sh[1],max(0,min(lv,2)))
             return (sh,lv)
     return ('a',lv)
+_V0=VISF2
+def _rms(L,t):
+    x=L['x']; i=int((t-L['t0'])*SR); a=max(0,i-int(.02*SR)); b=min(len(x),i+int(.02*SR))
+    return float(np.sqrt(np.mean(x[a:b]**2))) if b>a else 0.0
+def VISF2(who,t):
+    r=_V0(who,t)
+    for L in LINES:
+        if L['who']==who and L['t0']<=t<=L['t1'] and L['n']!=18:
+            e=_rms(L,t)
+            if e<.012: return None                                  # silencio: boca fechada
+            if r is None or (isinstance(r,tuple) and r[1]==0 and r[0]!='m'): return ('a',1)   # som: boca abre
+            return r
+    return r
 r1.VISF=VISF2; a2.VISF=VISF2; r1.CAP=CAPL; r1._SEG=None; r1._CWT.clear(); r1.NEWCAP=[]
 # ---------- cena (estagio 1: fila no salao, camera no falante)
 POSX={'F':38,'B':84,'G':132,'C':190,'X':242}
@@ -108,9 +121,11 @@ def sal2():
     pxtext(im,"FESTA!",187,103,1,(250,240,200))
     ex=im.getpixel((170,135)); d.rectangle([178,112,216,128],fill=ex); pxtext(im,"SAÍDA",197,120,1,(90,255,120))
     return im
+def cam4_pt():
+    im=cam4_base().copy(); d=ImageDraw.Draw(im); d.rectangle([100,218,170,231],fill=(6,4,10,255)); pxtext(im,"SAÍDA",135,226,1,(80,255,120)); return im
 def base(k):
     if k not in _BASE:
-        _BASE[k]={'sal':sal2,'cam2':cam2_base,'cam3':cam3_base,'cam4':cam4_base}[k]()
+        _BASE[k]={'sal':sal2,'cam2':cam2_base,'cam3':cam3_base,'cam4':cam4_pt}[k]()
 
     return _BASE[k].copy()
 def scene_at(t):
@@ -186,7 +201,9 @@ def world(t):
         m=len(cast); xs=[135] if m==1 else [135+int((i-(m-1)/2)*(190/(m-1))) for i in range(m)]
         pos={w:xs[i] for i,w in enumerate(cast)}
     if k=='sal': kids_draw(im,t)
-    kid_on=(k=='cam4' and n>=15); 
+    kid_on=(k=='cam4' and n>=15)
+    if k=='cam4' and n==14: pos['X']=48; pos['C']=135
+    
     if kid_on:
         pos['X']=48; pos['M']=KX; pos['C']=135
     global _CP; _CP=pos
@@ -254,20 +271,20 @@ def titlecard(out,t):
     bx0,by0,bx1,by1=60,330,1020,880
     for (a_,b_,c_,e_) in ((bx0+q,by0,bx1-q,by1),(bx0,by0+q,bx1,by1-q)): d.rectangle([a_,b_,c_,e_],fill=(10,6,16,236))
     d.rectangle([bx0+q,by0,bx1-q,by0+8],fill=GL); d.rectangle([bx0+q,by1-8,bx1-q,by1],fill=GL)
-    _pt(L,"MELHOR FUNCIONARIO",430,(255,255,255,255),8); _pt(L,"PARTE 2",545,GL,9); _pt(L,"O DESAFIO FINAL",690,(255,255,255,255),9); _pt(L,"AGORA, SO UM VAI SOBRAR",800,(255,150,120,255),5)
+    _pt(L,"MELHOR FUNCIONÁRIO",430,(255,255,255,255),8); _pt(L,"PARTE 2",545,GL,9); _pt(L,"O DESAFIO FINAL",690,(255,255,255,255),9); _pt(L,"AGORA, SÓ UM VAI SOBRAR",800,(255,150,120,255),5)
     L.putalpha(L.getchannel('A').point(lambda v:int(v*a))); out.alpha_composite(L)
 _PV={}
 def prev(x):
     if x not in _PV: _PV[x]=Image.open(f'{P2}/pt1_{x}.png').convert('RGB').resize((378,672),Image.NEAREST)
     return _PV[x]
-L29=[L for L in LINES if L['n']==29][0]; IN=[(L29['t0']+.2,L29['t0']+3.4,36,'TESTE 4 - CHICA'),(L29['t0']+3.4,L29['t0']+5.6,'p3','CHICA SALVOU A PIZZA'),(L29['t0']+5.6,L29['t1']-.1,44,'NOTAS DO FREDDY?')]
+L29=[L for L in LINES if L['n']==29][0]; IN=[(L29['t0']+.35,L29['t0']+1.35,36),(L29['t0']+4.3,L29['t0']+5.3,'p3')]
 def inset(out,t):
-    for a,b,k,lab in IN:
+    for a,b,k in IN:
         if a<=t<b:
-            u=min(1,(t-a)/.18); P=prev(k); fr=Image.new('RGBA',(P.width+24,P.height+68),(244,240,226,255)); fr.paste(P,(12,12))
-            d=ImageDraw.Draw(fr); d.rectangle([0,P.height+24,fr.width,fr.height],fill=(244,240,226,255)); d.text((fr.width//2,P.height+48),'PARTE 1',font=TAGF,fill=(60,40,30),anchor='mm')
-            fr=fr.rotate(-4,expand=True,resample=Image.NEAREST,fillcolor=(0,0,0,0)); sz=(int(fr.width*(.5+.5*u)),int(fr.height*(.5+.5*u))); fr=fr.resize(sz,Image.NEAREST)
-            out.alpha_composite(fr,(1080-fr.width-30,110))
+            u=min(1,(t-a)/.12); P=Image.open(f'{P2}/pt1_{k}.png').convert('RGB').resize((1080,1920),Image.NEAREST)
+            fr=Image.new('RGBA',(1080,1920),(10,6,16,255)); fr.paste(P.resize((int(1000*(.94+.06*u)),int(1778*(.94+.06*u))),Image.NEAREST),(540-int(500*(.94+.06*u)),960-int(889*(.94+.06*u))))
+            d=ImageDraw.Draw(fr); d.rectangle([40,70,360,150],fill=(244,240,226,255)); d.text((200,110),'PARTE 1',font=TAGF,fill=(60,40,30),anchor='mm')
+            out.alpha_composite(fr)
 def fadecut(out,t):
     k=1.0
     if t<OFF: k=min(1,max(0,(OFF-t)/.12))*min(1,t/.06+.35)
